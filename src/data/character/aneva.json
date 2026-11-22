@@ -1,0 +1,12 @@
+{
+  "id": 133,
+  "name": "aneva",
+  "level": "s",
+  "faction": "hypogean",
+  "class": "warrior",
+  "damage": "physical",
+  "energy": [500],
+  "range": 1,
+  "season": 8,
+  "tags": {}
+}

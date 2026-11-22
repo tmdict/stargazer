@@ -1,0 +1,12 @@
+{
+  "id": 134,
+  "name": "sherlock-holmes",
+  "level": "s",
+  "faction": "dimensional",
+  "class": "support",
+  "damage": "physical",
+  "energy": [400],
+  "range": 8,
+  "season": 8,
+  "tags": {}
+}
