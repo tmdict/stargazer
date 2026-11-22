@@ -20,8 +20,11 @@ import { SHOP_FACTS } from '@/lib/hd/shop/goods'
         you.
       </li>
       <li>
-        Press each of the eight cards and pick what it shows. For a hero or a piece of equipment,
-        pick which one, or press <b>Not one I want</b> if it isn't one you're after.
+        Press a card and pick what it shows. For a hero or a piece of equipment, pick which one, or
+        press <b>Not one I want</b> if it isn't one you're after. You only need the cards that can
+        change the answer: every card you've locked, the cards of what you're looking for, and every
+        pack and Random Legendary Hero. Leave the rest empty. A reroll replaces every card you
+        haven't locked, so what those show now barely changes your odds.
       </li>
       <li>
         Press the lock on every card you've locked in the game. For a card you've already bought

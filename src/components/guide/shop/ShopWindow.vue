@@ -99,6 +99,7 @@ const clear = (): void => {
         @lock="emit('lock', index)"
       />
     </div>
+    <p class="shop-note">{{ i18n.t('app.shop-cards-tip') }}</p>
     <div v-if="why.length">
       <p v-for="line in why" :key="line" class="shop-note bad">{{ line }}</p>
     </div>
