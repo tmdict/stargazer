@@ -35,11 +35,12 @@ const hasActiveFilter = computed(
 // the pill's clear button has removed itself by the time its click arrives.
 // While a dropdown in the strip is open, a click outside it is only its
 // dismissal; the host's dropdowns are slot content, so the open one is found
-// by its trigger's aria-expanded.
+// by its trigger's aria-expanded. A click in the host's row above the icons
+// is left alone too, since that row holds no filter.
 function handleStripClick(e: MouseEvent) {
   if (!hasActiveFilter.value) return
   if ((e.currentTarget as HTMLElement).querySelector('[aria-expanded="true"]')) return
-  if ((e.target as HTMLElement).closest('button, [role="group"]')) return
+  if ((e.target as HTMLElement).closest('button, [role="group"], .above-icons')) return
   factionFilter.value = ''
   classFilter.value = ''
   mechanicFilter.value = null
@@ -51,6 +52,9 @@ function handleStripClick(e: MouseEvent) {
     <div v-if="$slots.menus || mechanicPool" class="menus-row">
       <slot name="menus" />
       <CharacterFilterMechanics v-if="mechanicPool" v-model="mechanicFilter" :pool="mechanicPool" />
+    </div>
+    <div v-if="$slots['above-icons']" class="above-icons picker-strip-row">
+      <slot name="above-icons" />
     </div>
     <div class="icons-row">
       <FilterIcons
@@ -80,6 +84,10 @@ function handleStripClick(e: MouseEvent) {
   cursor: pointer;
 }
 
+.filter-strip.resettable .above-icons {
+  cursor: auto;
+}
+
 .icons-row {
   display: flex;
   gap: var(--spacing-md);
@@ -101,7 +109,8 @@ function handleStripClick(e: MouseEvent) {
     align-items: stretch;
   }
 
-  .menus-row {
+  .menus-row,
+  .above-icons {
     padding: 0 var(--filter-inset, 0);
   }
 

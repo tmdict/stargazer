@@ -51,10 +51,9 @@ System docs:
 - [Grid](./docs/architecture/GRID.md) - The grid engine, boards, placement rules, unit ids, map editor
 - [Board Input](./docs/architecture/DRAG_AND_DROP.md) - Drag, tap, drop routing, board events
 - [Pathfinding](./docs/architecture/PATHFINDING.md) - Closest-target search and tie-breaking
-- [Skills](./docs/architecture/SKILLS.md) - The skill engine on the grid, artifact targeting
+- [Skills](./docs/architecture/SKILLS.md) - The skill engine on the grid, artifact targeting, skill text and pages, search, mechanic tags
 - [Companions](./docs/architecture/skills/COMPANION.md) - Skill-spawned companion units
 - [Skill Targeting](./docs/architecture/skills/TARGETING.md) - Targeting helpers for skills
-- [Skill Pages](./docs/architecture/SKILL_PAGES.md) - Skill pages, skill text loading, search
 - [Teams](./docs/architecture/TEAMS.md) - Teams page: modes, storage, saved-team library, rosters
 - [Screenshot Import](./docs/architecture/IMPORT.md) - The team, roster and matchup imports, the engine and references they share, and their limits
 - [Seasonal Content](./docs/architecture/SEASONAL.md) - Phantimals, seasonal artifacts, charms, season cutover

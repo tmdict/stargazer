@@ -36,7 +36,7 @@ The same update brings the season's text and icons into the data pack. The app r
 
 ## Reused ids
 
-`CURRENT_SEASON` (`src/lib/seasonal.ts`) is the highest `season` in the loaded data files, so the season changes when a cutover deploys, not on a date. Every saved team records the season it was saved in. When a stored team comes from another season, its phantimals and seasonal artifacts are dropped as it is read (`stripRetiredSeasonal`), and a banner says what was removed. The saved record itself keeps them until it is saved again. `teamContentKey` includes the stamp only when a team has seasonal content, so a season change does not mark other teams as edited.
+`CURRENT_SEASON` (`src/lib/seasonal.ts`) is the highest `season` in the loaded data files, so the season changes when a cutover deploys, not on a date. Every saved team records the season it was saved in. When a stored team comes from another season, its phantimals and seasonal artifacts are dropped as it is read (`stripRetiredSeasonal`). The saved record itself keeps them until it is saved again. `teamContentKey` includes the stamp only when a team has seasonal content, so a season change does not mark other teams as edited.
 
 The arena autosave is stored without a season, so `runSeasonRotationPass` (`src/utils/seasonRotation.ts`) keeps a marker (`stargazer.season`, a decimal string such as `"8"`) and strips the autosave once per season change. A missing marker, or one that is not one to four digits, counts as season 7 (`PRE_MARKER_SEASON`), the season the marker shipped in.
 
@@ -77,7 +77,7 @@ Links store phantimals in each board's `s` section by local id, with companions 
 
 ## Seasonal artifacts
 
-The six pre-season artifacts (`season: 0`) never rotate. `season` orders the artifact picker newest first. An artifact draws targeting arrows exactly when `ARTIFACT_TARGETING` has an entry under its name, so adding the rule turns it on, and the artifact leaving the data at a cutover turns it off.
+The six pre-season artifacts (`season: 0`) never rotate. An artifact draws targeting arrows exactly when `ARTIFACT_TARGETING` has an entry under its name, so adding the rule turns it on, and the artifact leaving the data at a cutover turns it off.
 
 ## The Non-Seasonal format
 
@@ -127,7 +127,7 @@ Which hero holds which charm comes from the data pack, in `text/skill/hero-charm
 
 A charm type is a named pair of stat bonuses for Mythic charms; a hero can use some of the types, and the game recommends one of them. Each language's skill text folder names the types in `_charm-types.json`, keyed by type in the order the tab shows them, each with a `name` and its `bonus` lines, and `images/seasonal/charm/<type>.png` holds a type's symbol. A build stops when a named type has no picture.
 
-The Seasonal tab lists both under the artifacts (`src/components/charm/CharmSelection.vue`): one chip per charm with the number of heroes sharing it and as many of its newest heroes as fit the chip, then the season's charm types, each symbol painted in the site's teal through a CSS mask. Names and text follow the reader's skill-text language, so the types appear once that language has loaded. Neither goes on a board, so a click opens the details as a right-click or a hold does ([Board Input](./DRAG_AND_DROP.md)): a type's popup shows its bonuses and the heroes who can use it, with a thumbs up on those the game recommends it for, and a charm's popup its heroes and four tiers. A tag filter keeps the charms carrying the tag and hides the types, which have no tags.
+The Seasonal tab lists both (`src/components/charm/CharmSelection.vue`). Names and text follow the reader's skill-text language, so the types appear once that language has loaded. Neither goes on a board, so a click opens the details as a right-click or a hold does ([Board Input](./DRAG_AND_DROP.md)).
 
 What is written by hand about a charm sits in `src/data/seasonal/charm/<id>.json`, a file that exists only for a charm with tags or rules:
 

@@ -29,9 +29,9 @@ The client build also writes `dist/.vite/ssr-manifest.json`, which the page rend
 
 `getSSGRoutes` (`vite.config.ts`) lists the pages. The skill pages come from the skill text: each hero with skill text in a language gets a page in that language. A `SKILL_LOCALES` row with no hero text fails the build, because that table also drives the globe menu and `hreflang`, and a silent skip would ship links to pages that do not exist. Guide pages come from `GUIDE_PAGES`, and the Help page from `APP_LOCALES`.
 
-`processRenderedPage` stamps `<html lang>` from the URL prefix and `<body lang>` with the app locale the page was rendered in (English under a text-only prefix), the pair the i18n store keeps in the browser ([Architecture](../ARCHITECTURE.md)). It also removes duplicate asset links, since vite-ssg emits asset `<link>` tags in two passes and a module reachable from both appears twice. On skill pages it also preloads the language chunk and writes the meta description ([Skill Pages](./SKILL_PAGES.md)). The chunk lookup reads the client build's manifest in `dist/.vite`, which works because vite-ssg finishes the client build before rendering.
+`processRenderedPage` stamps `<html lang>` from the URL prefix and `<body lang>` with the app locale the page was rendered in (English under a text-only prefix), the pair the i18n store keeps in the browser ([Architecture](../ARCHITECTURE.md)). It also removes duplicate asset links, since vite-ssg emits asset `<link>` tags in two passes and a module reachable from both appears twice. On skill pages it also preloads the language chunk and writes the meta description ([Skills](./SKILLS.md#skill-text-and-pages)). The chunk lookup reads the client build's manifest in `dist/.vite`, which works because vite-ssg finishes the client build before rendering.
 
-`src/main.ssg.ts` and `src/router/index.ts` share `routes`, `scrollBehavior` and `installRouterGuards` from `src/router/routes.ts`, so the guard set cannot drift between the two entries. The skill-locale guard and how languages load are in [Skill Pages](./SKILL_PAGES.md).
+`src/main.ssg.ts` and `src/router/index.ts` share `routes`, `scrollBehavior` and `installRouterGuards` from `src/router/routes.ts`, so the guard set cannot drift between the two entries. The skill-locale guard and how languages load are in [Skills](./SKILLS.md#loading-languages).
 
 ## Static input
 
@@ -39,7 +39,7 @@ The game-data store has two loaders with one body. `initializeContentData()` als
 
 Any code touching `window`, `document`, `Image`, `matchMedia` or storage at module or setup scope checks `import.meta.env.SSR` first. Static content reads the data loaders directly instead of the store: `GridSnippet` resolves portraits through `loadCharacterImages()`, so a diagram renders the same with or without store state.
 
-A page is baked once per path, so nothing from the query string is in its HTML. A page that reads its query or hash, such as the tag link on `/skills` ([Skill Pages](./SKILL_PAGES.md)), applies it after mount.
+A page is baked once per path, so nothing from the query string is in its HTML. A page that reads its query or hash, such as the tag link on `/skills` ([Skills](./SKILLS.md#mechanic-links)), applies it after mount.
 
 ## Two locale axes
 
@@ -89,5 +89,5 @@ The host serves `dist/` as static files first and applies `public/_redirects` to
 
 ## Related documentation
 
-- [Skill Pages](./SKILL_PAGES.md): skill locale chunks, the warm-up guard and skill page meta
+- [Skills](./SKILLS.md#skill-text-and-pages): skill locale chunks, the warm-up guard and skill page meta
 - [URL Serialization](./URL_SERIALIZATION.md): the `?g=` payload decoded after mount

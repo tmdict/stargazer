@@ -119,10 +119,6 @@ const handleResultSelect = (slug: string) => {
     class="character-selection panel-min-height"
     :class="{ 'panel-fill': scrollable }"
   >
-    <div v-if="$slots.top" class="picker-top-row picker-strip-row">
-      <slot name="top" />
-    </div>
-
     <PickerSearchRow>
       <SkillSearchTrigger :select="handleResultSelect" />
     </PickerSearchRow>
@@ -136,6 +132,9 @@ const handleResultSelect = (slug: string) => {
     >
       <template #menus>
         <RosterMenu manage large @manage="requestTab('rosters')" />
+      </template>
+      <template v-if="$slots['above-icons']" #above-icons>
+        <slot name="above-icons" />
       </template>
     </CharacterFilterStrip>
 

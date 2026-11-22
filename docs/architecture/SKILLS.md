@@ -1,10 +1,12 @@
 # Skills
 
+A hero's skills reach the site in two forms, each a system of its own. [The skill engine](#the-skill-engine) runs them on the boards as tile paints, arrows, lines and companions. [Skill text](#skill-text-and-pages) is the words of each skill, which the skill pages, the skill modal and search load from the data pack in the reader's language. A third part covers the [mechanic tags](#mechanic-tags) in the hero data files, which hero lists, skill chips and the Mechanics guide filter by.
+
+## The skill engine
+
 Placed units carry abilities that paint tiles, draw arrows and lines, or spawn companions. The skill engine keeps that state correct while units are placed, moved, swapped and removed, on several boards at once, when two skills may paint the same tile and a failed activation must leave the board as it was.
 
-Skill text and the skill pages are a separate system, described in [Skill Pages](./SKILL_PAGES.md).
-
-## How it fits together
+### How it fits together
 
 ```
 ┌────────────────────┐      ┌────────────────────┐      ┌────────────────────┐
@@ -35,7 +37,7 @@ Skill text and the skill pages are a separate system, described in [Skill Pages]
 
 Each board's context (`src/stores/gridContext.ts`) owns a `Grid` and a `SkillManager` and hands both to the character operations. The Pinia `character` store only forwards to the active board, for the Arena picker. Boards, contexts and id ranges are covered in [Grid](./GRID.md).
 
-## Registry and skill lifecycle
+### Registry and skill lifecycle
 
 The registry (`src/lib/skills/registry.ts`) holds one `Skill` per base hero. Skill files register themselves as an import side effect: the eager `import.meta.glob` calls at the bottom of `skill.ts` load `characters/*.ts` and `seasonal/*.ts`. The registry stores `SkillBase<unknown>`, and `skill.ts` binds it to `SkillContext` through typed wrappers, because `SkillContext` refers to `SkillManager` and a direct import would be circular.
 
@@ -45,7 +47,13 @@ A synergy copy or a Trial copy runs its base hero's skill. Only the definition l
 
 Place, move, swap and remove run their tile changes and skill hooks inside `executeTransaction` (`src/lib/characters/transaction.ts`). When `onActivate` throws, `activateCharacterSkill` drops the entry and returns false, and the transaction rolls the whole operation back. `updateActiveSkills` isolates each skill in its own try/catch so one failure cannot leave the rest stale, and a unit that vanished without going through removal is fully deactivated so its companions and capacity change are not leaked. Companions cannot be placed directly: only a skill creates them ([Companions](./skills/COMPANION.md)).
 
-## Builders and composition
+### Lookups
+
+A skill that needs data-store facts reads them from `ctx.lookups`, never from the store. `SkillLookups` (`factionOf`, `classOf`, `seasonalTargeting`) is injected into each `SkillManager` by its board (`UNIT_LOOKUPS` in `src/lib/characters/unitData.ts`), so a test can supply hero facts of its own.
+
+`seasonalTargeting` reports whether a phantimal's data file sets `"targeting": true`, which gates its Spirit Mark ([Seasonal Content](./SEASONAL.md#spirit-marks-and-the-targeting-switch)).
+
+### Builders and composition
 
 `src/lib/skills/utils/builders.ts` covers the common shapes: one target with an optional arrow, one highlighted tile, a set of drawn effects (tile paints, lines and unit badges), and companions. Target helpers are documented in [Targeting](./skills/TARGETING.md).
 
@@ -53,7 +61,7 @@ The registry allows one skill per character, so a hero with several behaviors de
 
 A companion's id is `N × COMPANION_ID_OFFSET + characterId`, so lookups resolve it to its main hero. The synergy and phantimal bands mirror this arithmetic, so it holds inside them too ([Seasonal Content](./SEASONAL.md)). `createCompanionSkill` raises team capacity by its count unless `raisesCapacity: false`, which a phantimal uses because it holds no team slot.
 
-## Paint channels and lines
+### Paint channels and lines
 
 A tile has two paint channels, `tileColorModifiers` for the border and `tileFillModifiers` for the fill. Each maps a hex to its colors with a refcount per color, so independent skills can paint the same color on one tile and one skill's cleanup never removes another's paint. Kulu depends on this: its two teams' zones overlap, and it never repaints on update. `paintTiles` diffs against the set the instance painted last time, and `TilePaint.fill` picks the channel for both the add and the remove, so a tile always leaves the channel it entered.
 
@@ -63,27 +71,21 @@ A skill that acts on a group of tiles it outlines rather than paints, such as Za
 
 Every effect color comes from `SKILL_COLORS` (`utils/colors.ts`), referenced by name, so a hue shared across heroes changes in one place. Each entry is a CSS variable with a value for each look (`src/styles/variables.css`), so an effect sets its color through `style`, never an SVG attribute.
 
-## Unit badges
+### Unit badges
 
-A unit badge is an icon in a colored disc on a portrait's rim (`UnitBadge.vue`). Each source has its own spot, so badges never cover each other: skill-mode buttons sit at the upper right and skill badges at the upper left. The lower right stays free because the rows of the perspective view overlap there.
+A unit badge is an icon in a colored disc on a portrait's rim (`UnitBadge.vue`). Each source has its own spot, so badges never cover each other. The lower right stays free because the rows of the perspective view overlap there.
 
 A skill shows badges the way it draws lines: the `badges` that `withEffects`' `calculate` returns replace the instance's list on activate and update and are cleared on deactivate.
 
 What identifies a unit shows whatever the Skills toggle says: the picture a skill draws a unit with (a companion, or Elijah alone) and a skill-mode button. What pictures a skill's effect shows only while the toggle is on: tile paints, arrows, lines and skill badges.
 
-## Hiding one unit
+### Hiding one unit
 
 The Skills chip's list turns off what one unit or artifact draws. The hidden keys are one set in the `grids` store, shared by every board on the page, and each board's computeds ask `SkillManager` for what is left, so the renderers need no check of their own. A hero and its synergy copy share a key.
 
 A hidden unit's paint comes off a copy of the refcounts, so a color another skill paints on the same tile stays. That needs to know who painted what, so every tile paint goes through `paintTiles`. The set is never stored or serialized.
 
-## Lookups
-
-A skill that needs data-store facts reads them from `ctx.lookups`, never from the store. `SkillLookups` (`factionOf`, `classOf`, `seasonalTargeting`) is injected into each `SkillManager` by its board (`UNIT_LOOKUPS` in `src/lib/characters/unitData.ts`), so a test can supply hero facts of its own.
-
-`seasonalTargeting` reports whether a phantimal's data file sets `"targeting": true`, which gates its Spirit Mark ([Seasonal Content](./SEASONAL.md#spirit-marks-and-the-targeting-switch)).
-
-## Skill modes
+### Skill modes
 
 Some heroes enter battle in one of several modes the player picks beforehand, such as Dunlingr's Bell of Order (Spellbind or Curelock). `SKILL_MODES` (`src/lib/skills/skillModes.ts`) lists them per base hero id: an icon key, and per mode an app locale key for its game name and a `SKILL_COLORS` color.
 
@@ -111,7 +113,7 @@ A placed hero's mode is hero attribute 3 (`ATTR_SKILL_MODE`, [Grid](./GRID.md#he
 
 A mode changes no targeting, only colors: the hero's arrows take the current mode's color, and a button with the mode's icon sits on the portrait as a [unit badge](#unit-badges). A synergy copy has no button and draws the default mode's color.
 
-## Artifact targeting
+### Artifact targeting
 
 Some artifacts act on specific units, such as Enlightening on the rearmost ally, and draw arrows from their slot's host cell (`artifactHostHex`). This is not a Skill. A skill belongs to a placed unit and lives with its placement, while an artifact belongs to board-level slot state and has no hex for the lifecycle to track. Each board instead derives `artifactArrows` as a computed over both slots and the grid, the same way the closest-target arrows are derived, so no place, move or remove path needs wiring.
 
@@ -121,10 +123,188 @@ Some artifacts act on specific units, such as Enlightening on the rearmost ally,
 
 The table only draws arrows. An artifact side effect such as a spawned unit or a capacity change would need skills to take a caster-agnostic source, since the table has no lifecycle.
 
+## Skill text and pages
+
+The `/skills` browser, skill modal and pre-rendered `/<code>/skill/<slug>` pages share a skill reader. Skill text and hero names follow the text locale (`SKILL_LOCALES`), while chips and app controls follow the chrome locale (`APP_LOCALES`). No skill language ships in the main bundle, but pre-rendered pages must have their text ready for a single render pass.
+
+### Skill text
+
+Skill text comes from the data pack, one folder per language. `SKILL_LOCALES` is the one list of text languages, and the build stops while the pack lacks one's folder.
+
+Each hero's file, named by its slug, stores the localized name in `_hero.name` and entries for the hero's slots in `SLOT_ORDER`. A slot has a name `n`, descriptions `d` where `d[i]` is level i+1, and optional EX refinement tiers `r`. `SLOT_ORDER` also defines render order and the slots commentary can fill.
+
+Files whose names start with an underscore hold shared language data: the terms file for panel labels, the glossary, every artifact's name and effects, and the [seasonal text](./SEASONAL.md) of charms and phantimals. `splitSkillDict` excludes them from hero dictionaries, and the pre-render route walk must exclude them too.
+
+In the terms file, `ultimate` and `ex` prefix slot headings. The remaining fields are panel templates, with `{cooldown}`, `{initialCooldown}`, `{range}` and `{energy}` replaced by values:
+
+```json
+{
+  "ultimate": "Ultimate",
+  "ex": "Exclusive Equipment",
+  "cooldown": "Cooldown: {cooldown}\nInitial Cooldown: {initialCooldown}",
+  "range": "Range: {range}",
+  "rangeGlobal": "Global",
+  "initialEnergy": "Initial Energy: {energy}"
+}
+```
+
+`hasSkillLocale` reads the English skill file names, without loading any language, to gate links and inspect gestures.
+
+### Cooldowns and range
+
+The data pack carries one language-independent file of skill numbers, which holds each slot's level-one values and only later changes, so a page listing every level can show a value chain. These are base values; changes from other skills remain in those skills' text.
+
+Initial energy has a separate source: the hero data file's first `energy` number. The ultimate displays that base value, while tooltips and filters also count subsequent numbers added by skills.
+
+### Loading languages
+
+```
+  npm run data ──▶ skill text in src/pack/
+                            │
+                            ▼
+              one lazy chunk per language
+                            │
+                            ▼
+                     loadSkillLocale ◀── route guard, modal,
+                            │             search, App.vue
+                            ▼
+                 synchronous getters ──▶ SkillSections, search
+```
+
+For every language in `SKILL_LOCALES` that the pack holds, `npm run data` writes an index file that eagerly imports the language's folder into one lazy chunk. `loadSkillLocale` shares a promise per language and drops rejected promises for retry. `SkillSections` reads synchronously and takes heroes, terms, glossary and charms from one loaded language, falling back together to English if available.
+
+`warmSkillLocale` in `src/router/routes.ts` awaits the chunk before rendering a skill route. Without it, vite-ssg's single pass would bake missing text and descriptions. It uses global `beforeResolve` because `beforeEnter` skips language switches that change only route parameters. A failed mid-session load hard-navigates to fresh HTML; an initial-load failure allows the reader's fallback or load-error message.
+
+`useModalSkillLocale` keeps the previous text during a switch, ignores outdated load results and tries English on failure. Outside skill routes, `App.vue` warms `effectiveSkillLocale` after the initial route settles.
+
+Pre-rendered skill pages preload their language chunk. The build resolves it through `dist/.vite/ssr-manifest.json`, keyed by the language's index file: filenames alone are ambiguous because a dependency can share a language prefix.
+
+### Text and names
+
+`src/utils/textHighlight.ts` defines the shared grammar: `[[value]]` highlights, `[[label|key]]` opens a tooltip with the key's [glossary](#glossary) description, its picture from the data pack's keyword pictures, or both, and `{atk}`-style tags render stat pills. Search, import validation and description extraction share its token parser. `SkillKeywordTooltip` delegates events from the reader's article because keyword spans come from `v-html`.
+
+Chrome names live in `src/locales/character/<slug>.json`. English and Chinese are curated; a pack update fills in the Korean ones, the game's own.
+
+`heroDisplayName` falls back from `_hero.name` in the text locale to the curated English name, then the slug. Chrome names also serve as search aliases.
+
+### Glossary
+
+The game defines its stats and most of the keywords in its skill text, in every language. Those words come with the data pack, so nothing on the site restates them. Each language folder holds a `_glossary.json`:
+
+```json
+{
+  "stats": [
+    {
+      "key": "crit-resist",
+      "n": "Crit Resist",
+      "d": "When receiving damage, the crit rate is calculated based on the difference between the attacker's Crit and the unit's Crit Resist."
+    }
+  ],
+  "keywords": [
+    { "key": "weakest", "d": "Living unit that currently has the lowest HP ratio." },
+    {
+      "key": "silence",
+      "n": "Silenced",
+      "d": "An abnormal status. Silenced units can only use normal attacks."
+    },
+    { "key": "symmetrical" }
+  ]
+}
+```
+
+| Field      | Meaning                                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `stats`    | One entry for each stat the game describes, in the game's order.                                                   |
+| `keywords` | One entry for each general keyword of the game, in the game's order, whether or not any skill text uses it yet.    |
+| `key`      | The term's fixed name. A keyword's is the key its tokens in skill text carry and the file name of its picture.     |
+| `n`        | The game's name for the term in that language. Every stat has one; a keyword has one only where the game names it. |
+| `d`        | The game's description in that language. A keyword the game explains with a picture alone has none.                |
+
+The game leaves gaps: most keywords have no name of their own, a few have only a picture, and some words its skill text uses are defined nowhere. The site's own words fill these, one file per term in `src/locales/glossary/`, with a `name`, a `description` or both in each site language. A term's file may also hold a `note`, a line of the site's own for the languages that need one: the Glossary page shows it under the game's description, which stays as the game wrote it.
+
+`src/lib/glossary.ts` lists every term once, under its group and in page order. `glossaryTerm` reads one term for a language: the pack's words first, the site's words for what the pack lacks, and the keyword picture of the same key. The Glossary page and `SkillKeywordTooltip` both read terms through it, so a pop-up and the page never disagree. The site's words exist only in the site languages, so a pop-up in another text language shows what the game gives.
+
+`npm run data` stops the build when a listed term has no name, or neither a description nor a picture, in any site language. It prints a note for a pack term the list lacks, since that term shows in pop-ups but not on the page.
+
+### Pages and meta
+
+Hero-list links retain a hero page's text locale; elsewhere they use `effectiveSkillLocale`: the saved globe choice, else the chrome locale. Picking a site language clears the globe preference and switches a skill page's URL. A `?lang=` link sets only the chrome locale. Prefix and saved-language precedence are defined in [Pre-Rendering](./PRE_RENDERING.md#two-locale-axes).
+
+`setupSkillContentMeta` sets page titles, Open Graph tags, canonical URLs and language alternates. It owns `<html lang>` through a token so an older reader's unmount cannot clear a newer reader's language. Modals provide `ContentInModalKey` to leave the host page's head untouched.
+
+Descriptions are extracted at build time from the first article's first two skill-text paragraphs, excluding `.skill-meta`, then stripped and truncated at 150 characters. `SkillSections` must remain the only `<article>` on a skill page, or this extraction can silently read the wrong content. A miss warns and retains the default description.
+
+### Commentary snippets
+
+Optional commentary lives at `src/content/skill/<slug>/<HeroNameCamelCase>.<lang>.vue`, with one file per app locale. The text locale wins when it is an app locale, then chrome, then English. `SkillSnippets` teleports named slots into `useSnippetAnchors` refs, which exist only after mount, keeping commentary out of pre-rendered descriptions. Without anchors it renders inline in slot order.
+
+### Search
+
+`SkillSearchOverlay` mounts once at the app root and teleports after mount. Its select mode returns a hero to the opener; route changes close it so a handler cannot outlive its page. Results link to `/<hit locale>/skill/<slug>#<slot>` using reader section ids and the router's scroll behavior.
+
+`useSkillSearch` searches every loaded language, and the first non-empty query loads the missing chunks and re-runs as each arrives. Hero names and their chrome aliases match from one character and work before any chunk loads; skill names, descriptions and charm text join from 3 characters (2 for Han, kana or Hangul). Each hit records the language it matched in and links there. The hero picker's `matchCharacterNames` searches the same names without loading chunks.
+
+## Mechanic tags
+
+Mechanic tags say which skill level or charm tier carries which effect. A hero's tags are hand-maintained in `src/data/character/<slug>.json`:
+
+```jsonc
+"tags": {
+  "special-target": [{ "skill2": 1 }],
+  "temp-buff": [{ "ultimate": 1 }, { "skill3": 1, "mods": ["opening"] }],
+  "debuff": [{ "ex": 1, "mods": ["eryndor", "global"] }]
+}
+```
+
+Each attachment describes one effect and pins exactly one `{ slot: level }` or `{ "charm": tier }`. Charm pins are not written in the hero file: they are joined at load time from the charm's own tags ([Seasonal Content](./SEASONAL.md#charms)). Separate effects on the same level need separate attachments. Optional `mods` are label keys or hero slugs denoting synergies. A `TagPick` matches only when one attachment carries every requested modifier, so modifiers on unrelated effects cannot combine into a match.
+
+`tagVocabulary` derives tags and modifiers from hero data; labels live in `src/locales/app/<key>.json`. A tag whose attachments all carry the same single modifier becomes one combined entry. Synergies are excluded from that rule because they describe a partner rather than the effect. Shared rules live in `src/lib/tags.ts`, independent of the data loader, for hero lists, skill chips and the Mechanics guide.
+
+Active chips combine as any-of and show matching slots or charms in full. A tagged upgrade cannot stand alone because its text depends on earlier levels.
+
+### Initial energy filter
+
+`src/lib/mechanics.ts` extends tag picks with an energy pick. It matches total initial energy strictly above the threshold, including skill contributions. Energy belongs to a hero rather than a skill level, so it contributes no modal chips.
+
+`useEnergyValue` shares the threshold across hero lists and the Mechanics guide, in memory only, starting at 500 to match pre-rendered pages.
+
+### Mechanic links
+
+The `/skills` index replaces its query when the mechanic filter changes, making the current list shareable without adding Back steps. Hero pages read the query without writing it. Faction and class filters are not serialized. `/skills` and the Mechanics guide accept one pick:
+
+| Parameter | Example          | Holds                                                                    |
+| --------- | ---------------- | ------------------------------------------------------------------------ |
+| `tag`     | `debuff`         | A tag in use in the hero data.                                           |
+| `mods`    | `eryndor,global` | Optional modifiers, comma-separated and sorted, each in use under `tag`. |
+| `energy`  | `500`            | A whole hundred from 0 to 900, written as the plain number.              |
+
+```
+/skills?tag=debuff&mods=eryndor,global
+/guide/mechanics?tag=temp-buff&mods=opening#temp-buff
+/skills?energy=500
+/guide/mechanics?energy=500#init-energy
+```
+
+The guide index adds the card id as a fragment: the tag or `init-energy`. Unknown tags or modifiers, invalid energy values or spellings (`0500`), repeated parameters, or energy combined with tag parameters apply no filter. Silently narrowing or widening a malformed pick would misrepresent its author's selection. A combined entry writes its modifier (`?tag=ult&mods=opening`), and `?tag=ult` reads identically. Queries apply after mount because pre-rendered HTML has no query state.
+
+## Stored preferences
+
+Skill text, search and the mechanic filter keep these `localStorage` keys:
+
+| Key                       | Example   | Holds                                                                                                                                                                                |
+| ------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `stargazer.skillLocale`   | `"ja"`    | The globe menu's text language, one of `SKILL_LOCALES`. Anything else follows the app language. Removed when a site language is picked.                                              |
+| `stargazer.recentHeroes`  | see below | Recently viewed hero slugs, newest first, at most 5. Entries that are not strings are dropped.                                                                                       |
+| `stargazer.tags.expanded` | `"0"`     | `"0"` while hero lists show the mechanic filter as its menu, `"1"` while they show it as chips. Anything else, or no value, reads as chips. Phones use the menu without changing it. |
+
+```json
+["valen", "rowan", "athalia"]
+```
+
 ## Related documentation
 
 - [Grid](./GRID.md): boards, transactions and the synergy id band
 - [Companions](./skills/COMPANION.md): companion spawning, links and capacity
 - [Targeting](./skills/TARGETING.md): distance, ring and symmetry helpers
 - [Seasonal Content](./SEASONAL.md): phantimal skills and seasonal artifact rules
-- [Skill Pages](./SKILL_PAGES.md): skill text, locales and search
+- [Pre-Rendering](./PRE_RENDERING.md): the single render pass, language prefixes and the two locale axes

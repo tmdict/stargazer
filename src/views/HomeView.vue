@@ -379,7 +379,7 @@ const handleResetMap = () => {
           <TabView :tabs :model-value="activeTab" fill eager @update:model-value="handleTabChange">
             <template #characters>
               <CharacterSelection :characters="gameDataStore.characters" :is-draggable="true">
-                <template #top>
+                <template #above-icons>
                   <ArenaMapButtons />
                 </template>
               </CharacterSelection>

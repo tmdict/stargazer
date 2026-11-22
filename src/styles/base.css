@@ -364,10 +364,6 @@ main {
   .picker-top-row {
     padding: var(--spacing-sm) var(--spacing-md) 0;
   }
-
-  .picker-top-row + .picker-top-row {
-    padding-top: 0;
-  }
 }
 
 @media (max-width: 480px) {

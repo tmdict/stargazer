@@ -4,7 +4,7 @@ The placement engine (`src/lib/placement/`) works out where a team stands on one
 
 Two things make it hard. A team has too many placements to score them all on a page. And most goals leave many placements as good as each other, so the engine has to say how sure it is as well as pick one.
 
-The PvP team generator is its main caller. It draws a board in the engine's formation where the board's team has no recorded formation on the map. Where it has one, it scores both and shows the recorded one when the rules score it within the margin of the engine's, or when its own win record makes up the difference (`boardDraw`, `src/lib/pvp/generator/formation.ts`); the generator page's debug view (`?tab=debug`) puts a switch between the two on the board. A recorded formation that keeps fewer [hard rules](#hard-rules) than the engine's, or as many with fewer met in full, is never the one shown. It also scales every team's odds by the share of its goals' points the engine's best placement keeps on the board's map, against the map where the lineup has the most games, and gives a board no team whose best placement on its map breaks a hard rule (`effectPoints`, `src/lib/pvp/generator/fit.ts`). Fit checks and drawn boards run in the Supreme League worker and its helpers (`src/workers/slHelpers.ts`). A search's random starts are seeded from the team and the map, so a helper finds what the worker would.
+The PvP team generator is its main caller. It draws a board in the engine's formation where the board's team has no recorded formation on the map. Where it has one, it scores both and shows the recorded one when the rules score it within the margin of the engine's, or when its own win record makes up the difference (`boardDraw`, `src/lib/pvp/generator/formation.ts`). A recorded formation that keeps fewer [hard rules](#hard-rules) than the engine's, or as many with fewer met in full, is never the one shown. It also scales every team's odds by the share of its goals' points the engine's best placement keeps on the board's map, against the map where the lineup has the most games, and gives a board no team whose best placement on its map breaks a hard rule (`effectPoints`, `src/lib/pvp/generator/fit.ts`). Fit checks and drawn boards run in the Supreme League worker and its helpers (`src/workers/slHelpers.ts`). A search's random starts are seeded from the team and the map, so a helper finds what the worker would.
 
 ## What it takes
 
@@ -67,13 +67,13 @@ Equally good placements are those that keep the hard rules the best one keeps, w
 
 ## Why a unit stands there
 
-`explainPlacement` (`explain.ts`) gives the reasons for a placement, which the PvP team generator shows on each unit of a board and Placement tips shows for an ally side placed by hand (`sideExplanation` in `formation.ts`, run in the Supreme League worker). The enemy units' rules give no reasons, since they only choose among placements as good.
+`explainPlacement` (`explain.ts`) gives the reasons for a placement, which the PvP team generator shows and Placement tips shows for an ally side placed by hand (`sideExplanation` in `formation.ts`, run in the Supreme League worker). The enemy units' rules give no reasons, since they only choose among placements as good.
 
 A reason names units by id and an effect by the data file its rule sits in. Its words are locale keys built from that file name, `placement-gives-<file>`, `placement-receives-<file>` and `placement-reaches-<file>` in `src/locales/app/placement/effects/`, and the rules test fails when a weighted rule has no words or words name no rule. A `most` rule that counts walls or allies adds that word to the name (`placement-reaches-<file>-walls`, and `-most-walls` in its note's key), so a unit can hold a `most` rule for each thing it counts.
 
 ## The Formation engine rules page
 
-The Formation engine rules page (`/guide/pvp/generator/rules`) shows each unit's rules and the lists they read: `formationRules.ts` builds its cards and lists, and `src/components/guide/rules/` draws them. Its words follow the same pattern, keyed by the rule's data file, under `src/locales/app/placement/notes/` and `.../targets/`. A hard rule's card carries a Hard rule tag in its heading.
+The Formation engine rules page (`/guide/pvp/generator/rules`) shows each unit's rules and the lists they read: `formationRules.ts` builds its cards and lists, and `src/components/guide/rules/` draws them. Its words follow the same pattern, keyed by the rule's data file, under `src/locales/app/placement/notes/` and `.../targets/`.
 
 ## A visitor's lists
 
