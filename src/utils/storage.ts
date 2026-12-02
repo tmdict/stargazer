@@ -17,10 +17,16 @@ export const readStorage = (key: string): string | null => {
   }
 }
 
+const STORAGE_PREFIX = 'stargazer.'
+
+// Set once the site's storage is cleared: a store still holds what it read, and
+// a save of its own before the page reloads must not write that back.
+let cleared = false
+
 // Returns whether the write landed, for callers that want to report data loss
 // (the saved-team library); board autosave callers ignore it.
 export const writeStorage = (key: string, value: string): boolean => {
-  if (import.meta.env.SSR) return false
+  if (import.meta.env.SSR || cleared) return false
   try {
     localStorage.setItem(key, value)
     return true
@@ -39,6 +45,20 @@ export const watchStorage = (key: string, onChange: () => void): (() => void) =>
   }
   window.addEventListener('storage', onStorage)
   return () => window.removeEventListener('storage', onStorage)
+}
+
+// Removes every key the site keeps in this browser. The caller reloads the page
+// right after, so every store starts from nothing.
+export const clearSiteStorage = (): void => {
+  if (import.meta.env.SSR) return
+  cleared = true
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(STORAGE_PREFIX)) localStorage.removeItem(key)
+    }
+  } catch {
+    // Best effort, like every other storage call.
+  }
 }
 
 export const removeStorage = (key: string): void => {

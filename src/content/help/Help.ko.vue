@@ -710,12 +710,12 @@ const SKILL = {
           <p>모든 영웅과 진영, 직업, 메커니즘 필터</p>
           <span class="help-tab">시즌</span>
           <p>이번 시즌의 팬텀, 메아리, 주문석</p>
-          <span class="help-tab">명예의 결투</span>
-          <p>명예의 결투의 유닛, 아티팩트, 장비와 전용 맵</p>
           <span class="help-tab">맵</span>
           <p>다른 아레나를 선택하거나 직접 그립니다</p>
           <span class="help-tab">영웅 로스터</span>
           <p>보유한 영웅과 레벨</p>
+          <span class="help-tab">명예의 결투</span>
+          <p>명예의 결투의 유닛, 아티팩트, 장비와 전용 맵</p>
           <span class="help-tab">저장 목록</span>
           <p>진형 페이지에 있는 저장한 진형</p>
         </div>

@@ -41,7 +41,6 @@ registerSkill(
     calculate: (ctx) => {
       const members = party(ctx)
       return {
-        tiles: members.map(({ hexId }) => ({ hexId, color: SKILL_COLORS.blue, fill: true })),
         badges: members.map(({ hexId, className }) => ({
           hexId,
           icon: className,

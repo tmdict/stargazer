@@ -27,6 +27,12 @@ const RULES: Rule[] = [
 ]
 
 describe('Formation rules cards', () => {
+  it("says a phantimal's Spirit Mark takes any hero over none", () => {
+    const mark: Rule = { team: 'ally', goal: { target: 'damage' }, weight: 'aim', note: '' }
+    expect(ruleCards('phantimal', 'x', [mark], WEIGHTS).cards[0]!.use).toBe('first-any')
+    expect(ruleCards('hero', 'x', [mark], WEIGHTS).cards[0]!.use).toBe('first')
+  })
+
   // A rule for an enemy hero only settles ties, so its card shows no weight,
   // and its Targets line says where it lands in place of a tile.
   it('word each rule by its file and body, ours first, with only the details that apply', () => {

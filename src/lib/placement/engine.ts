@@ -1,3 +1,4 @@
+import { inPhantimalBand } from '../characters/phantimal'
 import type { MapLayout } from '../maps'
 import { PlacementBoard } from './board'
 import { PlacementScorer, type PlacementScore } from './score'
@@ -26,10 +27,13 @@ interface PlacementOptions {
 }
 
 export interface PlacementResult {
-  // The team's units, heroes first, and the tile each stands on in the pick.
+  // The team's units, heroes first, and the tile each stands on: the search's
+  // pick with the phantimal then placed last (phantimalLast).
   units: number[]
   positions: number[]
-  // The best score found, which the pick is within the margin of.
+  // The search's own pick.
+  searched: number[]
+  // The best score the search found, which its pick is within the margin of.
   best: PlacementScore
   // Placements with goals within the margin of the best, and whether the count
   // reached them all rather than stopping at its cap.
@@ -281,41 +285,25 @@ function searched(
   return { board, scorer, search }
 }
 
-/**
- * Places a team on a map's ally tiles: scores placements by the rules of its
- * units, its artifact and its charms, the map's buff tile and where its heroes
- * lean, and the rules of the enemy units it could face there, and returns the
- * best, with how many were about as good and which tiles each hero kept among
- * them. A placement that keeps more of the team's hard rules is the better one
- * whatever the rest scores. A rebuild gives the same placement.
- */
-export function placeTeam(
-  team: PlacementTeam,
-  layout: MapLayout,
-  data: PlacementData,
-  lookups: PlacementLookups,
-  options: PlacementOptions = {},
-): PlacementResult {
-  const { board, scorer, search } = searched(team, layout, data, lookups, options)
-  const { keys, complete } = search.equallyGood(data.weights.margin ?? 0, !options.full)
-
-  // The highest total among them, the enemy units' rules counted, then the
-  // lowest tiles in the units' order. The enemy units' rules are read only
-  // here, since each is tried on every enemy tile and a team's own goals come
-  // first. They add at most their ceiling, so once a placement's own total
-  // falls that far below the best so far, it and every lower one are passed by,
-  // and a placement's rules stop being read once the rest cannot lift it to the
-  // best.
+// Of these placements, the one with the highest total, the enemy units' rules
+// counted, then the lowest tiles in the units' order. The enemy units' rules
+// are read only here, since each is tried on every enemy tile and a team's own
+// goals come first. They add at most their ceiling, so once a placement's own
+// total falls that far below the best so far, it and every lower one are
+// passed by, and a placement's rules stop being read once the rest cannot lift
+// it to the best.
+function pickOf(
+  board: PlacementBoard,
+  scorer: PlacementScorer,
+  placements: { positions: number[]; total: number }[],
+): number[] {
   const byTiles = (a: number[], b: number[]) => {
     const i = a.findIndex((hexId, k) => hexId !== b[k])
     return i < 0 ? 0 : a[i]! - b[i]!
   }
   const ceiling = scorer.threatCeiling
-  const byTotal = keys
-    .map((key) => ({ positions: positionsOf(key), total: search.scores.get(key)!.total }))
-    .sort((a, b) => b.total - a.total)
   let pick: { positions: number[]; total: number } | undefined
-  for (const { positions, total: own } of byTotal) {
+  for (const { positions, total: own } of [...placements].sort((a, b) => b.total - a.total)) {
     if (pick && own + ceiling < pick.total - EPS) break
     board.place(positions)
     const threats = scorer.threatsReaching(pick ? pick.total - EPS - own : -Infinity)
@@ -330,12 +318,83 @@ export function placeTeam(
       pick = { positions, total }
     }
   }
+  return pick!.positions
+}
+
+// The phantimal placed last. The search counts a Spirit Mark only on a hero
+// standing where it leans, so that no hero leaves its side for one, which
+// also leaves a Mark the phantimal could land on a hero where it stands worth
+// nothing. So with the heroes placed, the bodies of the phantimal that may
+// move are tried on every open tile with the Marks read as they land, and
+// they move only where that earns more than the margin.
+function phantimalLast(
+  board: PlacementBoard,
+  scorer: PlacementScorer,
+  positions: number[],
+  bodies: readonly number[],
+  margin: number,
+): number[] {
+  if (!bodies.length) return positions
+  const scoreAt = (next: readonly number[]): PlacementScore => {
+    board.place(next)
+    return scorer.score(true)
+  }
+  const start = scoreAt(positions)
+  const taken = new Set(positions.filter((_, i) => !bodies.includes(i)))
+  const open = board.tiles.filter((hexId) => !taken.has(hexId))
+  const tried = [...everyPlacement(open, bodies.length)].map((tiles) => {
+    const next = [...positions]
+    bodies.forEach((i, k) => (next[i] = tiles[k]!))
+    return { positions: next, score: scoreAt(next) }
+  })
+  const top = tried.reduce((best, { score }) => (compare(score, best) < 0 ? score : best), start)
+  if (!beats(top, start, margin)) return positions
+  return pickOf(
+    board,
+    scorer,
+    tried
+      .filter(({ score }) => asGoodAs(score, top, margin))
+      .map(({ positions, score }) => ({ positions, total: score.total })),
+  )
+}
+
+/**
+ * Places a team on a map's ally tiles: scores placements by the rules of its
+ * units, its artifact and its charms, the map's buff tile and where its heroes
+ * lean, and the rules of the enemy units it could face there, and returns the
+ * best, with how many were about as good and which tiles each hero kept among
+ * them. A placement that keeps more of the team's hard rules is the better one
+ * whatever the rest scores. The phantimal is then placed again where its Spirit
+ * Marks land best on the heroes as they stand. A rebuild gives the same
+ * placement.
+ */
+export function placeTeam(
+  team: PlacementTeam,
+  layout: MapLayout,
+  data: PlacementData,
+  lookups: PlacementLookups,
+  options: PlacementOptions = {},
+): PlacementResult {
+  const { board, scorer, search } = searched(team, layout, data, lookups, options)
+  const margin = data.weights.margin ?? 0
+  const { keys, complete } = search.equallyGood(margin, !options.full)
+
+  const picked = pickOf(
+    board,
+    scorer,
+    keys.map((key) => ({ positions: positionsOf(key), total: search.scores.get(key)!.total })),
+  )
+  const bodies = board.units.flatMap((unit, i) =>
+    inPhantimalBand(unit) && !options.held?.has(unit) ? [i] : [],
+  )
+  const positions = phantimalLast(board, scorer, picked, bodies, margin)
   const kept = team.heroes.map((_, i) =>
     [...new Set(keys.map((key) => positionsOf(key)[i]!))].sort((a, b) => a - b),
   )
   return {
     units: board.units,
-    positions: pick!.positions,
+    positions,
+    searched: picked,
     best: search.best(),
     equallyGood: keys.length,
     complete,

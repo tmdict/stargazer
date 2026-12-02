@@ -601,12 +601,12 @@ const SKILL = {
           <p>所有英雄，可按阵营、职业和机制筛选</p>
           <span class="help-tab">赛季</span>
           <p>本赛季的幻灵、神器和魔法配饰</p>
-          <span class="help-tab">荣誉对决</span>
-          <p>荣誉对决的单位、灵器和装备，配有专用棋盘</p>
           <span class="help-tab">地图</span>
           <p>换一张竞技场地图，或自己画一张</p>
           <span class="help-tab">英雄池</span>
           <p>你的英雄和等级</p>
+          <span class="help-tab">荣誉对决</span>
+          <p>荣誉对决的单位、灵器和装备，配有专用棋盘</p>
           <span class="help-tab">阵容</span>
           <p>保存的阵容，在阵容页面</p>
         </div>

@@ -23,6 +23,8 @@ const classOf = (id: number): string | undefined => CLASS_BY_ID[id]
 describe('himmel class-trio highlighting', () => {
   let grid: Grid
   let skillManager: SkillManager
+  const badged = (hexId: number) =>
+    skillManager.getSkillBadges().filter((badge) => badge.hexId === hexId)
 
   const ctx = (): SkillContext => ({
     grid,
@@ -48,9 +50,6 @@ describe('himmel class-trio highlighting', () => {
 
     himmel().onActivate(ctx())
 
-    expect(skillManager.getTileFillModifier(16)).toHaveLength(1)
-    expect(skillManager.getTileFillModifier(12)).toHaveLength(1)
-    expect(skillManager.getTileFillModifier(6)).toHaveLength(1)
     expect(skillManager.getSkillBadges()).toEqual([
       { hexId: 16, icon: 'tank', color: SKILL_COLORS.blue },
       { hexId: 12, icon: 'mage', color: SKILL_COLORS.blue },
@@ -65,9 +64,6 @@ describe('himmel class-trio highlighting', () => {
 
     himmel().onActivate(ctx())
 
-    expect(skillManager.getTileFillModifier(16)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(12)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(6)).toBeUndefined()
     expect(skillManager.getSkillBadges()).toEqual([])
   })
 
@@ -79,10 +75,10 @@ describe('himmel class-trio highlighting', () => {
 
     himmel().onActivate(ctx())
 
-    expect(skillManager.getTileFillModifier(4)).toHaveLength(1)
-    expect(skillManager.getTileFillModifier(7)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(12)).toBeDefined()
-    expect(skillManager.getTileFillModifier(16)).toBeDefined()
+    expect(badged(4)).toHaveLength(1)
+    expect(badged(7)).toHaveLength(0)
+    expect(badged(12)).toHaveLength(1)
+    expect(badged(16)).toHaveLength(1)
   })
 
   it('within a diagonal row, takes the higher hex id for an ally (7 over 6)', () => {
@@ -93,8 +89,8 @@ describe('himmel class-trio highlighting', () => {
 
     himmel().onActivate(ctx())
 
-    expect(skillManager.getTileFillModifier(7)).toHaveLength(1)
-    expect(skillManager.getTileFillModifier(6)).toBeUndefined()
+    expect(badged(7)).toHaveLength(1)
+    expect(badged(6)).toHaveLength(0)
   })
 
   it('only considers immediately adjacent units (maxDistance 1)', () => {
@@ -105,8 +101,8 @@ describe('himmel class-trio highlighting', () => {
     himmel().onActivate(ctx())
 
     // The only tank is not adjacent, so the trio is incomplete.
-    expect(skillManager.getTileFillModifier(12)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(6)).toBeUndefined()
+    expect(badged(12)).toHaveLength(0)
+    expect(badged(6)).toHaveLength(0)
   })
 
   it('clears the highlight on update once the trio is broken', () => {
@@ -114,13 +110,11 @@ describe('himmel class-trio highlighting', () => {
     placeOnTile(grid, 12, 2, Team.ALLY)
     placeOnTile(grid, 6, 3, Team.ALLY)
     himmel().onActivate(ctx())
-    expect(skillManager.getTileFillModifier(6)).toBeDefined()
+    expect(badged(6)).toHaveLength(1)
 
     removeFromTile(grid, 6)
     himmel().onUpdate!(ctx())
 
-    expect(skillManager.getTileFillModifier(16)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(12)).toBeUndefined()
     expect(skillManager.getSkillBadges()).toEqual([])
   })
 

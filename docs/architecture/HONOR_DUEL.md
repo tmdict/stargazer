@@ -1,6 +1,6 @@
 # Honor Duel
 
-Honor Duel is a game mode with rules of its own: a player builds a team from a shop over several rounds, and a team can field the same hero more than once. Stargazer has three parts for it. The Honor Duel tab on the Arena and Teams pages lists the mode's equipment and artifacts, the Arena page shows an Honor Duel board while that tab is open, and `/guide/hd/shop` is a calculator for the shop.
+Honor Duel is a game mode with rules of its own: a player builds a team from a shop over several rounds, and a team can field the same hero more than once. Stargazer has three parts for it. The Arena page's Honor Duel tab lists the mode's units, equipment and artifacts and shows an Honor Duel board while it is open, and `/guide/hd/shop` is a calculator for the shop.
 
 Three things make it hard:
 
@@ -54,7 +54,7 @@ An entry's `id` is Stargazer's own number, counted from 1 in the game's listing 
 
 The board's rules need none of the catalog. They read only the Trial list, the map list and the shop's facts (`src/lib/hd/`), a few small files that load with the Arena page. The board asks for the catalog when it first draws a piece of equipment (`useDuelItems`).
 
-The text loads one language at a time, and `loadHonorDuelText` fails only when a download does, so a caller can tell a failed download from text the pack lacks. The pack can lack it, since it is pinned apart from this repo, and `npm run build` then prints a note for each list with missing entries and carries on. A pack with no Honor Duel text at all leaves the tab out of both pages (`HONOR_DUEL_IN_PACK`), and an entry the pack lacks is listed by name without its details.
+The text loads one language at a time, and `loadHonorDuelText` fails only when a download does, so a caller can tell a failed download from text the pack lacks. The pack can lack it, since it is pinned apart from this repo, and `npm run build` then prints a note for each list with missing entries and carries on. A pack with no Honor Duel text at all leaves the tab out (`HONOR_DUEL_IN_PACK`), and an entry the pack lacks is listed by name without its details.
 
 ## The board
 

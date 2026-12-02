@@ -1,6 +1,6 @@
 /**
  * Seasonal phantimal skills. `spiritMarks` lists the season's Spirit Marks
- * (utils/spiritMark.ts), which paint only while the phantimal's data file sets
+ * (utils/spiritMark.ts), which show only while the phantimal's data file sets
  * `"targeting": true`.
  *
  * Every registration's id is `phantimal-<slug>` of the phantimal its id holds;
@@ -16,7 +16,7 @@
 import { toPhantimalId } from '../../characters/phantimal'
 import { registerSkill } from '../registry'
 import { createCompanionSkill, withEffects } from '../utils/builders'
-import { createSpiritMarkSkill, spiritMarkTiles, whenSeasonalTargeting } from '../utils/spiritMark'
+import { createSpiritMarkSkill, spiritMarkBadges, whenSeasonalTargeting } from '../utils/spiritMark'
 import type { TargetDirection } from '../utils/targeting'
 
 const spiritMarks: { localId: number; name: string; direction: TargetDirection }[] = [
@@ -32,7 +32,7 @@ for (const { localId, name, direction } of spiritMarks) {
 
 // Wedge of Matter marks the unit in front of it, Wedge of Power the one behind
 // its own tile, so that mark follows the companion wherever it stands.
-const wedgeMarks = whenSeasonalTargeting((ctx) => spiritMarkTiles(ctx, 'front', 'behind'))
+const wedgeMarks = whenSeasonalTargeting((ctx) => spiritMarkBadges(ctx, 'front', 'behind'))
 
 // Wedge of Matter enters with Wedge of Power on a random free tile of its
 // team; removing either removes both. Neither wedge holds a team slot, and
@@ -46,6 +46,6 @@ registerSkill(
       companionImageModifier: 'wedge-of-power',
       companionRange: 20,
     }),
-    (ctx) => ({ tiles: wedgeMarks(ctx) }),
+    (ctx) => ({ badges: wedgeMarks(ctx) }),
   ),
 )

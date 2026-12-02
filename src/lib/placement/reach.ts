@@ -22,8 +22,14 @@ export interface Reach {
 export const ruleUnit = (unitId: number): number =>
   inPhantimalBand(unitId) ? phantimalOwnerId(unitId) : toBaseHeroId(unitId)
 
-// `bodies` narrows the marked tiles to those the skill paints for these bodies
-// of the unit, where it paints for each apart.
+// The unit a card is for and a goal counts a body as: a companion as its hero,
+// each body of a phantimal as itself, since it lands its own Mark and takes
+// its own place in a goal.
+export const cardUnit = (unitId: number): number =>
+  inPhantimalBand(unitId) ? unitId : toBaseHeroId(unitId)
+
+// `bodies` narrows the marked tiles to those the skill marks for these bodies
+// of the unit, where it marks for each apart.
 export function skillReach(
   manager: SkillManager,
   unit: number,

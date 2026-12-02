@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { cleanSkillText, renderRichText, renderSnippet } from '@/utils/searchHighlight'
+import { cleanSkillText, findMatch, markRanges, renderRichText } from '@/utils/searchHighlight'
 
 describe('cleanSkillText', () => {
   it('collapses value and keyword tokens to their visible text', () => {
@@ -67,11 +67,28 @@ describe('renderRichText', () => {
   })
 })
 
-describe('renderSnippet', () => {
-  it('reconstructs the whole text when context covers it (the team-name filter contract)', () => {
-    const name = 'Team [S9] (Dream) +1'
-    const snippet = renderSnippet(name, '(dream)', name.length)!
-    expect(snippet.pre + snippet.match + snippet.post).toBe(name)
-    expect(snippet.match).toBe('(Dream)')
+describe('markRanges', () => {
+  const name = 'Team [S9] (Dream) +1'
+  const marked = (...queries: string[]) =>
+    markRanges(
+      name,
+      queries.flatMap((query) => findMatch(name, query) ?? []),
+    )
+
+  it('spells the whole text, marking a hit in its own casing (the team-name filter contract)', () => {
+    const pieces = marked('(dream)')
+    expect(pieces.map((piece) => piece.text).join('')).toBe(name)
+    expect(pieces.filter((piece) => piece.marked)).toEqual([{ text: '(Dream)', marked: true }])
+  })
+
+  it('marks every hit, in text order, as one mark where hits overlap or touch', () => {
+    expect(marked('+1', 'team')).toEqual([
+      { text: 'Team', marked: true },
+      { text: ' [S9] (Dream) ', marked: false },
+      { text: '+1', marked: true },
+    ])
+    expect(marked('[s9', 's9]', ' (').filter((piece) => piece.marked)).toEqual([
+      { text: '[S9] (', marked: true },
+    ])
   })
 })

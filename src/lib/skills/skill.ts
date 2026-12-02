@@ -42,9 +42,6 @@ export interface TilePaint {
   hexId: number
   color: string
   fill?: boolean
-  // The body the paint belongs to, where a skill paints for its holder and for
-  // its companions apart, as a phantimal's Spirit Marks do.
-  source?: number
 }
 
 // A straight line a skill draws between two hexes: border to border between their
@@ -65,6 +62,14 @@ export interface SkillBadge {
   hexId: number
   icon: BadgeIcon
   color: string
+  // The icon's colour, for a disc too light for white.
+  ink?: string
+  // 'top' is the top of the portrait, kept for an effect a unit holds one of
+  // (a Spirit Mark); the rest sit upper left.
+  spot?: 'top'
+  // The body the badge belongs to, where a skill marks for its holder and for
+  // its companions apart, as a phantimal's Spirit Marks do.
+  source?: number
 }
 
 export interface SkillTargetInfo {
@@ -420,14 +425,16 @@ export class SkillManager {
     this.skillZones.delete(this.getSkillKey(characterId, team))
   }
 
-  // The tiles a skill instance acts on: those it paints and its zone, each once.
-  // With `sources`, a paint that names its body counts only for those bodies.
+  // The tiles a skill instance acts on: those it paints, those of the units it
+  // badges and its zone, each once. With `sources`, a badge that names its body
+  // counts only for those bodies.
   getMarkedTiles(characterId: number, team: Team, sources?: readonly number[]): number[] {
     const key = this.getSkillKey(characterId, team)
-    const painted = (this.skillPaintedTiles.get(key) ?? [])
-      .filter((tile) => !sources || tile.source === undefined || sources.includes(tile.source))
-      .map((tile) => tile.hexId)
-    return [...new Set([...painted, ...(this.skillZones.get(key) ?? [])])]
+    const painted = (this.skillPaintedTiles.get(key) ?? []).map((tile) => tile.hexId)
+    const badged = (this.skillBadges.get(key) ?? [])
+      .filter((badge) => !sources || badge.source === undefined || sources.includes(badge.source))
+      .map((badge) => badge.hexId)
+    return [...new Set([...painted, ...badged, ...(this.skillZones.get(key) ?? [])])]
   }
 
   // Skill targeting methods

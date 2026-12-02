@@ -14,6 +14,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import TeamPreview, { estimatedPreviewHeight } from '@/components/teams/TeamPreview.vue'
 import IconFolderOpen from '@/components/ui/IconFolderOpen.vue'
 import MountOnVisible from '@/components/ui/MountOnVisible.vue'
+import TextMarked from '@/components/ui/TextMarked.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useDropdown } from '@/composables/useDropdown'
@@ -247,8 +248,7 @@ const tipText = computed((): string =>
                   <span v-if="armed === team.id" class="card-confirm">{{ confirmText(team) }}</span>
                 </span>
                 <span class="card-name">
-                  {{ name.pre }}<mark v-if="name.match">{{ name.match }}</mark
-                  >{{ name.post }}
+                  <TextMarked :pieces="name" />
                 </span>
                 <span class="card-meta">
                   <span class="side-badge" :class="destOf(team) === Team.ALLY ? 'ally' : 'enemy'">
@@ -432,8 +432,6 @@ const tipText = computed((): string =>
   transition:
     border-color var(--transition-fast),
     background var(--transition-fast);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 200px;
 }
 
 .load-card:hover {
@@ -452,13 +450,6 @@ const tipText = computed((): string =>
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.card-name mark {
-  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
-  color: var(--color-primary);
-  padding: 1px 3px;
-  border-radius: 4px;
 }
 
 .card-meta {

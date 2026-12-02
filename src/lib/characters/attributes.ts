@@ -100,14 +100,22 @@ export const compareAttrRows = (a: AttrRow, b: AttrRow): number =>
  * a row left at its default dropped. Takes rows whose team and attrId the
  * caller has checked. */
 export function collapseAttrRows(rows: readonly AttrRow[]): AttrRow[] {
-  const byKey = new Map<string, AttrRow>()
-  for (const [team, characterId, attrId, value] of rows) {
+  // The sort is stable, so the rows of one (team, hero, attribute) keep their
+  // given order and the last of each run is the one that wins. A row already in
+  // range is kept as it is: a saved-team library collapses every record's rows
+  // at load, which must not build a key and a copy for each.
+  const sorted = [...rows].sort(compareAttrRows)
+  const collapsed: AttrRow[] = []
+  for (let i = 0; i < sorted.length; i++) {
+    const row = sorted[i]!
+    const next = sorted[i + 1]
+    if (next && compareAttrRows(row, next) === 0) continue
+    const [team, characterId, attrId, value] = row
     const clamped = clampAttr(attrId, value, characterId)
-    const key = `${team}:${characterId}:${attrId}`
-    if (clamped !== attrDefault(attrId)) byKey.set(key, [team, characterId, attrId, clamped])
-    else byKey.delete(key)
+    if (clamped === attrDefault(attrId)) continue
+    collapsed.push(clamped === value ? row : [team, characterId, attrId, clamped])
   }
-  return [...byKey.values()].sort(compareAttrRows)
+  return collapsed
 }
 
 /* Sparse rows for one hero's record, unsorted (callers collect across heroes,

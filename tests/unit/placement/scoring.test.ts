@@ -34,6 +34,7 @@ const HIMMEL = 112
 const ISABELLA = 93
 const CANDLEFLAME = 7
 const WEDGE_OF_MATTER = toPhantimalId(5)
+const WEDGE_OF_POWER = WEDGE_OF_MATTER + COMPANION_ID_OFFSET
 const ILLUSION = PHRAESTO + COMPANION_ID_OFFSET
 
 // arena2's ally tiles by diagonal row, back to front: 1 2 | 3 4 5 | 6 7 | 8 10 | 13.
@@ -186,14 +187,18 @@ describe('placement scoring', () => {
   // The Wedge of Matter on tile 1 marks the hero on tile 6, and the Wedge of
   // Power the hero behind it: none from tile 2, the one on tile 2 from tile 4.
   // Each mark has a rule of its own, the Wedge of Matter's first.
-  const wedgesMet = (at: Record<number, number>, power: number, leans = DATA.leans) => {
-    const data = { ...DATA, lists: { ...DATA.lists, haste: [SYLPHIRA] }, leans }
+  const wedgesMet = (
+    at: Record<number, number>,
+    power: number,
+    { leans = DATA.leans, lists = {}, settled = false } = {},
+  ) => {
+    const data = { ...DATA, lists: { ...DATA.lists, haste: [SYLPHIRA], ...lists }, leans }
     const team = { heroes: [ALNA, SYLPHIRA, ORION, PERSEUS, DIONEL], phantimal: WEDGE_OF_MATTER }
     const board = new PlacementBoard(team, MAP, PLACEMENT_LOOKUPS)
     const scorer = new PlacementScorer(board, team, data)
     board.place(board.units.map((unit) => at[unit] ?? (unit === WEDGE_OF_MATTER ? 1 : power)))
     return scorer
-      .goals()
+      .ownGoals(settled)
       .filter((goal) => goal.owner === WEDGE_OF_MATTER)
       .map((goal) => goal.met)
   }
@@ -209,8 +214,21 @@ describe('placement scoring', () => {
   // Walking round arena2's walls, tile 6 is in the back half of the ally tiles.
   it('counts a Spirit Mark only on a hero standing on the side it leans to', () => {
     const at = { ...wedgeHeroes, [SYLPHIRA]: 2 }
-    expect(wedgesMet(at, 4, { front: [], back: [ALNA] })).toEqual([1, 1])
-    expect(wedgesMet(at, 4, { front: [ALNA], back: [] })).toEqual([0, 1])
+    expect(wedgesMet(at, 4, { leans: { front: [], back: [ALNA] } })).toEqual([1, 1])
+    expect(wedgesMet(at, 4, { leans: { front: [ALNA], back: [] } })).toEqual([0, 1])
+  })
+
+  it('counts a Spirit Mark as it lands once the heroes are settled, half on a hero its list does not rank first', () => {
+    const offSide = { leans: { front: [ALNA], back: [] }, settled: true }
+    expect(wedgesMet({ ...wedgeHeroes, [SYLPHIRA]: 2 }, 4, offSide)).toEqual([1, 1])
+    // The marks the other way round, each on the hero the other wants.
+    const crossed = { ...wedgeHeroes, [ALNA]: 2, [SYLPHIRA]: 6 }
+    expect(wedgesMet(crossed, 4, { settled: true })).toEqual([0.5, 0.5])
+    // A team with no hero on the haste list, nor on the damage list it falls back on.
+    const unlisted = { ...wedgeHeroes, [SYLPHIRA]: 2 }
+    const lists = { haste: [], damage: [] }
+    expect(wedgesMet(unlisted, 4, { lists })).toEqual([1, null])
+    expect(wedgesMet(unlisted, 4, { lists, settled: true })).toEqual([1, 0.5])
   })
 
   // Walking round arena2's walls, tile 6 is in the back half of the ally tiles,
@@ -441,6 +459,27 @@ describe('placement search', () => {
     board.place(searched.positions)
     expect(metOf(scorer, ALICETH)).toBe(1)
     expect(metOf(scorer, FRIEREN)).toBe(1)
+  })
+
+  // arena1, with the heroes held: Saida leans front and stands in the back
+  // half on tile 4, so the search counts no Mark on Saida. From tile 6 or 7
+  // the Wedge of Power's Mark lands there; on 6 it would also take Contess's
+  // place in Himmel's Hero Party.
+  it('places the phantimal last, its Spirit Mark on a hero off its side and Himmel’s party left to the heroes', () => {
+    const team = { ...party, phantimal: WEDGE_OF_MATTER }
+    const data = { ...HARD, leans: { front: [SAIDA], back: [] } }
+    const held = new Map([
+      [SAIDA, 4],
+      [GUNNAR, 16],
+      [CONTESS, 9],
+      [FRIEREN, 8],
+      [HIMMEL, 12],
+    ])
+    const placed = placeTeam(team, presetLayout('arena1')!, data, PLACEMENT_LOOKUPS, { held })
+    const power = placed.units.indexOf(WEDGE_OF_POWER)
+    expect([6, 7]).not.toContain(placed.searched[power])
+    expect(placed.positions[power]).toBe(7)
+    expect(placed.positions[placed.units.indexOf(WEDGE_OF_MATTER)]).toBe(13)
   })
 
   // On preset-sr1 a hero behind Gunnar and Himmel's Hero Party each have a

@@ -162,6 +162,8 @@ The team screenshot import ([Screenshot Import](./IMPORT.md#the-team-import)) en
 
 `BoardThumbnail` draws a board as an SVG from a record's decoded data, never from the live boards or a DOM capture, and it renders from the record's own `t` so a thumbnail shows exactly what Load produces. A card's Copy and Download serialize those SVGs onto a canvas, because WebKit fails to capture SVG content from the DOM.
 
+The Saved tab builds a team's card, thumbnail included, only while the card is near the viewport (`MountOnVisible`), and takes it down again when it scrolls away. A full library is 500 teams, and a phone runs out of memory with every card built.
+
 ## Backup files
 
 `src/lib/teams/transfer.ts` reads and writes the saved-teams file:

@@ -123,6 +123,13 @@ export const useRosters = defineStore('rosters', () => {
     if (activeId.value === id) setActive(null)
   }
 
+  const removeAll = (): void => {
+    mutate((fresh) => {
+      fresh.length = 0
+    })
+    setActive(null)
+  }
+
   // Keyed by hero id: levels add or update the hero, null removes it.
   const setHeroes = (id: string, changes: Record<string, AttrRecord | null>): void =>
     mutate((fresh) => {
@@ -174,6 +181,7 @@ export const useRosters = defineStore('rosters', () => {
     create,
     rename,
     remove,
+    removeAll,
     setHeroes,
     levelsFor,
     isPickable,

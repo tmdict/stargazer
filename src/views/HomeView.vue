@@ -100,9 +100,9 @@ const tabs = computed(() => [
     shortLabel: i18nStore.t('app.heroes'),
   },
   { key: 'seasonal', label: i18nStore.t('app.seasonal') },
-  ...(HONOR_DUEL_IN_PACK ? [{ key: 'honorDuel', label: i18nStore.t('app.honor-duel') }] : []),
   { key: 'mapEditor', label: i18nStore.t('app.maps') },
   { key: 'rosters', label: i18nStore.t('app.rosters') },
+  ...(HONOR_DUEL_IN_PACK ? [{ key: 'honorDuel', label: i18nStore.t('app.honor-duel') }] : []),
   ...(activeTab.value === 'debug' ? [{ key: 'debug', label: i18nStore.t('app.debug') }] : []),
 ])
 
@@ -392,7 +392,7 @@ const handleResetMap = () => {
               />
             </template>
             <template #honorDuel="{ active }">
-              <HonorDuelTab :active="active === 'honorDuel'" board />
+              <HonorDuelTab :active="active === 'honorDuel'" />
             </template>
             <template #mapEditor>
               <MapEditor

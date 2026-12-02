@@ -334,7 +334,7 @@ describe("the engine's formations", () => {
 })
 
 // How much of its phantimal's own goals, its Spirit Mark's, a team meets with
-// its units on these tiles.
+// its units on these tiles, the Marks read as they land.
 const phantimalMet = (
   team: PlacementTeam,
   choice: SlChoiceTeam,
@@ -346,7 +346,7 @@ const phantimalMet = (
   const tileOf = new Map(units.map(([hexId, unit]) => [unit, hexId]))
   placing.place(placing.units.map((unit) => tileOf.get(unit)!))
   return scorer
-    .ownGoals()
+    .ownGoals(true)
     .filter(
       ({ source, owner }) => source === 'unit' && ruleUnit(owner as number) === team.phantimal,
     )

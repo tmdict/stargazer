@@ -14,10 +14,10 @@
   "rules": [
     {
       "team": "ally",
-      "goal": { "exactly": 3 },
+      "goal": { "exactly": 3, "nonHero": 0.9 },
       "weight": "aim",
       "hard": true,
-      "note": "A mage, a tank and a support next to Himmel form his Hero Party, which always forms."
+      "note": "A mage, a tank and a support next to Himmel form his Hero Party, which always forms. A phantimal may take a place in it, but a hero gains more from the party."
     }
   ]
 }

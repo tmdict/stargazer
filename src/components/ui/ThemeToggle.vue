@@ -44,8 +44,14 @@ const onClick = (): void => {
   display: none;
 }
 
-.theme-toggle:hover svg {
-  color: #eee;
+.theme-toggle svg {
+  transition: opacity var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .theme-toggle:hover svg {
+    opacity: 0.7;
+  }
 }
 
 [data-theme='dark'] .moon {

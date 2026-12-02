@@ -37,6 +37,7 @@ const keys = computed(() =>
     <h2>{{ t('rules-how') }}</h2>
     <p>{{ t('rules-how-intro') }}</p>
     <p>{{ t('rules-how-best') }}</p>
+    <p>{{ t('rules-how-phantimal') }}</p>
     <p>{{ t('rules-how-hard') }}</p>
 
     <h2>{{ t('rules-how-reading') }}</h2>

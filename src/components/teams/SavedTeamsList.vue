@@ -21,6 +21,7 @@ import IconTrash from '@/components/ui/IconTrash.vue'
 import MountOnVisible from '@/components/ui/MountOnVisible.vue'
 import RenameButton from '@/components/ui/RenameButton.vue'
 import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
+import TextMarked from '@/components/ui/TextMarked.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useInfoTip } from '@/composables/useInfoTip'
@@ -143,9 +144,9 @@ const sideFiltered = computed(() =>
     : typeFiltered.value,
 )
 
-// Matching itself (hero and artifact pills, name hit with highlight snippet,
-// hero or artifact hit at 2+ characters) is the shared useSavedTeamSearch
-// composable, also used by the Load menu.
+// Matching itself (hero, artifact and text pills, name hits with their
+// highlights, hero or artifact hit at 2+ characters) is the shared
+// useSavedTeamSearch composable, also used by the Load menu.
 const searchVisible = computed(() => library.count > 1)
 const {
   query: searchQuery,
@@ -165,6 +166,10 @@ watch(searchVisible, (visible) => {
 })
 
 const nearCap = computed(() => library.count >= MAX_SAVED_TEAMS * 0.8)
+
+// What a card adds to its thumbnail's height (name, chips, buttons, padding),
+// for a card's placeholder while it is not built.
+const CARD_CHROME_PX = 126
 
 const modeChip = (team: SavedTeam): string => i18n.t(TEAM_MODES[team.mode].labelKey)
 
@@ -247,9 +252,11 @@ const filterLabels = computed((): string[] => {
   if (modeFilter.value !== 'all') labels.push(i18n.t(TEAM_MODES[modeFilter.value].labelKey))
   if (typeFilter.value !== 'all') labels.push(typeLabel(typeFilter.value))
   if (oneSideOnly.value) labels.push(i18n.t('app.one-sided'))
-  for (const pick of searchPicks.value) labels.push(pick.label)
+  const quoted = (text: string): string => `“${text}”`
+  for (const { kind, label } of searchPicks.value)
+    labels.push(kind === 'text' ? quoted(label) : label)
   const query = searchQuery.value.trim()
-  if (query) labels.push(`“${query}”`)
+  if (query) labels.push(quoted(query))
   return labels
 })
 const exportFiltered = computed(() => filterLabels.value.length > 0)
@@ -290,109 +297,111 @@ const exportTip = computed((): string =>
 
 <template>
   <div class="saved-teams">
-    <div class="library-bar">
-      <span class="library-info">
-        <span class="library-count" :class="{ warn: nearCap }">
-          {{ library.count }} / {{ MAX_SAVED_TEAMS }}
-        </span>
-        <button
-          type="button"
-          class="storage-hint"
-          :aria-label="i18n.t('app.storage-hint')"
-          @mouseenter="storageHintOpen"
-          @mouseleave="storageHintClose"
-          @focus="storageHintOpen"
-          @blur="storageHintClose"
-          @click="storageHintToggle"
-        >
-          <IconInfo :size="15" />
-        </button>
-        <SegmentedPicker
-          v-if="library.count > 1"
-          small
-          class="sort-picker"
-          :segments="sortSegments"
-          :aria-label="i18n.t('app.sort')"
-          @select="sortBy = $event"
-        />
-        <SavedTeamsSearch
-          v-if="searchVisible"
-          v-model="searchQuery"
-          class="team-search"
-          :picks="searchPicks"
-          :suggestions="searchSuggestions"
-          @add-pick="addSearchPick"
-          @remove-pick="removeSearchPick"
-          @clear="clearSearch"
-        />
-      </span>
-      <span class="library-actions">
-        <!-- Import stays visible at zero teams: restoring a backup into an empty
-             library is exactly when it's needed. -->
-        <LibraryTransferButtons
-          :import-tip="i18n.t('app.tooltip-import')"
-          :export-tip
-          :can-export="library.count > 0"
-          :export-label="
-            exportFiltered
-              ? i18n.t('app.export-count', { count: visibleTeams.length, total: library.count })
-              : undefined
-          "
-          @export="handleExport"
-          @file="handleFileChosen"
-        />
-        <button
-          v-if="library.count > 0"
-          type="button"
-          class="control-btn compact danger"
-          :class="{ 'confirm-armed': armed === 'all' }"
-          :aria-label="i18n.t('app.delete-all')"
-          @click="handleDeleteAll"
-        >
-          <IconTrash :size="13" class="btn-icon" />
-          <span class="btn-text">
-            <ConfirmLabel :armed="armed === 'all'" :label="i18n.t('app.delete-all')" />
+    <div class="library-controls">
+      <div class="library-bar">
+        <span class="library-info">
+          <span class="library-count" :class="{ warn: nearCap }">
+            {{ library.count }} / {{ MAX_SAVED_TEAMS }}
           </span>
-        </button>
-      </span>
-    </div>
-
-    <!-- The filters, in pipeline order (mode, type, one-sided), on their own
-         row so the bar keeps the library-wide controls. -->
-    <div class="filter-row">
-      <SegmentedPicker
-        small
-        :segments="modeSegments"
-        :aria-label="i18n.t('app.teams')"
-        @select="modeFilter = $event"
-      />
-      <!-- Wrapping chips rather than a pill segment: a board count may grow
-           many types, and the row must stay readable in the phone-width sheet. -->
-      <div
-        v-if="typeFilters.length > 0"
-        class="type-group"
-        role="group"
-        :aria-label="i18n.t('app.type')"
-      >
-        <span class="type-label">{{ i18n.t('app.type') }}</span>
-        <button
-          v-for="key in typeFilters"
-          :key
-          type="button"
-          :aria-pressed="typeFilter === key"
-          class="type-chip"
-          :class="{ active: typeFilter === key }"
-          @click="typeFilter = key"
-        >
-          {{ key === 'all' ? i18n.t('app.all') : typeLabel(key) }}
-        </button>
+          <button
+            type="button"
+            class="storage-hint"
+            :aria-label="i18n.t('app.storage-hint')"
+            @mouseenter="storageHintOpen"
+            @mouseleave="storageHintClose"
+            @focus="storageHintOpen"
+            @blur="storageHintClose"
+            @click="storageHintToggle"
+          >
+            <IconInfo :size="15" />
+          </button>
+          <SegmentedPicker
+            v-if="library.count > 1"
+            small
+            class="sort-picker"
+            :segments="sortSegments"
+            :aria-label="i18n.t('app.sort')"
+            @select="sortBy = $event"
+          />
+          <SavedTeamsSearch
+            v-if="searchVisible"
+            v-model="searchQuery"
+            class="team-search"
+            :picks="searchPicks"
+            :suggestions="searchSuggestions"
+            @add-pick="addSearchPick"
+            @remove-pick="removeSearchPick"
+            @clear="clearSearch"
+          />
+        </span>
+        <span class="library-actions">
+          <!-- Import stays visible at zero teams: restoring a backup into an empty
+             library is exactly when it's needed. -->
+          <LibraryTransferButtons
+            :import-tip="i18n.t('app.tooltip-import')"
+            :export-tip
+            :can-export="library.count > 0"
+            :export-label="
+              exportFiltered
+                ? i18n.t('app.export-count', { count: visibleTeams.length, total: library.count })
+                : undefined
+            "
+            @export="handleExport"
+            @file="handleFileChosen"
+          />
+          <button
+            v-if="library.count > 0"
+            type="button"
+            class="control-btn compact danger"
+            :class="{ 'confirm-armed': armed === 'all' }"
+            :aria-label="i18n.t('app.delete-all')"
+            @click="handleDeleteAll"
+          >
+            <IconTrash :size="13" class="btn-icon" />
+            <span class="btn-text">
+              <ConfirmLabel :armed="armed === 'all'" :label="i18n.t('app.delete-all')" />
+            </span>
+          </button>
+        </span>
       </div>
-      <SegmentedPicker
-        small
-        :segments="[{ key: 'one-sided', label: i18n.t('app.one-sided'), selected: oneSideOnly }]"
-        :aria-label="i18n.t('app.one-sided')"
-        @select="oneSideOnly = !oneSideOnly"
-      />
+
+      <!-- The filters, in pipeline order (mode, type, one-sided), on their own
+         row so the bar keeps the library-wide controls. -->
+      <div class="filter-row">
+        <SegmentedPicker
+          small
+          :segments="modeSegments"
+          :aria-label="i18n.t('app.teams')"
+          @select="modeFilter = $event"
+        />
+        <!-- Wrapping chips rather than a pill segment: a board count may grow
+           many types, and the row must stay readable in the phone-width sheet. -->
+        <div
+          v-if="typeFilters.length > 0"
+          class="type-group"
+          role="group"
+          :aria-label="i18n.t('app.type')"
+        >
+          <span class="type-label">{{ i18n.t('app.type') }}</span>
+          <button
+            v-for="key in typeFilters"
+            :key
+            type="button"
+            :aria-pressed="typeFilter === key"
+            class="type-chip"
+            :class="{ active: typeFilter === key }"
+            @click="typeFilter = key"
+          >
+            {{ key === 'all' ? i18n.t('app.all') : typeLabel(key) }}
+          </button>
+        </div>
+        <SegmentedPicker
+          small
+          :segments="[{ key: 'one-sided', label: i18n.t('app.one-sided'), selected: oneSideOnly }]"
+          :aria-label="i18n.t('app.one-sided')"
+          @select="oneSideOnly = !oneSideOnly"
+        />
+      </div>
     </div>
 
     <p v-if="library.count === 0" class="empty-state">
@@ -404,11 +413,12 @@ const exportTip = computed((): string =>
     </p>
 
     <div v-else class="team-grid">
-      <div
+      <MountOnVisible
         v-for="{ team, name, highlights } in visibleTeams"
         :key="team.id"
         class="team-card"
         :class="{ loaded: team.id === loadedTeamId }"
+        :estimated-height="estimatedPreviewHeight(team.mode) + CARD_CHROME_PX"
       >
         <button
           type="button"
@@ -417,9 +427,7 @@ const exportTip = computed((): string =>
           :aria-label="i18n.t('app.preview')"
           @click="openPreview(team)"
         >
-          <MountOnVisible :estimated-height="estimatedPreviewHeight(team.mode)">
-            <TeamPreview :team :highlights />
-          </MountOnVisible>
+          <TeamPreview :team :highlights />
         </button>
 
         <div class="card-title-row">
@@ -436,8 +444,7 @@ const exportTip = computed((): string =>
           />
           <template v-else>
             <button type="button" class="team-name" @click="startRename(team)">
-              {{ name.pre }}<mark v-if="name.match">{{ name.match }}</mark
-              >{{ name.post }}
+              <TextMarked :pieces="name" />
               <span v-if="team.id === loadedTeamId" class="visually-hidden">
                 ({{ i18n.t('app.loaded') }})
               </span>
@@ -491,7 +498,7 @@ const exportTip = computed((): string =>
             <ConfirmLabel :armed="armed === team.id" :label="i18n.t('app.delete')" />
           </button>
         </div>
-      </div>
+      </MountOnVisible>
     </div>
     <TeamPreviewModal
       v-if="previewedTeam"
@@ -510,6 +517,7 @@ const exportTip = computed((): string =>
 .saved-teams {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: var(--spacing-lg);
   min-height: var(--panel-min-height);
 }
@@ -517,6 +525,26 @@ const exportTip = computed((): string =>
 @media (max-width: 768px) {
   .saved-teams {
     padding: 0 var(--panel-inset);
+  }
+}
+
+.library-controls {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  margin: calc(-1 * var(--spacing-sm)) 0;
+  padding: var(--spacing-sm) 0;
+  background: var(--color-bg-primary);
+}
+
+@media (max-width: 768px) {
+  .library-controls {
+    margin-top: 0;
+    padding-top: 0;
+    box-shadow: 0 calc(-1 * var(--spacing-lg)) 0 var(--color-bg-primary);
   }
 }
 
@@ -689,8 +717,6 @@ const exportTip = computed((): string =>
   flex-direction: column;
   gap: var(--spacing-sm);
   transition: border-color var(--transition-fast);
-  content-visibility: auto;
-  contain-intrinsic-size: auto 460px;
 }
 
 .team-card.loaded {
@@ -737,13 +763,6 @@ const exportTip = computed((): string =>
 .team-name:hover {
   border-color: var(--color-border-primary);
   background: var(--color-bg-tertiary);
-}
-
-.team-name mark {
-  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
-  color: var(--color-primary);
-  padding: 1px 3px;
-  border-radius: 4px;
 }
 
 .team-name-input {

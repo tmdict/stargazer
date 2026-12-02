@@ -13,7 +13,7 @@ import {
   type SkillContext,
   type SkillLookups,
 } from '@/lib/skills/skill'
-import { createSpiritMarkSkill, spiritMarkTiles } from '@/lib/skills/utils/spiritMark'
+import { createSpiritMarkSkill, spiritMarkBadges } from '@/lib/skills/utils/spiritMark'
 import { Team } from '@/lib/types/team'
 import { NO_LOOKUPS, placeOnTile, removeFromTile } from '../../fixtures/skills'
 
@@ -30,6 +30,8 @@ registerSkill(createSpiritMarkSkill(15, 'test-front', 'front'))
 describe('phantimal Spirit Mark skills', () => {
   let grid: Grid
   let skillManager: SkillManager
+  const badged = (hexId: number) =>
+    skillManager.getSkillBadges().filter((badge) => badge.hexId === hexId)
   const lookups: SkillLookups = { ...NO_LOOKUPS, seasonalTargeting: () => true }
 
   const ctx = (hexId: number, characterId: number, team = Team.ALLY): SkillContext => ({
@@ -46,28 +48,25 @@ describe('phantimal Spirit Mark skills', () => {
     skillManager = new SkillManager(lookups)
   })
 
-  it('paints nothing while the phantimal targeting is switched off', () => {
+  it('marks nothing while the phantimal targeting is switched off', () => {
     placeOnTile(grid, 23, BEHIND_MARK, Team.ALLY)
     placeOnTile(grid, 16, 100, Team.ALLY)
     const off: SkillContext = { ...ctx(23, BEHIND_MARK), lookups: NO_LOOKUPS }
 
     getCharacterSkill(BEHIND_MARK)!.onActivate(off)
-    expect(skillManager.getTileColorModifier(16)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(16)).toBeUndefined()
+    expect(badged(16)).toHaveLength(0)
   })
 
-  it('paints the marked tile in both channels on activate and clears both on deactivate', () => {
+  it('badges the marked unit on activate and clears the badge on deactivate', () => {
     placeOnTile(grid, 23, BEHIND_MARK, Team.ALLY)
     placeOnTile(grid, 16, 100, Team.ALLY)
     const skill = getCharacterSkill(BEHIND_MARK)!
 
     skill.onActivate(ctx(23, BEHIND_MARK))
-    expect(skillManager.getTileColorModifier(16)).toHaveLength(1)
-    expect(skillManager.getTileFillModifier(16)).toHaveLength(1)
+    expect(badged(16)).toHaveLength(1)
 
     skill.onDeactivate(ctx(23, BEHIND_MARK))
-    expect(skillManager.getTileColorModifier(16)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(16)).toBeUndefined()
+    expect(badged(16)).toHaveLength(0)
   })
 
   it('passes over a phantimal-range unit to the next tile in the chain', () => {
@@ -76,8 +75,8 @@ describe('phantimal Spirit Mark skills', () => {
     placeOnTile(grid, 6, 101, Team.ALLY)
 
     getCharacterSkill(FRONT_MARK)!.onActivate(ctx(4, FRONT_MARK))
-    expect(skillManager.getTileFillModifier(9)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(6)).toBeDefined()
+    expect(badged(9)).toHaveLength(0)
+    expect(badged(6)).toHaveLength(1)
   })
 
   it("marks a hero's companion", () => {
@@ -85,7 +84,7 @@ describe('phantimal Spirit Mark skills', () => {
     placeOnTile(grid, 9, COMPANION_ID_OFFSET + 100, Team.ALLY)
 
     getCharacterSkill(FRONT_MARK)!.onActivate(ctx(4, FRONT_MARK))
-    expect(skillManager.getTileFillModifier(9)).toBeDefined()
+    expect(badged(9)).toHaveLength(1)
   })
 
   describe('with a companion that marks too', () => {
@@ -97,8 +96,7 @@ describe('phantimal Spirit Mark skills', () => {
       placeOnTile(grid, 4, FRONT_MARK, Team.ALLY)
       placeOnTile(grid, 16, COMPANION, Team.ALLY)
       addCompanionLink(grid, FRONT_MARK, COMPANION, Team.ALLY)
-      const tiles = spiritMarkTiles(ctx(4, FRONT_MARK), 'front', 'behind')
-      return tiles.filter(({ fill }) => !fill).map(({ hexId }) => hexId)
+      return spiritMarkBadges(ctx(4, FRONT_MARK), 'front', 'behind').map(({ hexId }) => hexId)
     }
 
     it('gives the hero both chains reach to the phantimal, and the companion the next hero in its chain', () => {
@@ -129,10 +127,8 @@ describe('phantimal Spirit Mark skills', () => {
     placeOnTile(grid, 19, 100, Team.ALLY)
 
     skill.onUpdate!(ctx(23, BEHIND_MARK))
-    expect(skillManager.getTileColorModifier(16)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(16)).toBeUndefined()
-    expect(skillManager.getTileColorModifier(19)).toHaveLength(1)
-    expect(skillManager.getTileFillModifier(19)).toHaveLength(1)
+    expect(badged(16)).toHaveLength(0)
+    expect(badged(19)).toHaveLength(1)
   })
 
   it('re-keys the mark when a phantimal moves cross-team through the execute ops', () => {
@@ -143,16 +139,14 @@ describe('phantimal Spirit Mark skills', () => {
     executePlaceCharacter(grid, skillManager, 1, 900, Team.ALLY)
     executePlaceCharacter(grid, skillManager, 42, 901, Team.ENEMY)
     executePlaceCharacter(grid, skillManager, 4, BEHIND_MARK, Team.ALLY)
-    expect(skillManager.getTileFillModifier(1)).toBeDefined()
+    expect(badged(1)).toHaveLength(1)
 
     expect(executeMoveCharacter(grid, skillManager, 4, 37, BEHIND_MARK)).toBe(true)
-    expect(skillManager.getTileColorModifier(1)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(1)).toBeUndefined()
-    expect(skillManager.getTileColorModifier(42)).toBeDefined()
-    expect(skillManager.getTileFillModifier(42)).toBeDefined()
+    expect(badged(1)).toHaveLength(0)
+    expect(badged(42)).toHaveLength(1)
   })
 
-  it('keeps paints independent when both teams field the same phantimal', () => {
+  it('keeps marks independent when both teams field the same phantimal', () => {
     placeOnTile(grid, 23, BEHIND_MARK, Team.ALLY)
     placeOnTile(grid, 16, 100, Team.ALLY)
     placeOnTile(grid, 37, BEHIND_MARK, Team.ENEMY)
@@ -161,14 +155,14 @@ describe('phantimal Spirit Mark skills', () => {
 
     skill.onActivate(ctx(23, BEHIND_MARK, Team.ALLY))
     skill.onActivate(ctx(37, BEHIND_MARK, Team.ENEMY))
-    expect(skillManager.getTileFillModifier(16)).toBeDefined()
-    expect(skillManager.getTileFillModifier(42)).toBeDefined()
+    expect(badged(16)).toHaveLength(1)
+    expect(badged(42)).toHaveLength(1)
 
     skill.onDeactivate(ctx(23, BEHIND_MARK, Team.ALLY))
-    expect(skillManager.getTileFillModifier(16)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(42)).toBeDefined()
+    expect(badged(16)).toHaveLength(0)
+    expect(badged(42)).toHaveLength(1)
 
     skill.onDeactivate(ctx(37, BEHIND_MARK, Team.ENEMY))
-    expect(skillManager.getTileFillModifier(42)).toBeUndefined()
+    expect(badged(42)).toHaveLength(0)
   })
 })

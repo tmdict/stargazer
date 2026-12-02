@@ -1,9 +1,10 @@
 <script setup lang="ts">
-/* The Saved Teams tab's search field: hero and artifact pills plus free text
-   in one box. Text that matches a hero or artifact name lists the matching
-   ones under the box; Enter or a click turns the lit one into a pill and
-   clears the text for the next term. Team names never become pills: the text
-   alone matches them.
+/* The Saved Teams tab's search field: hero, artifact and text pills plus free
+   text in one box. Enter keeps the typed text as a pill and clears the box for
+   the next term. Text that matches a hero or artifact name lists the matching
+   ones under the box, below the text itself: the text is lit first, so Enter
+   still keeps it, and an arrow key or a click takes a hero or an artifact
+   instead.
    Backspace on empty text drops the last pill; the X clears pills and text
    together. Matching lives in useSavedTeamSearch; this component is the
    field and its combobox keyboard handling. */
@@ -12,6 +13,7 @@ import { computed, ref, useId, watch } from 'vue'
 
 import ArtifactImage from '@/components/ArtifactImage.vue'
 import IconClose from '@/components/ui/IconClose.vue'
+import IconSearch from '@/components/ui/IconSearch.vue'
 import type { SearchPick } from '@/composables/useSavedTeamSearch'
 import type { ArtifactType } from '@/lib/types/artifact'
 import { useGameDataStore } from '@/stores/gameData'
@@ -44,6 +46,12 @@ watch(query, () => {
 })
 const open = computed(() => focused.value && !dismissed.value && suggestions.length > 0)
 
+const typed = computed((): SearchPick | undefined => {
+  const text = query.value.trim()
+  return text ? { kind: 'text', slug: text, label: text } : undefined
+})
+const options = computed(() => (typed.value ? [typed.value, ...suggestions] : []))
+
 const selected = ref(0)
 watch(
   () => suggestions,
@@ -60,8 +68,12 @@ const portrait = (pick: SearchPick): string =>
 const artifactOf = (pick: SearchPick): ArtifactType | undefined =>
   pick.kind === 'artifact' ? gameData.artifacts.find((a) => a.name === pick.slug) : undefined
 
-const removeLabel = (pick: SearchPick): string =>
-  i18n.t(pick.kind === 'hero' ? 'app.remove-hero' : 'app.remove-artifact')
+const REMOVE_LABELS: Record<SearchPick['kind'], string> = {
+  hero: 'app.remove-hero',
+  artifact: 'app.remove-artifact',
+  text: 'app.remove-text',
+}
+const removeLabel = (pick: SearchPick): string => i18n.t(REMOVE_LABELS[pick.kind])
 
 // Every press inside the box keeps the caret in the input (pills, their
 // remove buttons, the options, the X), so the list never blinks shut on a
@@ -75,10 +87,10 @@ const onKeydown = (event: KeyboardEvent): void => {
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     if (!open.value) return
     event.preventDefault()
-    const n = suggestions.length
+    const n = options.value.length
     selected.value = (selected.value + (event.key === 'ArrowDown' ? 1 : n - 1)) % n
   } else if (event.key === 'Enter') {
-    const pick = open.value ? suggestions[selected.value] : undefined
+    const pick = open.value ? options.value[selected.value] : typed.value
     if (!pick) return
     event.preventDefault()
     emit('addPick', pick)
@@ -101,7 +113,8 @@ const onKeydown = (event: KeyboardEvent): void => {
         <span v-else-if="artifactOf(pick)" class="pill-portrait">
           <ArtifactImage :artifact="artifactOf(pick)!" decorative />
         </span>
-        {{ pick.label }}
+        <IconSearch v-else-if="pick.kind === 'text'" :size="11" class="pill-glyph" />
+        <span class="pill-label">{{ pick.label }}</span>
         <button
           type="button"
           class="pill-remove"
@@ -150,7 +163,7 @@ const onKeydown = (event: KeyboardEvent): void => {
       :aria-label="i18n.t('app.heroes-and-artifacts')"
     >
       <li
-        v-for="(pick, i) in suggestions"
+        v-for="(pick, i) in options"
         :id="`${listId}-${i}`"
         :key="`${pick.kind}:${pick.slug}`"
         class="pick-option"
@@ -164,7 +177,10 @@ const onKeydown = (event: KeyboardEvent): void => {
         <span v-else-if="artifactOf(pick)" class="option-portrait">
           <ArtifactImage :artifact="artifactOf(pick)!" decorative />
         </span>
-        {{ pick.label }}
+        <span v-else-if="pick.kind === 'text'" class="option-portrait option-glyph">
+          <IconSearch :size="14" />
+        </span>
+        <span class="option-label">{{ pick.label }}</span>
       </li>
     </ul>
   </div>
@@ -215,6 +231,7 @@ const onKeydown = (event: KeyboardEvent): void => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 100%;
   padding: 1px 3px 1px 2px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--color-primary) 15%, transparent);
@@ -223,6 +240,18 @@ const onKeydown = (event: KeyboardEvent): void => {
   font-weight: 600;
   white-space: nowrap;
   cursor: default;
+}
+
+.pill-label,
+.option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pill-glyph {
+  flex: none;
+  margin: 0 0 0 5px;
 }
 
 .pill-portrait {
@@ -312,5 +341,14 @@ const onKeydown = (event: KeyboardEvent): void => {
   object-fit: cover;
   object-position: center 15%;
   flex-shrink: 0;
+}
+
+.option-glyph {
+  display: grid;
+  place-items: center;
+}
+
+.option-label {
+  white-space: nowrap;
 }
 </style>

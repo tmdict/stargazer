@@ -151,6 +151,9 @@ describe('validateSavedTeam', () => {
 
   it('rejects unknown modes and count mismatches', () => {
     expect(validateSavedTeam(record({ mode: '9v9' }))).toBeNull()
+    // Checked under its own mode first: a remembered check must not stand in
+    // for the count.
+    expect(validateSavedTeam(record())).not.toBeNull()
     expect(validateSavedTeam(record({ mode: '5v5' }))).toBeNull()
   })
 

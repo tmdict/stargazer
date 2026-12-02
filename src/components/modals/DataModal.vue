@@ -1,19 +1,26 @@
 <script setup lang="ts">
-/* The help menu's Data popup: where saved teams and rosters are kept, and each
+/* The help menu's Data popup: where saved teams and rosters are kept, each
    library's backup file, the same Export and Import the Teams page and the
-   Rosters tab offer. */
+   Rosters tab offer, and the ways to empty a library or everything the site
+   keeps in the browser. */
 
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import BaseModal from './BaseModal.vue'
+import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import IconDownload from '@/components/ui/IconDownload.vue'
+import IconTrash from '@/components/ui/IconTrash.vue'
 import IconUpload from '@/components/ui/IconUpload.vue'
+import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useRostersTransfer, useTeamsTransfer } from '@/composables/useLibraryTransfer'
+import { useRosterFeedback } from '@/composables/useRosterFeedback'
+import { useTeamLibraryFeedback } from '@/composables/useTeamLibraryFeedback'
 import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
 import { useTeamLibrary } from '@/stores/teamLibrary'
+import { clearSiteStorage } from '@/utils/storage'
 
-defineProps<{ show: boolean }>()
+const { show } = defineProps<{ show: boolean }>()
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -24,6 +31,8 @@ const library = useTeamLibrary()
 const rosters = useRosters()
 const teamsTransfer = useTeamsTransfer()
 const rostersTransfer = useRostersTransfer({ activate: false })
+const { report: reportTeams } = useTeamLibraryFeedback()
+const { report: reportRosters } = useRosterFeedback()
 
 const cards = computed(() => [
   {
@@ -33,7 +42,12 @@ const cards = computed(() => [
       n: library.count,
     }),
     note: i18n.t('app.data-teams-note'),
-    exportFile: library.count > 0 ? () => teamsTransfer.download(library.exportTeams()) : null,
+    filled: library.count > 0,
+    exportFile: () => teamsTransfer.download(library.exportTeams()),
+    deleteAll: () => {
+      library.removeAll()
+      reportTeams(i18n.t('app.teams-deleted'))
+    },
     transfer: teamsTransfer,
   },
   {
@@ -41,7 +55,12 @@ const cards = computed(() => [
     title: i18n.t('app.rosters'),
     count: i18n.t(rosters.count === 1 ? 'app.n-roster' : 'app.n-rosters', { n: rosters.count }),
     note: i18n.t('app.data-rosters-note'),
-    exportFile: rosters.count > 0 ? () => rostersTransfer.download(rosters.exportRosters()) : null,
+    filled: rosters.count > 0,
+    exportFile: () => rostersTransfer.download(rosters.exportRosters()),
+    deleteAll: () => {
+      rosters.removeAll()
+      reportRosters()
+    },
     transfer: rostersTransfer,
   },
 ])
@@ -59,6 +78,27 @@ const chooseFile = (transfer: Transfer): void => {
 const onFileChosen = (event: Event): void => {
   void importing?.handleFileChosen(event)
 }
+
+// A card's key arms its Delete all; 'clear' arms Clear data.
+const { armed, confirm, disarm } = useArmedConfirm()
+// The popup stays mounted while closed, so an armed button would still be
+// armed if it reopened within the window.
+watch(
+  () => show,
+  (open) => {
+    if (!open) disarm()
+  },
+)
+
+const confirmed = (key: string, action: () => void): void => {
+  if (confirm(key)) action()
+}
+
+// The reload is what empties the page: every store still holds what it read.
+const clearData = (): void => {
+  clearSiteStorage()
+  window.location.reload()
+}
 </script>
 
 <template>
@@ -72,8 +112,12 @@ const onFileChosen = (event: Event): void => {
         <h2>{{ card.title }}</h2>
         <p class="reading-meta">{{ card.count }}</p>
         <div class="data-actions">
+          <button type="button" class="glass-button data-btn" @click="chooseFile(card.transfer)">
+            <IconUpload :size="14" aria-hidden="true" />
+            {{ i18n.t('app.import') }}
+          </button>
           <button
-            v-if="card.exportFile"
+            v-if="card.filled"
             type="button"
             class="solid-btn data-btn"
             @click="card.exportFile"
@@ -81,14 +125,36 @@ const onFileChosen = (event: Event): void => {
             <IconDownload :size="14" aria-hidden="true" />
             {{ i18n.t('app.export') }}
           </button>
-          <button type="button" class="glass-button data-btn" @click="chooseFile(card.transfer)">
-            <IconUpload :size="14" aria-hidden="true" />
-            {{ i18n.t('app.import') }}
+          <button
+            v-if="card.filled"
+            type="button"
+            class="solid-btn danger data-btn"
+            :class="{ 'confirm-armed': armed === card.key }"
+            @click="confirmed(card.key, card.deleteAll)"
+          >
+            <IconTrash :size="14" aria-hidden="true" />
+            <ConfirmLabel :armed="armed === card.key" :label="i18n.t('app.delete-all')" />
           </button>
         </div>
         <p class="reading-meta">{{ card.note }}</p>
       </section>
     </div>
+
+    <section class="data-card data-clear">
+      <h2>{{ i18n.t('app.clear-data') }}</h2>
+      <p class="reading-meta">{{ i18n.t('app.data-clear-note') }}</p>
+      <div class="data-actions">
+        <button
+          type="button"
+          class="solid-btn danger data-btn"
+          :class="{ 'confirm-armed': armed === 'clear' }"
+          @click="confirmed('clear', clearData)"
+        >
+          <IconTrash :size="14" aria-hidden="true" />
+          <ConfirmLabel :armed="armed === 'clear'" :label="i18n.t('app.clear-data')" />
+        </button>
+      </div>
+    </section>
 
     <input
       ref="fileInput"
@@ -130,6 +196,14 @@ const onFileChosen = (event: Event): void => {
   flex-wrap: wrap;
   gap: var(--spacing-sm);
   margin: 14px 0 10px;
+}
+
+.data-clear {
+  margin-top: 16px;
+}
+
+.data-clear .data-actions {
+  margin-bottom: 0;
 }
 
 .data-btn {

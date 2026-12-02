@@ -55,7 +55,7 @@ const canonicalAttrRows = (rows: unknown): AttrRow[] | undefined => {
     ) {
       continue
     }
-    valid.push([team, characterId, attrId, value])
+    valid.push(row as AttrRow)
   }
   const collapsed = collapseAttrRows(valid)
   return collapsed.length > 0 ? collapsed : undefined
@@ -76,7 +76,11 @@ const canonicalArtifacts = (pair: (number | null)[] | undefined): (number | null
  * Null = undecodable. */
 export function canonicalTeamData(encoded: string): string | null {
   const decoded = decodeTeamData(encoded)
-  if (!decoded || decoded.boards.length === 0) return null
+  return decoded ? canonicalEncoding(decoded) : null
+}
+
+function canonicalEncoding(decoded: MultiGridState): string | null {
+  if (decoded.boards.length === 0) return null
   const canonical: MultiGridState = {
     boards: decoded.boards.map((board) => {
       const ordered: BoardState = {}
@@ -102,6 +106,28 @@ export function canonicalTeamData(encoded: string): string | null {
     season: decoded.season,
   }
   return encodeTeamData(canonical)
+}
+
+/* A record's `data` as already checked, memoized on the immutable data string
+ * as the other per-data caches are: the library is validated again in full on
+ * every change and every write from another tab. Canonicalization reads nothing
+ * that changes within a deployment, so an entry never goes stale. A failure is
+ * not kept: the next write drops its record. */
+interface CheckedData {
+  canonical: string
+  boardCount: number
+}
+const checkedData = new Map<string, CheckedData>()
+
+function checkRecordData(data: string): CheckedData | null {
+  const cached = checkedData.get(data)
+  if (cached) return cached
+  const decoded = decodeTeamData(data)
+  const canonical = decoded && canonicalEncoding(decoded)
+  if (!decoded || !canonical) return null
+  const checked = { canonical, boardCount: decoded.boards.length }
+  checkedData.set(data, checked)
+  return checked
 }
 
 /* The season a record's retired seasonal content came from, or null when
@@ -151,18 +177,14 @@ export function validateSavedTeam(record: unknown): SavedTeam | null {
   if (!isTeamModeKey(mode)) return null
   if (typeof data !== 'string') return null
 
-  const decoded = decodeTeamData(data)
-  if (!decoded) return null
-  if (decoded.boards.length !== TEAM_MODES[mode].boardCount) return null
-
-  const canonical = canonicalTeamData(data)
-  if (!canonical) return null
+  const checked = checkRecordData(data)
+  if (!checked || checked.boardCount !== TEAM_MODES[mode].boardCount) return null
 
   return {
     id,
     name: cleanName,
     mode,
-    data: canonical,
+    data: checked.canonical,
     createdAt: typeof createdAt === 'number' ? createdAt : 0,
     updatedAt: typeof updatedAt === 'number' ? updatedAt : 0,
   }

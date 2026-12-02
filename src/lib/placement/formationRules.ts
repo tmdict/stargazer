@@ -11,9 +11,10 @@ import type { PlacementData, PlacementLookups } from './types'
 export type RuleUnitKind = 'hero' | 'phantimal' | 'artifact' | 'charm'
 
 // What a rule wants of its list: our team's first hero on it, with any other
-// hero earning a share under first-others; every hero on it the effect
-// reaches; or, for an enemy hero, not our first hero on it where its skill lands.
-export type ListUse = 'first' | 'first-others' | 'every' | 'avoid'
+// hero earning a share under first-others, or under first-any once the heroes
+// stand (a phantimal's Spirit Mark); every hero on it the effect reaches; or,
+// for an enemy hero, not our first hero on it where its skill lands.
+export type ListUse = 'first' | 'first-others' | 'first-any' | 'every' | 'avoid'
 
 export interface RuleCard {
   team: RuleTeam
@@ -47,7 +48,12 @@ const noteKey = (file: string, rule: Rule): string =>
 
 const targetsKey = (file: string): string => `placement-targets-${file}`
 
-function ruleCard(file: string, rule: Rule, weights: PlacementData['weights']): RuleCard {
+function ruleCard(
+  kind: RuleUnitKind,
+  file: string,
+  rule: Rule,
+  weights: PlacementData['weights'],
+): RuleCard {
   const { goal, team } = rule
   const ally = team === 'ally'
   const card: RuleCard = { team, effect: null, note: noteKey(file, rule) }
@@ -57,8 +63,9 @@ function ruleCard(file: string, rule: Rule, weights: PlacementData['weights']): 
   const list = goalList(goal)
   if (list !== undefined && typeof goal === 'object') {
     card.list = list
-    if ('target' in goal) card.use = goal.others ? 'first-others' : 'first'
-    else if ('include' in goal) card.use = 'every'
+    if ('target' in goal) {
+      card.use = goal.others ? 'first-others' : kind === 'phantimal' ? 'first-any' : 'first'
+    } else if ('include' in goal) card.use = 'every'
     else {
       card.use = 'avoid'
       card.targets = targetsKey(file)
@@ -84,7 +91,7 @@ export const ruleCards = (
   id,
   kind,
   cards: rules
-    .map((rule) => ruleCard(id, rule, weights))
+    .map((rule) => ruleCard(kind, id, rule, weights))
     .sort((a, b) => Number(a.team === 'enemy') - Number(b.team === 'enemy')),
 })
 

@@ -364,6 +364,12 @@ main {
   .picker-top-row {
     padding: var(--spacing-sm) var(--spacing-md) 0;
   }
+
+  .picker-strip-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 }
 
 @media (max-width: 480px) {

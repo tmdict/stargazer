@@ -63,6 +63,7 @@ const slugs = (picks: readonly SearchPick[]): string[] => picks.map(({ slug }) =
 const ringed = (search: Search, index: number): ReadonlySet<string> =>
   search.results.value[index]!.highlights!
 const hero = (slug: string) => ({ kind: 'hero' as const, slug })
+const text = (slug: string) => ({ kind: 'text' as const, slug })
 const ally = (slug: string, board = 0): string => lineupHeroKey(board, Team.ALLY, slug)
 const enemy = (slug: string): string => lineupHeroKey(0, Team.ENEMY, slug)
 
@@ -175,11 +176,62 @@ describe('useSavedTeamSearch results', () => {
     search.addPick(hero('alsa'))
     await type(search, 'squad')
     expect(names(search)).toEqual(['Alsa squad'])
-    expect(search.results.value[0]!.name).toEqual({ pre: 'Alsa ', match: 'squad', post: '' })
+    expect(search.results.value[0]!.name).toEqual([
+      { text: 'Alsa ', marked: false },
+      { text: 'squad', marked: true },
+    ])
 
     await type(search, 'rol')
     expect(names(search)).toEqual(['Duo'])
     expect(ringed(search, 0)).toEqual(new Set([ally('alsa'), ally('rolan')]))
+  })
+
+  it('needs every kept text and the typed text to match, each by name or by hero', async () => {
+    const search = setup()
+    search.addPick(text('split'))
+    search.addPick(text(' SPLIT '))
+    search.addPick(text('  '))
+    expect(slugs(search.picks.value)).toEqual(['split'])
+    expect(names(search)).toEqual(['Split sides', 'Split boards'])
+
+    // Kept texts need not sit together in the name.
+    search.addPick(text('ds'))
+    expect(names(search)).toEqual(['Split boards'])
+    expect(search.results.value[0]!.name).toEqual([
+      { text: 'Split', marked: true },
+      { text: ' boar', marked: false },
+      { text: 'ds', marked: true },
+    ])
+    search.removePick(text('ds'))
+
+    // A kept text that names a hero keeps the teams fielding it and rings it.
+    search.addPick(text('gun'))
+    expect(names(search)).toEqual(['Split sides', 'Split boards'])
+    expect(ringed(search, 1)).toEqual(new Set([ally('gunnar', 1)]))
+
+    await type(search, 'sides')
+    expect(names(search)).toEqual(['Split sides'])
+  })
+
+  it('suggests only from the teams the kept texts leave', () => {
+    const search = setup()
+    search.addPick(text('squad'))
+    search.query.value = 'ro'
+    expect(search.suggestions.value).toEqual([])
+    search.query.value = 'al'
+    expect(slugs(search.suggestions.value)).toEqual(['alsa'])
+  })
+
+  // Rolan and Gunnar share records but no lineup, so a Gunnar pill would
+  // leave the kept text without its Rolan.
+  it('offers no hero whose pill would leave a kept text unmatched', () => {
+    const search = setup()
+    search.addPick(text('rol'))
+    expect(names(search)).toEqual(['Duo', 'Solo', 'Split sides', 'Split boards'])
+    search.query.value = 'gu'
+    expect(search.suggestions.value).toEqual([])
+    search.query.value = 'al'
+    expect(slugs(search.suggestions.value)).toEqual(['alsa'])
   })
 
   it('matches an artifact within one lineup, by pick or by text, and rings it', async () => {

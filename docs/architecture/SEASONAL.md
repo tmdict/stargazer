@@ -64,9 +64,9 @@ A companion spawns on a random free tile of its team, and if there is none, plac
 
 ### Spirit Marks and the targeting switch
 
-A Spirit Mark highlights the unit on the tile behind (or in front of) its phantimal. A mark paints only while the phantimal's data file sets `"targeting": true`, and stays hidden otherwise, even with the Skills toggle on. Phantimals always draw their normal attack arrows at their range. The registry holds one skill per id, so a phantimal that has a companion takes its mark as `withEffects` over the companion skill. A companion can carry its own mark, measured from its own tile and painted by its owner's skill (Wedge of Power marks the hero behind it).
+A Spirit Mark puts a crown [unit badge](./SKILLS.md#unit-badges) on the unit on the tile behind (or in front of) its phantimal, at the top of the portrait. A mark shows only while the phantimal's data file sets `"targeting": true`, and stays hidden otherwise, even with the Skills toggle on. Phantimals always draw their normal attack arrows at their range. The registry holds one skill per id, so a phantimal that has a companion takes its mark as `withEffects` over the companion skill. A companion can carry its own mark, measured from its own tile and drawn by its owner's skill (Wedge of Power marks the hero behind it).
 
-Every phantimal's marks follow one rule (`spiritMarkTiles`, `src/lib/skills/utils/spiritMark.ts`):
+Every phantimal's marks follow one rule (`spiritMarkBadges`, `src/lib/skills/utils/spiritMark.ts`):
 
 - Marks go out one at a time, the phantimal's first and then its companions'.
 - A mark goes to a hero or a hero's companion, such as Phraesto's shadow or Zanie's turrets, and never to a phantimal or a phantimal's companion.

@@ -25,11 +25,13 @@ describe('season 8', () => {
   describe('wedge marks, with targeting on', () => {
     let grid: Grid
     let skillManager: SkillManager
+    const badged = (hexId: number) =>
+      skillManager.getSkillBadges().filter((badge) => badge.hexId === hexId)
     const lookups: SkillLookups = { ...NO_LOOKUPS, seasonalTargeting: () => true }
 
     // Raw placement with a hand-made link, so both wedges stand on known hexes
     // (hex 4 ally front chain: 9 > 6 > 7; hex 23 behind: 16).
-    const paintWedges = (matterHex: number, powerHex: number): void => {
+    const markWedges = (matterHex: number, powerHex: number): void => {
       placeOnTile(grid, matterHex, WEDGE_OF_MATTER, Team.ALLY)
       placeOnTile(grid, powerHex, WEDGE_OF_POWER, Team.ALLY)
       addCompanionLink(grid, WEDGE_OF_MATTER, WEDGE_OF_POWER, Team.ALLY)
@@ -51,16 +53,16 @@ describe('season 8', () => {
     it('marks the hero in front of wedge of matter and the one behind wedge of power', () => {
       placeOnTile(grid, 9, 100, Team.ALLY)
       placeOnTile(grid, 16, 101, Team.ALLY)
-      paintWedges(4, 23)
-      expect(skillManager.getTileFillModifier(9)).toBeDefined()
-      expect(skillManager.getTileFillModifier(16)).toBeDefined()
+      markWedges(4, 23)
+      expect(badged(9)).toHaveLength(1)
+      expect(badged(16)).toHaveLength(1)
     })
 
     it('never marks the other wedge', () => {
       placeOnTile(grid, 6, 101, Team.ALLY)
-      paintWedges(4, 9)
-      expect(skillManager.getTileFillModifier(9)).toBeUndefined()
-      expect(skillManager.getTileFillModifier(6)).toBeDefined()
+      markWedges(4, 9)
+      expect(badged(9)).toHaveLength(0)
+      expect(badged(6)).toHaveLength(1)
     })
   })
 })

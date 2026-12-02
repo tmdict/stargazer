@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { toPhantimalId } from '@/lib/characters/phantimal'
 import { COMPANION_ID_OFFSET } from '@/lib/characters/unitIds'
 import { presetLayout } from '@/lib/maps'
 import { PlacementBoard } from '@/lib/placement/board'
-import { explainPlacement } from '@/lib/placement/explain'
+import { cardRings, explainPlacement } from '@/lib/placement/explain'
 import { PLACEMENT_LOOKUPS } from '@/lib/placement/lookups'
 import type { PlacementData } from '@/lib/placement/types'
 
@@ -15,6 +16,13 @@ const SENEA = 128
 const RAVION = 90
 const PHRAESTO = 50
 const ILLUSION = PHRAESTO + COMPANION_ID_OFFSET
+const SAIDA = 87
+const GUNNAR = 106
+const CONTESS = 109
+const FRIEREN = 111
+const HIMMEL = 112
+const WEDGE_OF_MATTER = toPhantimalId(5)
+const WEDGE_OF_POWER = WEDGE_OF_MATTER + COMPANION_ID_OFFSET
 
 // arena2's ally tiles by diagonal row, back to front: 1 2 | 3 4 5 | 6 7 | 8 10 | 13.
 // By the walk to the enemy round its walls, back to front: 3 8 | 1 6 | 2 4 5 | 7 10 | 13.
@@ -122,5 +130,72 @@ describe('placement explanation', () => {
     const contract = { source: 'unit', file: 'phraesto-companion', giver: PHRAESTO }
     expect(of(PERSEUS).reasons).toContainEqual({ verb: 'receives', effect: contract, to: [] })
     expect(of(ILLUSION).reasons).toContainEqual({ verb: 'gives', effect: contract, to: [PERSEUS] })
+  })
+
+  // The Wedge of Matter on tile 1 marks the hero on tile 6, and the Wedge of
+  // Power on tile 4 the hero behind it on tile 2. Orion leans front and tile 6
+  // is in the back half, so the Mark on Orion counts only as it lands; the
+  // search would have Orion as well off on tile 13.
+  it('gives each body of a phantimal a card for its own Spirit Mark, and a hero no tile that takes a landed Mark off it', () => {
+    const data = {
+      ...DATA,
+      lists: { ...DATA.lists, tank: [ORION], haste: [SYLPHIRA] },
+      leans: { front: [ORION], back: [] },
+      weights: { ...DATA.weights, mark: 8 },
+    }
+    const team = { heroes: [ORION, SYLPHIRA, PERSEUS, DIONEL, SENEA], phantimal: WEDGE_OF_MATTER }
+    const at: Record<number, number> = {
+      [ORION]: 6,
+      [SYLPHIRA]: 2,
+      [PERSEUS]: 3,
+      [DIONEL]: 5,
+      [SENEA]: 7,
+      [WEDGE_OF_MATTER]: 1,
+      [WEDGE_OF_POWER]: 4,
+    }
+    const board = new PlacementBoard(team, MAP, PLACEMENT_LOOKUPS)
+    const positions = board.units.map((unit) => at[unit]!)
+    const why = explainPlacement(team, MAP, data, PLACEMENT_LOOKUPS, { positions })
+    const of = (unit: number) => why.units.find((entry) => entry.unit === unit)!
+    const matter = { source: 'unit', file: 'wedge-of-matter', giver: WEDGE_OF_MATTER }
+    const power = { source: 'unit', file: 'wedge-of-matter-companion', giver: WEDGE_OF_POWER }
+    expect(of(WEDGE_OF_MATTER).reasons).toEqual([{ verb: 'gives', effect: matter, to: [ORION] }])
+    expect(of(WEDGE_OF_POWER).reasons).toEqual([{ verb: 'gives', effect: power, to: [SYLPHIRA] }])
+    expect(of(ORION)).toMatchObject({
+      reasons: [{ verb: 'receives', effect: matter, to: [] }],
+      alsoFine: [],
+      better: [],
+    })
+  })
+
+  // Himmel's party on arena1 is Gunnar ahead of him, Frieren and the Wedge of
+  // Power; the Wedge of Matter stands outside it.
+  it("names and rings only the phantimal body that stands in Himmel's party", () => {
+    const team = { heroes: [SAIDA, GUNNAR, CONTESS, FRIEREN, HIMMEL], phantimal: WEDGE_OF_MATTER }
+    const at: Record<number, number> = {
+      [SAIDA]: 4,
+      [GUNNAR]: 16,
+      [CONTESS]: 9,
+      [FRIEREN]: 8,
+      [HIMMEL]: 12,
+      [WEDGE_OF_POWER]: 6,
+      [WEDGE_OF_MATTER]: 13,
+    }
+    const map = presetLayout('arena1')!
+    const board = new PlacementBoard(team, map, PLACEMENT_LOOKUPS)
+    const positions = board.units.map((unit) => at[unit]!)
+    const why = explainPlacement(team, map, DATA, PLACEMENT_LOOKUPS, { positions })
+    const of = (unit: number) => why.units.find((entry) => entry.unit === unit)!
+    const party = { source: 'unit', file: 'himmel', giver: HIMMEL }
+    expect(of(HIMMEL).reasons).toEqual([
+      { verb: 'gives', effect: party, to: [GUNNAR, FRIEREN, WEDGE_OF_POWER] },
+    ])
+    expect(cardRings(why, of(HIMMEL).reasons, HIMMEL).named).toEqual(new Set([16, 8, 6]))
+    expect(of(WEDGE_OF_POWER).reasons).toContainEqual({ verb: 'receives', effect: party, to: [] })
+    expect(of(WEDGE_OF_MATTER).reasons).not.toContainEqual({
+      verb: 'receives',
+      effect: party,
+      to: [],
+    })
   })
 })

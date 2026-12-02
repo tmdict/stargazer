@@ -44,19 +44,23 @@
   background: var(--color-bg-tertiary);
 }
 
-.control-btn.danger {
+.control-btn.danger,
+.solid-btn.danger {
   background: var(--color-danger);
   border-color: var(--color-danger);
   color: #fff;
 }
 
-.control-btn.danger:hover {
+.control-btn.danger:hover,
+.solid-btn.danger:hover {
   background: var(--color-danger-hover);
   border-color: var(--color-danger-hover);
 }
 
 .control-btn.danger.confirm-armed,
-.control-btn.danger.confirm-armed:hover {
+.control-btn.danger.confirm-armed:hover,
+.solid-btn.danger.confirm-armed,
+.solid-btn.danger.confirm-armed:hover {
   background: var(--color-danger-hover);
   border-color: var(--color-danger-hover);
 }

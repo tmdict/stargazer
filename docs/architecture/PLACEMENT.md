@@ -43,6 +43,8 @@ A placement's score has four parts, compared in this order. `kept` and `whole` c
 
 A phantimal's rule counts a hero only while the hero stands in the half it leans to, the middle being in both halves, so a lean decides whether a Spirit Mark on that hero scores. Every other rule counts a hero wherever it stands.
 
+That reading keeps the search from moving a hero off its side for a Mark, but it also scores nothing for a Mark that lands on a hero already standing off its side. So the scorer has a second reading for a board whose heroes are placed (`settled`): a Mark counts on its hero wherever the hero stands, and it counts half on a hero its list does not rank first, since a Mark on any hero does more than a Mark on none. The search never uses this reading. [The phantimal placed last](#the-phantimal-placed-last) and everything that judges a finished formation do.
+
 ### Hard rules
 
 A rule with `hard: true`, on a `target` or an `exactly` goal of the team's own, comes before the weights: a placement that keeps more of the team's hard rules (`kept`) is the better one whatever its goals score. The rule still scores its weight as any other does.
@@ -65,9 +67,17 @@ Equally good placements are those that keep the hard rules the best one keeps, w
 
 `full: true` scores every placement instead, which the tests compare the search with. `held` keeps the units it names on their tiles and moves only the others. The PvP team generator tries a swap that way (`swapPreview.ts`) and reads a recorded placement with every unit held (`formation.ts`).
 
+### The phantimal placed last
+
+Once the search has picked, the heroes stay where they stand and the phantimal alone is placed again (`phantimalLast` in `engine.ts`). Each of its bodies that is not held is tried on every open tile, scored with the Marks as they land, and the bodies move only when that scores more than the margin above the pick. The choice among the tiles as good is made as the search's pick is. No hero moves in this step, so a hero's lean still comes before a Mark, and the result also carries the search's own pick (`searched`).
+
+The generator's boards use both. A formation recorded only without Spirit Marks has its phantimal placed by the engine, with at most one hero moved for a Mark the search counts, and only where the Marks then land better than the recorded ones (`playedPlacement` in `formation.ts`). The recorded and the engine's formation of a board are compared with the Marks as they land.
+
 ## Why a unit stands there
 
 `explainPlacement` (`explain.ts`) gives the reasons for a placement, which the PvP team generator shows and Placement tips shows for an ally side placed by hand (`sideExplanation` in `formation.ts`, run in the Supreme League worker). The enemy units' rules give no reasons, since they only choose among placements as good.
+
+A hero's bodies share one set of reasons, since its other body is part of its skill. A phantimal's bodies each give a Spirit Mark of their own, so each has its own reasons and is ringed alone. The Marks are explained as they land, and a phantimal body's other tiles are measured the same way. A hero's other tiles are measured as the search counts them, and a tile that would take a landed Mark off a hero is left out, so no hero is pointed off its side for a Mark or away from one it holds.
 
 A reason names units by id and an effect by the data file its rule sits in. Its words are locale keys built from that file name, `placement-gives-<file>`, `placement-receives-<file>` and `placement-reaches-<file>` in `src/locales/app/placement/effects/`, and the rules test fails when a weighted rule has no words or words name no rule. A `most` rule that counts walls or allies adds that word to the name (`placement-reaches-<file>-walls`, and `-most-walls` in its note's key), so a unit can hold a `most` rule for each thing it counts.
 

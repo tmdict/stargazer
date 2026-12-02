@@ -13,7 +13,7 @@ import { Team } from '../types/team'
 import { PlacementBoard } from './board'
 import { goalList, isHardRule } from './goals'
 import { expandList, type ListHeroes } from './lists'
-import { artifactReach, ruleUnit, skillReach, tileReach, type Reach } from './reach'
+import { artifactReach, cardUnit, ruleUnit, skillReach, tileReach, type Reach } from './reach'
 import type { PlacementData, PlacementTeam } from './types'
 
 // The list a rule falls back on when the team has none of its own list's heroes.
@@ -21,6 +21,9 @@ const FALLBACK_LIST = 'damage'
 // What a hero below a list's line counts for a rule that counts every listed
 // hero it reaches, while a hero above the line is on the team.
 const BELOW_LINE = 0.9
+// What a Spirit Mark counts on a hero its list does not rank first, once the
+// heroes are settled: on any hero it does more than on none.
+const SETTLED_SHARE = 0.5
 
 // The enemy units' rules are left out: they choose only among placements as
 // good on these (threats()).
@@ -266,7 +269,9 @@ export class PlacementScorer {
     this.threatCeiling = rest
   }
 
-  score(): PlacementScore {
+  // `settled`: the heroes stand where they will and only the phantimal is left
+  // to place, so its Spirit Marks are read as they land (hit, meetOnce).
+  score(settled = false): PlacementScore {
     let kept = 0
     let whole = 0
     let points = this.weights.buff * this.onBuffTiles()
@@ -274,7 +279,7 @@ export class PlacementScorer {
     // shares the one its goal reads.
     for (const effect of this.effects) {
       const reaches = effect.reach(this.board)
-      points += effect.weight * (this.meet(effect, reaches) ?? 0)
+      points += effect.weight * (this.meet(effect, reaches, settled) ?? 0)
       if (!this.hard.has(effect)) continue
       const check = this.hardCheck(effect, reaches[0])
       if (check.kept) kept++
@@ -325,13 +330,13 @@ export class PlacementScorer {
     }))
   }
 
-  ownGoals(): OwnGoalCheck[] {
+  ownGoals(settled = false): OwnGoalCheck[] {
     return this.effects.map((effect) => {
       const on: number[] = []
       const [reach] = effect.reach(this.board)
       const { source, owner, holder, rule } = effect
       if (!reach) return { source, owner, holder, rule, met: null, on, to: on }
-      const met = this.meetOnce(effect, reach, on)
+      const met = this.meetOnce(effect, reach, on, settled)
       const hard = this.hard.has(effect) ? this.hardCheck(effect, reach) : undefined
       if (hard?.kept && !on.length) on.push(...hard.heroes)
       const to =
@@ -529,11 +534,11 @@ export class PlacementScorer {
   }
 
   // The share met, averaged over the ways the effect can stand where it applies.
-  private meet(effect: Effect, reaches = effect.reach(this.board)): number | null {
+  private meet(effect: Effect, reaches = effect.reach(this.board), settled = false): number | null {
     let sum = 0
     let count = 0
     for (const reach of reaches) {
-      const met = this.meetOnce(effect, reach)
+      const met = this.meetOnce(effect, reach, undefined, settled)
       if (met === null) continue
       sum += met
       count++
@@ -562,11 +567,12 @@ export class PlacementScorer {
 
   // The allies an effect reaches. A hero's lean comes before a Spirit Mark: the
   // Mark counts only on a hero standing in the half it leans to, or on one with
-  // no lean.
-  private hit({ holder }: Effect, { landed, marked }: Reach): Set<number> {
+  // no lean, so no hero leaves its side for one. With the heroes settled none
+  // can, and the Mark counts on a hero wherever it stands.
+  private hit({ holder }: Effect, { landed, marked }: Reach, settled = false): Set<number> {
     const tiles = [...landed, ...marked]
     return this.alliesOn(
-      holder !== undefined && inPhantimalBand(holder)
+      holder !== undefined && inPhantimalBand(holder) && !settled
         ? tiles.filter((hexId) => !this.offSide(hexId))
         : tiles,
       holder,
@@ -574,7 +580,12 @@ export class PlacementScorer {
   }
 
   // `counted` collects the units the goal is met on.
-  private meetOnce(effect: Effect, { landed, marked }: Reach, counted?: number[]): number | null {
+  private meetOnce(
+    effect: Effect,
+    { landed, marked }: Reach,
+    counted?: number[],
+    settled = false,
+  ): number | null {
     const { rule, holder } = effect
     const { goal } = rule
     const self = holder === undefined ? undefined : ruleUnit(holder)
@@ -597,13 +608,16 @@ export class PlacementScorer {
       const on = [...this.alliesOn(marked, holder, false)]
       if (on.length !== goal.exactly) return 0
       if (goal.sameFaction && !this.oneFaction(on)) return 0
-      counted?.push(...new Set(on.map(ruleUnit)))
+      counted?.push(...new Set(on.map(cardUnit)))
       return on.some((unit) => !this.heroes.includes(unit)) ? (goal.nonHero ?? 1) : 1
     }
 
     const { order, above } = this.ranked(goal, self)
-    if (!order.length) return null
-    const hit = this.hit(effect, { landed, marked })
+    // A Spirit Mark read as it lands has a hero to go to even on a team with
+    // none of its list.
+    const mark = settled && holder !== undefined && inPhantimalBand(holder) && 'target' in goal
+    if (!order.length && !mark) return null
+    const hit = this.hit(effect, { landed, marked }, settled)
     // With nobody above the line on the team, nobody is worth guarding.
     if ('avoid' in goal) return above ? (hit.has(order[0]!) ? 0 : 1) : null
     if ('target' in goal) {
@@ -620,13 +634,14 @@ export class PlacementScorer {
       ]
       // A unit other than the team's heroes, such as a phantimal, earns no
       // others share: the effect is for a hero.
-      const others = goal.others
+      const share = goal.others ?? (mark ? SETTLED_SHARE : 0)
+      const others = share
         ? [...hit]
             .filter((unit) => this.heroes.includes(unit) && !reached.includes(unit))
             .slice(0, count - reached.length)
         : []
       counted?.push(...reached, ...others)
-      return (reached.length + (goal.others ?? 0) * others.length) / count
+      return (reached.length + share * others.length) / count
     }
     // Include: a share for each listed hero among those it reaches, where a
     // single target needs only one of them.

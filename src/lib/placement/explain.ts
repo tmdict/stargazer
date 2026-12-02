@@ -7,12 +7,13 @@ import type { MapLayout } from '../maps'
 import { PlacementBoard } from './board'
 import { asGoodAs, beats, compare, EPS } from './engine'
 import { effectName, effectVerb } from './goals'
-import { ruleUnit } from './reach'
+import { cardUnit, ruleUnit } from './reach'
 import { PlacementScorer, type OwnGoalCheck, type PlacementScore } from './score'
 import type { PlacementData, PlacementLookups, PlacementTeam } from './types'
 
 // One of the team's effects: the name its words go by (effectName), and the
-// unit giving it, the charm's holder for a charm and none for the artifact.
+// unit giving it, the charm's holder for a charm and none for the artifact. A
+// phantimal's Spirit Mark is given by the body it is read from.
 export interface PlacedEffect {
   source: OwnGoalCheck['source']
   file: string
@@ -45,7 +46,10 @@ export interface PlacementExplanation {
 /**
  * The reasons for each unit's tile in a placement, and for the artifact's
  * effects. A unit's other tiles are measured against `best`, the best score
- * placeTeam found, or the placement's own where none is given.
+ * placeTeam found, or the placement's own where none is given. The phantimal
+ * is explained as the engine places it, last: its Spirit Marks are read as
+ * they land, its other tiles are measured so, and no hero is offered a tile
+ * that would take a landed Mark off a hero.
  */
 export function explainPlacement(
   team: PlacementTeam,
@@ -60,33 +64,58 @@ export function explainPlacement(
   const scorer = new PlacementScorer(board, team, { ...data, pickRates: {} })
   const margin = data.weights.margin ?? 0
   board.place(positions)
-  const base = best ?? scorer.score()
+  const own = scorer.score()
+  const settled = scorer.score(true)
+  // Placing the phantimal last can give up points the search counted for a
+  // Mark it did not, leaving the placement below `best`; its units are then
+  // measured against where they stand.
+  const base = best && asGoodAs(own, best, margin) ? best : own
+  const settledBase = compare(base, settled) < 0 ? base : settled
+  const hasPhantimal = board.units.some(inPhantimalBand)
 
-  const goals = scorer.ownGoals()
+  const goals = scorer.ownGoals(true)
+  // The body a rule is read from: the unit's other body for a rule that says
+  // so, else the unit itself.
+  const bodyOf = ({ holder, rule }: OwnGoalCheck): number | undefined =>
+    rule.from === 'companion'
+      ? board.units.find((unit) => unit !== holder && ruleUnit(unit) === holder)
+      : holder
   const effects = goals.map((goal): PlacedEffect => {
     const file =
       typeof goal.owner === 'string' ? goal.owner : (lookups.nameOf(goal.owner) ?? `${goal.owner}`)
-    return { source: goal.source, file: effectName(file, goal.rule), giver: goal.holder }
+    const marks = goal.holder !== undefined && inPhantimalBand(goal.holder)
+    return {
+      source: goal.source,
+      file: effectName(file, goal.rule),
+      giver: marks ? bodyOf(goal) : goal.holder,
+    }
   })
   const leans = new Map(team.heroes.map((hero) => [hero, scorer.leanOf(hero)]))
   const onBuff = new Set(board.units.filter((unit) => scorer.onBuffTile(unit)))
   const isOwn = (k: number, owner: number) =>
     goals[k]!.source !== 'artifact' && ruleUnit(goals[k]!.holder!) === owner
+  // A hero's bodies share its effects on their cards. A phantimal's bodies
+  // give a Spirit Mark each, so each one's card holds its own.
+  const givenBy = (k: number, unit: number) =>
+    inPhantimalBand(unit) ? bodyOf(goals[k]!) === unit : isOwn(k, ruleUnit(unit))
 
   // A unit's other tiles are those the engine itself would pick for it moved
   // alone, in the order it picks a placement by: goals within the margin of the
   // best, then the highest total, its lean included.
   const used = new Set(positions)
   const free = board.tiles.filter((hexId) => !used.has(hexId))
-  const own = scorer.score()
-  const movesFor = board.units.map((_, index) => {
-    const options = free.map((hexId) => {
+  const movesFor = board.units.map((unit, index) => {
+    const last = inPhantimalBand(unit)
+    const against = last ? settledBase : base
+    const options = free.flatMap((hexId) => {
       const next = [...positions]
       next[index] = hexId
       board.place(next)
-      return { hexId, score: scorer.score() }
+      const score = scorer.score(last)
+      const keepsMarks = last || !hasPhantimal || asGoodAs(scorer.score(true), settled, margin)
+      return keepsMarks ? [{ hexId, score }] : []
     })
-    const scores = [own, ...options.map(({ score }) => score)]
+    const scores = [last ? settled : own, ...options.map(({ score }) => score)]
     const top = scores.reduce((best, score) => (compare(score, best) < 0 ? score : best))
     const total = Math.max(
       ...scores.filter((score) => asGoodAs(score, top, margin)).map((score) => score.total),
@@ -95,9 +124,9 @@ export function explainPlacement(
       ({ score }) => asGoodAs(score, top, margin) && score.total >= total - EPS,
     )
     return {
-      better: picks.filter(({ score }) => beats(score, base, margin)).map(({ hexId }) => hexId),
+      better: picks.filter(({ score }) => beats(score, against, margin)).map(({ hexId }) => hexId),
       alsoFine: picks
-        .filter(({ score }) => !beats(score, base, margin) && asGoodAs(score, base, margin))
+        .filter(({ score }) => !beats(score, against, margin) && asGoodAs(score, against, margin))
         .map(({ hexId }) => hexId),
     }
   })
@@ -122,12 +151,12 @@ export function explainPlacement(
     // A hard rule kept on a hero its goal does not count is a reason as well.
     goals.forEach(({ rule, met, kept, on, to }, k) => {
       const verb = effectVerb(rule.goal)
-      if (!(met || kept) || !verb || !isOwn(k, owner)) return
+      if (!(met || kept) || !verb || !givenBy(k, unit)) return
       if (verb === 'reaches') reasons.push({ verb, effect: effects[k]!, to: [] })
       else if (on.length) reasons.push({ verb, effect: effects[k]!, to })
     })
     goals.forEach(({ met, kept, on }, k) => {
-      if ((met || kept) && on.includes(owner) && !isOwn(k, owner))
+      if ((met || kept) && on.includes(cardUnit(unit)) && !isOwn(k, owner))
         reasons.push({ verb: 'receives', effect: effects[k]!, to: [] })
     })
     if (onBuff.has(unit)) reasons.push({ verb: 'stands', place: 'buff' })
@@ -159,7 +188,8 @@ export const hasCard = ({ reasons, alsoFine, better }: UnitPlacement): boolean =
 /**
  * The tiles a card rings: those of its unit, with its companions, and of the
  * units its reasons name, and whether it is the artifact's own card (no unit)
- * or names the artifact.
+ * or names the artifact. A phantimal's body is ringed alone, as its card is
+ * its own.
  */
 export function cardRings(
   why: PlacementExplanation,
@@ -179,10 +209,10 @@ export function cardRings(
   const tilesOf = (units: Set<number>) =>
     new Set(
       why.units
-        .filter((entry) => units.has(entry.unit) || units.has(ruleUnit(entry.unit)))
+        .filter((entry) => units.has(entry.unit) || units.has(cardUnit(entry.unit)))
         .map(({ tile }) => tile),
     )
-  const own = unit === undefined ? undefined : ruleUnit(unit)
+  const own = unit === undefined ? undefined : cardUnit(unit)
   return {
     own: tilesOf(new Set(own === undefined ? [] : [own])),
     named: tilesOf(named),

@@ -69,54 +69,59 @@ export class BitReader {
 // than the bytes.
 const URL_SAFE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 
+// Both directions work on preallocated buffers: a saved-team library decodes
+// every record at load, and a few hundred 4 KB texts built a character or a
+// byte at a time cost a phone tens of megabytes.
+const CHAR_CODES = Uint8Array.from(URL_SAFE_CHARS, (char) => char.charCodeAt(0))
+const CHAR_VALUES = new Int8Array(128).fill(-1)
+CHAR_CODES.forEach((code, value) => (CHAR_VALUES[code] = value))
+const TEXT_DECODER = new TextDecoder()
+
 export function bytesToUrlSafe(bytes: Uint8Array): string {
-  let result = ''
+  const codes = new Uint8Array(Math.ceil((bytes.length * 8) / 6))
+  let written = 0
   let bits = 0
   let bitCount = 0
 
-  for (const byte of bytes) {
-    bits = (bits << 8) | byte
+  for (let i = 0; i < bytes.length; i++) {
+    bits = ((bits << 8) | bytes[i]!) & 0xffff
     bitCount += 8
 
     while (bitCount >= 6) {
       bitCount -= 6
-      const index = (bits >> bitCount) & 0x3f
-      result += URL_SAFE_CHARS[index]
+      codes[written++] = CHAR_CODES[(bits >> bitCount) & 0x3f]!
     }
   }
 
   if (bitCount > 0) {
-    const index = (bits << (6 - bitCount)) & 0x3f
-    result += URL_SAFE_CHARS[index]
+    codes[written++] = CHAR_CODES[(bits << (6 - bitCount)) & 0x3f]!
   }
 
-  return result
+  return TEXT_DECODER.decode(codes)
 }
 
 export function urlSafeToBytes(str: string): Uint8Array | null {
-  if (!str) {
-    return new Uint8Array([])
-  }
-
-  const bytes: number[] = []
+  const bytes = new Uint8Array(Math.floor((str.length * 6) / 8))
+  let written = 0
   let bits = 0
   let bitCount = 0
 
-  for (const char of str) {
-    const index = URL_SAFE_CHARS.indexOf(char)
-    if (index === -1) {
-      console.error('Invalid character in URL-safe string:', char)
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i)
+    const value = code < 128 ? CHAR_VALUES[code]! : -1
+    if (value === -1) {
+      console.error('Invalid character in URL-safe string:', str[i])
       return null
     }
 
-    bits = (bits << 6) | index
+    bits = ((bits << 6) | value) & 0xffff
     bitCount += 6
 
     while (bitCount >= 8) {
       bitCount -= 8
-      bytes.push((bits >> bitCount) & 0xff)
+      bytes[written++] = (bits >> bitCount) & 0xff
     }
   }
 
-  return new Uint8Array(bytes)
+  return bytes
 }

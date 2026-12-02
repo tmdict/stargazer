@@ -89,21 +89,23 @@ export const heldOn = (units: readonly SlUnit[]): Map<number, number> =>
 const unitsOf = ({ units, positions }: PlacementResult): SlUnit[] =>
   units.map((unit, i): SlUnit => [positions[i]!, unit])
 
-// A team's board to score placements on: the score of one, and how much of the
-// phantimal's goals, its Spirit Marks', it meets, null when the team cannot
-// meet them.
+// A team's board to score placements on: the score of a finished formation,
+// its Spirit Marks read as they land, as the engine reads them to place the
+// phantimal last; and how much of the phantimal's goals, its Spirit Marks', a
+// placement meets as the search counts them, or with `settled` as they land,
+// null when the team cannot meet them.
 function boardScores(team: PlacementTeam, layout: MapLayout, placement: PlacementData) {
   const board = new PlacementBoard(team, layout, PLACEMENT_LOOKUPS)
   const scorer = new PlacementScorer(board, team, placement)
   return {
     score: (positions: number[]): PlacementScore => {
       board.place(positions)
-      return scorer.score()
+      return scorer.score(true)
     },
-    marks: (positions: number[]): number | null => {
+    marks: (positions: number[], settled = false): number | null => {
       board.place(positions)
       const met = scorer
-        .ownGoals()
+        .ownGoals(settled)
         .filter(
           ({ source, owner }) => source === 'unit' && ruleUnit(owner as number) === team.phantimal,
         )
@@ -118,7 +120,11 @@ function boardScores(team: PlacementTeam, layout: MapLayout, placement: Placemen
  * recorded formation of its team. One recorded only without Spirit Marks has
  * the phantimal moved, or the phantimal and one hero, where the mark lands
  * better so, every other unit kept on its recorded tile; of the tries that
- * land it best, the one moving the fewest units wins.
+ * land it best, the one moving the fewest units wins. A hero moves only for a
+ * mark the search counts, so a try is judged before its phantimal was placed
+ * last, and is dropped unless its marks also land better than the recorded
+ * ones do; where no try wins, the phantimal alone still moves if its marks
+ * then land on a hero they did not.
  */
 function playedPlacement(
   data: SlData,
@@ -126,7 +132,7 @@ function playedPlacement(
   board: SlBoard,
   team: PlacementTeam,
   placement: PlacementData,
-  marksAt: (positions: number[]) => number | null,
+  marksAt: (positions: number[], settled?: boolean) => number | null,
 ): { placed: PlacementResult; units: SlUnit[] } | null {
   const units = choice.source === board.source ? recordedUnits(data, choice) : null
   if (!units) return null
@@ -142,27 +148,32 @@ function playedPlacement(
     units: asRecorded.units.every((unit) => held.has(unit)) ? recorded : unitsOf(asRecorded),
   }
   if (phantimal === undefined || !recordedPlacement(data, choice)!.a) return asIs
-  const recordedMet = marksAt(asRecorded.positions)
-  if (recordedMet === null) return asIs
 
+  const freeing = (...free: number[]) =>
+    place(new Map([...held].filter(([unit]) => !free.includes(ruleUnit(unit)))))
+  const alone = freeing(phantimal)
+  const recordedMet = marksAt(asRecorded.positions)
+  const lands = (placed: PlacementResult) => marksAt(placed.positions, true) ?? 0
   let best: { placed: PlacementResult; met: number; moved: number } | undefined
-  for (const free of [[phantimal], ...team.heroes.map((hero) => [phantimal, hero])]) {
-    const placed = place(new Map([...held].filter(([unit]) => !free.includes(ruleUnit(unit)))))
-    const met = marksAt(placed.positions)!
-    if (met <= recordedMet + EPS) continue
-    // A freed unit can land back on its recorded tile, so a try is ranked by
-    // the units it moved, not the ones it freed.
-    const moved = new Set(
-      unitsOf(placed).flatMap(([hexId, unit]) =>
-        held.has(unit) && held.get(unit) !== hexId ? [ruleUnit(unit)] : [],
-      ),
-    ).size
-    const tie = best && Math.abs(met - best.met) <= EPS
-    if (!best || met > best.met + EPS || (tie && moved < best.moved)) {
-      best = { placed, met, moved }
+  if (recordedMet !== null) {
+    for (const placed of [alone, ...team.heroes.map((hero) => freeing(phantimal, hero))]) {
+      const met = marksAt(placed.searched)!
+      if (met <= recordedMet + EPS || lands(placed) <= lands(asRecorded) + EPS) continue
+      // A freed unit can land back on its recorded tile, so a try is ranked by
+      // the units it moved, not the ones it freed.
+      const moved = new Set(
+        unitsOf(placed).flatMap(([hexId, unit]) =>
+          held.has(unit) && held.get(unit) !== hexId ? [ruleUnit(unit)] : [],
+        ),
+      ).size
+      const tie = best && Math.abs(met - best.met) <= EPS
+      if (!best || met > best.met + EPS || (tie && moved < best.moved)) {
+        best = { placed, met, moved }
+      }
     }
   }
-  return best ? { placed: best.placed, units: unitsOf(best.placed) } : asIs
+  if (best) return { placed: best.placed, units: unitsOf(best.placed) }
+  return lands(alone) > lands(asRecorded) + EPS ? { placed: alone, units: unitsOf(alone) } : asIs
 }
 
 // A board's two formations and which it shows. The recorded one is the board's

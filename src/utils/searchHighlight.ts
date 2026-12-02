@@ -17,14 +17,47 @@ export interface Snippet {
   post: string
 }
 
+export interface TextRange {
+  start: number
+  end: number
+}
+
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /** First case-insensitive occurrence, located on the original string: index
  * arithmetic on toLowerCase output shifts under length-changing folds (İ). */
-function findMatch(text: string, query: string): { start: number; end: number } | null {
+export function findMatch(text: string, query: string): TextRange | null {
   if (!query) return null
   const m = new RegExp(escapeRegExp(query), 'iu').exec(text)
   return m ? { start: m.index, end: m.index + m[0].length } : null
+}
+
+/** A stretch of text, flagged when a search hit covers it. */
+export interface TextPiece {
+  text: string
+  marked: boolean
+}
+
+/** The whole of `text` in order with the given ranges marked. Ranges that
+ * overlap or touch become one mark. */
+export function markRanges(text: string, ranges: readonly TextRange[]): TextPiece[] {
+  const merged: TextRange[] = []
+  for (const range of [...ranges].sort((a, b) => a.start - b.start)) {
+    const last = merged[merged.length - 1]
+    if (last && range.start <= last.end) last.end = Math.max(last.end, range.end)
+    else merged.push({ ...range })
+  }
+  const pieces: TextPiece[] = []
+  let pos = 0
+  for (const { start, end } of merged) {
+    if (start > pos) pieces.push({ text: text.slice(pos, start), marked: false })
+    pieces.push({ text: text.slice(start, end), marked: true })
+    pos = end
+  }
+  if (pos < text.length || pieces.length === 0) {
+    pieces.push({ text: text.slice(pos), marked: false })
+  }
+  return pieces
 }
 
 /** One run of skill text: a plain stretch, a `[[value]]` highlight, or a

@@ -679,9 +679,10 @@ const liftedMode = computed(() =>
       :style="getCharacterStyle(badge.hexId)"
     >
       <UnitBadge
-        class="badge-upper-left"
+        :class="badge.spot === 'top' ? 'badge-top' : 'badge-upper-left'"
         :icon="badge.icon"
         :color="badge.color"
+        :ink="badge.ink"
         :glyph="badgeDimensions.glyph"
       />
     </div>
@@ -880,10 +881,16 @@ const liftedMode = computed(() =>
 
 .badge-upper-right,
 .badge-upper-left,
-.badge-lower-left {
+.badge-lower-left,
+.badge-top {
   position: absolute;
   top: calc(50% - var(--badge-rim));
   transform: translate(-50%, -50%);
+}
+
+.badge-top {
+  top: calc(50% - var(--badge-rim) * 1.4142);
+  left: 50%;
 }
 
 .badge-upper-right {

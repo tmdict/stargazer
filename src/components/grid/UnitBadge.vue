@@ -11,6 +11,7 @@ import IconBell from '../ui/IconBell.vue'
 import IconClassMage from '../ui/IconClassMage.vue'
 import IconClassSupport from '../ui/IconClassSupport.vue'
 import IconClassTank from '../ui/IconClassTank.vue'
+import IconCrown from '../ui/IconCrown.vue'
 import IconFlame from '../ui/IconFlame.vue'
 import type { BadgeIcon } from '@/lib/types/unitBadge'
 
@@ -18,6 +19,8 @@ defineProps<{
   icon?: BadgeIcon
   // Any CSS background: a colour or a gradient.
   color?: string
+  // The icon's colour, for a disc too light for white.
+  ink?: string
   glyph?: number
   plain?: boolean
 }>()
@@ -28,11 +31,12 @@ const ICONS: Record<BadgeIcon, Component> = {
   tank: IconClassTank,
   mage: IconClassMage,
   support: IconClassSupport,
+  crown: IconCrown,
 }
 </script>
 
 <template>
-  <span class="unit-badge" :class="{ plain }" :style="{ background: color }">
+  <span class="unit-badge" :class="{ plain }" :style="{ background: color, color: ink }">
     <slot><component :is="ICONS[icon]" v-if="icon" :size="glyph" /></slot>
   </span>
 </template>

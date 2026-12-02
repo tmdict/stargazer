@@ -719,12 +719,12 @@ const SKILL = {
           <p>All heroes, with filters for faction, class and mechanics</p>
           <span class="help-tab">Seasonal</span>
           <p>This season's phantimals, artifacts and charms</p>
-          <span class="help-tab">Honor Duel</span>
-          <p>Honor Duel's units, artifacts and equipment, with a grid of its own</p>
           <span class="help-tab">Maps</span>
           <p>Pick another arena, or draw your own</p>
           <span class="help-tab">Rosters</span>
           <p>Your heroes and their levels</p>
+          <span class="help-tab">Honor Duel</span>
+          <p>Honor Duel's units, artifacts and equipment, with a grid of its own</p>
           <span class="help-tab">Saved</span>
           <p>Your saved teams, on the Teams page</p>
         </div>

@@ -41,7 +41,7 @@ const order = computed(() => {
   const { hasLine, ranked } = layout.value
   if (!uses.size) return { free: true, text: t('lists-no-reader') }
   if (hasLine && !ranked) return { free: true, text: t('lists-order-free-all') }
-  if (uses.has('first') || uses.has('first-others') || uses.has('avoid'))
+  if (!uses.has('every') || uses.size > 1)
     return { free: false, text: t(hasLine ? 'lists-order-matters-line' : 'lists-order-matters') }
   return { free: true, text: t(hasLine ? 'lists-order-line-first' : 'lists-order-free') }
 })
