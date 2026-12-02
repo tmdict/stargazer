@@ -20,7 +20,7 @@ export const lineupKey = (heroes: readonly number[]): string =>
 // on the Arena and Teams, and Who Would Win? keep every hero released after
 // this one off teams, whatever the data file holds. Hero ids follow release
 // order.
-const NEWEST_HERO_ID = 132
+const NEWEST_HERO_ID = 134
 
 export const withheldHeroes = (heroes: readonly { id: number }[]): Set<number> =>
   new Set(heroes.filter((h) => h.id > NEWEST_HERO_ID).map((h) => h.id))
