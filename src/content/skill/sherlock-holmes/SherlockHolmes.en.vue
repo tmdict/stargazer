@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import SkillSnippet from '@/components/skill/SkillSnippet.vue'
+import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+</script>
+
+<template>
+  <SkillSnippets>
+    <template #ultimate>
+      <SkillSnippet title-key="summon">
+        <p>The projection Sherlock Holmes summons before battle is considered a summon.</p>
+      </SkillSnippet>
+    </template>
+  </SkillSnippets>
+</template>

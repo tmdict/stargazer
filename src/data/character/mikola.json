@@ -9,6 +9,7 @@
   "range": 1,
   "season": 1,
   "tags": {
+    "debuff": [{ "awakening": 2, "mods": ["aoe", "eryndor"] }],
     "haste": [{ "ultimate": 1, "mods": ["aoe"] }],
     "temp-buff": [
       { "ultimate": 1, "mods": ["aoe", "orion", "perseus"] },

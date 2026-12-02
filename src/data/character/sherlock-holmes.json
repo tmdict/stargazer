@@ -8,5 +8,17 @@
   "energy": [400],
   "range": 8,
   "season": 8,
-  "tags": {}
+  "tags": {
+    "debuff": [
+      { "ultimate": 1, "mods": ["global"] },
+      { "ultimate": 1, "mods": ["aoe", "eryndor"] },
+      { "skill2": 1, "mods": ["aoe", "eryndor"] },
+      { "ex": 3, "mods": ["aoe"] },
+      { "awakening": 1, "mods": ["aoe"] }
+    ],
+    "energy-denial": [{ "ultimate": 1 }],
+    "heal-denial": [{ "ex": 3 }],
+    "summon": [{ "ultimate": 1 }],
+    "ult-denial": [{ "awakening": 1 }]
+  }
 }

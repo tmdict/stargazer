@@ -8,5 +8,15 @@
   "energy": [500],
   "range": 1,
   "season": 8,
-  "tags": {}
+  "tags": {
+    "debuff": [
+      { "ultimate": 1, "mods": ["aoe"] },
+      { "ultimate": 1, "mods": ["eryndor", "single"] },
+      { "skill3": 1, "mods": ["aoe", "eryndor"] },
+      { "ex": 1, "mods": ["eryndor", "single"] },
+      { "ex": 4, "mods": ["aoe"] },
+      { "awakening": 1, "mods": ["eryndor", "single"] }
+    ],
+    "dot": [{ "skill3": 1, "mods": ["shadewing"] }]
+  }
 }
