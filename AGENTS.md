@@ -17,11 +17,11 @@
 
 ### Data Contracts
 
-Any new or changed data contract requires the owner's explicit approval before it is implemented, however small. This covers localStorage keys and every field or shape inside a stored value, export and import file formats, and share-link formats. A version field, a backup key or a default field counts. Present the exact keys and field-by-field shapes for approval, then document each one, with a complete example payload, in the doc of the feature that owns it, and list new keys in the key index under "Where state is stored" in [Architecture](./docs/ARCHITECTURE.md), in the same change. A file that reaches the data pack from the external report generator is documented with that generator, and a change to it still needs the owner's approval.
+Any new or changed data contract requires the owner's explicit approval before it is implemented, however small. This covers localStorage keys and every field or shape inside a stored value, export and import file formats, and share-link formats. A version field, a backup key or a default field counts. Present the exact keys and field-by-field shapes for approval, then document each one, with a complete example payload, in the doc of the feature that owns it, and list new keys in the key index under "Where state is stored" in [Architecture](./docs/ARCHITECTURE.md), in the same change. A data pack file's format is a data contract too, and a change to it needs the owner's approval.
 
 ### Outside Content
 
-Content that comes from outside this repo is called "the data pack", and the program that makes the PvP reports "an external report generator", in code, comments, docs, tests, script output and commit messages alike. Docs describe only what the app does with that content.
+The game's pictures, text and PvP files come from the data pack. Code, comments, docs, tests, script output and commit messages describe only what the app does with them.
 
 ### Comments
 
@@ -35,7 +35,7 @@ Add a comment only when the code can't tell the story itself: a non-obvious mech
 
 ### Commit Messages
 
-- Keep them concise: a short imperative subject line, plus a brief body only when the why isn't visible in the diff. The comment guidelines above apply: lead with the why, no editorializing, no narrating the diff.
+- Keep them short: an imperative subject line that says what changed for someone using the site. Add a body only when the subject can't stand alone, and keep it to what changed.
 - No attribution or tool metadata: omit Co-Authored-By trailers, AI session links, and similar boilerplate.
 
 ## DOCUMENTATION

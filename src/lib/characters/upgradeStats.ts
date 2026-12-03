@@ -4,8 +4,8 @@
  * guide state "+15 per level" and the per-level table from one definition.
  * Paragon has two ramps per stat: Celestial and Hypogean heroes start above
  * zero at P0 and climb in smaller steps, meeting every other faction at P4.
- * The numbers are in src/data/upgrades.json, which the external report
- * generator also reads, and each ramp takes its stats here by its name there.
+ * The numbers are in src/data/upgrades.json, a data contract, and each ramp
+ * takes its stats here by its name there.
  */
 
 import upgrades from '@/data/upgrades.json'

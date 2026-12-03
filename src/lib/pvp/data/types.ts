@@ -1,5 +1,4 @@
-/* The PvP data file, as codec.ts reads it. The external report generator owns
- * the format and publishes what each field means; these types are the fields
+/* The PvP data file, as codec.ts reads it: the fields of its format that
  * Stargazer reads. Every season's games count at their season's weight, and
  * every artifact and phantimal id is the live season's. */
 

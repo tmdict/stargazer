@@ -9,7 +9,7 @@ import pvpFileUrl from '@/pack/pvp/pvp.bin?url'
 import pvpKey from '@/pack/pvp/pvp.key?raw'
 import type { SlData, SlFitTable, SlMap } from './types'
 
-// Shared with the external report generator.
+// Part of the data file's format.
 const KEY_MIX = 'stargazer-pvp'
 
 const IV_BYTES = 12

@@ -1,6 +1,5 @@
 /* Geometry and thresholds of a formation screenshot, in hex radii of the fitted
- * board unless a constant says otherwise, measured on the labelled formation
- * captures. */
+ * board unless a constant says otherwise. */
 
 import { FACE_ASPECT } from '../../card/heroes'
 import type { StarRow } from '../../card/stars'
@@ -9,8 +8,7 @@ import type { StarRow } from '../../card/stars'
 
 // A portrait stands on its tile with its pointer's tip at the tile centre, so
 // its ring sits RING_RISE hex radii above that centre on every row, and is
-// RING_RADIUS across. Measured on 128 units over four capture sets: rise 0.75
-// to 0.91, radius 0.63.
+// RING_RADIUS across: rise 0.75 to 0.91, radius 0.63.
 export const RING_RISE = 0.83
 export const RING_RADIUS = 0.63
 
@@ -94,7 +92,7 @@ export const TILE_MIN_SHARE = 0.25
 // in the widest gap between the board's own tile readings, when it is this wide.
 export const LIT_GAP = 12
 
-// The numbered circles under the board, measured on four capture sets: their
+// The numbered circles under the board: their
 // centres STRIP.below hex radii below the board's centre, STRIP.pitch apart
 // about STRIP.centre, the selected one ringed in green of radius STRIP.ring.
 // A circle is there when its numeral is: white pixels fill 0.24 to 0.41 of
@@ -107,7 +105,7 @@ export const NUMERAL_FLOOR = 0.1
 // The hero cards sit in a row under the strip, their tops CARD_TOP hex radii
 // below the board's centre and CARD_PITCH apart. The row starts at one of two
 // places, as the phantimal slot before the artifact card is there or not:
-// measured on four capture sets, 2.45 to 2.51 hex radii left of the board's
+// 2.45 to 2.51 hex radii left of the board's
 // centre with it and 3.38 to 3.44 without. Each start is searched CARD_SLACK
 // either way and the stronger frame comb wins, since the other start puts
 // every card half a card off its frame. Read on a copy where the board is
@@ -131,6 +129,5 @@ export const ROW_FLOOR = 0.27
 export const CARD_STARS: StarRow = { above: 39, pitch: 10.5, left: 0.2 }
 
 // The artifact card before the row: its art disc's centre from the first
-// card's top-left and its diameter, in hex radii. Placed so on four capture
-// sets, where it reads all ten labelled artifacts.
+// card's top-left and its diameter, in hex radii.
 export const ARTIFACT = { dx: -1.25, dy: 0.85, diameter: 0.78 } as const

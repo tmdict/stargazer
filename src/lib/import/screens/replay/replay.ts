@@ -133,8 +133,7 @@ function score(
 }
 
 /* Coarse to fine: every candidate scale and shift on copies at a sixteenth of
- * the reference's size, then the best neighbourhood at a quarter. Also called
- * by external tooling. */
+ * the reference's size, then the best neighbourhood at a quarter. */
 export function placeReplay(shot: RgbaImage, arena: ArenaRef): ReplayPlacement {
   const guess = shot.width / REPLAY_REFERENCE.width
   // The frame at the arena picture's resolution, as if its scale were the guess.

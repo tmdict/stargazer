@@ -34,7 +34,7 @@ const COLOURED = 0.15
 const STAR_BRIGHT = 0.72
 // A place's brightness is its bright pixels over the three columns around it. A
 // full row's inner four places beat the gaps by `lead` on average, and none of
-// its places has less than `even` of the inner four's mean. On labelled
+// its places has less than `even` of the inner four's mean. In
 // screenshots full rows' inner places beat the gaps by 2.3 or more and their
 // dimmest place has 0.82 of the inner mean or more. On result screens rows of
 // three or five, whose stars sit in the gaps, trail them by 2.5 or more, and rows
@@ -44,7 +44,7 @@ const FULL = { lead: 1, even: 0.7 } as const
 // Colour is read within this many pixels of each place.
 const STAR_REACH = 4
 // Evidence a refined reading needs to be sure, about 85% of the weakest
-// correctly read row of each level on labelled screenshots, and for R1 just
+// correctly read row of each level, and for R1 just
 // under it: the purple share (R1), colour strength and gold share (R2), red
 // share (R3), and the share of stars that carry the pink tint on their own
 // (R4). An R4 row read by its rainbow is sure when no star's coloured pixels
@@ -63,7 +63,7 @@ const SURE = {
 } as const
 const PINK = 0.03
 // A full white row is R4's rainbow when at least `warm` of its coloured pixels
-// are yellow and no star's are `blue` blue. On labelled screenshots R4 rows
+// are yellow and no star's are `blue` blue. In screenshots R4 rows
 // hold 27% yellow or more and stars at most 43% blue, and every R0 row has a
 // star 78% blue or more.
 const RAINBOW = { warm: 0.2, blue: 0.6 } as const
@@ -132,8 +132,8 @@ const isFull = (shot: RgbaImage, band: Rect, { places, gaps }: StarPlaces): bool
 }
 
 // No shift adds the stars a short row lacks, so only a full row read off its
-// places passes the full test a pixel or two to the side; on labelled
-// screenshots no short row does within `SHIFT`.
+// places passes the full test a pixel or two to the side; no short
+// row does within `SHIFT`.
 const SHIFT = 2
 const fullNearby = (shot: RgbaImage, band: Rect, { places, gaps }: StarPlaces): boolean => {
   for (let d = -SHIFT; d <= SHIFT; d++) {

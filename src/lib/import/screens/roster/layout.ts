@@ -1,5 +1,4 @@
-/* Geometry and thresholds of the Resonating Hall screenshot, measured on the
- * labelled roster screenshots. */
+/* Geometry and thresholds of the Resonating Hall screenshot. */
 
 import { CARD_ASPECT, READ_WIDTH } from '../../card/frames'
 import { starRowTop, type StarRow } from '../../card/stars'
@@ -14,8 +13,8 @@ export const WORK_MAX = 1000
 // copy WORK_MAX wide and each card is read rescaled, so a wider capture only costs
 // decoding.
 export const ROSTER_MAX_WIDTH = 2560
-// The star row of a card read at READ_WIDTH, larger than a result card's: on the
-// labelled roster shots a refined row's stars are 9.8 to 10 px apart, centred
+// The star row of a card read at READ_WIDTH, larger than a result card's: a
+// refined row's stars are 9.8 to 10 px apart, centred
 // from 0.1 px right to 0.6 px left of the box's middle, and a seven-row band
 // centred on them starts 34.9 to 38.3 px above the box's centre.
 export const CARD_STARS: StarRow = { above: 37, pitch: 9.85, left: 0.25 }
@@ -52,23 +51,23 @@ export const CLOSED_OPEN = 1
 export const PITCH_SHARE = [1 / 30, 1 / 5.4] as const
 // The shot is cut into about this many slabs, overlapping by half, to find the grid.
 export const SLABS = 16
-// The grid on the work copy of labelled screenshots: ground covers 0.21 to 0.75 of the
+// The grid on a screenshot's work copy: ground covers 0.21 to 0.75 of the
 // shot, the comb's cards fill 0.86 to 0.96 of its pitch, and the comb scores 0.52 to
 // 0.83. On match screens ground covers 0.17 at most (0.02 on result screens) and the
 // best combs score 0.32; on a flat profile a comb's gutters can run the whole pitch,
 // leaving no card to size the rows by. With less ground than `ground`, no comb is fitted.
 export const GRID = { ground: 0.1, card: 0.75, score: 0.4 } as const
 // The scroll's top edge sits under the grid's header and its title, a band of 0.07 to
-// 0.12 of a card on labelled screenshots, so a first row that runs up under it loses
+// 0.12 of a card, so a first row that runs up under it loses
 // its frames' tops though its sides look whole. Going up from the row, the edge is the
 // first pixel row where less than `shows` of the six cards' width is not ground (the
 // header leaves 0.016 or less). The row is under the edge when that lies less than
-// `edge` of a card below the title (0.071 to 0.094 on labelled rows under it, 0.108 or
+// `edge` of a card below the title (0.071 to 0.094 on rows under it, 0.108 or
 // more on whole rows, whose crests start there), and its cards fade in from the
 // header's cream over about `fade` of a template box's height.
 export const HEADER = { length: [0.05, 0.2], shows: 0.02, edge: 0.1, fade: 0.056 } as const
 // The faction filter button floats over the last rows' right columns as a white
-// pill. Near-white fills at most 0.08 of a card's box on labelled screenshots, and
+// pill. Near-white fills at most 0.08 of a card's box, and
 // 0.16 of the one the button covers, too much hidden to read.
 export const COVERED = 0.12
 

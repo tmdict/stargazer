@@ -21,7 +21,7 @@ What makes it hard is that screenshots vary. Players crop them, phones have diff
 └──────────────────────────┘  readings  └──────────────────────────┘
 ```
 
-Recognition is pure TypeScript over RGBA buffers (`src/lib/import/`), so it runs unchanged in the worker, in unit tests and in offline checks against labelled screenshots kept outside this repo. Each import's composable (`useTeamImport`, `useRosterImport`, `useWwwImport`) holds its screenshots and the user's corrections and builds its plan from them (`buildTeamImportPlan`, `buildRosterImportPlan`, `buildWwwImportPlan`). Only Save changes the app's data.
+Recognition is pure TypeScript over RGBA buffers (`src/lib/import/`), so it runs unchanged in the worker and in unit tests. Each import's composable (`useTeamImport`, `useRosterImport`, `useWwwImport`) holds its screenshots and the user's corrections and builds its plan from them (`buildTeamImportPlan`, `buildRosterImportPlan`, `buildWwwImportPlan`). Only Save changes the app's data.
 
 ## Decisions
 
@@ -31,7 +31,7 @@ Each field of a reading comes from its own signal: the hero from the face, the p
 
 A reading never changes once made. A correction is an override stored beside it, so the review can show each reading's confidence and undo any edit. The plan is worked out again from the readings and overrides on every change, so it comes out the same whichever screenshot reads first, and removing a screenshot drops its corrections with it. A plan is plain data built with no store access, and the page that owns the data applies it with its own placement code.
 
-The bar for marking a reading sure is that nothing read wrongly is marked sure on the labelled samples. A misreading may slip by only as an unsure reading the review asks about.
+The bar for marking a reading sure is that nothing read wrongly is marked sure. A misreading may slip by only as an unsure reading the review asks about.
 
 ## Layers
 

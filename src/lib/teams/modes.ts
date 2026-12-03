@@ -80,8 +80,7 @@ export const TEAM_MODES: Record<TeamModeKey, TeamModeConfig> = {
 }
 
 /* A season rotation edits a variant's map list in src/data/maps.json, its
- * maps and their buffs together, which the external report generator also
- * reads, and nowhere else: slots and records keep their maps, and boards that
+ * maps and their buffs together, and nowhere else: slots and records keep their maps, and boards that
  * no longer match simply stop reading as that variant. */
 const listMaps = (key: TeamVariantKey): string[] => MODE_BOARDS[key].map((board) => board.map)
 

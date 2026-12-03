@@ -8,8 +8,8 @@ export interface GridPreset {
 }
 
 // The board every map shares, as rows of tile numbers from one back edge to
-// the other with each row's shift. The layout is in src/data/grid.json, which
-// the external report generator also reads.
+// the other with each row's shift. The layout, a data contract, is in
+// src/data/grid.json.
 export const FULL_GRID: GridPreset = grid
 
 // A preset's hexes: rows centred on the middle row, q from each row's offset.

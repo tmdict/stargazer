@@ -144,9 +144,6 @@ const sideFiltered = computed(() =>
     : typeFiltered.value,
 )
 
-// Matching itself (hero, artifact and text pills, name hits with their
-// highlights, hero or artifact hit at 2+ characters) is the shared
-// useSavedTeamSearch composable, also used by the Load menu.
 const searchVisible = computed(() => library.count > 1)
 const {
   query: searchQuery,

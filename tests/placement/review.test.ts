@@ -1,6 +1,6 @@
 /* The placement engine's review, run on your own machine against a saved-teams
- * export: PLACEMENT_EXPORT names the export and PLACEMENT_OUT the folder,
- * outside the repository, its report goes to, since an export names players.
+ * export: PLACEMENT_EXPORT names the export and PLACEMENT_OUT the folder its
+ * report goes to.
  * Each recorded board is rebuilt on Stargazer's grid and its skills, artifacts
  * and charms run as the site runs them. The report says who each effect landed
  * on, and drafts each list the rules name from the teammates players gave the
@@ -9,8 +9,8 @@
  * landings.json beside the report holds each recorded board by `record`, `map`
  * and `arena`, and for its `ally` and `enemy` sides the `heroes`, the
  * `phantimal` and each effect's `landings`: its `owner`, the `holder` it acts
- * from, the units it lands `on` by side, and what it `marked`. The external
- * report generator reads it by these names. */
+ * from, the units it lands `on` by side, and what it `marked`. Its field
+ * names are a data contract. */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'

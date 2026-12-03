@@ -37,7 +37,6 @@ const ALIGNMENTS: readonly [number, number][] = [
   [2, 3],
 ]
 
-// Also called by external tooling.
 export const artBoxOf = (box: Rect): Rect => {
   const w = Math.round(box.w * ART_BOX.w)
   return {
@@ -62,7 +61,7 @@ export interface CardRead {
 /* One card from where it is expected (its frame's top-left): its frame pins
  * its box, and the face, the star row and a crop for the review come from
  * there. Without a trusted placement the box is a guess, and the face is not
- * ranked. Also called by external tooling. */
+ * ranked. */
 export const readCard = (
   shot: RgbaImage,
   refs: CardReferences,

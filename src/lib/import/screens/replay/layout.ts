@@ -1,5 +1,5 @@
 /* Geometry and thresholds of a replay frame, in the pixels of the reference
- * frame, measured on the labelled replay captures. */
+ * frame. */
 
 // The reference frame's size; the arena picture is a quarter of it.
 export const REPLAY_REFERENCE = { width: 1400, height: 1940 } as const

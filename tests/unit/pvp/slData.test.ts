@@ -20,7 +20,7 @@ import { TEAM_VARIANTS } from '@/lib/teams/modes'
 import { Team } from '@/lib/types/team'
 import { fileTeam, wholeFit } from '../fixtures/slSeason'
 
-// The file a deploy ships, as copied in from the external report generator.
+// The file a deploy ships.
 // The page fetches the file the build emits, so the test serves it the same
 // bytes.
 vi.stubGlobal(

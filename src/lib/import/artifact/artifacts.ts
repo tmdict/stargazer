@@ -37,8 +37,8 @@ const SIZES = [-3, 0, 3]
 const REACH = 18
 const STEP = 3
 const COLOUR_WEIGHT = 1
-// The floors sit under every correctly read icon measured on labelled
-// screenshots and above black, empty and icon-less crops.
+// The floors sit under every correctly read icon and above black, empty and
+// icon-less crops.
 const SURE_MARGIN = 0.1
 // Correctly read icons score 1.34 or more, past seasons' icons at most 1.25.
 const SURE_SCORE = 1.3
@@ -47,7 +47,7 @@ const SPREAD_FLOOR = 24
 const DARK_LEVEL = 20
 const DARK_SHARE = 0.5
 // No badge: the search window shows the header's own background and the name,
-// with no dark frame in it, and nothing matches it. On labelled screenshots a
+// with no dark frame in it, and nothing matches it. In screenshots a
 // badge leaves at least 3% of the window darker than BADGE_DARK and its icon
 // scores 1.43 or more; a header without one, no dark pixel and at most 0.76.
 const NONE_SCORE = 1

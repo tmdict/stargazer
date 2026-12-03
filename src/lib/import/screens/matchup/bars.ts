@@ -12,7 +12,7 @@ import type { BarColour } from './types'
 
 // Saturated and bright; hue in degrees.
 const BAR = { s: 0.45, v: 0.5, blue: [200, 235], red: [15, 345] } as const
-// A bar spans 0.43 to 0.45 of the shot on the samples; a run of less is not one.
+// A bar spans 0.43 to 0.45 of the shot; a run of less is not one.
 const BAR_SHARE = 0.3
 // A panel's red bar against its blue one, in bar widths: tops within `dy`, widths
 // within `dw`, and the red bar starting `gap` right of the blue one's end.

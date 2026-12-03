@@ -1,5 +1,4 @@
-/* Reads the model the data file carries. The external report generator owns
- * the file's format and publishes what each number means; this code follows it. */
+/* Reads the model the data file carries, as the file's format defines it. */
 
 import { kindRule, type KindOf } from '../data/kinds'
 import { seasonRecords, type SeasonRecords } from '../data/records'

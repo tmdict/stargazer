@@ -85,8 +85,8 @@ const MENU_ROWS: readonly { key: GridInfoKey; label: string }[] = [
   { key: 'heroSkin', label: 'hero-skin' },
 ]
 
-// The choices that mean nothing on an Honor Duel board: placement tips come
-// from Arena battle records, and its heroes carry no upgrades.
+// The choices that mean nothing on an Honor Duel board: placement tips are
+// for the Arena, and its heroes carry no upgrades.
 const DUEL_HIDDEN: readonly GridInfoKey[] = ['rules', 'upgrades']
 
 /** The Grid Info menu's rows for these prefs, each label key read through

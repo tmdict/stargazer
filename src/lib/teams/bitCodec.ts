@@ -70,8 +70,8 @@ export class BitReader {
 const URL_SAFE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 
 // Both directions work on preallocated buffers: a saved-team library decodes
-// every record at load, and a few hundred 4 KB texts built a character or a
-// byte at a time cost a phone tens of megabytes.
+// every record at load, and building a few hundred 4 KB texts a character or
+// a byte at a time would cost a phone tens of megabytes.
 const CHAR_CODES = Uint8Array.from(URL_SAFE_CHARS, (char) => char.charCodeAt(0))
 const CHAR_VALUES = new Int8Array(128).fill(-1)
 CHAR_CODES.forEach((code, value) => (CHAR_VALUES[code] = value))
