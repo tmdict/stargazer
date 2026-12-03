@@ -15,6 +15,7 @@ import ImportArtifactButton from '@/components/import/ImportArtifactButton.vue'
 import ImportArtifactPicker from '@/components/import/ImportArtifactPicker.vue'
 import ImportCell from '@/components/import/ImportCell.vue'
 import ImportCellGrid from '@/components/import/ImportCellGrid.vue'
+import ImportCellPlaced from '@/components/import/ImportCellPlaced.vue'
 import ImportCellState from '@/components/import/ImportCellState.vue'
 import ImportHeroCell from '@/components/import/ImportHeroCell.vue'
 import ImportHeroPicker from '@/components/import/ImportHeroPicker.vue'
@@ -205,34 +206,38 @@ const closePickers = (event: MouseEvent): void => {
               />
             </ImportArtifactButton>
           </ImportSideHead>
-          <ImportCellGrid>
-            <div v-for="(slot, k) in game[side].slots" :key="k" class="placed">
-              <ImportCell v-if="!slot" class="empty" card="" :portrait="null">
-                <template #name>
-                  <span class="empty-name">{{ i18n.t('app.www-empty-slot') }}</span>
-                </template>
-              </ImportCell>
-              <ImportHeroCell
-                v-else
-                :card="image(slot.cards[0]!, 'cards')"
-                :character-id="slot.characterId"
-                :paragon="slot.paragon"
-                :refinement="slot.refinement"
-                :state="slot.state"
-                :doubtful="slot.doubtful"
-                :edited="slot.edited"
-                :open="pickerSlot === slot"
-                @pick="togglePicker(slot, $event)"
-                @hero="emit('setHero', slot.cards, $event)"
-                @paragon="emit('setLevel', slot.cards, 'paragon', $event)"
-                @refinement="emit('setLevel', slot.cards, 'refinement', $event)"
-              />
-              <span v-if="slot && slotTags(slot).length" class="tags">
-                <span v-for="issue in slotTags(slot)" :key="issue" class="tag">
-                  {{ i18n.t(ISSUE_TAG[issue]) }}
+          <ImportCellGrid notes>
+            <ImportCellPlaced v-for="(slot, k) in game[side].slots" :key="k">
+              <template #default>
+                <ImportCell v-if="!slot" class="empty" card="" :portrait="null">
+                  <template #name>
+                    <span class="empty-name">{{ i18n.t('app.www-empty-slot') }}</span>
+                  </template>
+                </ImportCell>
+                <ImportHeroCell
+                  v-else
+                  :card="image(slot.cards[0]!, 'cards')"
+                  :character-id="slot.characterId"
+                  :paragon="slot.paragon"
+                  :refinement="slot.refinement"
+                  :state="slot.state"
+                  :doubtful="slot.doubtful"
+                  :edited="slot.edited"
+                  :open="pickerSlot === slot"
+                  @pick="togglePicker(slot, $event)"
+                  @hero="emit('setHero', slot.cards, $event)"
+                  @paragon="emit('setLevel', slot.cards, 'paragon', $event)"
+                  @refinement="emit('setLevel', slot.cards, 'refinement', $event)"
+                />
+              </template>
+              <template #notes>
+                <span v-if="slot && slotTags(slot).length" class="tags">
+                  <span v-for="issue in slotTags(slot)" :key="issue" class="tag">
+                    {{ i18n.t(ISSUE_TAG[issue]) }}
+                  </span>
                 </span>
-              </span>
-            </div>
+              </template>
+            </ImportCellPlaced>
           </ImportCellGrid>
         </div>
       </template>
@@ -286,14 +291,7 @@ const closePickers = (event: MouseEvent): void => {
   margin: 0;
 }
 
-.placed {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.placed > .empty {
+.cell.empty {
   border-style: dashed;
 }
 

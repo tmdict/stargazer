@@ -96,9 +96,7 @@ defineProps<{
   font-size: 0.78rem;
   font-weight: 600;
   text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
   cursor: pointer;
   transition:
     border-color var(--transition-fast),

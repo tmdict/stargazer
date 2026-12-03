@@ -83,9 +83,7 @@ const LABEL: Record<Shown, string> = {
   border: 1px solid currentColor;
   border-radius: var(--radius-medium);
   background: transparent;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
   cursor: pointer;
 }
 

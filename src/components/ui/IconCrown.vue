@@ -24,7 +24,7 @@ const BAND = 'M4.93 17.9h14.14l-.48 2.7H5.41z'
     xmlns="http://www.w3.org/2000/svg"
   >
     <!-- The edge is a stroke laid under both pieces, so it also fills the gap
-         between them; round at the points, square at the band's corners. -->
+         between them. -->
     <g v-if="outline" fill="none" stroke="#fff" stroke-width="3.3">
       <path stroke-linejoin="round" :d="POINTS" />
       <path stroke-linejoin="miter" :d="BAND" />

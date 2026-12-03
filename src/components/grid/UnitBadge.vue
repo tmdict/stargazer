@@ -4,7 +4,7 @@
    disc's size and border (--badge-size, --badge-border) and its host places
    it. `plain` leaves the disc out and keeps the content's size and place, for
    a host that draws a ring of its own. A crown has no disc: it fills the
-   badge's box in `color`, with a white edge to read on any tile or portrait. */
+   badge's box in `color`, with a white edge. */
 
 import type { Component } from 'vue'
 

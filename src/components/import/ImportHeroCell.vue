@@ -50,13 +50,7 @@ const confirm = (part: ReviewPart): void => {
 <template>
   <ImportCell :class="state" :card :portrait="characterId === null ? null : heroImage(characterId)">
     <template #name>
-      <button
-        type="button"
-        class="cell-name"
-        :class="{ open }"
-        :title="heroName(characterId)"
-        @click="emit('pick', $event)"
-      >
+      <button type="button" class="cell-name" :class="{ open }" @click="emit('pick', $event)">
         {{ heroName(characterId) }}
       </button>
     </template>
@@ -68,26 +62,28 @@ const confirm = (part: ReviewPart): void => {
         @paragon="emit('paragon', $event)"
         @refinement="emit('refinement', $event)"
       />
-      <ImportCellState
-        v-if="doubtful.length === 1"
-        state="review"
-        :reading="reading(doubtful[0]!)"
-        @confirm="confirm(doubtful[0]!)"
-      />
-      <ImportCellState v-else-if="state === 'none' || state === 'duplicate'" :state />
+      <ImportCellState v-if="state === 'none' || state === 'duplicate'" :state />
       <ImportCellState v-else-if="edited && !doubtful.length" state="edited" />
-      <div v-if="doubtful.length > 1" class="cell-confirm">
+      <div v-if="doubtful.length" class="cell-confirm">
         <ImportCellState
-          v-for="part in doubtful"
-          :key="part"
+          v-if="doubtful.length === 1"
           state="review"
-          :reading="reading(part)"
-          compact
-          @confirm="confirm(part)"
+          :reading="reading(doubtful[0]!)"
+          @confirm="confirm(doubtful[0]!)"
         />
-        <ImportCellState state="review" class="confirm-card" @confirm="doubtful.forEach(confirm)">
-          {{ i18n.t('app.import-confirm-card') }}
-        </ImportCellState>
+        <template v-else>
+          <ImportCellState state="review" class="confirm-card" @confirm="doubtful.forEach(confirm)">
+            {{ i18n.t('app.import-confirm-card') }}
+          </ImportCellState>
+          <ImportCellState
+            v-for="part in doubtful"
+            :key="part"
+            state="review"
+            :reading="reading(part)"
+            compact
+            @confirm="confirm(part)"
+          />
+        </template>
       </div>
     </template>
   </ImportCell>

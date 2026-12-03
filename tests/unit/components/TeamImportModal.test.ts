@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import TeamImportModal from '@/components/modals/TeamImportModal.vue'
 import type { ImportShot } from '@/composables/useTeamImport'
+import { useUnitLabels } from '@/composables/useUnitLabels'
 import type { TeamImportPlan } from '@/lib/teams/teamImport'
 import { useGameDataStore } from '@/stores/gameData'
 import { holdTeamImport, leaveTeamImport } from '../fixtures/teamImport'
@@ -107,7 +108,10 @@ describe('match import review and save', () => {
   it('keeps paragon confirmation separate when confirming the hero', async () => {
     const { api } = await mountImport()
     expect(document.querySelector('.cell.review')).not.toBeNull()
-    document.querySelector<HTMLButtonElement>('.cell.review .confirm-choice')!.click()
+    const hero = `Confirm ${useUnitLabels().heroName(5)}`
+    document
+      .querySelector<HTMLButtonElement>(`.cell.review .confirm-choice[aria-label="${hero}"]`)!
+      .click()
     await nextTick()
     expect(api.shots.value[0]!.overrides['1:0']).toEqual({ characterId: 5 })
     expect(document.querySelector('.cell.review .confirm-choice')).toBeNull()

@@ -12,6 +12,7 @@
 import { computed, ref } from 'vue'
 
 import ImportCellGrid from '@/components/import/ImportCellGrid.vue'
+import ImportCellPlaced from '@/components/import/ImportCellPlaced.vue'
 import ImportCellState from '@/components/import/ImportCellState.vue'
 import ImportHeroCell from '@/components/import/ImportHeroCell.vue'
 import ImportHeroPicker from '@/components/import/ImportHeroPicker.vue'
@@ -192,34 +193,38 @@ const closePicker = (event: MouseEvent): void => {
           {{ i18n.t(ISSUE_TEXT[issue]) }}
         </li>
       </ul>
-      <ImportCellGrid>
-        <div v-for="cell in toCheck" :key="cell.key" class="placed">
-          <ImportHeroCell
-            :card="cardImage(cell.cards[0]!)"
-            :character-id="cell.characterId"
-            :paragon="cell.paragon"
-            :refinement="cell.refinement"
-            :state="cell.state"
-            :doubtful="cell.doubtful"
-            :edited="cell.edited"
-            :open="pickerCell?.key === cell.key"
-            @pick="togglePicker(cell, $event)"
-            @hero="emit('setHero', refs(cell.cards), $event)"
-            @paragon="emit('setLevel', refs(cell.cards), 'paragon', $event)"
-            @refinement="emit('setLevel', refs(cell.cards), 'refinement', $event)"
-          />
-          <span v-if="cell.issues.length" class="tags">
-            <span
-              v-for="issue in cell.issues"
-              :key="issue"
-              class="tag"
-              :class="{ blocking: issue !== 'repeat' }"
-            >
-              {{ i18n.t(ISSUE_TAG[issue]) }}
+      <ImportCellGrid notes>
+        <ImportCellPlaced v-for="cell in toCheck" :key="cell.key">
+          <template #default>
+            <ImportHeroCell
+              :card="cardImage(cell.cards[0]!)"
+              :character-id="cell.characterId"
+              :paragon="cell.paragon"
+              :refinement="cell.refinement"
+              :state="cell.state"
+              :doubtful="cell.doubtful"
+              :edited="cell.edited"
+              :open="pickerCell?.key === cell.key"
+              @pick="togglePicker(cell, $event)"
+              @hero="emit('setHero', refs(cell.cards), $event)"
+              @paragon="emit('setLevel', refs(cell.cards), 'paragon', $event)"
+              @refinement="emit('setLevel', refs(cell.cards), 'refinement', $event)"
+            />
+          </template>
+          <template #notes>
+            <span v-if="cell.issues.length" class="tags">
+              <span
+                v-for="issue in cell.issues"
+                :key="issue"
+                class="tag"
+                :class="{ blocking: issue !== 'repeat' }"
+              >
+                {{ i18n.t(ISSUE_TAG[issue]) }}
+              </span>
             </span>
-          </span>
-          <span v-if="cell.where" class="where">{{ cell.where }}</span>
-        </div>
+            <span v-if="cell.where" class="where">{{ cell.where }}</span>
+          </template>
+        </ImportCellPlaced>
       </ImportCellGrid>
     </template>
 
@@ -275,13 +280,6 @@ const closePicker = (event: MouseEvent): void => {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.placed {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
 }
 
 .tags {

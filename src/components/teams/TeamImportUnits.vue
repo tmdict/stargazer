@@ -494,7 +494,6 @@ const tileBoxes = (): HTMLInputElement[] => [
               type="button"
               class="cell-name"
               :aria-pressed="nextUnits[shotTeam] === row.unitId"
-              :title="unitName(row.unitId)"
               @click="choose(shotTeam, row.unitId)"
             >
               {{ unitName(row.unitId) }}
