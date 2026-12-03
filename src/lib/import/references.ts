@@ -1,4 +1,4 @@
-/* Runtime reference assembly shared by the worker and offline checker.
+/* Runtime reference assembly shared by the worker and the tests.
  * Curated examples stay separate from the browser's disposable learning. */
 
 import heroIcons from '@/pack/screenshot-import/hero-icons.json'

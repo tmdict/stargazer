@@ -1,6 +1,6 @@
 /* The placement engine's review, run on your own machine against a saved-teams
- * export: PLACEMENT_EXPORT names the export and PLACEMENT_OUT the folder its
- * report goes to.
+ * export: PLACEMENT_EXPORT names the export and PLACEMENT_OUT the folder,
+ * outside the repository, its report goes to.
  * Each recorded board is rebuilt on Stargazer's grid and its skills, artifacts
  * and charms run as the site runs them. The report says who each effect landed
  * on, and drafts each list the rules name from the teammates players gave the

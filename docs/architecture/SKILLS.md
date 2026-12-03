@@ -73,7 +73,7 @@ Every effect color comes from `SKILL_COLORS` (`utils/colors.ts`), referenced by 
 
 ### Unit badges
 
-A unit badge is an icon in a colored disc on a portrait's rim (`UnitBadge.vue`). Each source has its own spot: a skill's badge sits upper left, a skill-mode button upper right, and an effect a unit holds only one of, a Spirit Mark, at the top (`spot: 'top'`). An effect that picks units shows as a badge on them, one that covers ground as tile paint, and one that runs from unit to unit as an arrow or a line. The lower right stays free because the rows of the perspective view overlap there.
+A unit badge is an icon in a colored disc on a portrait's rim (`UnitBadge.vue`). Each source has its own spot: a skill's badge sits upper left, a skill-mode button upper right, and an effect a unit holds only one of, a Spirit Mark, at the top (`spot: 'top'`). The Spirit Mark's crown has no disc: it is gold with a white edge. An effect that picks units shows as a badge on them, one that covers ground as tile paint, and one that runs from unit to unit as an arrow or a line. The lower right stays free because the rows of the perspective view overlap there.
 
 A skill shows badges the way it draws lines: the `badges` that `withEffects`' `calculate` returns replace the instance's list on activate and update and are cleared on deactivate.
 

@@ -44,13 +44,13 @@ const FULL = { lead: 1, even: 0.7 } as const
 // Colour is read within this many pixels of each place.
 const STAR_REACH = 4
 // Evidence a refined reading needs to be sure, about 85% of the weakest
-// correctly read row of each level, and for R1 just
-// under it: the purple share (R1), colour strength and gold share (R2), red
-// share (R3), and the share of stars that carry the pink tint on their own
-// (R4). An R4 row read by its rainbow is sure when no star's coloured pixels
-// are more than `rainbowBlue` blue. A full R0 row is sure under a pink share of
-// `r0Pink` (unrefined rows measure below 0.005, R4 rows above 0.04) and with a
-// star at least `whiteBlue` blue.
+// correctly read row of each level, and for R1 just under it: the purple share
+// (R1), colour strength and gold share (R2), red share (R3), and the share of
+// stars that carry the pink tint on their own (R4). An R4 row read by its
+// rainbow is sure when no star's coloured pixels are more than `rainbowBlue`
+// blue. A full R0 row is sure under a pink share of `r0Pink` (unrefined rows
+// measure below 0.005, R4 rows above 0.04) and with a star at least `whiteBlue`
+// blue.
 const SURE = {
   purple: 0.58,
   chroma: 0.29,

@@ -11,11 +11,10 @@ export const MATCHUP_MAX_WIDTH = 2560
 // below the bar's top.
 export const CARDS = { x: 0.004, pitch: 0.1903, y: 0.145, w: 0.2 } as const
 
-// A slot with no hero, where a team fields fewer than five, is a flat light grey
-// box. In the middle of a card box (fractions of its width and height, clear of
-// the frame and the level plate), empty slots are that grey
-// throughout and hero cards at most 0.59 of it; a slot is empty from
-// `share` up.
+// A slot with no hero, where a team fields fewer than five, is a flat light
+// grey box. In the middle of a card box (fractions of its width and height,
+// clear of the frame and the level plate), empty slots are that grey throughout
+// and hero cards at most 0.59 of it; a slot is empty from `share` up.
 export const EMPTY = { x: [0.25, 0.75], y: [0.25, 0.65], share: 0.9 } as const
 
 // The artifact's art disc: its centre `dx` in from the bar's outer end (the left

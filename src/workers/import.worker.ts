@@ -1,11 +1,11 @@
 /* Screenshot import worker: holds the reference tables and reads screenshots
  * off the main thread, each kind with its own reader. Everything it runs is
  * lib/import, which never touches a canvas: the composable decodes images and
- * hands over RGBA buffers, so the same code runs under vitest and in offline
- * checks. The references arrive in two parts, each once per worker (lib/import/
- * kinds): the hero part every kind needs, and the match part the match screens
- * add. An opening of an import runs one or more readers, and one more worker
- * that holds only the arena and sorts the screenshots added. */
+ * hands over RGBA buffers, so the same code runs under vitest. The references
+ * arrive in two parts, each once per worker (lib/import/kinds): the hero part
+ * every kind needs, and the match part the match screens add. An opening of an
+ * import runs one or more readers, and one more worker that holds only the
+ * arena and sorts the screenshots added. */
 
 import { buildArtifactTable } from '@/lib/import/artifact/artifacts'
 import { prepareFrameRefs } from '@/lib/import/card/frames'

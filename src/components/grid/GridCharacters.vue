@@ -682,7 +682,6 @@ const liftedMode = computed(() =>
         :class="badge.spot === 'top' ? 'badge-top' : 'badge-upper-left'"
         :icon="badge.icon"
         :color="badge.color"
-        :ink="badge.ink"
         :glyph="badgeDimensions.glyph"
       />
     </div>

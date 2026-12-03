@@ -62,8 +62,6 @@ export interface SkillBadge {
   hexId: number
   icon: BadgeIcon
   color: string
-  // The icon's colour, for a disc too light for white.
-  ink?: string
   // 'top' is the top of the portrait, kept for an effect a unit holds one of
   // (a Spirit Mark); the rest sit upper left.
   spot?: 'top'

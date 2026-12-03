@@ -55,7 +55,7 @@ The hero table cuts every portrait over a grid of crop windows, because the in-g
 
 ## Face examples
 
-Three sources feed the hero table, assembled by `buildImportHeroTable` (`src/lib/import/references.ts`) for the worker and the offline checks alike. Portraits and outfits give general coverage. A file of approved face examples from the data pack, bundled into the site, covers cards the portraits cannot match. Browser learning adds examples private to that browser. Ranking and confidence do not depend on which source a row came from.
+Three sources feed the hero table, assembled by `buildImportHeroTable` (`src/lib/import/references.ts`) for the worker and the tests alike. Portraits and outfits give general coverage. A file of approved face examples from the data pack, bundled into the site, covers cards the portraits cannot match. Browser learning adds examples private to that browser. Ranking and confidence do not depend on which source a row came from.
 
 The bundled file and browser storage (`stargazer.import.learned`) share one shape, validated by `readLearnedIcons`:
 
@@ -146,7 +146,7 @@ A card or artifact its screenshots read differently, or that its side fields in 
 
 Every screenshot must be at least 400 px wide; narrower ones are refused unread.
 
-Nothing reads text, but other game languages are untested on the match screens. A game update that moves or recolours a landmark stops that screen reading until its reader is measured again on new samples.
+Nothing reads text, but other game languages are untested on the match screens. A game update that moves or recolours a landmark stops that screen reading until its reader is checked again.
 
 Seasonal artifacts are matched against the icons the app ships, so a new season's artifacts read once the data pack holds their icons ([Seasonal Content](./SEASONAL.md)), and a new hero once its portrait is in the app. Until then the reader marks them unsure.
 

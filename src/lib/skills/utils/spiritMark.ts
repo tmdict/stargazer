@@ -26,8 +26,6 @@ import { createEffectsSkill } from './builders'
 import { SKILL_COLORS } from './colors'
 import { findAdjacentPriorityTarget, type TargetDirection } from './targeting'
 
-const SPIRIT_MARK_INK = '#4a3200'
-
 export function spiritMarkBadges(
   ctx: SkillContext,
   direction: TargetDirection,
@@ -47,7 +45,6 @@ export function spiritMarkBadges(
         hexId: info.targetHexId,
         icon: 'crown',
         color: SKILL_COLORS.gold,
-        ink: SPIRIT_MARK_INK,
         spot: 'top',
         source: from.characterId,
       },

@@ -92,11 +92,11 @@ export const TILE_MIN_SHARE = 0.25
 // in the widest gap between the board's own tile readings, when it is this wide.
 export const LIT_GAP = 12
 
-// The numbered circles under the board: their
-// centres STRIP.below hex radii below the board's centre, STRIP.pitch apart
-// about STRIP.centre, the selected one ringed in green of radius STRIP.ring.
-// A circle is there when its numeral is: white pixels fill 0.24 to 0.41 of
-// its inner disc, and none where a strip has no circle.
+// The numbered circles under the board: their centres STRIP.below hex radii
+// below the board's centre, STRIP.pitch apart about STRIP.centre, the selected
+// one ringed in green of radius STRIP.ring. A circle is there when its numeral
+// is: white pixels fill 0.24 to 0.41 of its inner disc, and none where a strip
+// has no circle.
 export const STRIP = { below: 5.73, pitch: 1.87, centre: -0.05, ring: 0.71, band: 0.55 } as const
 export const STRIP_POSITIONS = [-2, -1, 0, 1, 2] as const
 export const NUMERAL_DISC = 0.3
@@ -104,13 +104,12 @@ export const NUMERAL_FLOOR = 0.1
 
 // The hero cards sit in a row under the strip, their tops CARD_TOP hex radii
 // below the board's centre and CARD_PITCH apart. The row starts at one of two
-// places, as the phantimal slot before the artifact card is there or not:
-// 2.45 to 2.51 hex radii left of the board's
-// centre with it and 3.38 to 3.44 without. Each start is searched CARD_SLACK
-// either way and the stronger frame comb wins, since the other start puts
-// every card half a card off its frame. Read on a copy where the board is
-// CARD_SCALE px per hex radius, the scale at which the cards meet the frame
-// templates.
+// places, as the phantimal slot before the artifact card is there or not: 2.45
+// to 2.51 hex radii left of the board's centre with it and 3.38 to 3.44
+// without. Each start is searched CARD_SLACK either way and the stronger frame
+// comb wins, since the other start puts every card half a card off its frame.
+// Read on a copy where the board is CARD_SCALE px per hex radius, the scale at
+// which the cards meet the frame templates.
 export const CARD_SCALE = 46.2
 export const CARD_TOP = 7.2
 export const CARD_STARTS = [-2.49, -3.41] as const

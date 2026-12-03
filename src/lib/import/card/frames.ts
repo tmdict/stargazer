@@ -29,9 +29,9 @@ export const READ_WIDTH = 280 * FRAME_SCALES[1]
 const CARD_SEARCH = { oy: [-12, 12], ox: [-4, 4], step: 1 } as const
 
 // Amber when the score is low or the next level is close. A level is sure only
-// when it also leads the next by LEVEL_LEAD, whatever
-// its score: P0, P2 and P3 frames match one another's templates within 0.014 on
-// misread cards, some at scores above SURE_SCORE.
+// when it also leads the next by LEVEL_LEAD, whatever its score: P0, P2 and P3
+// frames match one another's templates within 0.014 on misread cards, some at
+// scores above SURE_SCORE.
 const SURE_SCORE = 0.65
 const SURE_FLOOR = 0.5
 const SURE_GAP = 0.05
@@ -231,11 +231,12 @@ export function readCrest(shot: RgbaImage, refs: readonly FrameRef[], box: Rect)
   return { p2, p3, p1Tint, p4Tint }
 }
 
-// The crest's level, each step sure only when clear of its bound by `margin`. On
-// roster cards, whose crests sit on the cream ground, every card with a sure
-// paragon frame reads right and sure: each step clears its bound by 9 or more, but a
-// P3 crown, 3.7 or more nearer than P2's. On the match screens' cards the bounds do not
-// hold (some would read wrong while sure), so only the roster uses the crest.
+// The crest's level, each step sure only when clear of its bound by `margin`.
+// On roster cards, whose crests sit on the cream ground, every card with a sure
+// paragon frame reads right and sure: each step clears its bound by 9 or more,
+// but a P3 crown, 3.7 or more nearer than P2's. On the match screens' cards the
+// bounds do not hold (some would read wrong while sure), so only the roster
+// uses the crest.
 const CREST = { crown: 25, margin: 3 } as const
 
 export function crestLevel({ p2, p3, p1Tint, p4Tint }: Crest): CrestReading {
