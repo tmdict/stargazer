@@ -18,5 +18,13 @@
       { "ex": 3, "mods": ["single"] }
     ],
     "temp-buff": [{ "ex": 1, "mods": ["aoe", "orion", "perseus"] }]
-  }
+  },
+  "rules": [
+    {
+      "team": "ally",
+      "goal": "most",
+      "weight": "aim",
+      "note": "Estrilda's Ride Down charges down her column to the enemy's edge and damages every enemy in her path, so her column covers as many of the enemy's tiles as can be."
+    }
+  ]
 }

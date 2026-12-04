@@ -24,8 +24,10 @@ const COUNT_GOALS = new Set(['atMost', 'exactly'])
 const MOST_KINDS = new Set(['walls', 'allies'])
 const TILE_WORDS = new Set(['behind', 'front', 'around', 'row', 'mirror-around'])
 
+const inHalf = (goal: unknown): boolean => goal === 'back' || goal === 'front'
+
 function goalProblem(goal: unknown): string | null {
-  if (goal === 'most' || goal === 'none' || goal === 'companion' || goal === 'back') return null
+  if (goal === 'most' || goal === 'none' || goal === 'companion' || inHalf(goal)) return null
   if (typeof goal !== 'object' || goal === null) return `the goal ${JSON.stringify(goal)}`
   const { sameFaction, nonHero, least, fallback, others, ...words } = goal as Record<
     string,
@@ -80,11 +82,8 @@ function shapeProblems(rules: readonly Rule[], tile: 'always' | 'never' | 'may')
     if (rule.tile !== undefined && !TILE_WORDS.has(rule.tile)) {
       problems.push(`the tile word ${rule.tile}`)
     }
-    if (
-      rule.goal === 'back' &&
-      (rule.team !== 'ally' || rule.tile !== undefined || tile === 'never')
-    )
-      problems.push('a back goal on an enemy, tile or artifact rule')
+    if (inHalf(rule.goal) && (rule.team !== 'ally' || rule.tile !== undefined || tile === 'never'))
+      problems.push('a back or front goal on an enemy, tile or artifact rule')
     if (
       rule.distance !== undefined &&
       (rule.tile !== 'around' || !Number.isInteger(rule.distance) || rule.distance < 2)
@@ -116,7 +115,7 @@ function artifactLands(name: string): boolean {
 }
 
 // A rule that needs no skill: one naming its tile, or asking where its unit stands.
-const standsAlone = (rule: Rule): boolean => rule.tile !== undefined || rule.goal === 'back'
+const standsAlone = (rule: Rule): boolean => rule.tile !== undefined || inHalf(rule.goal)
 
 const units = [
   ...loadCharacters().map((hero) => ({

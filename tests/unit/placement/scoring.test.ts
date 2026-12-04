@@ -15,6 +15,7 @@ const ORION = 120
 const PERSEUS = 92
 const DIONEL = 13
 const SENEA = 128
+const AURORA = 103
 const RAVION = 90
 const TAICHI = 123
 const ALICETH = 91
@@ -240,6 +241,23 @@ describe('placement scoring', () => {
     expect(backMet(6)).toBe(1)
     expect(backMet(4)).toBe(1)
     expect(backMet(7)).toBe(0)
+  })
+
+  it('meets a front goal with its holder in the front half or the middle', () => {
+    const frontMet = (tile: number) =>
+      metOf(scoredAt({ [AURORA]: tile, [ORION]: 1, [PERSEUS]: 13 }), AURORA)
+    expect(frontMet(6)).toBe(0)
+    expect(frontMet(4)).toBe(1)
+    expect(frontMet(7)).toBe(1)
+  })
+
+  // AS4's two open ally tiles, 1 and 2, are the same walk from the enemy.
+  it('counts every tile as the middle where the ally tiles have no front or back', () => {
+    const as4 = presetLayout('preset-as4')!
+    const metAt = (hero: number) =>
+      metOf(scoredAt({ [hero]: 1, [ORION]: 2, [PERSEUS]: 16 }, DATA, as4), hero)
+    expect(metAt(AURORA)).toBe(1)
+    expect(metAt(SENEA)).toBe(1)
   })
 
   // Tile 7 touches tiles 2, 4, 5, 10 and 13, and tile 8 only tiles 3 and 6, so

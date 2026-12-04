@@ -1,7 +1,7 @@
 /* What a rule's goal asks, read alike by the placement cards, the Formation
  * engine rules page and the rules test. */
 
-import type { Rule, RuleGoal } from '../types/rule'
+import type { HalfGoal, Rule, RuleGoal } from '../types/rule'
 
 // How a unit's own effect reads: given to heroes, or reaching as much as it can
 // or its own other body. A goal about enemy heroes explains nothing on our side.
@@ -31,6 +31,13 @@ export const effectName = (file: string, { from, goal }: Rule): string => {
   const counted = typeof goal === 'object' && 'most' in goal ? `-${goal.most}` : ''
   return `${file}${from === 'companion' ? '-companion' : ''}${counted}`
 }
+
+// A goal for the half of the ally tiles its holder stands in.
+export const isHalfGoal = (goal: RuleGoal): goal is HalfGoal => goal === 'back' || goal === 'front'
+
+// Whether a rule reads where its unit's skill lands. One that names its tile
+// or asks only where its unit stands needs no skill.
+export const readsSkill = ({ tile, goal }: Rule): boolean => !tile && !isHalfGoal(goal)
 
 // Hard is for our team's rules on a target or an exactly goal, which the rules
 // test holds every data file to.

@@ -36,7 +36,7 @@ export function hexesBetween(a: Hex, b: Hex): Hex[] {
  * `s`): the lowest and highest q, i.e. the lane's SW-most and NE-most cells. Returns
  * null when fewer than two such cells are present (no span to draw).
  */
-export function laneSpan(hexes: Hex[], s: number): [Hex, Hex] | null {
+function laneSpan(hexes: Hex[], s: number): [Hex, Hex] | null {
   let min: Hex | undefined
   let max: Hex | undefined
   for (const hex of hexes) {
@@ -45,6 +45,59 @@ export function laneSpan(hexes: Hex[], s: number): [Hex, Hex] | null {
     if (!max || hex.q > max.q) max = hex
   }
   return min && max && min.getId() !== max.getId() ? [min, max] : null
+}
+
+// Outer corner of a constant-s lane (pointy-top corner indices, see
+// Layout.hexCornerOffset): corner 3 (upper-left) faces +s, corner 0 (lower-right) -s.
+const HIGH_CORNER = 3
+const LOW_CORNER = 0
+
+// A lane's boundary line (corner to corner across the lane), or null when the
+// lane is too short to span.
+function laneEdge(hexes: Hex[], s: number, corner: number, color: string): SkillLine | null {
+  const span = laneSpan(hexes, s)
+  if (!span) return null
+  return {
+    fromHexId: span[0].getId(),
+    toHexId: span[1].getId(),
+    fromCorner: corner,
+    toCorner: corner,
+    color,
+  }
+}
+
+/**
+ * The on-board tiles of a band of lanes: the lane of `hexId`, which runs
+ * straight from one team's side to the other's, and the `halfWidth` lanes on
+ * either side of it.
+ */
+export function laneBandTiles(grid: Grid, hexId: number, halfWidth: number): number[] {
+  const s = grid.getHexById(hexId).s
+  return grid
+    .getAllTiles()
+    .filter((tile) => Math.abs(tile.hex.s - s) <= halfWidth)
+    .map((tile) => tile.hex.getId())
+}
+
+/**
+ * The two boundary lines of a band of lanes, each drawn along the outer edge
+ * of its outermost lane. An outer lane past the grid's s-range is clamped to
+ * it, so a band that runs off an edge draws along the boundary cells instead
+ * of vanishing.
+ */
+export function laneBandEdges(
+  grid: Grid,
+  hexId: number,
+  halfWidth: number,
+  color: string,
+): SkillLine[] {
+  const hexes = grid.getAllTiles().map((tile) => tile.hex)
+  const s = grid.getHexById(hexId).s
+  const allS = hexes.map((hex) => hex.s)
+  return [
+    laneEdge(hexes, Math.min(s + halfWidth, Math.max(...allS)), HIGH_CORNER, color),
+    laneEdge(hexes, Math.max(s - halfWidth, Math.min(...allS)), LOW_CORNER, color),
+  ].filter((line): line is SkillLine => line !== null)
 }
 
 interface HexEdge {

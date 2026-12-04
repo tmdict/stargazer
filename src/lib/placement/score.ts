@@ -11,7 +11,7 @@ import type { Rule, RuleGoal, RuleTeam } from '../types/rule'
 import { State } from '../types/state'
 import { Team } from '../types/team'
 import { PlacementBoard } from './board'
-import { goalList, isHardRule } from './goals'
+import { goalList, isHalfGoal, isHardRule, readsSkill } from './goals'
 import { expandList, type ListHeroes } from './lists'
 import { artifactReach, cardUnit, ruleUnit, skillReach, tileReach, type Reach } from './reach'
 import type { PlacementData, PlacementTeam } from './types'
@@ -173,10 +173,13 @@ export class PlacementScorer {
     const nearest = reached.length ? Math.min(...reached) : 0
     const farthest = reached.length ? Math.max(...reached) : 0
     this.sealed = new Set(board.tiles.filter((hexId) => !steps.has(hexId)))
+    // Ally tiles all one walk from the enemy have no front or back, so each
+    // is the middle.
+    const span = farthest - nearest
     this.depth = new Map(
       board.tiles.map((hexId) => [
         hexId,
-        (farthest - (steps.get(hexId) ?? farthest)) / (farthest - nearest || 1),
+        span ? (farthest - (steps.get(hexId) ?? farthest)) / span : 0.5,
       ]),
     )
     const leans = teamLeans(data.leans, team.heroes)
@@ -191,16 +194,14 @@ export class PlacementScorer {
     const units = team.phantimal === undefined ? team.heroes : [...team.heroes, team.phantimal]
     for (const unit of units) {
       const rules = lookups.rulesOf(unit)
-      const fromSkill = rules.some(
-        (rule) => rule.team === 'ally' && !rule.tile && rule.goal !== 'back',
-      )
+      const fromSkill = rules.some((rule) => rule.team === 'ally' && readsSkill(rule))
       if (fromSkill && !getCharacterSkill(unit)) {
         this.skipped.push({ owner: unit, reason: 'no skill' })
         continue
       }
       for (const rule of rules) {
         this.addEffect('unit', unit, unit, rule, (b) => {
-          if (rule.goal === 'back') return [{ landed: [], marked: [] }]
+          if (isHalfGoal(rule.goal)) return [{ landed: [], marked: [] }]
           const others = b.units.filter((other) => other !== unit && ruleUnit(other) === unit)
           if (!rule.tile) {
             const bodies = rule.from === 'companion' ? others : [unit]
@@ -216,7 +217,10 @@ export class PlacementScorer {
     for (const [id, share] of Object.entries(data.pickRates[layout.key] ?? {})) {
       const unit = Number(id)
       const rules = lookups.rulesOf(unit)
-      if (rules.some((rule) => rule.team === 'enemy' && !rule.tile) && !getCharacterSkill(unit)) {
+      if (
+        rules.some((rule) => rule.team === 'enemy' && readsSkill(rule)) &&
+        !getCharacterSkill(unit)
+      ) {
         this.skipped.push({ owner: unit, reason: 'no skill' })
         continue
       }
@@ -593,6 +597,7 @@ export class PlacementScorer {
     if (goal === 'none') return null
     // The middle of the ally tiles is in both halves, as for a lean.
     if (goal === 'back') return this.depth.get(this.board.tileOf(holder!))! <= 0.5 ? 1 : 0
+    if (goal === 'front') return this.depth.get(this.board.tileOf(holder!))! >= 0.5 ? 1 : 0
     if (goal === 'companion') {
       const bodies = this.board.units.filter((unit) => unit !== holder && ruleUnit(unit) === self)
       if (!bodies.length) return null

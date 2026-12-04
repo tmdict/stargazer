@@ -16,6 +16,7 @@ const RULES: Rule[] = [
   },
   { team: 'ally', goal: { include: 'save' }, weight: 'buff', note: '' },
   { team: 'ally', goal: 'back', weight: 'aim', note: '' },
+  { team: 'ally', goal: 'front', weight: 'aim', note: '' },
   {
     team: 'ally',
     goal: { target: 'support' },
@@ -54,6 +55,7 @@ describe('Formation rules cards', () => {
         weight: 'less',
       },
       { team: 'ally', effect: 'back', note: 'placement-note-x-ally-back' },
+      { team: 'ally', effect: 'front', note: 'placement-note-x-ally-front' },
       {
         team: 'ally',
         effect: { verb: 'gives', key: 'placement-gives-x-companion' },

@@ -141,7 +141,7 @@ function frontmostCandidate(
   return extremeByHexId(candidates, targetTeam === Team.ALLY)
 }
 
-function rearmostCandidate(
+export function rearmostCandidate(
   candidates: TargetCandidate[],
   targetTeam: Team,
 ): TargetCandidate | null {

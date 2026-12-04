@@ -146,8 +146,8 @@ export function createTileHighlightSkill(config: TileHighlightSkillConfig): Skil
 
 // What a skill draws for the current grid state. A channel left out is not
 // written, so two decorators on one skill never overwrite each other. `zone`
-// holds the tiles a skill acts on that it outlines rather than paints, which
-// nothing draws (see SkillManager.getMarkedTiles).
+// holds the tiles a skill acts on that it does not paint, which nothing draws
+// (see SkillManager.getMarkedTiles).
 interface SkillEffects {
   tiles?: TilePaint[]
   lines?: SkillLine[]

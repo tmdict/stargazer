@@ -35,13 +35,21 @@ The only row that matters on this board is the diagonal row, `q - r` (`Hex.getDi
 
 `spiralSearchFromTile` (Silvina, Nara) walks rings outward from a centre hex. Within a ring an ally caster walks clockwise from just past top-right, and an enemy caster counter-clockwise from just past bottom-left. It never examines the centre tile, so callers test the mirror tile first and reach the spiral only when it holds no enemy.
 
+Aneva measures from the same mirror tile without a spiral: she takes the enemy unit at the smallest hex distance from it, and of units equally close the rearmost of the searched team, its highest hex id on the enemy team and its lowest on the ally team.
+
+## Lanes
+
+A lane is the line of hexes sharing one `s`, which runs straight from one team's side to the other's, and the game's skill text calls it a column. Hex ids rise along a lane from the ally team's back to the enemy team's, so the rearmost unit of a team in a lane is the same end as on the whole board. `laneBandTiles` and `laneBandEdges` (`utils/line.ts`) give the tiles and the two boundary lines of a lane with the lanes within a width of it: Zandrok's band of five lanes and Estrilda's single lane.
+
+Thane duels the rearmost enemy unit in his own lane, then in the lane to his left, then in the lane to his right, and draws an arrow to each. A lane's `s` rises to the left of an ally unit facing the enemy side, and the enemy team faces the other way. His three lanes are his skill's zone ([Skills](../SKILLS.md#paint-channels-and-lines)).
+
 ## Rules kept in character files
 
 The shared helpers cover orderings that run one way along a team's axis. A rule that alternates direction, depends on another tile or chains stages stays in its character file, since each would add an option to `rowScan` that only one caller uses. Reinier accepts an adjacent ally only when that ally's mirror holds an enemy, and Aliceth combines a same-row search with a furthest-enemy pick.
 
 ## Drawing the result
 
-`createTargetingSkill` runs the pick on activate and on every update, stores a hit with `setSkillTarget`, and clears a miss. With `arrowType` set, the factory draws one arrow from caster to target, and a hit needs a concrete `targetHexId`. With it omitted, the skill fills `metadata.arrows` itself (Ravion's two rearmost allies, Saida's two nearest, Aliceth's ally and enemy). `createTileHighlightSkill` paints the target tile instead and unpaints the previous target before repainting. The `is*Target` flags and `examinedTiles` in the metadata serve only the debug panel.
+`createTargetingSkill` runs the pick on activate and on every update, stores a hit with `setSkillTarget`, and clears a miss. With `arrowType` set, the factory draws one arrow from caster to target, and a hit needs a concrete `targetHexId`. With it omitted, the skill fills `metadata.arrows` itself (Ravion's two rearmost allies, Saida's two nearest, Aliceth's ally and enemy, Thane's three duels). `createTileHighlightSkill` paints the target tile instead and unpaints the previous target before repainting. The `is*Target` flags and `examinedTiles` in the metadata serve only the debug panel.
 
 ## Related documentation
 

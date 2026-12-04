@@ -67,7 +67,7 @@ A tile has two paint channels, `tileColorModifiers` for the border and `tileFill
 
 Lines need no diff: `setSkillLines` replaces the instance's set outright and the renderer draws the flattened list. A `SkillLine` runs between hex centers by default, or between hex corners with `fromCorner` and `toCorner`, which is how tile edges, zone outlines and lane boundaries are drawn.
 
-A skill that acts on a group of tiles it outlines rather than paints, such as Zandrok's band, also returns those tiles from `withEffects`' `calculate` as its `zone`. Nothing draws a zone. `getMarkedTiles` gives the tiles a skill instance acts on, those it paints, those of the units it badges and its zone, each once, which the placement engine reads ([Placement](./PLACEMENT.md)).
+A skill that acts on a group of tiles it does not paint, such as the band Zandrok outlines or the three lanes Thane duels in, also returns those tiles from `withEffects`' `calculate` as its `zone`. Nothing draws a zone. `getMarkedTiles` gives the tiles a skill instance acts on, those it paints, those of the units it badges and its zone, each once, which the placement engine reads ([Placement](./PLACEMENT.md)).
 
 Every effect color comes from `SKILL_COLORS` (`utils/colors.ts`), referenced by name, so a hue shared across heroes changes in one place. Each entry is a CSS variable with a value for each look (`src/styles/variables.css`), so an effect sets its color through `style`, never an SVG attribute.
 

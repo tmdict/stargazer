@@ -11,5 +11,13 @@
   "tags": {
     "debuff": [{ "awakening": 1, "mods": ["aoe"] }],
     "ult-denial": [{ "skill2": 1 }]
-  }
+  },
+  "rules": [
+    {
+      "team": "ally",
+      "goal": "most",
+      "weight": "aim",
+      "note": "Thane duels the rearmost enemy hero in his column, then in the column to his left and the column to his right, so the three columns cover as many of the enemy's tiles as can be."
+    }
+  ]
 }

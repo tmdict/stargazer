@@ -37,9 +37,9 @@ A list names heroes best first and can bring in another list's heroes at that po
 | `most`, `{most:'walls'}` | The enemy tiles, or the walls on the enemy's side, among the marked tiles, as a share of the most the holder can mark from any of its tiles on that map. |
 | `{most:'allies'}`        | The team's units on the marked tiles, as a share of the most ally tiles the holder can mark from any of its tiles.                                       |
 | `companion`              | The holder's other body, such as Phraesto's Illusion, stands on the marked tiles.                                                                        |
-| `back`                   | The holder stands in the back half of the ally tiles. It reads no effect, so a unit with no skill can hold it.                                           |
+| `back`, `front`          | The holder stands in the back half of the ally tiles, or in the front half. It reads no effect, so a unit with no skill can hold it.                     |
 
-A placement's score has four parts, compared in this order. `kept` and `whole` count the team's hard rules, below. `goals` adds each rule's weight times how much of its goal is met, plus the buff weight for each hero on an ally buff tile, less the `walled` weight for each melee hero on a tile with no way to the enemy. `total` adds to the goals how far toward the side it leans each hero stands, times the `lean` weight.
+A placement's score has four parts, compared in this order. `kept` and `whole` count the team's hard rules, below. `goals` adds each rule's weight times how much of its goal is met, plus the buff weight for each hero on an ally buff tile, less the `walled` weight for each melee hero on a tile with no way to the enemy. `total` adds to the goals how far toward the side it leans each hero stands, times the `lean` weight. How far forward a tile stands is its walk to the enemy round the walls, and where the ally tiles are all one walk away, each is the middle.
 
 A phantimal's rule counts a hero only while the hero stands in the half it leans to, the middle being in both halves, so a lean decides whether a Spirit Mark on that hero scores. Every other rule counts a hero wherever it stands.
 
@@ -79,7 +79,7 @@ The generator's boards use both. A formation recorded only without Spirit Marks 
 
 A hero's bodies share one set of reasons, since its other body is part of its skill. A phantimal's bodies each give a Spirit Mark of their own, so each has its own reasons and is ringed alone. The Marks are explained as they land, and a phantimal body's other tiles are measured the same way. A hero's other tiles are measured as the search counts them, and a tile that would take a landed Mark off a hero is left out, so no hero is pointed off its side for a Mark or away from one it holds.
 
-A reason names units by id and an effect by the data file its rule sits in. Its words are locale keys built from that file name, `placement-gives-<file>`, `placement-receives-<file>` and `placement-reaches-<file>` in `src/locales/app/placement/effects/`, and the rules test fails when a weighted rule has no words or words name no rule. A `most` rule that counts walls or allies adds that word to the name (`placement-reaches-<file>-walls`, and `-most-walls` in its note's key), so a unit can hold a `most` rule for each thing it counts.
+A reason names units by id and an effect by the data file its rule sits in. Its words are locale keys built from that file name, `placement-gives-<file>`, `placement-receives-<file>` and `placement-reaches-<file>` in `src/locales/app/placement/effects/`, and the rules test fails when a weighted rule has no words or words name no rule. A `back` or `front` rule reads no effect and takes its words from its goal, `placement-stands-back-half` and `placement-stands-front-half`. A `most` rule that counts walls or allies adds that word to the name (`placement-reaches-<file>-walls`, and `-most-walls` in its note's key), so a unit can hold a `most` rule for each thing it counts.
 
 ## The Formation engine rules page
 

@@ -12,6 +12,10 @@ export type RuleTeam = 'ally' | 'enemy'
 // tiles mirroring its own side's tiles around it.
 type RuleTile = 'behind' | 'front' | 'around' | 'row' | 'mirror-around'
 
+// The holder in the back half of the ally tiles, or in the front half, as a
+// lean measures them. Either reads no effect, so it needs no skill.
+export type HalfGoal = 'back' | 'front'
+
 export type RuleGoal =
   // fallback: false leaves the goal unmet when the team has none of the list's
   // heroes, where it would otherwise fall back on the damage list. others: the
@@ -31,9 +35,7 @@ export type RuleGoal =
   | { most: 'walls' | 'allies' }
   // The holder's own other body, such as Phraesto's Illusion, on the tiles.
   | 'companion'
-  // The holder in the back half of the ally tiles, as a lean measures them. It
-  // reads no effect, so it needs no skill.
-  | 'back'
+  | HalfGoal
   | 'none'
 
 export interface Rule {

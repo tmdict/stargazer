@@ -4,6 +4,7 @@
 
 import { inPhantimalBand } from '../characters/phantimal'
 import type { MapLayout } from '../maps'
+import type { HalfGoal } from '../types/rule'
 import { PlacementBoard } from './board'
 import { asGoodAs, beats, compare, EPS } from './engine'
 import { effectName, effectVerb } from './goals'
@@ -20,7 +21,7 @@ export interface PlacedEffect {
   giver?: number
 }
 
-type Standing = 'buff' | 'front' | 'back' | 'back-half'
+type Standing = 'buff' | 'front' | 'back' | `${HalfGoal}-half`
 
 // `to`: the units a given effect goes to.
 export type PlacementReason =
@@ -163,12 +164,15 @@ export function explainPlacement(
     const lean = leans.get(unit)
     const atEdge = lean !== undefined && onEdge(unit, lean)
     if (atEdge) reasons.push({ verb: 'stands', place: lean })
-    const backHalf = goals.some(
-      ({ rule, met, holder }) => rule.goal === 'back' && met && holder === unit,
-    )
-    // A line saying the unit stands at the back says more than the back half.
-    if (backHalf && !(atEdge && lean === 'back')) {
-      reasons.push({ verb: 'stands', place: 'back-half' })
+    // A line saying the unit stands at the back says more than the back half,
+    // and the same at the front.
+    for (const half of ['back', 'front'] as const) {
+      const inHalf = goals.some(
+        ({ rule, met, holder }) => rule.goal === half && met && holder === unit,
+      )
+      if (inHalf && !(atEdge && lean === half)) {
+        reasons.push({ verb: 'stands', place: `${half}-half` })
+      }
     }
     return { unit, tile: positions[index]!, reasons, ...movesFor[index]! }
   })

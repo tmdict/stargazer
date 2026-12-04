@@ -21,9 +21,9 @@ const emit = defineEmits<{ open: [list: string] }>()
 const { t, cardUse } = useRulesNames()
 
 const effect = computed(() => {
-  if (card.effect === 'back')
-    return { lead: t('placement-stands'), text: t('placement-stands-back-half') }
   if (!card.effect) return null
+  if (typeof card.effect === 'string')
+    return { lead: t('placement-stands'), text: t(`placement-stands-${card.effect}-half`) }
   return {
     lead: t(`placement-${card.effect.verb}`),
     // A board card names the heroes it went to; a rule has none yet.

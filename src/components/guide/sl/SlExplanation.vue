@@ -24,6 +24,17 @@ const boards = computed(() => shown.teams.length)
 const oneBoard = computed(() => boards.value === 1)
 const needed = computed(() => winsNeeded(boards.value))
 
+// Chinese sentences follow each other with no space between them.
+const picked = computed(() =>
+  [
+    i18n.t(oneBoard.value ? 'app.sl-explain-search-one' : 'app.sl-explain-search'),
+    ...(!oneBoard.value && shown.variant === DEFAULT_VARIANT
+      ? [i18n.t('app.sl-explain-set-mode', { mode: shown.mode, boards: boards.value })]
+      : []),
+    i18n.t('app.sl-explain-artifact'),
+  ].join(i18n.currentLocale === 'zh' ? '' : ' '),
+)
+
 const outcomes = computed(() =>
   Array.from({ length: boards.value - needed.value + 1 }, (_, i) => {
     const won = boards.value - i
@@ -65,11 +76,7 @@ const meterLine = computed(() => i18n.t('app.sl-explain-meter').split('{scale}')
     <h1>{{ i18n.t('app.sl-explain-title') }}</h1>
 
     <h2>{{ i18n.t('app.sl-explain-search-head') }}</h2>
-    <p>{{ i18n.t(oneBoard ? 'app.sl-explain-search-one' : 'app.sl-explain-search') }}</p>
-    <p v-if="!oneBoard && shown.variant === DEFAULT_VARIANT">
-      {{ i18n.t('app.sl-explain-set-mode', { mode: shown.mode, boards }) }}
-    </p>
-    <p>{{ i18n.t('app.sl-explain-artifact') }}</p>
+    <p>{{ picked }}</p>
     <p>{{ i18n.t('app.sl-explain-roster') }}</p>
 
     <h2>{{ i18n.t('app.sl-explain-boards-head') }}</h2>

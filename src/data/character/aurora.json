@@ -11,5 +11,13 @@
   "tags": {
     "debuff": [{ "ultimate": 1, "mods": ["eryndor", "single"] }],
     "summon": [{ "ultimate": 1 }, { "skill2": 1 }]
-  }
+  },
+  "rules": [
+    {
+      "team": "ally",
+      "goal": "front",
+      "weight": "aim",
+      "note": "Aurora is invincible while she sleeps, so she stands in front, where she blocks the enemy and her summons reach them sooner."
+    }
+  ]
 }

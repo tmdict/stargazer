@@ -3,8 +3,8 @@
  * grouped by the entry that brought them in. The page words them in the site
  * language. */
 
-import type { Rule, RuleTeam } from '../types/rule'
-import { effectName, effectVerb, goalList, goalWord, isHardRule } from './goals'
+import type { HalfGoal, Rule, RuleTeam } from '../types/rule'
+import { effectName, effectVerb, goalList, goalWord, isHalfGoal, isHardRule } from './goals'
 import { expandList, type ListSource } from './lists'
 import type { PlacementData, PlacementLookups } from './types'
 
@@ -19,7 +19,7 @@ export type ListUse = 'first' | 'first-others' | 'first-any' | 'every' | 'avoid'
 export interface RuleCard {
   team: RuleTeam
   // The first line: the effect as a board card words it, or where the unit stands.
-  effect: { verb: 'gives' | 'reaches'; key: string } | 'back' | null
+  effect: { verb: 'gives' | 'reaches'; key: string } | HalfGoal | null
   note: string
   list?: string
   use?: ListUse
@@ -58,7 +58,7 @@ function ruleCard(
   const ally = team === 'ally'
   const card: RuleCard = { team, effect: null, note: noteKey(file, rule) }
   const verb = ally ? effectVerb(goal) : undefined
-  if (goal === 'back') card.effect = 'back'
+  if (isHalfGoal(goal)) card.effect = goal
   else if (verb) card.effect = { verb, key: `placement-${verb}-${effectName(file, rule)}` }
   const list = goalList(goal)
   if (list !== undefined && typeof goal === 'object') {
