@@ -62,12 +62,16 @@ interface CellView {
 interface GroupView {
   characterId: number
   issues: EntryIssue[]
+  // An issue other than a repeat holds back Save.
+  blocking: boolean
   cells: CellView[]
   unsure: ReviewedCard[]
 }
 
 const PARTS: readonly ReviewPart[] = ['hero', 'paragon', 'refinement']
 const LEVELS = ['paragon', 'refinement'] as const
+
+const doubtfulLevels = (cell: CellView) => LEVELS.filter((level) => cell.doubtful.includes(level))
 
 const refs = (cards: readonly ReviewedCard[]): ShotRef[] =>
   cards.map(({ shotId, key }) => ({ shotId, key }))
@@ -122,6 +126,7 @@ const groups = computed(() =>
   byHeroOrder(plan.entries.filter((e) => e.issues.length)).map((e): GroupView => ({
     characterId: e.characterId,
     issues: e.issues,
+    blocking: e.issues.some((issue) => issue !== 'repeat'),
     cells: cardCells(e.cards),
     unsure: e.issues.includes('twice') ? [] : e.cards.filter((c) => c.doubtful.includes('hero')),
   })),
@@ -182,6 +187,25 @@ const setPicked = (characterId: number | null): void => {
   if (cell) emit('setHero', refs(cell.cards), characterId)
 }
 
+// What a hero cell is given and what its edits emit, in whichever grid it stands.
+const cellProps = (cell: CellView) => ({
+  card: cardImage(cell.cards[0]!),
+  characterId: cell.characterId,
+  paragon: cell.paragon,
+  refinement: cell.refinement,
+  state: cell.state,
+  doubtful: cell.doubtful,
+  edited: cell.edited,
+  open: pickerCell.value?.key === cell.key,
+})
+
+const cellOn = (cell: CellView) => ({
+  pick: (event: MouseEvent) => togglePicker(cell, event),
+  hero: (characterId: number) => emit('setHero', refs(cell.cards), characterId),
+  paragon: (level: number) => emit('setLevel', refs(cell.cards), 'paragon', level),
+  refinement: (level: number) => emit('setLevel', refs(cell.cards), 'refinement', level),
+})
+
 // The modal stops clicks before they reach the document, where the popup's
 // own click-outside listens, so a tap elsewhere in the review closes it.
 const closePicker = (event: MouseEvent): void => {
@@ -206,20 +230,7 @@ const closePicker = (event: MouseEvent): void => {
       <ImportCellGrid v-if="unnamed.length" notes>
         <ImportCellPlaced v-for="cell in unnamed" :key="cell.key">
           <template #default>
-            <ImportHeroCell
-              :card="cardImage(cell.cards[0]!)"
-              :character-id="cell.characterId"
-              :paragon="cell.paragon"
-              :refinement="cell.refinement"
-              :state="cell.state"
-              :doubtful="cell.doubtful"
-              :edited="cell.edited"
-              :open="pickerCell?.key === cell.key"
-              @pick="togglePicker(cell, $event)"
-              @hero="emit('setHero', refs(cell.cards), $event)"
-              @paragon="emit('setLevel', refs(cell.cards), 'paragon', $event)"
-              @refinement="emit('setLevel', refs(cell.cards), 'refinement', $event)"
-            />
+            <ImportHeroCell v-bind="cellProps(cell)" v-on="cellOn(cell)" />
           </template>
           <template #notes>
             <span class="where">{{ cell.where }}</span>
@@ -230,7 +241,7 @@ const closePicker = (event: MouseEvent): void => {
         v-for="group in groups"
         :key="group.characterId"
         class="hero-group"
-        :class="{ blocking: group.issues.some((issue) => issue !== 'repeat') }"
+        :class="{ blocking: group.blocking }"
       >
         <div class="hero-group-head">
           <img class="hero-group-portrait" :src="heroImage(group.characterId)" alt="" />
@@ -271,7 +282,7 @@ const closePicker = (event: MouseEvent): void => {
               <ImportCellState v-if="cell.doubtful.includes('hero')" state="review" />
               <ImportCellState v-else-if="cell.edited && !cell.doubtful.length" state="edited" />
               <ImportCellState
-                v-for="part in LEVELS.filter((level) => cell.doubtful.includes(level))"
+                v-for="part in doubtfulLevels(cell)"
                 :key="part"
                 state="review"
                 :reading="`{${part}}${cell[part]}`"
@@ -294,18 +305,8 @@ const closePicker = (event: MouseEvent): void => {
         <ImportHeroCell
           v-for="cell in toCheck"
           :key="cell.key"
-          :card="cardImage(cell.cards[0]!)"
-          :character-id="cell.characterId"
-          :paragon="cell.paragon"
-          :refinement="cell.refinement"
-          :state="cell.state"
-          :doubtful="cell.doubtful"
-          :edited="cell.edited"
-          :open="pickerCell?.key === cell.key"
-          @pick="togglePicker(cell, $event)"
-          @hero="emit('setHero', refs(cell.cards), $event)"
-          @paragon="emit('setLevel', refs(cell.cards), 'paragon', $event)"
-          @refinement="emit('setLevel', refs(cell.cards), 'refinement', $event)"
+          v-bind="cellProps(cell)"
+          v-on="cellOn(cell)"
         />
       </ImportCellGrid>
     </template>
@@ -316,18 +317,8 @@ const closePicker = (event: MouseEvent): void => {
         <ImportHeroCell
           v-for="cell in sure"
           :key="cell.key"
-          :card="cardImage(cell.cards[0]!)"
-          :character-id="cell.characterId"
-          :paragon="cell.paragon"
-          :refinement="cell.refinement"
-          :state="cell.state"
-          :doubtful="cell.doubtful"
-          :edited="cell.edited"
-          :open="pickerCell?.key === cell.key"
-          @pick="togglePicker(cell, $event)"
-          @hero="emit('setHero', refs(cell.cards), $event)"
-          @paragon="emit('setLevel', refs(cell.cards), 'paragon', $event)"
-          @refinement="emit('setLevel', refs(cell.cards), 'refinement', $event)"
+          v-bind="cellProps(cell)"
+          v-on="cellOn(cell)"
         />
       </ImportCellGrid>
     </template>
