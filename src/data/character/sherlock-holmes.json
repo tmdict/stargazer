@@ -20,5 +20,19 @@
     "heal-denial": [{ "ex": 3 }],
     "summon": [{ "ultimate": 1 }],
     "ult-denial": [{ "awakening": 1 }]
-  }
+  },
+  "rules": [
+    {
+      "team": "ally",
+      "goal": "most",
+      "weight": "aim",
+      "note": "Before battle, Sherlock Holmes's projection fights the enemies around his mirror tile, and those who attack it become Suspects, so the more enemy tiles around it the better."
+    },
+    {
+      "team": "enemy",
+      "goal": { "atMost": 1 },
+      "weight": "spread",
+      "note": "Keep our units apart where an enemy Sherlock Holmes's projection appears, so fewer of them attack it and become Suspects."
+    }
+  ]
 }

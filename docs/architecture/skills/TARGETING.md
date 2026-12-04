@@ -1,6 +1,6 @@
 # Targeting Skills
 
-Targeting helpers pick the unit a skill's arrow or highlight points at. They run again on every grid change, so each one must give exactly one answer for a formation. The helpers live in `src/lib/skills/utils/`. Each reads a `SkillContext` and returns a target or `null`, and the builder decides what to draw.
+Targeting helpers pick the unit a skill's arrow or highlight points at. They run again on every grid change, so each one must give exactly one answer for a formation. The helpers live in `src/lib/skills/utils/`. Each reads a `SkillContext` and returns a target or `null`, and the builder decides what to draw. The area helpers below give the tiles and lines a skill draws instead.
 
 ## One board orientation
 
@@ -36,6 +36,8 @@ The only row that matters on this board is the diagonal row, `q - r` (`Hex.getDi
 `spiralSearchFromTile` (Silvina, Nara) walks rings outward from a centre hex. Within a ring an ally caster walks clockwise from just past top-right, and an enemy caster counter-clockwise from just past bottom-left. It never examines the centre tile, so callers test the mirror tile first and reach the spiral only when it holds no enemy.
 
 Aneva measures from the same mirror tile without a spiral: she takes the enemy unit at the smallest hex distance from it, and of units equally close the rearmost of the searched team, its highest hex id on the enemy team and its lowest on the ally team.
+
+`mirrorArea` (Evie, Sherlock Holmes) marks the mirror tile and its six neighbours: a border on those in the opposing team's zone, whether or not a unit stands there, and a dashed border on those in neither team's zone. Only the tiles with a solid border count as the tiles the skill marks, so a formation rule reads the enemy's side alone.
 
 ## Lanes
 

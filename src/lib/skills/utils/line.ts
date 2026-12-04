@@ -154,6 +154,13 @@ export function zoneOutline(zone: Hex[], color: string): SkillLine[] {
   return edgeLines(outlineEdges(zone), color)
 }
 
+/** Every side of each tile as a dashed border (SkillLine.edge). */
+export function dashedBorders(tiles: Hex[], color: string): SkillLine[] {
+  return tiles
+    .flatMap((hex) => edgeLines(outlineEdges([hex]), color))
+    .map((line) => ({ ...line, edge: true }))
+}
+
 /**
  * The edges between a region of on-board tiles and the rest of the board, as
  * same-hex corner lines: the region's outline without the stretches along the

@@ -55,6 +55,10 @@ export interface SkillLine {
   color: string
   fromCorner?: number
   toCorner?: number
+  // A tile edge drawn as a dashed border, on the edge at a border's width, where
+  // it continues a skill's bordered area; otherwise it is an outline drawn just
+  // inside the tile.
+  edge?: boolean
 }
 
 // An icon a skill puts on the unit standing on a hex (drawn by GridCharacters).
