@@ -440,7 +440,8 @@ function locate(img: RgbaImage): { grid: Grid | null; slots: Slot[]; top: number
   // The first whole row, when it runs up under the header's title (the band right
   // above it, past a few pixel rows of crest tips): its cards are read from where they
   // show whole, below the edge and its fade, and the row is cut once the edge reaches
-  // its star row.
+  // its star row. A band with a card's edge in every column is the foot of the row
+  // above, which the title cuts instead, so the first whole row stands clear of it.
   const header = ((
     c: Candidate | undefined,
   ): { row: Candidate; edge: number; view: number } | null => {
@@ -451,6 +452,7 @@ function locate(img: RgbaImage): { grid: Grid | null; slots: Slot[]; top: number
     const length = above ? lengthOf(above) / h : 0
     if (!above || above.closed || length < HEADER.length[0] || length > HEADER.length[1])
       return null
+    if (above.cols.every((share) => share >= HEADER.cards)) return null
     let edge = Math.round(c.top)
     while (edge > above.bottom && shown(edge - 1) >= HEADER.shows) edge--
     if (edge - above.bottom >= HEADER.edge * h) return null

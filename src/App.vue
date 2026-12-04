@@ -45,7 +45,7 @@ const { isOpen: contactOpen, open: openContact } = useContactForm()
 const i18n = useI18nStore()
 const route = useRoute()
 const router = useRouter()
-const { target: localeTarget, pick: switchLocale } = useLocaleSwitch()
+const { target: localeTarget, select: selectLocale, pick: switchLocale } = useLocaleSwitch()
 const { open: openSearch } = useSearchOverlay()
 useLiftGuard()
 const { unseen: whatsNewUnseen, markSeen: markWhatsNewSeen } = useWhatsNew()
@@ -203,7 +203,7 @@ onUnmounted(() => {
             <LocaleMenu
               :current="i18n.currentLocale"
               :link-to="localeTarget"
-              @select="i18n.pickLocale"
+              @select="selectLocale"
             />
           </li>
           <li>

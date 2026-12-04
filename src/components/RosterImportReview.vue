@@ -1,13 +1,15 @@
 <script setup lang="ts">
-/* The roster import's review: every hero the screenshots give, in two grids,
-   those to check first and then the ones read surely. A hero is one cell, its
-   edits applying to every card of it (the same card seen in several
-   screenshots); a hero whose cards disagree on its levels, repeat with an
-   unsure card, or stand twice in one screenshot shows each card, named by its
-   screenshot and slot and tagged with the issue, to be told apart. Cards no
-   hero is taken for come first, then the heroes with an issue. The name opens
-   the hero picker with the reader's candidates pinned. Every edit is emitted
-   for the import's plan to apply. */
+/* The roster import's review: every hero the screenshots give, those to check
+   first and then the ones read surely. A hero is one cell, its edits applying
+   to every card of it (the same card seen in several screenshots). A hero
+   whose cards disagree on its levels, repeat with an unsure card, or stand
+   twice in one screenshot is a group instead: what it asks, then each card,
+   named by its screenshot and slot, with its levels and a button that takes
+   that card alone for another hero. A repeat is settled in one go, every card
+   taken as the hero, unless two of them share a screenshot, where one must be
+   someone else. Cards no hero is taken for come first, then the groups. A
+   cell's name opens the hero picker with the reader's candidates pinned. Every
+   edit is emitted for the import's plan to apply. */
 
 import { computed, ref } from 'vue'
 
@@ -16,8 +18,10 @@ import ImportCellPlaced from '@/components/import/ImportCellPlaced.vue'
 import ImportCellState from '@/components/import/ImportCellState.vue'
 import ImportHeroCell from '@/components/import/ImportHeroCell.vue'
 import ImportHeroPicker from '@/components/import/ImportHeroPicker.vue'
+import UpgradePill from '@/components/ui/UpgradePill.vue'
 import type { ShotRef } from '@/composables/useImportShotList'
 import type { RosterImportShot } from '@/composables/useRosterImport'
+import { useUnitLabels } from '@/composables/useUnitLabels'
 import { compareCharacters } from '@/lib/filterOrder'
 import type { CellState, ReviewedCard, ReviewPart } from '@/lib/import/review'
 import type { EntryIssue, RosterImportPlan } from '@/lib/rosterImport'
@@ -37,6 +41,7 @@ const emit = defineEmits<{
 
 const gameData = useGameDataStore()
 const i18n = useI18nStore()
+const { heroName, heroImage } = useUnitLabels()
 
 // One cell of the review: a hero (several cards as one) or one card.
 interface CellView {
@@ -48,12 +53,21 @@ interface CellView {
   state: CellState
   doubtful: ReviewPart[]
   edited: boolean
-  issues: EntryIssue[]
   // The screenshot and slot, when the cell is one card of several.
   where: string | null
 }
 
+// A hero with an issue: its cards, and those a repeat takes as the hero in one
+// go, none while two cards share a screenshot.
+interface GroupView {
+  characterId: number
+  issues: EntryIssue[]
+  cells: CellView[]
+  unsure: ReviewedCard[]
+}
+
 const PARTS: readonly ReviewPart[] = ['hero', 'paragon', 'refinement']
+const LEVELS = ['paragon', 'refinement'] as const
 
 const refs = (cards: readonly ReviewedCard[]): ShotRef[] =>
   cards.map(({ shotId, key }) => ({ shotId, key }))
@@ -64,7 +78,7 @@ const cardImage = (card: ReviewedCard): string =>
 const shotName = (shotId: string): string => shots.find((s) => s.id === shotId)?.name ?? ''
 
 // A cell per card, named by its screenshot and slot, for cards to be told apart.
-const cardCells = (cards: readonly ReviewedCard[], issues: EntryIssue[] = []): CellView[] =>
+const cardCells = (cards: readonly ReviewedCard[]): CellView[] =>
   cards.map((card) => ({
     key: `${card.shotId}:${card.key}`,
     cards: [card],
@@ -74,7 +88,6 @@ const cardCells = (cards: readonly ReviewedCard[], issues: EntryIssue[] = []): C
     state: card.state,
     doubtful: card.doubtful,
     edited: card.edited,
-    issues,
     where: `${shotName(card.shotId)} · ${card.key.toUpperCase()}`,
   }))
 
@@ -91,7 +104,6 @@ const heroCell = (cards: ReviewedCard[]): CellView => {
     state: cards.find((c) => c.state !== 'sure')?.state ?? 'sure',
     doubtful: PARTS.filter((part) => cards.some((c) => c.doubtful.includes(part))),
     edited: cards.some((c) => c.edited),
-    issues: [],
     where: null,
   }
 }
@@ -105,19 +117,23 @@ const heroOrder = (a: number, b: number): number => {
 const byHeroOrder = <T extends { characterId: number }>(entries: T[]): T[] =>
   [...entries].sort((a, b) => heroOrder(a.characterId, b.characterId))
 
-const toCheck = computed(() => {
-  const heroes = byHeroOrder(plan.entries.filter((e) => e.check))
-  return [
-    ...cardCells(plan.unnamed),
-    ...heroes.filter((e) => e.issues.length).flatMap((e) => cardCells(e.cards, e.issues)),
-    ...heroes.filter((e) => !e.issues.length).map((e) => heroCell(e.cards)),
-  ]
-})
+const unnamed = computed(() => cardCells(plan.unnamed))
+const groups = computed(() =>
+  byHeroOrder(plan.entries.filter((e) => e.issues.length)).map((e): GroupView => ({
+    characterId: e.characterId,
+    issues: e.issues,
+    cells: cardCells(e.cards),
+    unsure: e.issues.includes('twice') ? [] : e.cards.filter((c) => c.doubtful.includes('hero')),
+  })),
+)
+const toCheck = computed(() =>
+  byHeroOrder(plan.entries.filter((e) => e.check && !e.issues.length)).map((e) =>
+    heroCell(e.cards),
+  ),
+)
 const sure = computed(() =>
   byHeroOrder(plan.entries.filter((e) => !e.check)).map((e) => heroCell(e.cards)),
 )
-
-const ISSUES: readonly EntryIssue[] = ['repeat', 'levels', 'twice']
 
 const ISSUE_TAG: Record<EntryIssue, string> = {
   repeat: 'app.roster-import-same-hero',
@@ -131,11 +147,6 @@ const ISSUE_TEXT: Record<EntryIssue, string> = {
   twice: 'app.roster-import-twice',
 }
 
-// Each tag shown under a card is explained once, above the grid.
-const legend = computed(() =>
-  ISSUES.filter((issue) => plan.entries.some((e) => e.issues.includes(issue))),
-)
-
 // The picker follows the card it opened on, so a screenshot read while it is
 // open, which can reorder or regroup that hero's cards, never loses its cell.
 const picker = ref<{ card: ShotRef; position: { x: number; y: number } } | null>(null)
@@ -146,7 +157,14 @@ const holds = (cell: CellView, card: ShotRef): boolean =>
 const pickerCell = computed(() => {
   const card = picker.value?.card
   if (!card) return null
-  return [...toCheck.value, ...sure.value].find((cell) => holds(cell, card)) ?? null
+  return (
+    [
+      ...unnamed.value,
+      ...groups.value.flatMap((group) => group.cells),
+      ...toCheck.value,
+      ...sure.value,
+    ].find((cell) => holds(cell, card)) ?? null
+  )
 })
 
 const togglePicker = (cell: CellView, event: MouseEvent): void => {
@@ -167,14 +185,14 @@ const setPicked = (characterId: number | null): void => {
 // The modal stops clicks before they reach the document, where the popup's
 // own click-outside listens, so a tap elsewhere in the review closes it.
 const closePicker = (event: MouseEvent): void => {
-  if ((event.target as HTMLElement).closest('.cell-name')) return
+  if ((event.target as HTMLElement).closest('.cell-name, .group-pick')) return
   picker.value = null
 }
 </script>
 
 <template>
   <div class="roster-review" @click="closePicker">
-    <template v-if="toCheck.length">
+    <template v-if="unnamed.length || groups.length || toCheck.length">
       <div class="group-head">
         <span class="group-label">{{ i18n.t('app.roster-import-check-first') }}</span>
         <ImportCellState
@@ -185,16 +203,8 @@ const closePicker = (event: MouseEvent): void => {
           {{ i18n.t('app.roster-import-confirm-all', { count: plan.confirmable.length }) }}
         </ImportCellState>
       </div>
-      <ul v-if="legend.length" class="legend">
-        <li v-for="issue in legend" :key="issue" class="note">
-          <span class="tag" :class="{ blocking: issue !== 'repeat' }">
-            {{ i18n.t(ISSUE_TAG[issue]) }}
-          </span>
-          {{ i18n.t(ISSUE_TEXT[issue]) }}
-        </li>
-      </ul>
-      <ImportCellGrid notes>
-        <ImportCellPlaced v-for="cell in toCheck" :key="cell.key">
+      <ImportCellGrid v-if="unnamed.length" notes>
+        <ImportCellPlaced v-for="cell in unnamed" :key="cell.key">
           <template #default>
             <ImportHeroCell
               :card="cardImage(cell.cards[0]!)"
@@ -212,19 +222,91 @@ const closePicker = (event: MouseEvent): void => {
             />
           </template>
           <template #notes>
-            <span v-if="cell.issues.length" class="tags">
-              <span
-                v-for="issue in cell.issues"
-                :key="issue"
-                class="tag"
-                :class="{ blocking: issue !== 'repeat' }"
-              >
-                {{ i18n.t(ISSUE_TAG[issue]) }}
-              </span>
-            </span>
-            <span v-if="cell.where" class="where">{{ cell.where }}</span>
+            <span class="where">{{ cell.where }}</span>
           </template>
         </ImportCellPlaced>
+      </ImportCellGrid>
+      <section
+        v-for="group in groups"
+        :key="group.characterId"
+        class="hero-group"
+        :class="{ blocking: group.issues.some((issue) => issue !== 'repeat') }"
+      >
+        <div class="hero-group-head">
+          <img class="hero-group-portrait" :src="heroImage(group.characterId)" alt="" />
+          <div class="hero-group-text">
+            <span class="hero-group-name">{{ heroName(group.characterId) }}</span>
+            <span v-for="issue in group.issues" :key="issue" class="note">
+              <span class="tag" :class="{ blocking: issue !== 'repeat' }">
+                {{ i18n.t(ISSUE_TAG[issue]) }}
+              </span>
+              {{ i18n.t(ISSUE_TEXT[issue]) }}
+            </span>
+          </div>
+          <ImportCellState
+            v-if="group.unsure.length"
+            state="review"
+            @confirm="emit('setHero', refs(group.unsure), group.characterId)"
+          >
+            {{
+              i18n.t('app.roster-import-all-are', {
+                count: group.cells.length,
+                hero: heroName(group.characterId),
+              })
+            }}
+          </ImportCellState>
+        </div>
+        <ImportCellGrid>
+          <div v-for="cell in group.cells" :key="cell.key" class="group-card">
+            <img class="group-card-image" :src="cardImage(cell.cards[0]!)" alt="" />
+            <span class="where">{{ cell.where }}</span>
+            <div class="group-card-meta">
+              <UpgradePill
+                :paragon="cell.paragon"
+                :refinement="cell.refinement"
+                editable
+                @paragon="emit('setLevel', refs(cell.cards), 'paragon', $event)"
+                @refinement="emit('setLevel', refs(cell.cards), 'refinement', $event)"
+              />
+              <ImportCellState v-if="cell.doubtful.includes('hero')" state="review" />
+              <ImportCellState v-else-if="cell.edited && !cell.doubtful.length" state="edited" />
+              <ImportCellState
+                v-for="part in LEVELS.filter((level) => cell.doubtful.includes(level))"
+                :key="part"
+                state="review"
+                :reading="`{${part}}${cell[part]}`"
+                compact
+                @confirm="emit('setLevel', refs(cell.cards), part, cell[part])"
+              />
+            </div>
+            <button
+              type="button"
+              class="group-pick"
+              :class="{ open: pickerCell?.key === cell.key }"
+              @click="togglePicker(cell, $event)"
+            >
+              {{ i18n.t('app.roster-import-not-hero', { hero: heroName(group.characterId) }) }}
+            </button>
+          </div>
+        </ImportCellGrid>
+      </section>
+      <ImportCellGrid v-if="toCheck.length">
+        <ImportHeroCell
+          v-for="cell in toCheck"
+          :key="cell.key"
+          :card="cardImage(cell.cards[0]!)"
+          :character-id="cell.characterId"
+          :paragon="cell.paragon"
+          :refinement="cell.refinement"
+          :state="cell.state"
+          :doubtful="cell.doubtful"
+          :edited="cell.edited"
+          :open="pickerCell?.key === cell.key"
+          @pick="togglePicker(cell, $event)"
+          @hero="emit('setHero', refs(cell.cards), $event)"
+          @paragon="emit('setLevel', refs(cell.cards), 'paragon', $event)"
+          @refinement="emit('setLevel', refs(cell.cards), 'refinement', $event)"
+        />
       </ImportCellGrid>
     </template>
 
@@ -276,16 +358,111 @@ const closePicker = (event: MouseEvent): void => {
   gap: var(--spacing-sm);
 }
 
-.legend {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.hero-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  border: 1px solid var(--import-warn);
+  border-radius: var(--radius-large);
+  background: var(--import-warn-tint);
 }
 
-.tags {
+.hero-group.blocking {
+  border-color: var(--import-bad);
+  background: var(--import-bad-tint);
+}
+
+.hero-group-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 8px;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.hero-group-portrait {
+  width: 40px;
+  aspect-ratio: 74 / 104;
+  object-fit: cover;
+  border-radius: var(--radius-medium);
+}
+
+.hero-group-text {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hero-group-name {
+  font-weight: 700;
+}
+
+.group-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--import-border);
+  border-radius: var(--radius-large);
+  background: var(--import-surface);
+}
+
+/* A group's cards are told apart by their screenshots, whose names differ at
+   the end. */
+.group-card .where {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.group-card-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 74 / 104;
+  object-fit: cover;
+  border-radius: var(--radius-medium);
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.group-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.group-pick {
+  width: 100%;
+  margin-top: auto;
+  padding: 4px 6px;
+  border: 1px solid var(--import-border);
+  border-radius: var(--radius-medium);
+  background: var(--import-surface);
+  color: var(--import-text);
+  font: inherit;
+  font-size: 0.78rem;
+  text-align: left;
+  overflow-wrap: break-word;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.group-pick:hover,
+.group-pick:focus-visible,
+.group-pick.open {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media (pointer: coarse) {
+  .group-pick {
+    padding: 8px 6px;
+  }
 }
 
 .tag {

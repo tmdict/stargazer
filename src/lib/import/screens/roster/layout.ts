@@ -65,7 +65,16 @@ export const GRID = { ground: 0.1, card: 0.75, score: 0.4 } as const
 // lies less than `edge` of a card below the title (0.071 to 0.094 on rows under
 // it, 0.108 or more on whole rows, whose crests start there), and its cards
 // fade in from the header's cream over about `fade` of a template box's height.
-export const HEADER = { length: [0.05, 0.2], shows: 0.02, edge: 0.1, fade: 0.056 } as const
+// The title's text shows a card's edge in the first two columns and none in the
+// last four; the foot of a row the title cuts shows one in every column, over
+// 0.77 or more of the band against `cards`.
+export const HEADER = {
+  length: [0.05, 0.2],
+  shows: 0.02,
+  edge: 0.1,
+  fade: 0.056,
+  cards: 0.5,
+} as const
 // The faction filter button floats over the last rows' right columns as a white
 // pill. Near-white fills at most 0.08 of a card's box, and 0.16 of the one the
 // button covers, too much hidden to read.

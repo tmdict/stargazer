@@ -9,7 +9,8 @@ import { splitLocalePath } from '@/utils/routeLocale'
  * Switching the site language while respecting URL authority: on a
  * locale-prefixed route (`/en/...`, `/zh/...`) the path stays the source of
  * truth, so the switch is a move to the sibling-locale URL; elsewhere the
- * locale is only the stored preference.
+ * locale is the stored preference, and the address takes it as `?lang=`, the
+ * link that opens the page in that language.
  */
 export function useLocaleSwitch() {
   const route = useRoute()
@@ -25,11 +26,24 @@ export function useLocaleSwitch() {
     return current ? `/${locale}${rest}` : undefined
   }
 
-  const pick = (locale: AppLocale): void => {
+  /**
+   * A pick from the language menu, whose row is itself the link to `target`
+   * where there is one. Elsewhere `?lang=` replaces the entry's address, so a
+   * pick adds no step for Back, which would show an address naming a language
+   * the page is not in.
+   */
+  const select = (locale: AppLocale): void => {
     i18n.pickLocale(locale)
+    if (target(locale) !== undefined) return
+    void router.replace({ query: { ...route.query, lang: locale }, hash: route.hash })
+  }
+
+  /** A pick made off the menu, which also makes the move to `target`. */
+  const pick = (locale: AppLocale): void => {
+    select(locale)
     const to = target(locale)
     if (to) void router.push(to)
   }
 
-  return { target, pick }
+  return { target, select, pick }
 }
