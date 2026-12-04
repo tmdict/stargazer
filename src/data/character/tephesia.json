@@ -1,0 +1,12 @@
+{
+  "id": 135,
+  "name": "tephesia",
+  "level": "s",
+  "faction": "graveborn",
+  "class": "support",
+  "damage": "magic",
+  "energy": [400],
+  "range": 7,
+  "season": 8,
+  "tags": {}
+}
