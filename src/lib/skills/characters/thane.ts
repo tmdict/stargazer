@@ -37,7 +37,7 @@ registerSkill(
     createTargetingSkill({
       id: 'thane',
       characterId: 132,
-      color: SKILL_COLORS.amber,
+      color: SKILL_COLORS.blue,
       calculateTarget,
     }),
     ({ grid, hexId }) => ({ zone: laneBandTiles(grid, hexId, 1) }),

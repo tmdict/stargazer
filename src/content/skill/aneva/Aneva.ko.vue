@@ -11,7 +11,8 @@ import { gridStyles } from './Aneva.data'
       <SkillSnippet title-key="guide-targeting">
         <p>
           사슬 가시는 최초 시전 시 아네바의 대칭 타일(맵 중심을 기준으로 반대편에 있는 타일)에 가장
-          가까운 상대에게 갑니다. 전투 시작 시 소환하는 처형대도 같은 방식으로 대상을 고릅니다.
+          가까운 상대를 대상으로 합니다. 전투 시작 시 소환하는 처형대도 같은 방식으로 대상을
+          고릅니다.
         </p>
         <p>
           대칭 타일이 비어 있으면, 그 타일에서 고리를 하나씩 넓혀 가며 가장 가까운 상대를 찾습니다:
@@ -23,8 +24,8 @@ import { gridStyles } from './Aneva.data'
         </ul>
         <p>같은 고리 안에서는 가장 뒤에 있는 상대가 먼저이며, 타일 번호로 정해집니다:</p>
         <ul>
-          <li><strong>아군 진영 아네바:</strong> 타일 번호가 가장 큰 타일부터.</li>
-          <li><strong>적군 진영 아네바:</strong> 타일 번호가 가장 작은 타일부터 (180° 회전).</li>
+          <li><strong>아군 진영 아네바:</strong> 타일 번호가 큰 순서대로.</li>
+          <li><strong>적군 진영 아네바:</strong> 타일 번호가 작은 순서대로 (180° 회전).</li>
         </ul>
         <GridSnippet :grid-style="gridStyles.main" />
       </SkillSnippet>

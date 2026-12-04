@@ -10,7 +10,7 @@ import { gridStyles } from './Aneva.data'
     <template #skill2>
       <SkillSnippet title-key="guide-targeting">
         <p>
-          “链刺破军”首次释放时，会选择最接近恩妮瑞尔对称格子（穿过棋盘中心的镜像位置）的对手。战斗开始时召唤的“处刑台”也按同样的方式选择目标。
+          “链刺破军”首次释放时，会选择最接近恩妮瑞尔对称格子（网格的镜像位置）的对手。战斗开始时召唤的“处刑台”也按同样的方式选择目标。
         </p>
         <p>如果对称格子是空的，恩妮瑞尔会从该位置一环一环向外寻找最近的对手：</p>
         <ul>
@@ -20,8 +20,8 @@ import { gridStyles } from './Aneva.data'
         </ul>
         <p>同一环内，最靠后的对手优先，根据格子ID确定：</p>
         <ul>
-          <li><strong>友方恩妮瑞尔：</strong>从格子ID最大的开始。</li>
-          <li><strong>敌方恩妮瑞尔：</strong>从格子ID最小的开始（180°旋转）。</li>
+          <li><strong>友方恩妮瑞尔：</strong>按格子ID从大到小的顺序。</li>
+          <li><strong>敌方恩妮瑞尔：</strong>按格子ID从小到大的顺序（180°旋转）。</li>
         </ul>
         <GridSnippet :grid-style="gridStyles.main" />
       </SkillSnippet>

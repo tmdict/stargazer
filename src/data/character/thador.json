@@ -13,7 +13,8 @@
       { "ultimate": 1, "mods": ["aoe", "eryndor"] },
       { "ex": 1, "mods": ["eryndor", "global"] }
     ],
-    "energy-battery": [{ "ex": 3 }]
+    "energy-battery": [{ "ex": 3 }],
+    "special-target": [{ "skill2": 1 }]
   },
   "rules": [
     {

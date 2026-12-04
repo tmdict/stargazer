@@ -13,7 +13,8 @@
     "dot": [
       { "ultimate": 1, "mods": ["shadewing"] },
       { "skill2": 1, "mods": ["shadewing"] }
-    ]
+    ],
+    "special-target": [{ "awakening": 1 }]
   },
   "rules": [
     {

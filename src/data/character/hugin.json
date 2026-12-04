@@ -11,11 +11,11 @@
   "tags": {
     "energy-battery": [{ "skill3": 1 }],
     "haste": [{ "ultimate": 1, "mods": ["single"] }],
+    "special-target": [{ "skill3": 1 }],
     "temp-buff": [
       { "ultimate": 1, "mods": ["orion", "perseus", "single"] },
       { "skill3": 1, "mods": ["opening", "orion", "perseus", "single"] }
-    ],
-    "tile-effect": [{ "skill3": 1 }]
+    ]
   },
   "rules": [
     {

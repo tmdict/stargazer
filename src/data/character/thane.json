@@ -10,6 +10,7 @@
   "season": 8,
   "tags": {
     "debuff": [{ "awakening": 1, "mods": ["aoe"] }],
+    "special-target": [{ "skill2": 1 }],
     "ult-denial": [{ "skill2": 1 }]
   },
   "rules": [

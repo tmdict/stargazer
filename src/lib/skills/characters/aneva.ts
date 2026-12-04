@@ -33,7 +33,7 @@ registerSkill(
   createTargetingSkill({
     id: 'aneva',
     characterId: 133,
-    color: SKILL_COLORS.crimson,
+    color: SKILL_COLORS.purple,
     arrowType: 'enemy',
     calculateTarget,
   }),

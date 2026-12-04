@@ -256,6 +256,8 @@ Mechanic tags say which skill level or charm tier carries which effect. A hero's
 }
 ```
 
+`special-target` marks a skill that goes to a particular unit chosen by where units stand, which a board draws as an arrow, a highlighted unit or a badge on a unit. A test holds every hero with a drawn skill to it, both ways.
+
 Each attachment describes one effect and pins exactly one `{ slot: level }` or `{ "charm": tier }`. Charm pins are not written in the hero file: they are joined at load time from the charm's own tags ([Seasonal Content](./SEASONAL.md#charms)). Separate effects on the same level need separate attachments. Optional `mods` are label keys or hero slugs denoting synergies. A `TagPick` matches only when one attachment carries every requested modifier, so modifiers on unrelated effects cannot combine into a match.
 
 `tagVocabulary` derives tags and modifiers from hero data; labels live in `src/locales/app/<key>.json`. A tag whose attachments all carry the same single modifier becomes one combined entry. Synergies are excluded from that rule because they describe a partner rather than the effect. Shared rules live in `src/lib/tags.ts`, independent of the data loader, for hero lists, skill chips and the Mechanics guide.

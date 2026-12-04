@@ -14,8 +14,7 @@
       { "ultimate": 1, "mods": ["global"] },
       { "mastery": 1, "mods": ["single"] }
     ],
-    "temp-buff": [{ "ultimate": 1, "mods": ["global", "orion", "perseus"] }],
-    "tile-effect": [{ "skill2": 1 }]
+    "temp-buff": [{ "ultimate": 1, "mods": ["global", "orion", "perseus"] }]
   },
   "rules": [
     {

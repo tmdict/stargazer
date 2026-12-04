@@ -17,7 +17,8 @@
       { "ex": 4, "mods": ["aoe"] },
       { "awakening": 1, "mods": ["eryndor", "single"] }
     ],
-    "dot": [{ "skill3": 1, "mods": ["shadewing"] }]
+    "dot": [{ "skill3": 1, "mods": ["shadewing"] }],
+    "special-target": [{ "skill2": 1 }, { "awakening": 1 }]
   },
   "rules": [
     {

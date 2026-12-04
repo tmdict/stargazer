@@ -13,7 +13,6 @@
     "debuff": [
       { "skill3": 1, "mods": ["aoe", "eryndor"] },
       { "ex": 1, "mods": ["global"] }
-    ],
-    "tile-effect": [{ "skill2": 1 }]
+    ]
   }
 }

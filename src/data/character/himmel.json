@@ -9,7 +9,7 @@
   "range": 1,
   "season": 6,
   "tags": {
-    "tile-effect": [{ "skill3": 1 }]
+    "special-target": [{ "skill3": 1 }]
   },
   "rules": [
     {

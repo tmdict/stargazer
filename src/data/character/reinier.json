@@ -18,7 +18,7 @@
       { "ex": 1, "mods": ["single"] }
     ],
     "energy-battery": [{ "skill3": 4 }],
-    "tile-effect": [{ "skill2": 1 }]
+    "special-target": [{ "skill2": 1 }]
   },
   "rules": [
     {
