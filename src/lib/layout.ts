@@ -46,6 +46,37 @@ export interface Point {
 export const toPoints = (corners: readonly Point[]): string =>
   corners.map((p) => `${p.x},${p.y}`).join(' ')
 
+// A convex polygon with every side moved `distance` toward its middle (away, when
+// negative), as the inner or outer edge of a stroke along it lies; a list gives
+// each side, from corner k to corner k + 1, its own distance. Scaling about the
+// middle gives this only for a regular polygon: on a tilted board the sides sit
+// at different distances from it.
+export const insetPolygon = (
+  corners: readonly Point[],
+  distance: number | readonly number[],
+): Point[] => {
+  const middle = {
+    x: corners.reduce((sum, p) => sum + p.x, 0) / corners.length,
+    y: corners.reduce((sum, p) => sum + p.y, 0) / corners.length,
+  }
+  const sides = corners.map((from, k) => {
+    const to = corners[(k + 1) % corners.length]!
+    const dx = to.x - from.x
+    const dy = to.y - from.y
+    const length = Math.hypot(dx, dy)
+    const inward = (middle.x - from.x) * -dy + (middle.y - from.y) * dx > 0 ? 1 : -1
+    const shift = (inward * (typeof distance === 'number' ? distance : distance[k]!)) / length
+    return { x: from.x - dy * shift, y: from.y + dx * shift, dx, dy }
+  })
+  return sides.map((side, k) => {
+    const prev = sides.at(k - 1)!
+    const t =
+      ((side.x - prev.x) * side.dy - (side.y - prev.y) * side.dx) /
+      (prev.dx * side.dy - prev.dy * side.dx)
+    return { x: prev.x + prev.dx * t, y: prev.y + prev.dy * t }
+  })
+}
+
 // A full-size board's hex radius. The board and token sizes below are measured at
 // it, and a board scales them by its hexScale (hexSize.x / BASE_HEX_RADIUS).
 export const BASE_HEX_RADIUS = 40

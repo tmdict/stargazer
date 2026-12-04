@@ -11,7 +11,6 @@ registerSkill(
     id: 'gunnar',
     characterId: 106,
     tileColor: SKILL_COLORS.purple,
-    fill: true,
     calculateTarget: findUnitBehind,
   }),
 )

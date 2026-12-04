@@ -61,8 +61,6 @@
   --tile-stroke-default: #a9afb6;
   --tile-stroke-strong: #8a8f98;
   --tile-stroke-strong-default: var(--tile-stroke-strong);
-  --tile-stroke-held-ally: var(--tile-stroke-strong);
-  --tile-stroke-held-enemy: var(--tile-stroke-strong);
   --tile-artifact-fill: rgba(0, 0, 0, 0.06);
   --tile-artifact-fill-hover: rgba(0, 0, 0, 0.16);
   --placement-also-fine: var(--tile-stroke-strong);
@@ -318,8 +316,6 @@
   --tile-stroke-default: #3b424d;
   --tile-stroke-strong: #98a3b9;
   --tile-stroke-strong-default: var(--tile-stroke-default);
-  --tile-stroke-held-ally: var(--unit-frame-ally);
-  --tile-stroke-held-enemy: var(--unit-frame-enemy);
   --tile-artifact-fill: rgba(255, 255, 255, 0.06);
   --placement-also-fine: var(--color-text-primary);
   --placement-ring-focus: var(--color-info);
@@ -338,8 +334,8 @@
   --tile-targeted-fill: rgba(247, 216, 124, 0.12);
   --unit-frame-ally: #5fd6cb;
   --unit-frame-enemy: #e2686f;
-  --unit-disc: #2a313b;
-  --unit-disc-phantimal: #3d4654;
+  --unit-disc: #454e5c;
+  --unit-disc-phantimal: var(--unit-disc);
   --round-icon-fill: var(--color-bg-secondary);
   --unit-ring: #98a3b9;
 
@@ -356,7 +352,7 @@
   --skill-lavender: #bab3db;
   --skill-purple: #a281eb;
   --skill-lilac: #be9dfd;
-  --skill-orchid: #b292c3;
+  --skill-orchid: #d2b0e6;
   --skill-slate: #8a929c;
   --skill-edge: transparent;
   --skill-line-opacity: 1;

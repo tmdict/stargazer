@@ -105,23 +105,19 @@ interface TileHighlightSkillConfig {
   id: string
   characterId: number
   tileColor: string
-  /** Paint the target's cell fill (a tint) instead of its border. */
-  fill?: boolean
   calculateTarget: (context: SkillContext) => SkillTargetInfo | null
 }
 
 /** Skill that highlights a single tile with a color modifier. */
 export function createTileHighlightSkill(config: TileHighlightSkillConfig): Skill {
-  const { id, tileColor, fill, calculateTarget } = config
+  const { id, tileColor, calculateTarget } = config
 
   const updateTargets = (ctx: SkillContext): void => {
     const { skillManager, team, characterId } = ctx
     const info = calculateTarget(ctx)
     if (info?.targetHexId) {
       skillManager.setSkillTarget(characterId, team, info)
-      skillManager.paintTiles(characterId, team, [
-        { hexId: info.targetHexId, color: tileColor, fill },
-      ])
+      skillManager.paintTiles(characterId, team, [{ hexId: info.targetHexId, color: tileColor }])
     } else {
       skillManager.clearSkillTarget(characterId, team)
       skillManager.clearPaintedTiles(characterId, team)

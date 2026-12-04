@@ -1,6 +1,7 @@
 import { registerSkill } from '../registry'
 import { createEffectsSkill } from '../utils/builders'
 import { SKILL_COLORS } from '../utils/colors'
+import { zoneOutline } from '../utils/line'
 import { getSymmetricalHexId } from '../utils/symmetry'
 
 // Outlines the tile where Mehira's illusion appears when a battle starts: the
@@ -10,10 +11,12 @@ registerSkill(
   createEffectsSkill({
     id: 'mehira',
     characterId: 94,
-    calculate: (ctx) => {
-      const mirrorId = getSymmetricalHexId(ctx.grid, ctx.hexId)
+    calculate: ({ grid, hexId }) => {
+      const mirrorId = getSymmetricalHexId(grid, hexId)
+      if (mirrorId === undefined) return { lines: [], zone: [] }
       return {
-        tiles: mirrorId === undefined ? [] : [{ hexId: mirrorId, color: SKILL_COLORS.orchid }],
+        lines: zoneOutline([grid.getHexById(mirrorId)], SKILL_COLORS.orchid),
+        zone: [mirrorId],
       }
     },
   }),

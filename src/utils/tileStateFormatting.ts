@@ -81,13 +81,6 @@ export const getTileStrokeColor = (state: State): string =>
 export const getStrongTileStrokeColor = (state: State): string =>
   state === State.DEFAULT ? 'var(--tile-stroke-strong-default)' : TILE_STROKE_COLOR_STRONG
 
-// The outline of a tile with a unit on it, which in the dark look is the
-// unit's frame.
-export const HELD_TILE_STROKE_COLORS: Record<Team, string> = {
-  [Team.ALLY]: 'var(--tile-stroke-held-ally)',
-  [Team.ENEMY]: 'var(--tile-stroke-held-enemy)',
-}
-
 export const UNIT_FRAME_COLORS: Record<Team, string> = {
   [Team.ALLY]: 'var(--unit-frame-ally)',
   [Team.ENEMY]: 'var(--unit-frame-enemy)',

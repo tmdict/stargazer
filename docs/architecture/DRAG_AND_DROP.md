@@ -10,7 +10,6 @@ Two things make this harder than it looks. HTML5 drag never fires on touch, so e
 GridManager                       click and hover handlers, drop handler, hex detector
 ├── GridTiles                     SVG, stacked by draw order:
 │   ├── regular hexes
-│   ├── occupied hexes
 │   ├── skill-highlighted hexes
 │   ├── skill corner lines
 │   ├── tile text

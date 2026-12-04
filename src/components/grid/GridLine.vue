@@ -5,6 +5,7 @@
 
 import { computed } from 'vue'
 
+import { EDGE_DASH } from '@/composables/useArrowLayer'
 import { useGridContext } from '@/composables/useGridContext'
 import type { Hex } from '@/lib/hex'
 import { PORTRAIT_RADIUS } from '@/lib/layout'
@@ -36,25 +37,17 @@ const pathData = computed(() =>
     : ctx.layout.getLinePath(startHex, endHex, characterRadius * ctx.hexScale),
 )
 
-// A corner line is dashed in tile edges, the pattern a quarter edge of dash and a
-// quarter of gap, which the round line ends lengthen and shorten by the line's
-// width. A line along one edge counts as exactly one, whatever the tilt does to
-// its length, and starts and ends on half a dash, so the halves of two edges
-// meeting at an outline's corner make one dash. Only the colored core is dashed:
-// the edge under it stays whole, so the tile border never shows through a gap.
-const EDGE_DASH = 0.25
-
+// A corner line is dashed in tile edges, as a tile outline is, starting on half a
+// dash; the round line ends lengthen and shorten dash and gap by the line's width.
+// Only the colored core is dashed: the edge under it stays whole, so the tile
+// border never shows through a gap.
 const dash = computed(() => {
   if (startCorner === undefined || endCorner === undefined) return {}
-  let edges = 1
-  if (!startHex.equals(endHex)) {
-    const from = ctx.layout.polygonCorners(startHex)[startCorner]
-    const to = ctx.layout.polygonCorners(endHex)[endCorner]
-    if (!from || !to) return {}
-    edges = Math.hypot(to.x - from.x, to.y - from.y) / ctx.layout.size.x
-  }
+  const from = ctx.layout.polygonCorners(startHex)[startCorner]
+  const to = ctx.layout.polygonCorners(endHex)[endCorner]
+  if (!from || !to) return {}
   return {
-    pathLength: edges,
+    pathLength: Math.hypot(to.x - from.x, to.y - from.y) / ctx.layout.size.x,
     'stroke-dasharray': `${EDGE_DASH} ${EDGE_DASH}`,
     'stroke-dashoffset': EDGE_DASH / 2,
   }

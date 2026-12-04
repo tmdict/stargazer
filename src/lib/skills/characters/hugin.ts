@@ -11,7 +11,6 @@ registerSkill(
     id: 'hugin',
     characterId: 65,
     tileColor: SKILL_COLORS.blue,
-    fill: true,
     calculateTarget: findUnitBehind,
   }),
 )

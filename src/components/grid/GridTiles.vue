@@ -6,13 +6,15 @@ import TileBevel from './TileBevel.vue'
 import TileHatch from './TileHatch.vue'
 import TileHatchPatterns from './TileHatchPatterns.vue'
 import SkillCornerLines from '@/components/SkillCornerLines.vue'
+import { useArrowStyle } from '@/composables/useArrowLayer'
 import { useDragDrop } from '@/composables/useDragDrop'
 import { useGridContext } from '@/composables/useGridContext'
 import type { PlacementTip } from '@/composables/usePlacementTips'
 import { useSelectionState } from '@/composables/useSelectionState'
-import { getCharacterTeam, hasCharacter } from '@/lib/characters/character'
+import { useSkillOutlines } from '@/composables/useSkillOutlines'
+import { hasCharacter } from '@/lib/characters/character'
 import type { Hex } from '@/lib/hex'
-import { BASE_HEX_RADIUS, BOARD_SIZE, toPoints, type Point } from '@/lib/layout'
+import { BASE_HEX_RADIUS, BOARD_SIZE, insetPolygon, toPoints, type Point } from '@/lib/layout'
 import { State } from '@/lib/types/state'
 import { useGrids } from '@/stores/grids'
 import { useMapEditorStore } from '@/stores/mapEditor'
@@ -21,7 +23,6 @@ import {
   getTileFillColor,
   getTileStrokeColor,
   getWallStrokeColor,
-  HELD_TILE_STROKE_COLORS,
 } from '@/utils/tileStateFormatting'
 
 interface Props {
@@ -74,6 +75,8 @@ const {
 const svgEl = ref<SVGSVGElement | null>(null)
 const ctx = useGridContext()
 const grids = useGrids()
+const arrowStyle = useArrowStyle()
+const outlines = useSkillOutlines()
 const mapEditorStore = useMapEditorStore()
 
 // Mobile: the tile tapped to target placement (highlighted until a hero fills it).
@@ -178,6 +181,7 @@ const buffMarks = computed(() => {
     .filter((hex) => buffed.has(hex.getId()))
     .map((hex) => ({ hexId: hex.getId(), corners: ctx.layout.polygonCorners(hex) }))
 })
+const buffMarkTiles = computed(() => buffMarks.value.map(({ hexId }) => hexId))
 
 let blockHoverTimeout: number | null = null
 watchEffect(() => {
@@ -315,56 +319,34 @@ const getHexDropClass = (hex: Hex) => {
   }
 }
 
-const isElevated = (hex: Hex) => {
-  return hasCharacter(ctx.grid, hex.getId())
-}
+const getHexStroke = (hex: Hex) => getTileStrokeColor(ctx.grid.getTile(hex).state)
 
-const getHexStroke = (hex: Hex) => {
-  const hexId = hex.getId()
-
-  if (props.showSkills) {
-    const colors = ctx.getTileColorModifier(hexId)
-    if (colors) {
-      return colors[0]
-    }
+// A tile's skill borders are bands a border wide along its sides, the colours
+// taking the sides in turn: one colour rings the tile, and several each keep
+// whole sides, so a colour still reads as itself in the perspective view, where
+// the portraits hide part of the ring. With more colours than sides, every side
+// is cut into as many equal pieces as it takes to give each colour one. Sorted,
+// so a tile looks the same whatever order the units were placed in. A colour's
+// pieces are one path, so no seam shows where two of them meet.
+const getSkillBorders = (hex: Hex): Array<{ color: string; path: string }> => {
+  const colors = [...(ctx.getTileColorModifier(hex.getId()) ?? [])].sort()
+  const corners = ctx.layout.polygonCorners(hex)
+  const half = arrowStyle.value.skillBorderWidth / 2
+  const outer = insetPolygon(corners, -half)
+  const inner = insetPolygon(corners, half)
+  const cuts = Math.ceil(colors.length / corners.length)
+  const at = (ring: Point[], piece: number): Point => {
+    const k = Math.floor(piece / cuts)
+    const t = (piece % cuts) / cuts
+    const [a, b] = [ring[k % ring.length]!, ring[(k + 1) % ring.length]!]
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }
   }
-
-  const team = getCharacterTeam(ctx.grid, hexId)
-  if (team !== undefined) return HELD_TILE_STROKE_COLORS[team]
-  return getTileStrokeColor(ctx.grid.getTile(hex).state)
-}
-
-const getHexStrokeWidth = (hex: Hex) => {
-  const hexId = hex.getId()
-  const scale = ctx.hexScale
-
-  if (props.showSkills) {
-    const colors = ctx.getTileColorModifier(hexId)
-    if (colors) {
-      const baseWidth = Math.max(3, 4 * scale)
-      const step = Math.max(2, 3 * scale)
-      return baseWidth + (colors.length - 1) * step
-    }
+  const paths = colors.map(() => '')
+  for (let piece = 0; piece < corners.length * cuts; piece++) {
+    const band = [at(outer, piece), at(outer, piece + 1), at(inner, piece + 1), at(inner, piece)]
+    paths[piece % colors.length] += `M${toPoints(band)}Z`
   }
-
-  const isOccupied = hasCharacter(ctx.grid, hexId)
-  return isOccupied ? Math.max(2, 3 * scale) : scaledStrokeWidth.value
-}
-
-const getConcentricStrokes = (hex: Hex): Array<{ color: string; width: number }> => {
-  if (!props.showSkills) return []
-  const colors = ctx.getTileColorModifier(hex.getId())
-  if (!colors || colors.length <= 1) return []
-
-  const scale = ctx.hexScale
-  const baseWidth = Math.max(3, 4 * scale)
-  const step = Math.max(2, 3 * scale)
-
-  // Painted over the outermost stroke, each thinner, so every color shows as a ring.
-  return colors.slice(1).map((color, i) => ({
-    color,
-    width: baseWidth + (colors.length - 2 - i) * step,
-  }))
+  return colors.map((color, i) => ({ color, path: paths[i]! }))
 }
 
 const hasSkillHighlight = (hex: Hex) => {
@@ -378,11 +360,8 @@ const hasSkillHighlight = (hex: Hex) => {
 const isOpenGround = (hex: Hex) => ctx.grid.getTile(hex).state === State.DEFAULT
 const regularHexes = computed(() =>
   ctx.visibleHexes
-    .filter((hex) => !isElevated(hex) && !hasSkillHighlight(hex))
+    .filter((hex) => !hasSkillHighlight(hex))
     .sort((a, b) => Number(isOpenGround(b)) - Number(isOpenGround(a))),
-)
-const elevatedHexes = computed(() =>
-  ctx.visibleHexes.filter((hex) => isElevated(hex) && !hasSkillHighlight(hex)),
 )
 const skillHighlightedHexes = computed(() =>
   ctx.visibleHexes.filter((hex) => hasSkillHighlight(hex)),
@@ -413,9 +392,11 @@ const wallBorderHexes = computed(() =>
   [...wallHexes.value].sort((a, b) => compareWallDrawOrder(a.state, b.state)),
 )
 
+// The dark look's inner line would show in an outline's gaps, so a tile with an
+// outline leaves it out, as a tile with a skill border does.
 const framedHexes = computed(() =>
-  [...regularHexes.value, ...elevatedHexes.value]
-    .filter((hex) => !isOpenGround(hex))
+  regularHexes.value
+    .filter((hex) => !isOpenGround(hex) && !(props.showSkills && outlines.value.has(hex.getId())))
     .map((hex) => ({ id: hex.getId(), corners: ctx.layout.polygonCorners(hex) })),
 )
 
@@ -452,12 +433,11 @@ defineExpose({ svgEl, unitEnter, unitLeave })
     </defs>
     <g>
       <g>
-        <!-- Regular hexes (render first, behind elevated hexes) -->
         <g v-for="hex in regularHexes" :key="hex.getId()" class="grid-tile">
           <polygon
             :points="ctx.layout.polygonPoints(hex)"
             :style="{ fill: getHexFill(hex), stroke: getHexStroke(hex) }"
-            :stroke-width="getHexStrokeWidth(hex)"
+            :stroke-width="scaledStrokeWidth"
           />
         </g>
 
@@ -469,15 +449,6 @@ defineExpose({ svgEl, unitEnter, unitLeave })
           :state="tile.state"
           :corners="tile.corners"
         />
-
-        <!-- Elevated hexes (render above regular hexes, but below skill highlights) -->
-        <g v-for="hex in elevatedHexes" :key="`elevated-${hex.getId()}`" class="grid-tile">
-          <polygon
-            :points="ctx.layout.polygonPoints(hex)"
-            :style="{ fill: getHexFill(hex), stroke: getHexStroke(hex) }"
-            :stroke-width="getHexStrokeWidth(hex)"
-          />
-        </g>
 
         <!-- Darker wall seams win over lighter borders, but skill paint takes priority. -->
         <polygon
@@ -503,25 +474,17 @@ defineExpose({ svgEl, unitEnter, unitLeave })
           :key="`skill-${hex.getId()}`"
           class="grid-tile skill-highlighted"
         >
-          <!-- Outermost stroke (first color) -->
-          <polygon
-            :points="ctx.layout.polygonPoints(hex)"
-            :style="{ fill: getHexFill(hex), stroke: getHexStroke(hex) }"
-            :stroke-width="getHexStrokeWidth(hex)"
-          />
-          <!-- Concentric inner strokes for additional colors -->
-          <polygon
-            v-for="(stroke, idx) in getConcentricStrokes(hex)"
-            :key="`stroke-${idx}`"
-            :points="ctx.layout.polygonPoints(hex)"
-            fill="none"
-            :style="{ stroke: stroke.color }"
-            :stroke-width="stroke.width"
+          <polygon :points="ctx.layout.polygonPoints(hex)" :style="{ fill: getHexFill(hex) }" />
+          <path
+            v-for="border in getSkillBorders(hex)"
+            :key="border.color"
+            :d="border.path"
+            :style="{ fill: border.color }"
           />
         </g>
 
         <!-- Skill zone outlines and lane boundaries: on the tiles, so under the portraits -->
-        <SkillCornerLines v-if="showSkills" />
+        <SkillCornerLines v-if="showSkills" :corner-mark-tiles="buffMarkTiles" />
 
         <!-- Board information like the tile numbers, so it stays in exported images. -->
         <BuffTileMarks :tiles="buffMarks" :hex-size="ctx.hexScale * BASE_HEX_RADIUS" />

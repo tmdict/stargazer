@@ -4,8 +4,13 @@ import { useGridContext } from '@/composables/useGridContext'
 import { BOARD_SIZE, PORTRAIT_RADIUS } from '@/lib/layout'
 import { useGrids } from '@/stores/grids'
 
+// The dash of a skill line along tile edges, in edge lengths, with as long a gap:
+// a quarter, so an edge holds a dash on each corner and one on its middle.
+export const EDGE_DASH = 0.25
+
 /**
- * Stroke sizes shared by arrows and skill lines, so every layer draws them alike.
+ * Stroke sizes shared by arrows, skill lines and skill tile borders, so every
+ * layer draws them alike.
  */
 export function useArrowStyle() {
   const grids = useGrids()
@@ -14,6 +19,7 @@ export function useArrowStyle() {
     return {
       strokeWidth: Math.max(2, 3 * scale),
       arrowheadSize: Math.max(4, 6 * scale),
+      skillBorderWidth: Math.max(3, 4 * scale),
     }
   })
 }

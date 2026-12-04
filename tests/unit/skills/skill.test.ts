@@ -9,9 +9,9 @@ import { Grid } from '@/lib/grid'
 import { SkillManager, unitSkillKey, type SkillBadge } from '@/lib/skills/skill'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
-import { ALLY_A, GUNNAR, KULU, PHRAESTO } from '../fixtures/characters'
+import { KULU, PHRAESTO } from '../fixtures/characters'
 import { STANDARD_ARENA, STANDARD_GRID } from '../fixtures/grid'
-import { NO_LOOKUPS, placeOnTile } from '../fixtures/skills'
+import { NO_LOOKUPS } from '../fixtures/skills'
 
 const SILVINA = 39
 const WEDGE_OF_MATTER = toPhantimalId(5)
@@ -72,16 +72,6 @@ describe('skill', () => {
           expect(paints.has(23)).toBe(true)
           expect(paints.has(26)).toBe(true)
         }
-      })
-
-      it('hides a tile highlight with its hero', () => {
-        placeOnTile(grid, 16, ALLY_A, Team.ALLY)
-        placeOnTile(grid, 23, GUNNAR, Team.ALLY)
-        skillManager.activateCharacterSkill(GUNNAR, 23, Team.ALLY, grid)
-        expect(skillManager.getTileFillModifiers().has(16)).toBe(true)
-
-        const hidden = new Set([unitSkillKey(GUNNAR, Team.ALLY)])
-        expect(skillManager.getTileFillModifiers(hidden).has(16)).toBe(false)
       })
 
       it('hides a synergy copy with its base hero', () => {

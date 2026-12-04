@@ -149,10 +149,11 @@ export class SkillManager {
   // Key is "characterId-team" to support same companion ID on different teams
   private characterImageModifiers: Record<string, string> = {}
   // Two independent tile-paint channels, each keyed by hex id and holding the
-  // colors painted there: borders render as the tile stroke, fills as a tinted
-  // cell fill. A skill picks one (see TilePaint.fill). Each color carries a
-  // refcount so independent skills can paint the same color on one tile. Every
-  // paint goes through paintTiles, so skillPaintedTiles can name its painter.
+  // colors painted there: borders render as bands along the tile's sides, fills
+  // as a tinted cell fill. A skill picks one (see TilePaint.fill). Each color
+  // carries a refcount so independent skills can paint the same color on one
+  // tile. Every paint goes through paintTiles, so skillPaintedTiles can name its
+  // painter.
   private tileColorModifiers: Map<number, Map<string, number>> = new Map()
   private tileFillModifiers: Map<number, Map<string, number>> = new Map()
   private skillTargets: Map<string, SkillTargetInfo> = new Map()

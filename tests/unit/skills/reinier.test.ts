@@ -34,29 +34,25 @@ describe('reinier tile highlighting', () => {
     placeOnTile(grid, ALLY_HEX, 100, Team.ALLY)
   })
 
-  it('highlights the ally and its symmetrical enemy tile in both channels when a valid pair exists', () => {
+  it('highlights the ally and its symmetrical enemy tile when a valid pair exists', () => {
     placeOnTile(grid, enemyHex, 200, Team.ENEMY)
 
     reinier().onActivate(ctx())
 
-    const allyFill = skillManager.getTileFillModifier(ALLY_HEX)
-    expect(allyFill).toHaveLength(1)
-    expect(skillManager.getTileColorModifier(ALLY_HEX)).toEqual(allyFill)
-    expect(skillManager.getTileFillModifier(enemyHex)).toEqual(allyFill)
-    expect(skillManager.getTileColorModifier(enemyHex)).toEqual(allyFill)
+    const allyBorder = skillManager.getTileColorModifier(ALLY_HEX)
+    expect(allyBorder).toHaveLength(1)
+    expect(skillManager.getTileColorModifier(enemyHex)).toEqual(allyBorder)
   })
 
   it('clears the highlight on update once the pair disappears', () => {
     placeOnTile(grid, enemyHex, 200, Team.ENEMY)
     reinier().onActivate(ctx())
-    expect(skillManager.getTileFillModifier(ALLY_HEX)).toBeDefined()
+    expect(skillManager.getTileColorModifier(ALLY_HEX)).toBeDefined()
 
     removeFromTile(grid, enemyHex)
     reinier().onUpdate!(ctx())
 
-    expect(skillManager.getTileFillModifier(ALLY_HEX)).toBeUndefined()
     expect(skillManager.getTileColorModifier(ALLY_HEX)).toBeUndefined()
-    expect(skillManager.getTileFillModifier(enemyHex)).toBeUndefined()
     expect(skillManager.getTileColorModifier(enemyHex)).toBeUndefined()
   })
 })

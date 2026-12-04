@@ -1,7 +1,7 @@
 import { getOpposingTeam } from '../../characters/character'
 import { Team } from '../../types/team'
 import { registerSkill } from '../registry'
-import type { SkillContext, SkillTargetInfo, TilePaint } from '../skill'
+import type { SkillContext, SkillTargetInfo } from '../skill'
 import { createTargetingSkill, withEffects } from '../utils/builders'
 import { SKILL_COLORS } from '../utils/colors'
 import { getSymmetricalHexId } from '../utils/symmetry'
@@ -45,18 +45,16 @@ function calculateTarget({ grid, hexId, team }: SkillContext): SkillTargetInfo |
   return null
 }
 
-const bothChannels = (hexId: number): TilePaint[] => [
-  { hexId, color: TILE_COLOR },
-  { hexId, color: TILE_COLOR, fill: true },
-]
-
 // Paints the ally and enemy of the pair the targeting half just stored.
 registerSkill(
   withEffects(createTargetingSkill({ id: 'reinier', characterId: 31, calculateTarget }), (ctx) => {
     const pair = ctx.skillManager.getSkillTarget(ctx.characterId, ctx.team)?.metadata
     const tiles =
       pair?.allyHexId && pair.enemyHexId
-        ? [...bothChannels(pair.allyHexId), ...bothChannels(pair.enemyHexId)]
+        ? [
+            { hexId: pair.allyHexId, color: TILE_COLOR },
+            { hexId: pair.enemyHexId, color: TILE_COLOR },
+          ]
         : []
     return { tiles }
   }),
