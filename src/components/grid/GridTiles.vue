@@ -327,12 +327,16 @@ const getHexStroke = (hex: Hex) => getTileStrokeColor(ctx.grid.getTile(hex).stat
 // the portraits hide part of the ring. With more colours than sides, every side
 // is cut into as many equal pieces as it takes to give each colour one. Sorted,
 // so a tile looks the same whatever order the units were placed in. A colour's
-// pieces are one path, so no seam shows where two of them meet.
-const getSkillBorders = (hex: Hex): Array<{ color: string; path: string }> => {
+// pieces are one path, so no seam shows where two of them meet. A band lies across
+// the tile's edge; the inner part is its half inside the tile.
+const getSkillBorders = (
+  hex: Hex,
+  part: 'whole' | 'inner',
+): Array<{ color: string; path: string }> => {
   const colors = [...(ctx.getTileColorModifier(hex.getId()) ?? [])].sort()
   const corners = ctx.layout.polygonCorners(hex)
   const half = arrowStyle.value.skillBorderWidth / 2
-  const outer = insetPolygon(corners, -half)
+  const outer = part === 'whole' ? insetPolygon(corners, -half) : corners
   const inner = insetPolygon(corners, half)
   const cuts = Math.ceil(colors.length / corners.length)
   const at = (ring: Point[], piece: number): Point => {
@@ -476,12 +480,25 @@ defineExpose({ svgEl, unitEnter, unitLeave })
         >
           <polygon :points="ctx.layout.polygonPoints(hex)" :style="{ fill: getHexFill(hex) }" />
           <path
-            v-for="border in getSkillBorders(hex)"
+            v-for="border in getSkillBorders(hex, 'whole')"
             :key="border.color"
             :d="border.path"
             :style="{ fill: border.color }"
           />
         </g>
+
+        <!-- Every bordered tile's inner half again, over all the borders: the tile drawn
+             later would otherwise cover a line two bordered tiles share, and this way each
+             keeps its own half of it. The whole borders beneath still give the outer half
+             beside a plain tile, and fill the join so no seam shows between two halves. -->
+        <template v-for="hex in skillHighlightedHexes" :key="`skill-inner-${hex.getId()}`">
+          <path
+            v-for="border in getSkillBorders(hex, 'inner')"
+            :key="border.color"
+            :d="border.path"
+            :style="{ fill: border.color }"
+          />
+        </template>
 
         <!-- Skill zone outlines and lane boundaries: on the tiles, so under the portraits -->
         <SkillCornerLines v-if="showSkills" :corner-mark-tiles="buffMarkTiles" />
