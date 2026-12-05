@@ -12,10 +12,10 @@
     {
       "team": "ally",
       "goal": {
-        "target": "ultimate"
+        "target": "gervan"
       },
       "weight": "mark",
-      "note": "Gervan's Spirit Mark goes to the allied hero in front of him and speeds up their Energy, best the hero whose ultimate matters most."
+      "note": "Gervan's Spirit Mark goes to the allied hero in front of him and speeds up their Energy, the teammate his list ranks first."
     }
   ]
 }

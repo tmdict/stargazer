@@ -26,9 +26,9 @@
   "rules": [
     {
       "team": "ally",
-      "goal": { "target": "ultimate" },
+      "goal": { "target": "pandora" },
       "weight": "aim",
-      "note": "Pandora's box takes the rearmost ally, who comes out with 1000 Energy, best the hero whose ultimate matters most."
+      "note": "Pandora's box takes the rearmost ally, who comes out with 1000 Energy, the teammate her list ranks first."
     }
   ]
 }

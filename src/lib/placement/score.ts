@@ -90,24 +90,23 @@ const countsAllies = (goal: RuleGoal): boolean =>
 const isWall = (state: State): boolean =>
   state === State.BLOCKED || state === State.BLOCKED_BREAKABLE
 
-// Each tile a unit can walk to from the given tiles round the walls, with its
-// fewest steps.
-function walkingSteps(grid: Grid, from: Iterable<number>): Map<number, number> {
+// Each tile a unit can walk to from the given tiles round the walls.
+function walkableFrom(grid: Grid, from: Iterable<number>): Set<number> {
   let frontier = [...from]
-  const steps = new Map(frontier.map((hexId) => [hexId, 0]))
+  const reached = new Set(frontier)
   while (frontier.length) {
     const next: number[] = []
     for (const hexId of frontier) {
       for (const hex of grid.getHexById(hexId).getNeighbors()) {
         const tile = grid.getTileOrUndefined(hex)
-        if (!tile || !defaultCanTraverse(tile) || steps.has(tile.hex.getId())) continue
-        steps.set(tile.hex.getId(), steps.get(hexId)! + 1)
+        if (!tile || !defaultCanTraverse(tile) || reached.has(tile.hex.getId())) continue
+        reached.add(tile.hex.getId())
         next.push(tile.hex.getId())
       }
     }
     frontier = next
   }
-  return steps
+  return reached
 }
 
 // The heroes of a team that lean each way.
@@ -147,8 +146,9 @@ export class PlacementScorer {
   // Ascending, the tiles an enemy unit is tried on.
   private readonly enemyOrder: number[]
   private readonly buffTiles: number[]
-  // How far toward the enemy each ally tile is, walking round the walls, from 0
-  // at the back to 1 at the front. A tile with no way to the enemy is at the back.
+  // How far forward each ally tile stands, from 0 at the back to 1 at the
+  // front, by its place among the ally tiles in hex id order, the order
+  // frontmost and rearmost targets go by.
   readonly depth: Map<number, number>
   // The ally tiles with no way to the enemy at the start.
   private readonly sealed: Set<number>
@@ -168,20 +168,11 @@ export class PlacementScorer {
     this.enemyOrder = [...this.enemyTiles].sort((a, b) => a - b)
     const allyTiles = new Set(board.tiles)
     this.buffTiles = layout.buffTiles.filter((hexId) => allyTiles.has(hexId))
-    const steps = walkingSteps(grid, this.enemyTiles)
-    const reached = board.tiles.flatMap((hexId) => steps.get(hexId) ?? [])
-    const nearest = reached.length ? Math.min(...reached) : 0
-    const farthest = reached.length ? Math.max(...reached) : 0
-    this.sealed = new Set(board.tiles.filter((hexId) => !steps.has(hexId)))
-    // Ally tiles all one walk from the enemy have no front or back, so each
-    // is the middle.
-    const span = farthest - nearest
-    this.depth = new Map(
-      board.tiles.map((hexId) => [
-        hexId,
-        span ? (farthest - (steps.get(hexId) ?? farthest)) / span : 0.5,
-      ]),
-    )
+    const walkable = walkableFrom(grid, this.enemyTiles)
+    this.sealed = new Set(board.tiles.filter((hexId) => !walkable.has(hexId)))
+    const backToFront = [...board.tiles].sort((a, b) => a - b)
+    const last = backToFront.length - 1
+    this.depth = new Map(backToFront.map((hexId, i) => [hexId, last ? i / last : 0.5]))
     const leans = teamLeans(data.leans, team.heroes)
     this.front = leans.front
     this.back = leans.back

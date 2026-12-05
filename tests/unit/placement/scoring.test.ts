@@ -212,15 +212,15 @@ describe('placement scoring', () => {
     expect(wedgesMet({ ...wedgeHeroes, [ALNA]: 2, [SYLPHIRA]: 6 }, 4)).toEqual([0, 0])
   })
 
-  // Walking round arena2's walls, tile 6 is in the back half of the ally tiles.
+  // Tile 6 is in the front half of arena2's ally tiles.
   it('counts a Spirit Mark only on a hero standing on the side it leans to', () => {
     const at = { ...wedgeHeroes, [SYLPHIRA]: 2 }
-    expect(wedgesMet(at, 4, { leans: { front: [], back: [ALNA] } })).toEqual([1, 1])
-    expect(wedgesMet(at, 4, { leans: { front: [ALNA], back: [] } })).toEqual([0, 1])
+    expect(wedgesMet(at, 4, { leans: { front: [ALNA], back: [] } })).toEqual([1, 1])
+    expect(wedgesMet(at, 4, { leans: { front: [], back: [ALNA] } })).toEqual([0, 1])
   })
 
   it('counts a Spirit Mark as it lands once the heroes are settled, half on a hero its list does not rank first', () => {
-    const offSide = { leans: { front: [ALNA], back: [] }, settled: true }
+    const offSide = { leans: { front: [], back: [ALNA] }, settled: true }
     expect(wedgesMet({ ...wedgeHeroes, [SYLPHIRA]: 2 }, 4, offSide)).toEqual([1, 1])
     // The marks the other way round, each on the hero the other wants.
     const crossed = { ...wedgeHeroes, [ALNA]: 2, [SYLPHIRA]: 6 }
@@ -232,32 +232,25 @@ describe('placement scoring', () => {
     expect(wedgesMet(unlisted, 4, { lists, settled: true })).toEqual([1, 0.5])
   })
 
-  // Walking round arena2's walls, tile 6 is in the back half of the ally tiles,
-  // tile 4 in the middle and tile 7 in the front half. Senea's skill draws
-  // nothing, so a rule needing one would be left out and have no goal here.
+  // Of arena1's thirteen ally tiles, tile 6 is in the back half, tile 7 the
+  // middle and tile 8 in the front half. Senea's skill draws nothing, so a
+  // rule needing one would be left out and have no goal here.
   it('meets a back goal with its holder in the back half or the middle', () => {
+    const arena1 = presetLayout('arena1')!
     const backMet = (tile: number) =>
-      metOf(scoredAt({ [SENEA]: tile, [ORION]: 1, [PERSEUS]: 13 }), SENEA)
+      metOf(scoredAt({ [SENEA]: tile, [ORION]: 1, [PERSEUS]: 16 }, DATA, arena1), SENEA)
     expect(backMet(6)).toBe(1)
-    expect(backMet(4)).toBe(1)
-    expect(backMet(7)).toBe(0)
+    expect(backMet(7)).toBe(1)
+    expect(backMet(8)).toBe(0)
   })
 
   it('meets a front goal with its holder in the front half or the middle', () => {
+    const arena1 = presetLayout('arena1')!
     const frontMet = (tile: number) =>
-      metOf(scoredAt({ [AURORA]: tile, [ORION]: 1, [PERSEUS]: 13 }), AURORA)
+      metOf(scoredAt({ [AURORA]: tile, [ORION]: 1, [PERSEUS]: 16 }, DATA, arena1), AURORA)
     expect(frontMet(6)).toBe(0)
-    expect(frontMet(4)).toBe(1)
     expect(frontMet(7)).toBe(1)
-  })
-
-  // AS4's two open ally tiles, 1 and 2, are the same walk from the enemy.
-  it('counts every tile as the middle where the ally tiles have no front or back', () => {
-    const as4 = presetLayout('preset-as4')!
-    const metAt = (hero: number) =>
-      metOf(scoredAt({ [hero]: 1, [ORION]: 2, [PERSEUS]: 16 }, DATA, as4), hero)
-    expect(metAt(AURORA)).toBe(1)
-    expect(metAt(SENEA)).toBe(1)
+    expect(frontMet(8)).toBe(1)
   })
 
   // Tile 7 touches tiles 2, 4, 5, 10 and 13, and tile 8 only tiles 3 and 6, so

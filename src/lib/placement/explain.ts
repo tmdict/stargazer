@@ -134,17 +134,11 @@ export function explainPlacement(
   board.place(positions)
   // A front or back line is true of the team: no hero or other body, the
   // phantimal left out, stands on a row ahead of the hero (behind, for the
-  // back), nor nearer the enemy walking round the walls, as its lean is scored.
-  const bodies = board.units.filter((unit) => !inPhantimalBand(unit))
-  const measures = [
-    (unit: number) => board.grid.getHexById(board.tileOf(unit)).getDiagonal(),
-    (unit: number) => scorer.depth.get(board.tileOf(unit))!,
-  ]
+  // back).
+  const rowOf = (unit: number) => board.grid.getHexById(board.tileOf(unit)).getDiagonal()
+  const rows = board.units.filter((unit) => !inPhantimalBand(unit)).map(rowOf)
   const onEdge = (unit: number, lean: 'front' | 'back'): boolean =>
-    measures.every((at) => {
-      const all = bodies.map(at)
-      return at(unit) === (lean === 'front' ? Math.max(...all) : Math.min(...all))
-    })
+    rowOf(unit) === (lean === 'front' ? Math.max(...rows) : Math.min(...rows))
 
   const units = board.units.map((unit, index): UnitPlacement => {
     const owner = ruleUnit(unit)

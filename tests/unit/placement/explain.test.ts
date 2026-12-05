@@ -25,7 +25,7 @@ const WEDGE_OF_MATTER = toPhantimalId(5)
 const WEDGE_OF_POWER = WEDGE_OF_MATTER + COMPANION_ID_OFFSET
 
 // arena2's ally tiles by diagonal row, back to front: 1 2 | 3 4 5 | 6 7 | 8 10 | 13.
-// By the walk to the enemy round its walls, back to front: 3 8 | 1 6 | 2 4 5 | 7 10 | 13.
+// Tiles 1 to 5 are the back half and the rest the front half.
 const MAP = presetLayout('arena2')!
 
 const DATA: PlacementData = {
@@ -77,11 +77,11 @@ describe('placement explanation', () => {
     expect(of(PERSEUS).reasons).toEqual([])
   })
 
-  // Senea's rule asks for the back half. Tile 6 is in it, walking round the
-  // walls, with Dionel behind her on 1; on tile 3 nobody stands behind her.
+  // Senea's rule asks for the back half. Tile 4 is in it, with Dionel a row
+  // behind her on 1; on tile 3 nobody stands a row behind her.
   it('says a unit stands in the back half, unless it says it stands at the back', () => {
     const data = { ...DATA, leans: { front: [], back: [SENEA] } }
-    const half = explained({ [SENEA]: 6, [DIONEL]: 1, [ORION]: 4, [PERSEUS]: 13 }, data)
+    const half = explained({ [SENEA]: 4, [DIONEL]: 1, [ORION]: 6, [PERSEUS]: 13 }, data)
     expect(half(SENEA).reasons).toEqual([{ verb: 'stands', place: 'back-half' }])
     const back = explained({ [SENEA]: 3, [DIONEL]: 4, [ORION]: 5, [PERSEUS]: 13 }, data)
     expect(back(SENEA).reasons).toEqual([{ verb: 'stands', place: 'back' }])
@@ -97,26 +97,24 @@ describe('placement explanation', () => {
   })
 
   // Perseus on tile 6 is as good on 5, 8 and 10 (the first test). Leaning to the
-  // back, he is pointed only to 8, which the walls keep the furthest walk from
-  // the enemy.
-  it('points a leaning unit only to the tiles toward its side, measured round the walls', () => {
+  // back, he is pointed only to 5, the furthest back of them.
+  it('points a leaning unit only to the tiles toward its side', () => {
     const of = explained(
       { [RAVION]: 13, [ORION]: 3, [SYLPHIRA]: 4, [PERSEUS]: 6, [SENEA]: 7 },
       { ...DATA, leans: { front: [], back: [PERSEUS] } },
     )
-    expect(of(PERSEUS)).toMatchObject({ alsoFine: [8], better: [] })
+    expect(of(PERSEUS)).toMatchObject({ alsoFine: [5], better: [] })
   })
 
-  // Tile 6 is a row in front of tile 4 but farther from the enemy round the
-  // walls, and tile 5 as near the enemy as tile 2 but a row behind tile 6.
-  it("words a lean only for a hero on the team's front row and as near the enemy as any", () => {
+  // Tiles 6 and 7 share a row, a row in front of tiles 4 and 5.
+  it("words a lean only for a hero on the team's front row", () => {
     const data = { ...DATA, leans: { front: [ORION], back: [] } }
     const orionWhy = (orion: number, perseus: number) =>
       explained({ [ORION]: orion, [PERSEUS]: perseus, [DIONEL]: 1, [SENEA]: 2 }, data)(ORION)
         .reasons
     expect(orionWhy(7, 4)).toEqual([{ verb: 'stands', place: 'front' }])
+    expect(orionWhy(6, 7)).toEqual([{ verb: 'stands', place: 'front' }])
     expect(orionWhy(4, 7)).toEqual([])
-    expect(orionWhy(6, 4)).toEqual([])
     expect(orionWhy(5, 6)).toEqual([])
   })
 
@@ -133,14 +131,14 @@ describe('placement explanation', () => {
   })
 
   // The Wedge of Matter on tile 1 marks the hero on tile 6, and the Wedge of
-  // Power on tile 4 the hero behind it on tile 2. Orion leans front and tile 6
-  // is in the back half, so the Mark on Orion counts only as it lands; the
-  // search would have Orion as well off on tile 13.
+  // Power on tile 4 the hero behind it on tile 2. Orion leans back and tile 6
+  // is in the front half, so the Mark on Orion counts only as it lands; the
+  // search would have Orion as well off further back.
   it('gives each body of a phantimal a card for its own Spirit Mark, and a hero no tile that takes a landed Mark off it', () => {
     const data = {
       ...DATA,
       lists: { ...DATA.lists, tank: [ORION], haste: [SYLPHIRA] },
-      leans: { front: [ORION], back: [] },
+      leans: { front: [], back: [ORION] },
       weights: { ...DATA.weights, mark: 8 },
     }
     const team = { heroes: [ORION, SYLPHIRA, PERSEUS, DIONEL, SENEA], phantimal: WEDGE_OF_MATTER }

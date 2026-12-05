@@ -1,5 +1,5 @@
 {
-  "en": "Plague Creeper's Spirit Mark shields the allied hero in front of it and adds melee damage, best a melee hero.",
-  "zh": "腐臭瘴泥让身前的友方英雄成为灵能者，为其提供护盾并提高近距离伤害，最好是近战英雄。",
-  "ko": "역병 크리퍼는 앞의 아군 영웅을 능력자로 만들어 실드를 주고 근접 대미지를 높입니다. 근접 영웅이 가장 좋습니다."
+  "en": "Plague Creeper's Spirit Mark shields the allied hero in front of it and adds melee damage, the teammate its list ranks first.",
+  "zh": "腐臭瘴泥让身前的友方英雄成为灵能者，为其提供护盾并提高近距离伤害，即它的名单上排名最高的队友。",
+  "ko": "역병 크리퍼는 앞의 아군 영웅, 곧 역병 크리퍼의 목록에서 순위가 가장 높은 아군을 능력자로 만들어 실드를 주고 근접 대미지를 높입니다."
 }
