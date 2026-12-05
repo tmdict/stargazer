@@ -19,13 +19,5 @@
     ],
     "dot": [{ "skill3": 1, "mods": ["shadewing"] }],
     "special-target": [{ "skill2": 1 }, { "awakening": 1 }]
-  },
-  "rules": [
-    {
-      "team": "ally",
-      "goal": "back",
-      "weight": "aim",
-      "note": "Aneva's guillotine and her first Rending Hook go to the enemy hero closest to her mirror tile, so she starts in the back half, where that tile is near the enemy's back line."
-    }
-  ]
+  }
 }

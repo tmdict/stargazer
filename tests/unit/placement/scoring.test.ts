@@ -47,7 +47,7 @@ const DATA: PlacementData = {
     damage: [ORION, SYLPHIRA, DIONEL],
     'temp-buff': [ORION, PERSEUS, DIONEL],
     taichi: [{ list: 'temp-buff' }, { list: 'damage' }],
-    tank: [ALNA],
+    'wedge-of-matter': [ALNA],
     melee: [ALNA],
     save: [ORION],
   },
@@ -393,7 +393,13 @@ describe('placement search', () => {
   // both hard rules earns 38.
   const HARD: PlacementData = {
     ...DATA,
-    lists: { gunnar: [CONTESS], tank: [GUNNAR], haste: [SAIDA], damage: [SAIDA, FRIEREN] },
+    lists: {
+      gunnar: [CONTESS],
+      tank: [GUNNAR],
+      'wedge-of-matter': [GUNNAR],
+      haste: [SAIDA],
+      damage: [SAIDA, FRIEREN],
+    },
     weights: { ...DATA.weights, gunnar: 20, walled: 5 },
   }
   const party = { heroes: [SAIDA, GUNNAR, HIMMEL, FRIEREN, CONTESS] }
@@ -459,6 +465,7 @@ describe('placement search', () => {
         aliceth: [CONTESS],
         gunnar: [CONTESS],
         tank: [GUNNAR],
+        'wedge-of-matter': [GUNNAR],
         haste: [FRIEREN],
         damage: [FRIEREN],
       },

@@ -149,7 +149,7 @@ export class PlacementScorer {
   // How far forward each ally tile stands, from 0 at the back to 1 at the
   // front, by its place among the ally tiles in hex id order, the order
   // frontmost and rearmost targets go by.
-  readonly depth: Map<number, number>
+  private readonly depth: Map<number, number>
   // The ally tiles with no way to the enemy at the start.
   private readonly sealed: Set<number>
   private readonly heroes: number[]
@@ -170,9 +170,8 @@ export class PlacementScorer {
     this.buffTiles = layout.buffTiles.filter((hexId) => allyTiles.has(hexId))
     const walkable = walkableFrom(grid, this.enemyTiles)
     this.sealed = new Set(board.tiles.filter((hexId) => !walkable.has(hexId)))
-    const backToFront = [...board.tiles].sort((a, b) => a - b)
-    const last = backToFront.length - 1
-    this.depth = new Map(backToFront.map((hexId, i) => [hexId, last ? i / last : 0.5]))
+    const last = board.tiles.length - 1
+    this.depth = new Map(board.tiles.map((hexId, i) => [hexId, last ? i / last : 0.5]))
     const leans = teamLeans(data.leans, team.heroes)
     this.front = leans.front
     this.back = leans.back

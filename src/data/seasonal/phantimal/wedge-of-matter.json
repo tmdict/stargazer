@@ -13,10 +13,10 @@
     {
       "team": "ally",
       "goal": {
-        "target": "tank"
+        "target": "wedge-of-matter"
       },
       "weight": "mark",
-      "note": "The Wedge of Matter's Spirit Mark goes to the allied hero in front of it, raising their stats and cutting the damage they take from enemies within 2 tiles, best a tank."
+      "note": "The Wedge of Matter's Spirit Mark goes to the allied hero in front of it, raising their stats and cutting the damage they take from enemies within 2 tiles, the teammate its list ranks first."
     },
     {
       "team": "ally",

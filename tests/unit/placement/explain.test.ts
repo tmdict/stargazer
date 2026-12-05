@@ -137,7 +137,7 @@ describe('placement explanation', () => {
   it('gives each body of a phantimal a card for its own Spirit Mark, and a hero no tile that takes a landed Mark off it', () => {
     const data = {
       ...DATA,
-      lists: { ...DATA.lists, tank: [ORION], haste: [SYLPHIRA] },
+      lists: { ...DATA.lists, 'wedge-of-matter': [ORION], haste: [SYLPHIRA] },
       leans: { front: [], back: [ORION] },
       weights: { ...DATA.weights, mark: 8 },
     }

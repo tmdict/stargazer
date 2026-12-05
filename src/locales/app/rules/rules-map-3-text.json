@@ -1,5 +1,5 @@
 {
-  "en": "Front and back follow the map's walls, so the same team can stand differently on two maps.",
-  "zh": "前后方向随地图的墙壁而定，所以同一支队伍在两张地图上的站位可能不同。",
-  "ko": "앞과 뒤는 맵의 벽에 따라 정해지므로, 같은 팀도 맵마다 다르게 설 수 있습니다."
+  "en": "Each map has its own tiles and walls, so a skill reaches different allies there and the same team can stand differently on two maps.",
+  "zh": "每张地图都有自己的格子和墙壁，技能能作用到的友方也随之不同，所以同一支队伍在两张地图上的站位可能不同。",
+  "ko": "맵마다 타일과 벽이 달라 스킬이 닿는 아군도 달라지므로, 같은 팀도 맵마다 다르게 설 수 있습니다."
 }

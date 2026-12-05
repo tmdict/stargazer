@@ -14,7 +14,10 @@
  * data file's name, joined by commas, and only the set-ups that hold one are
  * placed. The run also writes picks.json, each team's pick and what the search
  * found, and PLACEMENT_COMPARE names an earlier run's picks.json to compare the
- * picks with. Left out when PLACEMENT_EXPORT is not set. */
+ * picks with. PLACEMENT_UNMARKED names events played before Spirit Marks were
+ * in use, each by the words its records' names start with ("S8 SL1"), joined
+ * by commas: their set-ups are placed and measured with the Spirit Mark rules
+ * left out. Left out when PLACEMENT_EXPORT is not set. */
 
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
@@ -61,6 +64,11 @@ const TUNE = process.env.PLACEMENT_TUNE?.split(',').filter(Boolean) ?? []
 const TUNE_SHARES = [0, 0.1, 0.25, 0.5, 1]
 const UNITS = process.env.PLACEMENT_UNITS?.split(',').filter(Boolean) ?? []
 const COMPARE = process.env.PLACEMENT_COMPARE
+const UNMARKED = (process.env.PLACEMENT_UNMARKED?.split(',') ?? [])
+  .map((event) => event.trim())
+  .filter(Boolean)
+// The weight every Spirit Mark rule names.
+const MARK_WEIGHT = 'mark'
 
 const LIVE = Math.max(...loadPhantimals().map((phantimal) => phantimal.season))
 
@@ -88,6 +96,8 @@ interface Setup {
   season: number
   live: boolean
   map: string
+  // From an event played before Spirit Marks were in use.
+  unmarked: boolean
   team: PlacementTeam
   tiles: Map<number, number>
 }
@@ -103,7 +113,7 @@ function sideOf(
   team: Team,
   map: string,
   live: boolean,
-): Omit<Setup, 'season' | 'live' | 'map'> | null {
+): Pick<Setup, 'team' | 'tiles'> | null {
   const ally = deploymentTiles(map, Team.ALLY)
   const toAlly = (hexId: number) => (team === Team.ALLY ? hexId : rotatedHexId(FULL_BOARD, hexId))
   const tiles = new Map<number, number>()
@@ -202,6 +212,7 @@ function setupsOf(records: { name: string; data: string }[]): Setup[] {
     const season = Number(name[1])
     const live = season === LIVE
     const players = [name[2]!.toLowerCase(), name[3]!.toLowerCase()]
+    const unmarked = UNMARKED.some((event) => record.name.startsWith(`${event} `))
     for (const board of decodeTeamData(record.data)?.boards ?? []) {
       const map = resolveBoardMap(board)
       if (!getMapByKey(map)) continue
@@ -212,8 +223,8 @@ function setupsOf(records: { name: string; data: string }[]): Setup[] {
         // A locked stage, or a Treasure Rush team played again the same day,
         // repeats a set-up, which counts once.
         const placed = [...side.tiles].sort(([a], [b]) => a - b).map(([u, t]) => `${u}@${t}`)
-        const key = `${season}|${players[team - 1]}|${map}|${placed.join(',')}`
-        if (!found.has(key)) found.set(key, { season, live, map, ...side })
+        const key = `${season}|${players[team - 1]}|${map}|${unmarked}|${placed.join(',')}`
+        if (!found.has(key)) found.set(key, { season, live, map, unmarked, ...side })
       }
     }
   }
@@ -227,8 +238,8 @@ const holdsUnit = ({ team }: Setup) =>
   (team.phantimal !== undefined && UNITS.includes(phantimalOf(team.phantimal)?.name ?? '')) ||
   (team.artifact !== undefined && UNITS.includes(artifactById.get(team.artifact)?.name ?? ''))
 
-const teamKey = ({ team, map, live }: Pick<Setup, 'team' | 'map' | 'live'>) =>
-  `${map}|${team.heroes.join(',')}|${team.phantimal ?? ''}|${team.artifact ?? ''}|${live}`
+const teamKey = ({ team, map, live, unmarked }: Omit<Setup, 'season' | 'tiles'>) =>
+  `${map}|${team.heroes.join(',')}|${team.phantimal ?? ''}|${team.artifact ?? ''}|${live}${unmarked ? '|unmarked' : ''}`
 
 type GoalCheck = ReturnType<PlacementScorer['goals']>[number]
 
@@ -407,7 +418,28 @@ describe.skipIf(!EXPORTS.length)('placement engine', () => {
       pickRates: Object.fromEntries(file.maps.map((m) => [m.key, m.pickRates])),
     }
     const margin = liveData.weights.margin ?? 0
-    const recorded = setupsOf(recordsOf(EXPORTS))
+    const records = recordsOf(EXPORTS)
+    for (const event of UNMARKED) {
+      if (!records.some((record) => record.name.startsWith(`${event} `)))
+        throw new Error(`PLACEMENT_UNMARKED: no record's name starts with ${event}`)
+    }
+    // Leaving out the weight leaves out the Spirit Mark rules, and no other,
+    // only while every phantimal rule names it and no other unit's does.
+    if (UNMARKED.length) {
+      const strays = [
+        ...[...phantimals.values()].filter((unit) =>
+          unit.rules?.some((rule) => rule.weight !== MARK_WEIGHT),
+        ),
+        ...[...heroById.values(), ...artifactById.values()].filter((unit) =>
+          unit.rules?.some((rule) => rule.weight === MARK_WEIGHT),
+        ),
+      ]
+      if (strays.length)
+        throw new Error(
+          `PLACEMENT_UNMARKED: the ${MARK_WEIGHT} weight no longer tells a phantimal's rules from the rest: ${strays.map((unit) => unit.name).join(', ')}`,
+        )
+    }
+    const recorded = setupsOf(records)
     const setups = UNITS.length ? recorded.filter(holdsUnit) : recorded
     expect(setups.length, 'set-ups read from the exports').toBeGreaterThan(0)
     // The live season's pick rates come with the data, another season's from its
@@ -418,7 +450,19 @@ describe.skipIf(!EXPORTS.length)('placement engine', () => {
         season === LIVE ? liveData : { ...liveData, pickRates: pickRatesOf(season) },
       ]),
     )
-    const dataOf = (setup: Setup) => seasonData.get(setup.season)!
+    // The engine leaves out a rule whose weight the data lacks.
+    const unmarkedData = new Map(
+      [...seasonData].map(([season, data]) => [
+        season,
+        {
+          ...data,
+          weights: Object.fromEntries(
+            Object.entries(data.weights).filter(([name]) => name !== MARK_WEIGHT),
+          ),
+        },
+      ]),
+    )
+    const dataOf = (setup: Setup) => (setup.unmarked ? unmarkedData : seasonData).get(setup.season)!
 
     const results = new Map<string, Placed & { ms: number }>()
     const engineOf = (setup: Setup) => {
@@ -477,7 +521,9 @@ describe.skipIf(!EXPORTS.length)('placement engine', () => {
         if (!player) continue
         const { result, pick } = engineOf(setup)
         teams.add(teamKey(setup))
-        for (const { owner, reason } of pick.skipped) skipped.add(`${nameOf(owner)}: ${reason}`)
+        for (const { owner, reason } of pick.skipped)
+          if (!(setup.unmarked && reason === `no weight ${MARK_WEIGHT}`))
+            skipped.add(`${nameOf(owner)}: ${reason}`)
         scored++
         placed.push({ setup, player })
         threats.players += player.threats
@@ -513,6 +559,8 @@ describe.skipIf(!EXPORTS.length)('placement engine', () => {
         result.kept.map((tiles) => tiles.length),
       )
       log(`Season ${season}: ${ofSeason.length} set-ups, ${scored} placed, ${teams.size} teams`)
+      const unmarked = ofSeason.filter((setup) => setup.unmarked).length
+      if (unmarked) log(`  ${unmarked} of the set-ups placed with the Spirit Mark rules left out`)
       log(
         `  heroes on the player's tile ${pct(onTile, heroes)}, in the player's band ${pct(inBand, heroes)} (yardsticks: about 25% and 50% learned from another season, 61% for two players with the same team, 70% copying)`,
       )
@@ -557,7 +605,6 @@ describe.skipIf(!EXPORTS.length)('placement engine', () => {
       const seasons = [...new Set(touched.map(({ setup }) => setup.season))].sort((a, b) => b - a)
       log(`Tuning ${name}, now ${value}, on the set-ups its rules apply to:`)
       const tried = TUNE_SHARES.map((share) => {
-        const weights = { ...liveData.weights, [name]: share * value }
         const placedAt = new Map<string, Placed>()
         const bySeason = new Map(
           seasons.map((season) => [
@@ -570,7 +617,10 @@ describe.skipIf(!EXPORTS.length)('placement engine', () => {
           // At its own value the weight leaves the run's placement as it was.
           let entry = share === 1 ? engineOf(setup) : placedAt.get(key)
           if (!entry) {
-            entry = placeSetup(setup, { ...dataOf(setup), weights })
+            entry = placeSetup(setup, {
+              ...dataOf(setup),
+              weights: { ...dataOf(setup).weights, [name]: share * value },
+            })
             placedAt.set(key, entry)
           }
           const { result, pick } = entry
@@ -678,7 +728,7 @@ describe.skipIf(!EXPORTS.length)('placement engine', () => {
         ({ player, n: times }) =>
           `<div class="card"><h3>Players, ${times} of ${n} set-ups</h3>${boardSvg(setup.map, units, player.positions)}<p>${scoreLine(player.score)}, against enemy rules ${player.threats.toFixed(2)}</p>${goalList(player.goals)}</div>`,
       )
-      return `<section><h2>${esc(title)} <span>${setup.map}, ${n} set-ups</span></h2><div class="cards">${engineCard}${playerCards.join('')}</div></section>`
+      return `<section><h2>${esc(title)} <span>${setup.map}, ${n} set-ups${setup.unmarked ? ', placed without Spirit Marks' : ''}</span></h2><div class="cards">${engineCard}${playerCards.join('')}</div></section>`
     })
     const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Placement review</title><style>
 :root{--bg:#f6f5f2;--fg:#1d2228;--muted:#5d6670;--card:#fff;--line:#d9d6cf;--ally:#cfe3f7;--enemy:#f3d9d4;--wall:#8a8f96;--open:#ebe9e4;--buff:#c08a00;--met:#1f7a3a;--part:#9a6a00;--miss:#b3261e}

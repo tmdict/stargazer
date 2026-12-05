@@ -118,7 +118,7 @@ export const groupSize = (groups: readonly ListGroup[]): number =>
   groups.reduce((sum, group) => sum + group.heroes.length, 0)
 
 export interface ListGroupNames {
-  key: 'per-hero' | 'shared'
+  key: 'per-unit' | 'shared'
   label: string
   names: string[]
 }
@@ -227,13 +227,13 @@ export function useRulesNames() {
     ]
   }
 
-  // One hero's lists first, then the shared ones, each group by name.
+  // One unit's lists first, then the shared ones, each group by name.
   function groupLists(names: readonly string[]): ListGroupNames[] {
     const collator = new Intl.Collator(lang.value)
     const sorted = (picked: string[]) =>
       picked.sort((a, b) => collator.compare(listName(a), listName(b)))
     const groups = [
-      { key: 'per-hero', names: sorted(names.filter((name) => !hasListName(name))) },
+      { key: 'per-unit', names: sorted(names.filter((name) => !hasListName(name))) },
       { key: 'shared', names: sorted(names.filter(hasListName)) },
     ] as const
     return groups
