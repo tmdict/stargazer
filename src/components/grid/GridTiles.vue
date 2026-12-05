@@ -327,17 +327,19 @@ const getHexStroke = (hex: Hex) => getTileStrokeColor(ctx.grid.getTile(hex).stat
 // the portraits hide part of the ring. With more colours than sides, every side
 // is cut into as many equal pieces as it takes to give each colour one. Sorted,
 // so a tile looks the same whatever order the units were placed in. A colour's
-// pieces are one path, so no seam shows where two of them meet. A band lies across
-// the tile's edge; the inner part is its half inside the tile.
+// pieces are one path, so no seam shows where two of them meet. A band is drawn in
+// two parts that overlap inside the tile: outer, from outside the edge to a quarter
+// of a border in, and inner, the half inside the tile. Each edge of the band is drawn
+// once, so it smooths as a single band's would, and the overlap hides the join.
 const getSkillBorders = (
   hex: Hex,
-  part: 'whole' | 'inner',
+  part: 'outer' | 'inner',
 ): Array<{ color: string; path: string }> => {
   const colors = [...(ctx.getTileColorModifier(hex.getId()) ?? [])].sort()
   const corners = ctx.layout.polygonCorners(hex)
   const half = arrowStyle.value.skillBorderWidth / 2
-  const outer = part === 'whole' ? insetPolygon(corners, -half) : corners
-  const inner = insetPolygon(corners, half)
+  const outer = part === 'outer' ? insetPolygon(corners, -half) : corners
+  const inner = insetPolygon(corners, part === 'outer' ? half / 2 : half)
   const cuts = Math.ceil(colors.length / corners.length)
   const at = (ring: Point[], piece: number): Point => {
     const k = Math.floor(piece / cuts)
@@ -480,17 +482,15 @@ defineExpose({ svgEl, unitEnter, unitLeave })
         >
           <polygon :points="ctx.layout.polygonPoints(hex)" :style="{ fill: getHexFill(hex) }" />
           <path
-            v-for="border in getSkillBorders(hex, 'whole')"
+            v-for="border in getSkillBorders(hex, 'outer')"
             :key="border.color"
             :d="border.path"
             :style="{ fill: border.color }"
           />
         </g>
 
-        <!-- Every bordered tile's inner half again, over all the borders: the tile drawn
-             later would otherwise cover a line two bordered tiles share, and this way each
-             keeps its own half of it. The whole borders beneath still give the outer half
-             beside a plain tile, and fill the join so no seam shows between two halves. -->
+        <!-- Every bordered tile's inner half, over all the outer parts, so on a line two
+             bordered tiles share each keeps its own half, whichever is drawn later. -->
         <template v-for="hex in skillHighlightedHexes" :key="`skill-inner-${hex.getId()}`">
           <path
             v-for="border in getSkillBorders(hex, 'inner')"
