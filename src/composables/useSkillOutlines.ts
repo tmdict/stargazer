@@ -24,6 +24,24 @@ export function useSkillOutlines() {
       sides.set(corner, (sides.get(corner) ?? new Set()).add(color))
       tiles.set(fromHexId, tile)
     }
-    return tiles
+    // A dashed border lies on the edge itself, so where two tiles both draw the
+    // side they share, each would cover the other's dashes: the side goes on the
+    // lower-numbered tile once, both tiles' colours taking turns. The side from
+    // corner c faces neighbour direction (c + 2) % 6, whose side from corner
+    // (c + 3) % 6 it is.
+    for (const [hexId, { edge }] of tiles) {
+      const hex = ctx.grid.getHexById(hexId)
+      for (const [corner, colors] of edge) {
+        const across = ctx.grid.getTileOrUndefined(hex.neighbor((corner + 2) % 6))?.hex.getId()
+        if (across === undefined || across > hexId) continue
+        const shared = tiles.get(across)?.edge.get((corner + 3) % 6)
+        if (!shared) continue
+        for (const color of colors) shared.add(color)
+        edge.delete(corner)
+      }
+    }
+    // In tile order, so where lines meet at a corner the one on top doesn't
+    // depend on the order the units were placed in.
+    return new Map([...tiles].sort(([a], [b]) => a - b))
   })
 }

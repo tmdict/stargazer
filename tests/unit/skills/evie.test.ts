@@ -32,19 +32,18 @@ describe('evie symmetrical enemy-tile highlight', () => {
     placeOnTile(grid, EVIE_HEX, EVIE, Team.ALLY)
   })
 
-  it('outlines the symmetrical enemy-zone cells (occupied or not) and skips non-enemy cells', () => {
+  it('marks the enemy-zone cells (occupied or not) and only dashes the middle cells', () => {
     // Occupy one enemy cell to confirm only the zone matters, not occupancy.
     grid.getTileById(30).state = State.OCCUPIED_ENEMY
     placeOnTile(grid, 30, 200, Team.ENEMY)
 
     evie().onActivate(ctx())
 
-    for (const hexId of [30, 33, 34, 37]) {
-      expect(skillManager.getTileColorModifier(hexId)).toBeDefined()
-    }
-    for (const hexId of [23, 26, 27]) {
-      expect(skillManager.getTileColorModifier(hexId)).toBeUndefined()
-    }
+    const sorted = (ids: number[]) => [...new Set(ids)].sort((a, b) => a - b)
+    expect(sorted(skillManager.getMarkedTiles(EVIE, Team.ALLY))).toEqual([30, 33, 34, 37])
+    const lines = skillManager.getSkillLines()
+    expect(lines.every((line) => line.edge)).toBe(true)
+    expect(sorted(lines.map((line) => line.fromHexId))).toEqual([23, 26, 27])
   })
 
   it('still targets the rearmost ally (base skill preserved under withEffects)', () => {

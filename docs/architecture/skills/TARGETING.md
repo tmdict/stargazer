@@ -37,7 +37,7 @@ The only row that matters on this board is the diagonal row, `q - r` (`Hex.getDi
 
 Aneva measures from the same mirror tile without a spiral: she takes the enemy unit at the smallest hex distance from it, and of units equally close the rearmost of the searched team, its highest hex id on the enemy team and its lowest on the ally team.
 
-`mirrorArea` (Evie, Sherlock Holmes) marks the mirror tile and its six neighbours: a border on those in the opposing team's zone, whether or not a unit stands there, and a dashed border on those in neither team's zone. Only the tiles with a solid border count as the tiles the skill marks, so a formation rule reads the enemy's side alone.
+`mirrorArea` (Evie, Sherlock Holmes) draws on the mirror tile and its six neighbours: a border on those in the opposing team's zone, whether or not a unit stands there, and a dashed border on those in neither team's zone. Only the tiles with a solid border count as the tiles the skill marks, so a formation rule reads the opposing side alone.
 
 ## Lanes
 

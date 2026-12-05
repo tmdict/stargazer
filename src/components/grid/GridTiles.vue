@@ -393,7 +393,7 @@ const wallBorderHexes = computed(() =>
 )
 
 // The dark look's inner line would show in an outline's gaps, so a tile with an
-// outline leaves it out, as a tile with a skill border does.
+// outline or a dashed border leaves it out, as a tile with a skill border does.
 const framedHexes = computed(() =>
   regularHexes.value
     .filter((hex) => !isOpenGround(hex) && !(props.showSkills && outlines.value.has(hex.getId())))

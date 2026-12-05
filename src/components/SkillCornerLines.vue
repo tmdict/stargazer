@@ -22,13 +22,13 @@ const ctx = useGridContext()
 const arrowStyle = useArrowStyle()
 const outlines = useSkillOutlines()
 
-// One outline's dashes along a tile side, in side lengths from its first corner,
-// `width` being the line's width there. Alone, an outline has a dash on each
-// corner and one in the middle, and at a corner the halves join the next side's
-// into one dash. The outlines sharing a side take turns: dashes come that many
-// times as often and as much shorter, each outline keeping one in turn, and a
-// dash is trimmed only where its round ends would run into the next turn's.
-// Where another mark holds the tile's corners, they share the side's middle half.
+// One outline's or dashed border's dashes along a tile side, in side lengths from
+// its first corner, `width` being the line's width there. Alone, a line has a dash
+// on each corner and one in the middle, and at a corner the halves join the next
+// side's into one dash. The lines sharing a side take turns: dashes come that many
+// times as often and as much shorter, each line keeping one in turn, and a dash is
+// trimmed only where its round ends would run into the next turn's. Where another
+// mark holds the tile's corners, they share the side's middle half.
 const sideDash = (turn: number, turns: number, cornersHeld: boolean, width: number) => {
   const place = (2 * EDGE_DASH) / turns
   const dash = Math.max(Math.min(EDGE_DASH / turns, place - width), 0)
@@ -39,19 +39,15 @@ const sideDash = (turn: number, turns: number, cornersHeld: boolean, width: numb
   }
 }
 
-// A same-hex line that is not a dashed border (below) is one side of an outline
-// round a tile or an area, drawn just inside its tile, past a skill border on the
-// edge, so a border and an outline on one tile both stay whole and outlines
-// meeting at an edge from either side lie side by side. Each outline's sides move
-// in and the tile's others stay, so a side runs on to meet its outline's next
-// one, on the neighbouring tile where the area turns inward. Turns are measured
-// along the tile's ring of moved-in sides, so the outlines sharing a side keep in
-// step whatever their ends; colours are sorted, as a border's are.
-const outlineSides = computed(() => {
+// A same-hex line is one side of an outline round a tile or an area, or of a
+// dashed border, each `inset` in from the tile's edge and `width` wide. Each
+// line's sides move in and the tile's others stay, so a side runs on to meet its
+// line's next one, on the neighbouring tile where the area turns inward. Turns are
+// measured along the tile's ring of moved-in sides, so the lines sharing a side
+// keep in step whatever their ends; colours are sorted, as a border's are.
+const sidesOf = (kind: 'inside' | 'edge', inset: number, width: number) => {
   const held = new Set(cornerMarkTiles)
-  const { skillBorderWidth, strokeWidth } = arrowStyle.value
-  const inset = (skillBorderWidth + strokeWidth) / 2
-  return [...outlines.value].flatMap(([hexId, { inside: sides }]) => {
+  return [...outlines.value].flatMap(([hexId, { [kind]: sides }]) => {
     if (!sides.size) return []
     const corners = ctx.layout.polygonCorners(ctx.grid.getHexById(hexId))
     const ring = insetPolygon(corners, inset)
@@ -71,7 +67,7 @@ const outlineSides = computed(() => {
         const own = ringOf(color)
         const start = own[corner]!
         const end = own[(corner + 1) % own.length]!
-        const dash = sideDash(turn, turns.length, held.has(hexId), strokeWidth / length)
+        const dash = sideDash(turn, turns.length, held.has(hexId), width / length)
         return {
           key: `${hexId}-${corner}-${color}`,
           path: `M ${start.x} ${start.y} L ${end.x} ${end.y}`,
@@ -85,33 +81,20 @@ const outlineSides = computed(() => {
       })
     })
   })
+}
+
+// An outline is drawn just inside its tile, past a skill border on the edge, so a
+// border and an outline on one tile both stay whole and outlines meeting at an
+// edge from either side lie side by side.
+const outlineSides = computed(() => {
+  const { skillBorderWidth, strokeWidth } = arrowStyle.value
+  return sidesOf('inside', (skillBorderWidth + strokeWidth) / 2, strokeWidth)
 })
 
 // A dashed border is a skill border with gaps: on the tile edge at a border's
 // width and strength, so it reads as part of the bordered area it continues, and
 // where it meets that area's border its dashes fall on the solid line.
-const edgeSides = computed(() => {
-  const held = new Set(cornerMarkTiles)
-  const { skillBorderWidth } = arrowStyle.value
-  return [...outlines.value].flatMap(([hexId, { edge }]) => {
-    const corners = ctx.layout.polygonCorners(ctx.grid.getHexById(hexId))
-    return [...edge].flatMap(([corner, colors]) => {
-      const from = corners[corner]!
-      const to = corners[(corner + 1) % corners.length]!
-      const length = Math.hypot(to.x - from.x, to.y - from.y)
-      const turns = [...colors].sort()
-      return turns.map((color, turn) => {
-        const dash = sideDash(turn, turns.length, held.has(hexId), skillBorderWidth / length)
-        return {
-          key: `${hexId}-${corner}-${color}`,
-          path: `M ${from.x} ${from.y} L ${to.x} ${to.y}`,
-          color,
-          dash: { pathLength: 1, 'stroke-dasharray': dash.array, 'stroke-dashoffset': dash.offset },
-        }
-      })
-    })
-  })
-})
+const edgeSides = computed(() => sidesOf('edge', 0, arrowStyle.value.skillBorderWidth))
 
 // A two-hex line is a lane boundary: it spans the visible cells of its lane and the
 // adjacent lane it borders, so it runs edge to edge across the shown region (the
