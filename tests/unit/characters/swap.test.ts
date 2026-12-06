@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
   findCharacterHex,
@@ -19,6 +19,7 @@ import {
   ALLY_B,
   ENEMY_A,
   ENEMY_B,
+  EVIE,
   GUNNAR,
   PHRAESTO,
   PHRAESTO_COMPANION,
@@ -42,9 +43,13 @@ describe('swap.ts', () => {
 
   describe('executeSwapCharacters - same team swaps', () => {
     it('should swap two characters within a team', () => {
-      const update = vi.spyOn(skillManager, 'updateActiveSkills')
+      // Evie's quill points at her rearmost ally, so its target shows the refresh.
+      const quillTarget = () =>
+        [...skillManager.getAllSkillTargets().values()][0]?.targetCharacterId
+      executePlaceCharacter(grid, skillManager, 3, EVIE, Team.ALLY)
       performPlace(grid, 1, ALLY_A, Team.ALLY)
       performPlace(grid, 2, ALLY_B, Team.ALLY)
+      expect(quillTarget()).toBeUndefined()
 
       const result = executeSwapCharacters(grid, skillManager, 1, 2)
 
@@ -55,8 +60,8 @@ describe('swap.ts', () => {
       expect(grid.getTileById(2).team).toBe(Team.ALLY)
       expect(isCharacterOnTeam(grid, ALLY_A, Team.ALLY)).toBe(true)
       expect(isCharacterOnTeam(grid, ALLY_B, Team.ALLY)).toBe(true)
-      expect(getAvailableTeamSize(grid, Team.ALLY)).toBe(3)
-      expect(update).toHaveBeenCalledWith(grid)
+      expect(getAvailableTeamSize(grid, Team.ALLY)).toBe(2)
+      expect(quillTarget()).toBe(ALLY_B)
 
       performPlace(grid, 4, ENEMY_A, Team.ENEMY)
       performPlace(grid, 5, ENEMY_B, Team.ENEMY)

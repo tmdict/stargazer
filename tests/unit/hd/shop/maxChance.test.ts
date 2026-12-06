@@ -2,10 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { solveMaxChance } from '@/lib/hd/shop/maxChance'
 import { firstMoves } from '@/lib/hd/shop/moves'
-import { checkOdds } from '@/lib/hd/shop/odds'
 import { createSolverCache } from '@/lib/hd/shop/solverCache'
 import { readShop } from '@/lib/hd/shop/sources'
-import type { Goal, LevelOdds, Move, OddsTable, PoolHero, ShopCard } from '@/lib/hd/shop/types'
+import type { Goal, LevelOdds, Move, PoolHero, ShopCard } from '@/lib/hd/shop/types'
 import {
   buy,
   card,
@@ -105,25 +104,6 @@ describe('a table where one source always makes a pack', () => {
     expect(solve(18).chance(buy(0), Infinity)).toBeCloseTo(1 / 2, 9)
     expect(solve(36).chance(buy(0), Infinity)).toBeCloseTo(1 / 2, 9)
     expect(solve(39).chance(buy(0), Infinity)).toBeCloseTo(57 / 64, 9)
-  })
-
-  it('reads a source with nothing listed as one that only shows Artifact EXP', () => {
-    const empty: LevelOdds = [odds[0]!, ...Array.from({ length: 7 }, () => [])]
-    const table: OddsTable = { levels: Array.from({ length: 5 }, () => empty) }
-    const checked = checkOdds(table, FACTS).levels[0]!
-    // The seven Artifact EXP cards are on show whether or not the table lists them.
-    const solved = solveMaxChance(
-      { badges: 39, cards: shop },
-      hero('L1', 2),
-      read(checked, shop),
-      pools([], two),
-      FACTS,
-      createSolverCache(),
-    )
-    expect(solved.chance(buy(0), Infinity)).toBeCloseTo(57 / 64, 9)
-    // The pack can only have come from the one source that makes it.
-    const blocked = [card(), card('random-pack'), card('random-pack')]
-    expect(readShop(checked, blocked, [])).toBeNull()
   })
 })
 

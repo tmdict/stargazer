@@ -1,6 +1,6 @@
 import { effectScope, type EffectScope } from 'vue'
 
-import { useTeamImport } from '@/composables/useTeamImport'
+import { useTeamImport, type ImportShot } from '@/composables/useTeamImport'
 
 // The team import as its modal holds it, inside a scope; leaving the page
 // unmounts the modal, which `leaveTeamImport` stands in for, and drops its
@@ -18,3 +18,27 @@ export const leaveTeamImport = (): void => {
   scope?.stop()
   scope = null
 }
+
+// A screenshot read and ready, with nothing corrected yet.
+export const readyShot = (
+  id: string,
+  kind: ImportShot['kind'],
+  reading: ImportShot['reading'],
+): ImportShot => ({
+  id,
+  kind,
+  name: `${id}.png`,
+  size: 1,
+  thumb: `blob:${id}`,
+  status: 'ready',
+  error: null,
+  cards: {},
+  artifactCards: {},
+  unitOverrides: {},
+  unitCards: [],
+  tilePicks: {},
+  overrides: {},
+  artifactOverrides: {},
+  resultOverrides: {},
+  reading,
+})

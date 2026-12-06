@@ -11,25 +11,10 @@ import type { FormationReading } from '@/lib/import/screens/formation/types'
 import type { ReplayReading } from '@/lib/import/screens/replay/types'
 import { FakeWorker, file, stubImportBrowser } from '../fixtures/importBrowser'
 import { stubLocalStorage } from '../fixtures/storage'
-import { holdTeamImport, leaveTeamImport } from '../fixtures/teamImport'
+import { holdTeamImport, leaveTeamImport, readyShot } from '../fixtures/teamImport'
 
-const shot = (): ImportShot => ({
-  id: 'sample',
-  kind: 'result',
-  name: 'sample.png',
-  size: 11,
-  thumb: 'blob:sample',
-  status: 'ready',
-  error: null,
-  overrides: {},
-  artifactOverrides: {},
-  resultOverrides: {},
-  cards: {},
-  artifactCards: {},
-  unitOverrides: {},
-  unitCards: [],
-  tilePicks: {},
-  reading: {
+const shot = (): ImportShot =>
+  readyShot('sample', 'result', {
     mapIndex: 3,
     mapCount: 5,
     winner: 1,
@@ -60,8 +45,7 @@ const shot = (): ImportShot => ({
       ],
       2: [],
     },
-  },
-})
+  })
 
 const hold = () =>
   holdTeamImport(

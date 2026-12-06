@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createApp, h, nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -9,7 +9,8 @@ import type { FormationReading } from '@/lib/import/screens/formation/types'
 import { DEFAULT_MAP_KEY, MAPS } from '@/lib/maps'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
-import { holdTeamImport, leaveTeamImport } from '../fixtures/teamImport'
+import { mountInPage, unmountAll } from '../fixtures/mount'
+import { holdTeamImport, leaveTeamImport, readyShot } from '../fixtures/teamImport'
 
 vi.mock('@/stores/gameData', () => ({
   useGameDataStore: () => ({
@@ -27,11 +28,8 @@ const ALLY_TILES = MAPS[DEFAULT_MAP_KEY]!.grid.filter(
   (entry) => entry.type === State.AVAILABLE_ALLY,
 ).flatMap((entry) => entry.hex)
 
-let teardown: (() => void) | undefined
-
 afterEach(() => {
-  teardown?.()
-  teardown = undefined
+  unmountAll()
   leaveTeamImport()
 })
 
@@ -69,62 +67,38 @@ const mountFormation = async (withPortrait = true, state: 'sure' | 'review' = 's
     () => '5v5',
     () => null,
   )
-  api.shots.value = [
+  api.shots.value = [readyShot('shot', 'formation', reading)]
+  mountInPage(
     {
-      id: 'shot',
-      kind: 'formation',
-      name: 'shot.png',
-      size: 1,
-      thumb: 'blob:shot',
-      status: 'ready',
-      error: null,
-      cards: {},
-      artifactCards: {},
-      unitOverrides: {},
-      unitCards: [],
-      tilePicks: {},
-      overrides: {},
-      artifactOverrides: {},
-      resultOverrides: {},
-      reading,
-    },
-  ]
-  const host = document.createElement('div')
-  document.body.append(host)
-  const app = createApp({
-    render: () =>
-      h(TeamImportReview, {
-        shot: api.shots.value[0]!,
-        names: { prefix: '', left: '', right: '' },
-        swapSides: false,
-        sides: [],
-        units: {
-          assignments: withPortrait ? [{ unitId: 5, state }] : [],
-          options: [5, 6, PHANTIMAL],
-          placed: {
-            mapKey: DEFAULT_MAP_KEY,
-            team: Team.ALLY,
-            side: {
-              mains: [
-                withPortrait ? { unitId: 5, hexId: portraitTile } : { unitId: 5 },
-                { unitId: 6 },
-              ],
-              companions: [],
-              phantimal: null,
-              artifact: null,
+      render: () =>
+        h(TeamImportReview, {
+          shot: api.shots.value[0]!,
+          names: { prefix: '', left: '', right: '' },
+          swapSides: false,
+          sides: [],
+          units: {
+            assignments: withPortrait ? [{ unitId: 5, state }] : [],
+            options: [5, 6, PHANTIMAL],
+            placed: {
+              mapKey: DEFAULT_MAP_KEY,
+              team: Team.ALLY,
+              side: {
+                mains: [
+                  withPortrait ? { unitId: 5, hexId: portraitTile } : { unitId: 5 },
+                  { unitId: 6 },
+                ],
+                companions: [],
+                phantimal: null,
+                artifact: null,
+              },
             },
           },
-        },
-        onSetPick: api.setTilePick,
-        onSetUnit: api.setUnit,
-      }),
-  })
-  app.use(pinia)
-  app.mount(host)
-  teardown = () => {
-    app.unmount()
-    host.remove()
-  }
+          onSetPick: api.setTilePick,
+          onSetUnit: api.setUnit,
+        }),
+    },
+    pinia,
+  )
   await nextTick()
   return {
     portraitTile,

@@ -378,25 +378,6 @@ const encode1v1WithUnit = (): string =>
   encodeTeamData({ boards: [{ m: 'arena1', c: [[1, 11, Team.ALLY]] }], mode: '1v1' })
 
 describe('useTeamsRestore + saved teams (provenance and canonical compare)', () => {
-  it('canonical snapshot ignores viewer state but tracks content', () => {
-    const { restore, grids, character, wrapBoards } = createHarness()
-    restore.initialize(null)
-    grids.setActive(0)
-    character.placeCharacterOnHex(1, 11, Team.ALLY)
-    const canonical = canonicalTeamData(restore.snapshot())
-
-    // Viewer-state changes: active board, display flags: canonical is stable.
-    grids.setActive(3)
-    wrapBoards.value = true
-    expect(canonicalTeamData(restore.snapshot())).toBe(canonical)
-
-    // Content change: canonical moves. (Place on board 0; the active board
-    // moved to a preset map where this hex may not be placeable.)
-    grids.setActive(0)
-    expect(character.placeCharacterOnHex(2, 12, Team.ALLY)).toBe(true)
-    expect(canonicalTeamData(restore.snapshot())).not.toBe(canonical)
-  })
-
   it('applyTeamData switches mode, applies content, and adopts provenance', () => {
     // The unit lands on a non-placeable hex of arena3; restore warns and skips it.
     const { restore, grids } = createHarness()

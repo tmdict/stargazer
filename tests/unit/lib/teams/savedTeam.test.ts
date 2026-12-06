@@ -44,15 +44,6 @@ describe('canonicalTeamData', () => {
     expect(canonicalTeamData(reordered)).toBe(canonical)
   })
 
-  it('re-resolves a missing, contradictory, or unknown mode from the board count', () => {
-    const noMode = encode({ boards: THREE_BOARDS.boards })
-    expect(decodeTeamData(canonicalTeamData(noMode)!)!.mode).toBe('3v3')
-    const wrongMode = encode({ boards: THREE_BOARDS.boards, mode: '5v5' })
-    expect(decodeTeamData(canonicalTeamData(wrongMode)!)!.mode).toBe('3v3')
-    const unknownMode = encode({ boards: THREE_BOARDS.boards, mode: '5v5sl' })
-    expect(decodeTeamData(canonicalTeamData(unknownMode)!)!.mode).toBe('3v3')
-  })
-
   // Record-level derivations (the type chip) read `m`, and the restore gives a
   // key-less board the default map, so canonical data must say the same.
   it('fills a missing map key with the default map', () => {

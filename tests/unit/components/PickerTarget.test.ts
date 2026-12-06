@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createApp, h, nextTick, type Component } from 'vue'
+import { h, nextTick, type Component } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -9,13 +9,13 @@ import { getTeamFromTileState } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
 import { useGameDataStore } from '@/stores/gameData'
 import { useGrids } from '@/stores/grids'
+import { mountInPage, unmountAll } from '../fixtures/mount'
 
 /* A tapped tile picks the side a tap fills, so the hero picker's grey follows
  * that side rather than the whole board. */
 
 const DUNLINGR = 57
 
-let teardown: (() => void) | undefined
 let pinia: ReturnType<typeof createPinia>
 
 beforeEach(() => {
@@ -31,22 +31,14 @@ beforeEach(() => {
 
 afterEach(() => {
   useSelectionState().clearTargets()
-  teardown?.()
-  teardown = undefined
+  unmountAll()
   vi.unstubAllGlobals()
 })
 
 const mount = async (picker: Component, props: Record<string, unknown>): Promise<void> => {
-  const host = document.createElement('div')
-  document.body.append(host)
-  const app = createApp({ render: () => h(picker, props) })
-  app.use(pinia)
-  app.directive('scroll-chain', {})
-  app.mount(host)
-  teardown = () => {
-    app.unmount()
-    host.remove()
-  }
+  mountInPage({ render: () => h(picker, props) }, pinia, {
+    install: (app) => app.directive('scroll-chain', {}),
+  })
   await nextTick()
 }
 

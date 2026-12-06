@@ -68,78 +68,78 @@ describe('useGrids.swapBoards', () => {
   it('trades the two boards formations as they stand, keeping each unit on its own team', () => {
     const { grids, a, b } = setupBoards()
 
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
-    expect(a!.place(40, ENEMY_A, Team.ENEMY)).toBe(true)
-    expect(b!.place(2, ALLY_B, Team.ALLY)).toBe(true)
-    expect(b!.place(41, ENEMY_B, Team.ENEMY)).toBe(true)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    expect(a.place(40, ENEMY_A, Team.ENEMY)).toBe(true)
+    expect(b.place(2, ALLY_B, Team.ALLY)).toBe(true)
+    expect(b.place(41, ENEMY_B, Team.ENEMY)).toBe(true)
 
     expect(grids.swapBoards(0, 1)).toBe(true)
 
-    expect(lineup(a!.grid)).toEqual([
+    expect(lineup(a.grid)).toEqual([
       { characterId: ALLY_B, team: Team.ALLY },
       { characterId: ENEMY_B, team: Team.ENEMY },
     ])
-    expect(lineup(b!.grid)).toEqual([
+    expect(lineup(b.grid)).toEqual([
       { characterId: ALLY_A, team: Team.ALLY },
       { characterId: ENEMY_A, team: Team.ENEMY },
     ])
-    expect(findCharacterHex(b!.grid, ALLY_A, Team.ALLY)).toBe(1)
-    expect(findCharacterHex(b!.grid, ENEMY_A, Team.ENEMY)).toBe(40)
-    expect(findCharacterHex(a!.grid, ALLY_B, Team.ALLY)).toBe(2)
-    expect(findCharacterHex(a!.grid, ENEMY_B, Team.ENEMY)).toBe(41)
+    expect(findCharacterHex(b.grid, ALLY_A, Team.ALLY)).toBe(1)
+    expect(findCharacterHex(b.grid, ENEMY_A, Team.ENEMY)).toBe(40)
+    expect(findCharacterHex(a.grid, ALLY_B, Team.ALLY)).toBe(2)
+    expect(findCharacterHex(a.grid, ENEMY_B, Team.ENEMY)).toBe(41)
   })
 
   it('swaps each board artifacts, keeping the team side', () => {
     const { grids, a, b } = setupBoards()
-    a!.setArtifact(Team.ALLY, 3)
-    a!.setArtifact(Team.ENEMY, 4)
-    b!.setArtifact(Team.ALLY, 7)
+    a.setArtifact(Team.ALLY, 3)
+    a.setArtifact(Team.ENEMY, 4)
+    b.setArtifact(Team.ALLY, 7)
     // b's enemy slot left empty, exercising the remove path on the destination.
 
     grids.swapBoards(0, 1)
 
-    expect(a!.artifacts.ally).toBe(7)
-    expect(a!.artifacts.enemy).toBeNull()
-    expect(b!.artifacts.ally).toBe(3)
-    expect(b!.artifacts.enemy).toBe(4)
+    expect(a.artifacts.ally).toBe(7)
+    expect(a.artifacts.enemy).toBeNull()
+    expect(b.artifacts.ally).toBe(3)
+    expect(b.artifacts.enemy).toBe(4)
   })
 
   it('re-derives a cosmetic skill zone on the destination, leaving no ghost', () => {
     const { grids, a, b } = setupBoards()
 
-    const before = a!.grid.getTileById(18).state
-    expect(a!.place(1, KULU, Team.ALLY)).toBe(true)
+    const before = a.grid.getTileById(18).state
+    expect(a.place(1, KULU, Team.ALLY)).toBe(true)
     // The zone is a paint overlay; the underlying tile state is untouched.
-    expect(a!.grid.getTileById(18).state).toBe(before)
-    expect(a!.getTileColorModifier(18)).toBeDefined()
+    expect(a.grid.getTileById(18).state).toBe(before)
+    expect(a.getTileColorModifier(18)).toBeDefined()
 
     grids.swapBoards(0, 1)
 
     // Kulu kept her team and moved to board b, where her zone re-derives.
-    const kulu = getTilesWithCharacters(b!.grid).find((t) => t.characterId === KULU)
+    const kulu = getTilesWithCharacters(b.grid).find((t) => t.characterId === KULU)
     expect(kulu?.team).toBe(Team.ALLY)
-    for (const id of [18, 19, 20, 21, 23]) expect(b!.getTileColorModifier(id)).toBeDefined()
+    for (const id of [18, 19, 20, 21, 23]) expect(b.getTileColorModifier(id)).toBeDefined()
 
     // Source board has no leftover paint.
-    for (const id of [18, 19, 20, 21, 23]) expect(a!.getTileColorModifier(id)).toBeUndefined()
-    expect(getTilesWithCharacters(a!.grid)).toHaveLength(0)
+    for (const id of [18, 19, 20, 21, 23]) expect(a.getTileColorModifier(id)).toBeUndefined()
+    expect(getTilesWithCharacters(a.grid)).toHaveLength(0)
   })
 
   it('respawns a companion on the destination with none stranded on the source', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     const { grids, a, b } = setupBoards()
 
-    expect(a!.place(1, PHRAESTO, Team.ALLY)).toBe(true)
+    expect(a.place(1, PHRAESTO, Team.ALLY)).toBe(true)
     expect(
-      getTilesWithCharacters(a!.grid).filter((t) => t.characterId === PHRAESTO_COMPANION),
+      getTilesWithCharacters(a.grid).filter((t) => t.characterId === PHRAESTO_COMPANION),
     ).toHaveLength(1)
 
     grids.swapBoards(0, 1)
 
     // Source fully vacated; destination holds Phraesto plus exactly one companion.
-    expect(getTilesWithCharacters(a!.grid)).toHaveLength(0)
-    const destPhraesto = getTilesWithCharacters(b!.grid).filter((t) => t.characterId === PHRAESTO)
-    const destCompanion = getTilesWithCharacters(b!.grid).filter(
+    expect(getTilesWithCharacters(a.grid)).toHaveLength(0)
+    const destPhraesto = getTilesWithCharacters(b.grid).filter((t) => t.characterId === PHRAESTO)
+    const destCompanion = getTilesWithCharacters(b.grid).filter(
       (t) => t.characterId === PHRAESTO_COMPANION,
     )
     expect(destPhraesto).toHaveLength(1)
@@ -270,35 +270,35 @@ describe('useGrids.routeArtifactDrop', () => {
     const { grids } = setupBoards()
     grids.setActive(0)
     const [a, b] = grids.contexts
-    a!.setArtifact(Team.ALLY, 3)
+    a.setArtifact(Team.ALLY, 3)
 
     expect(grids.routeArtifactDrop({ sourceCtxId: 0, sourceTeam: Team.ALLY }, 1, Team.ALLY)).toBe(
       true,
     )
 
-    expect(a!.artifacts.ally).toBeNull()
-    expect(b!.artifacts.ally).toBe(3)
+    expect(a.artifacts.ally).toBeNull()
+    expect(b.artifacts.ally).toBe(3)
     expect(grids.activeId).toBe(1)
   })
 
   it('swaps same-team artifacts across boards', () => {
     const { grids, a, b } = setupBoards()
-    a!.setArtifact(Team.ALLY, 3)
-    b!.setArtifact(Team.ALLY, 7)
+    a.setArtifact(Team.ALLY, 3)
+    b.setArtifact(Team.ALLY, 7)
 
     expect(grids.routeArtifactDrop({ sourceCtxId: 0, sourceTeam: Team.ALLY }, 1, Team.ALLY)).toBe(
       true,
     )
 
-    expect(a!.artifacts.ally).toBe(7)
-    expect(b!.artifacts.ally).toBe(3)
+    expect(a.artifacts.ally).toBe(7)
+    expect(b.artifacts.ally).toBe(3)
   })
 
   it('rejects a cross-team drop that would duplicate an artifact on a team', () => {
     const { grids, a, b } = setupBoards()
-    a!.setArtifact(Team.ALLY, 5)
-    a!.setArtifact(Team.ENEMY, 5) // same artifact on both teams of board a (legal per-team)
-    b!.setArtifact(Team.ENEMY, 9)
+    a.setArtifact(Team.ALLY, 5)
+    a.setArtifact(Team.ENEMY, 5) // same artifact on both teams of board a (legal per-team)
+    b.setArtifact(Team.ENEMY, 9)
 
     // Dragging a's ally 5 onto b's enemy 9 would put 5 on the enemy team of both
     // boards. Destination-exclusion catches it via board a's enemy slot.
@@ -306,9 +306,9 @@ describe('useGrids.routeArtifactDrop', () => {
       false,
     )
 
-    expect(a!.artifacts.ally).toBe(5)
-    expect(a!.artifacts.enemy).toBe(5)
-    expect(b!.artifacts.enemy).toBe(9)
+    expect(a.artifacts.ally).toBe(5)
+    expect(a.artifacts.enemy).toBe(5)
+    expect(b.artifacts.enemy).toBe(9)
   })
 })
 
@@ -372,81 +372,81 @@ describe('useGrids.routeDrop cross-board hero/phantimal swap', () => {
 describe('useGrids.routeDrop cross-board uniqueness', () => {
   it('rejects a cross-board swap that would put a character on the same team twice', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
-    expect(a!.place(40, ALLY_A, Team.ENEMY)).toBe(true) // same hero on both teams of board a
-    expect(b!.place(41, ENEMY_A, Team.ENEMY)).toBe(true)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    expect(a.place(40, ALLY_A, Team.ENEMY)).toBe(true) // same hero on both teams of board a
+    expect(b.place(41, ENEMY_A, Team.ENEMY)).toBe(true)
 
     // Swapping a's ally copy onto b's enemy unit would put ALLY_A on the enemy team
     // of both boards. Destination-exclusion catches it via board a's enemy slot.
     expect(grids.routeDrop(dragPayload(0, 1, ALLY_A), 1, 41)).toBe(false)
 
-    expect(getCharacter(a!.grid, 1)).toBe(ALLY_A)
-    expect(getCharacter(a!.grid, 40)).toBe(ALLY_A)
-    expect(getCharacter(b!.grid, 41)).toBe(ENEMY_A)
+    expect(getCharacter(a.grid, 1)).toBe(ALLY_A)
+    expect(getCharacter(a.grid, 40)).toBe(ALLY_A)
+    expect(getCharacter(b.grid, 41)).toBe(ENEMY_A)
   })
 
   it('rejects a cross-board cross-team move that would duplicate a character on a team', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
-    expect(a!.place(40, ALLY_A, Team.ENEMY)).toBe(true)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    expect(a.place(40, ALLY_A, Team.ENEMY)).toBe(true)
 
     // Moving a's ally copy onto an empty enemy tile on b would duplicate it on enemy.
     expect(grids.routeDrop(dragPayload(0, 1, ALLY_A), 1, 41)).toBe(false)
 
-    expect(getCharacter(a!.grid, 1)).toBe(ALLY_A)
-    expect(b!.grid.getTileById(41).characterId).toBeUndefined()
+    expect(getCharacter(a.grid, 1)).toBe(ALLY_A)
+    expect(b.grid.getTileById(41).characterId).toBeUndefined()
   })
 
   it('allows a cross-board same-team move', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
 
     expect(grids.routeDrop(dragPayload(0, 1, ALLY_A), 1, 2)).toBe(true)
 
-    expect(getCharacter(b!.grid, 2)).toBe(ALLY_A)
-    expect(a!.grid.getTileById(1).characterId).toBeUndefined()
+    expect(getCharacter(b.grid, 2)).toBe(ALLY_A)
+    expect(a.grid.getTileById(1).characterId).toBeUndefined()
   })
 
   it('allows swapping the same hero between its two legal cross-board placements', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
-    expect(b!.place(41, ALLY_A, Team.ENEMY)).toBe(true)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    expect(b.place(41, ALLY_A, Team.ENEMY)).toBe(true)
     // The swap leaves global placement state unchanged, so distinct paragon
     // levels are what prove the two copies actually traded boards (and that the
     // reused paragon key is cleared before it is rewritten).
-    a!.setAttr(Team.ALLY, ALLY_A, ATTR_PARAGON, 2)
-    b!.setAttr(Team.ENEMY, ALLY_A, ATTR_PARAGON, 4)
+    a.setAttr(Team.ALLY, ALLY_A, ATTR_PARAGON, 2)
+    b.setAttr(Team.ENEMY, ALLY_A, ATTR_PARAGON, 4)
 
     // The destination-board exclusion in isUsed exists for exactly this: each
     // leg's scan would otherwise find the counterpart copy, which is itself
     // vacating, and false-reject the swap.
     expect(grids.routeDrop(dragPayload(0, 1, ALLY_A), 1, 41)).toBe(true)
 
-    expect(getCharacter(a!.grid, 1)).toBe(ALLY_A)
-    expect(a!.grid.getTileById(1).team).toBe(Team.ALLY)
-    expect(getCharacter(b!.grid, 41)).toBe(ALLY_A)
-    expect(b!.grid.getTileById(41).team).toBe(Team.ENEMY)
-    expect(a!.getAttr(Team.ALLY, ALLY_A, ATTR_PARAGON)).toBe(4)
-    expect(b!.getAttr(Team.ENEMY, ALLY_A, ATTR_PARAGON)).toBe(2)
+    expect(getCharacter(a.grid, 1)).toBe(ALLY_A)
+    expect(a.grid.getTileById(1).team).toBe(Team.ALLY)
+    expect(getCharacter(b.grid, 41)).toBe(ALLY_A)
+    expect(b.grid.getTileById(41).team).toBe(Team.ENEMY)
+    expect(a.getAttr(Team.ALLY, ALLY_A, ATTR_PARAGON)).toBe(4)
+    expect(b.getAttr(Team.ENEMY, ALLY_A, ATTR_PARAGON)).toBe(2)
   })
 
   it('rejects a companion dragged to another board', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0)
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, PHRAESTO, Team.ALLY)).toBe(true)
-    const companionHex = getTilesWithCharacters(a!.grid)
+    expect(a.place(1, PHRAESTO, Team.ALLY)).toBe(true)
+    const companionHex = getTilesWithCharacters(a.grid)
       .find((t) => t.characterId === PHRAESTO_COMPANION)!
       .hex.getId()
 
     expect(grids.routeDrop(dragPayload(0, companionHex, PHRAESTO_COMPANION), 1, 2)).toBe(false)
 
-    expect(getCharacter(a!.grid, companionHex)).toBe(PHRAESTO_COMPANION)
-    expect(b!.grid.getTileById(2).characterId).toBeUndefined()
+    expect(getCharacter(a.grid, companionHex)).toBe(PHRAESTO_COMPANION)
+    expect(b.grid.getTileById(2).characterId).toBeUndefined()
   })
 
   it('rejects a cross-board move into a full team', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
     // Fill b's ally team to BASE_TEAM_SIZE (5).
     for (const [hexId, id] of [
       [2, 30],
@@ -455,56 +455,56 @@ describe('useGrids.routeDrop cross-board uniqueness', () => {
       [5, 33],
       [6, 34],
     ]) {
-      expect(b!.place(hexId!, id!, Team.ALLY)).toBe(true)
+      expect(b.place(hexId!, id!, Team.ALLY)).toBe(true)
     }
 
     expect(grids.routeDrop(dragPayload(0, 1, ALLY_A), 1, 7)).toBe(false)
 
-    expect(getCharacter(a!.grid, 1)).toBe(ALLY_A)
-    expect(b!.grid.getTileById(7).characterId).toBeUndefined()
+    expect(getCharacter(a.grid, 1)).toBe(ALLY_A)
+    expect(b.grid.getTileById(7).characterId).toBeUndefined()
   })
 })
 
 describe('useGrids attr carry-over', () => {
   it('carries paragon levels through a board swap', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
-    a!.setAttr(Team.ALLY, ALLY_A, ATTR_PARAGON, 3)
-    expect(b!.place(41, ENEMY_B, Team.ENEMY)).toBe(true)
-    b!.setAttr(Team.ENEMY, ENEMY_B, ATTR_PARAGON, 4)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    a.setAttr(Team.ALLY, ALLY_A, ATTR_PARAGON, 3)
+    expect(b.place(41, ENEMY_B, Team.ENEMY)).toBe(true)
+    b.setAttr(Team.ENEMY, ENEMY_B, ATTR_PARAGON, 4)
 
     grids.swapBoards(0, 1)
 
-    expect(b!.getAttr(Team.ALLY, ALLY_A, ATTR_PARAGON)).toBe(3)
-    expect(a!.getAttr(Team.ENEMY, ENEMY_B, ATTR_PARAGON)).toBe(4)
-    expect(a!.getAttr(Team.ALLY, ALLY_A, ATTR_PARAGON)).toBe(0)
-    expect(b!.getAttr(Team.ENEMY, ENEMY_B, ATTR_PARAGON)).toBe(0)
+    expect(b.getAttr(Team.ALLY, ALLY_A, ATTR_PARAGON)).toBe(3)
+    expect(a.getAttr(Team.ENEMY, ENEMY_B, ATTR_PARAGON)).toBe(4)
+    expect(a.getAttr(Team.ALLY, ALLY_A, ATTR_PARAGON)).toBe(0)
+    expect(b.getAttr(Team.ENEMY, ENEMY_B, ATTR_PARAGON)).toBe(0)
   })
 
   it('moves a paragon level with its hero to the destination board and team', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
-    a!.setAttr(Team.ALLY, ALLY_A, ATTR_PARAGON, 4)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    a.setAttr(Team.ALLY, ALLY_A, ATTR_PARAGON, 4)
 
     expect(grids.routeDrop(dragPayload(0, 1, ALLY_A), 1, 41)).toBe(true)
 
-    expect(b!.getAttr(Team.ENEMY, ALLY_A, ATTR_PARAGON)).toBe(4)
-    expect(a!.getAttr(Team.ALLY, ALLY_A, ATTR_PARAGON)).toBe(0)
+    expect(b.getAttr(Team.ENEMY, ALLY_A, ATTR_PARAGON)).toBe(4)
+    expect(a.getAttr(Team.ALLY, ALLY_A, ATTR_PARAGON)).toBe(0)
   })
 
   it('swaps paragon levels with the swapped heroes', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
-    a!.setAttr(Team.ALLY, ALLY_A, ATTR_PARAGON, 2)
-    expect(b!.place(41, ENEMY_A, Team.ENEMY)).toBe(true)
-    b!.setAttr(Team.ENEMY, ENEMY_A, ATTR_PARAGON, 4)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    a.setAttr(Team.ALLY, ALLY_A, ATTR_PARAGON, 2)
+    expect(b.place(41, ENEMY_A, Team.ENEMY)).toBe(true)
+    b.setAttr(Team.ENEMY, ENEMY_A, ATTR_PARAGON, 4)
 
     expect(grids.routeDrop(dragPayload(0, 1, ALLY_A), 1, 41)).toBe(true)
 
-    expect(b!.getAttr(Team.ENEMY, ALLY_A, ATTR_PARAGON)).toBe(2)
-    expect(a!.getAttr(Team.ALLY, ENEMY_A, ATTR_PARAGON)).toBe(4)
-    expect(a!.getAttr(Team.ALLY, ALLY_A, ATTR_PARAGON)).toBe(0)
-    expect(b!.getAttr(Team.ENEMY, ENEMY_A, ATTR_PARAGON)).toBe(0)
+    expect(b.getAttr(Team.ENEMY, ALLY_A, ATTR_PARAGON)).toBe(2)
+    expect(a.getAttr(Team.ALLY, ENEMY_A, ATTR_PARAGON)).toBe(4)
+    expect(a.getAttr(Team.ALLY, ALLY_A, ATTR_PARAGON)).toBe(0)
+    expect(b.getAttr(Team.ENEMY, ENEMY_A, ATTR_PARAGON)).toBe(0)
   })
 })
 
@@ -533,28 +533,28 @@ describe('useGrids roster picks', () => {
 describe('useGrids.routeDrop same-board uniqueness', () => {
   it('rejects a same-board cross-team move that would duplicate a character on a team', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
-    expect(b!.place(41, ALLY_A, Team.ENEMY)).toBe(true)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    expect(b.place(41, ALLY_A, Team.ENEMY)).toBe(true)
 
     // Moving a's ally copy onto one of a's own enemy tiles would put ALLY_A on
     // the enemy team of both boards.
     expect(grids.routeDrop(dragPayload(0, 1, ALLY_A), 0, 40)).toBe(false)
 
-    expect(getCharacter(a!.grid, 1)).toBe(ALLY_A)
-    expect(a!.grid.getTileById(40).characterId).toBeUndefined()
+    expect(getCharacter(a.grid, 1)).toBe(ALLY_A)
+    expect(a.grid.getTileById(40).characterId).toBeUndefined()
   })
 
   it('rejects a same-board swap whose displaced unit would duplicate on a team', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, ALLY_A, Team.ALLY)).toBe(true)
-    expect(a!.place(40, ENEMY_A, Team.ENEMY)).toBe(true)
-    expect(b!.place(2, ENEMY_A, Team.ALLY)).toBe(true)
+    expect(a.place(1, ALLY_A, Team.ALLY)).toBe(true)
+    expect(a.place(40, ENEMY_A, Team.ENEMY)).toBe(true)
+    expect(b.place(2, ENEMY_A, Team.ALLY)).toBe(true)
 
     // The swap sends ENEMY_A to a's ally team, where board b already has a copy.
     expect(grids.routeDrop(dragPayload(0, 1, ALLY_A), 0, 40)).toBe(false)
 
-    expect(getCharacter(a!.grid, 1)).toBe(ALLY_A)
-    expect(getCharacter(a!.grid, 40)).toBe(ENEMY_A)
+    expect(getCharacter(a.grid, 1)).toBe(ALLY_A)
+    expect(getCharacter(a.grid, 40)).toBe(ENEMY_A)
   })
 
   it('allows a same-board cross-team move and swap when uniqueness holds', () => {
@@ -919,7 +919,7 @@ describe('useGrids.loadTeamSide', () => {
 
   it('scope active targets only the active board and skips page-wide duplicates', () => {
     const { grids, a, b } = setupBoards()
-    expect(a!.place(1, 11, Team.ALLY)).toBe(true)
+    expect(a.place(1, 11, Team.ALLY)).toBe(true)
     grids.setActive(1)
 
     const result = grids.loadTeamSide(
@@ -936,9 +936,9 @@ describe('useGrids.loadTeamSide', () => {
     )
 
     expect(result).toEqual({ placed: 1, skipped: 1 })
-    expect(findCharacterHex(a!.grid, 11, Team.ALLY)).toBe(1)
-    expect(findCharacterHex(b!.grid, 11, Team.ALLY)).toBeNull()
-    expect(findCharacterHex(b!.grid, 12, Team.ALLY)).toBe(3)
+    expect(findCharacterHex(a.grid, 11, Team.ALLY)).toBe(1)
+    expect(findCharacterHex(b.grid, 11, Team.ALLY)).toBeNull()
+    expect(findCharacterHex(b.grid, 12, Team.ALLY)).toBe(3)
   })
 
   it('maps saved board i onto live board i', () => {

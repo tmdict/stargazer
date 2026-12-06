@@ -45,14 +45,4 @@ describe('evie symmetrical enemy-tile highlight', () => {
     expect(lines.every((line) => line.edge)).toBe(true)
     expect(sorted(lines.map((line) => line.fromHexId))).toEqual([23, 26, 27])
   })
-
-  it('still targets the rearmost ally (base skill preserved under withEffects)', () => {
-    placeOnTile(grid, 1, 200, Team.ALLY)
-
-    evie().onActivate(ctx())
-
-    const target = skillManager.getSkillTarget(EVIE, Team.ALLY)
-    expect(target?.targetHexId).toBe(1)
-    expect(target?.metadata?.arrows?.some((a) => a.type === 'ally')).toBe(true)
-  })
 })

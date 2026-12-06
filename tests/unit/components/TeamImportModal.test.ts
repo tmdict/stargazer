@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createApp, h, nextTick, reactive } from 'vue'
+import { h, nextTick, reactive } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -7,25 +7,11 @@ import TeamImportModal from '@/components/modals/TeamImportModal.vue'
 import type { ImportShot } from '@/composables/useTeamImport'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import { useGameDataStore } from '@/stores/gameData'
-import { holdTeamImport, leaveTeamImport } from '../fixtures/teamImport'
+import { mountInPage, unmountAll } from '../fixtures/mount'
+import { holdTeamImport, leaveTeamImport, readyShot } from '../fixtures/teamImport'
 
-const sample = (): ImportShot => ({
-  id: 'sample',
-  kind: 'result',
-  name: 'sample.png',
-  size: 1,
-  thumb: 'blob:sample',
-  status: 'ready',
-  error: null,
-  cards: {},
-  artifactCards: {},
-  unitOverrides: {},
-  unitCards: [],
-  tilePicks: {},
-  overrides: {},
-  artifactOverrides: {},
-  resultOverrides: {},
-  reading: {
+const sample = (): ImportShot =>
+  readyShot('sample', 'result', {
     mapIndex: 0,
     mapCount: 3,
     winner: 1,
@@ -48,14 +34,10 @@ const sample = (): ImportShot => ({
       ],
       2: [],
     },
-  },
-})
-
-let teardown: (() => void) | undefined
+  })
 
 afterEach(() => {
-  teardown?.()
-  teardown = undefined
+  unmountAll()
   leaveTeamImport()
   localStorage.clear()
   vi.unstubAllGlobals()
@@ -86,17 +68,12 @@ const mountImport = async () => {
   )
   api.shots.value = [reactive(sample())]
   Object.assign(api.names, { prefix: '', left: '', right: '' })
-  const host = document.createElement('div')
-  document.body.append(host)
-  const app = createApp({
-    render: () => h(TeamImportModal, { show: true, activeMode: '3v3', variant: null }),
-  })
-  app.use(pinia)
-  app.mount(host)
-  teardown = () => {
-    app.unmount()
-    host.remove()
-  }
+  mountInPage(
+    {
+      render: () => h(TeamImportModal, { show: true, activeMode: '3v3', variant: null }),
+    },
+    pinia,
+  )
   await nextTick()
   return { api }
 }

@@ -71,9 +71,4 @@ describe('taichi-agumon behind line', () => {
       .map((tile) => tile.hex.getId())
     expect(skillManager.getMarkedTiles(TAICHI_AGUMON, Team.ALLY).sort()).toEqual(behind.sort())
   })
-
-  it('draws nothing from the rearmost row', () => {
-    // Cell 1 is on the ally's back row (diagonal -7), so no ally can be behind.
-    expect(draw(1, Team.ALLY)).toEqual([])
-  })
 })

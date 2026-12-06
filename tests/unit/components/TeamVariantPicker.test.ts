@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { createApp, h, nextTick, reactive } from 'vue'
+import { h, nextTick, reactive } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import TeamVariantPicker from '@/components/teams/TeamVariantPicker.vue'
 import type { TeamModeKey, TeamVariantChoice, VariantMatch } from '@/lib/teams/modes'
 import { shownText } from '../fixtures/dom'
+import { mountInPage, unmountAll } from '../fixtures/mount'
 
 /* The type picker's two-step confirm must belong to the boards it was armed
  * for: a mode switch or a Load inside the confirm window replaces them, and
@@ -18,11 +19,8 @@ interface PickerState {
   hasContent: boolean
 }
 
-let teardown: (() => void) | undefined
-
 afterEach(() => {
-  teardown?.()
-  teardown = undefined
+  unmountAll()
 })
 
 const mountPicker = async () => {
@@ -35,17 +33,12 @@ const mountPicker = async () => {
     hasContent: true,
   })
   const selected = vi.fn<(choice: TeamVariantChoice) => void>()
-  const host = document.createElement('div')
-  document.body.append(host)
-  const app = createApp({
-    render: () => h(TeamVariantPicker, { ...state, onSelectVariant: selected }),
-  })
-  app.use(pinia)
-  app.mount(host)
-  teardown = () => {
-    app.unmount()
-    host.remove()
-  }
+  mountInPage(
+    {
+      render: () => h(TeamVariantPicker, { ...state, onSelectVariant: selected }),
+    },
+    pinia,
+  )
   await nextTick()
   return { state, selected }
 }

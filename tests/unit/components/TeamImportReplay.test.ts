@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createApp, h, nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -10,7 +10,8 @@ import type { ReplayReading } from '@/lib/import/screens/replay/types'
 import { DEFAULT_MAP_KEY, MAPS } from '@/lib/maps'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
-import { holdTeamImport, leaveTeamImport } from '../fixtures/teamImport'
+import { mountInPage, unmountAll } from '../fixtures/mount'
+import { holdTeamImport, leaveTeamImport, readyShot } from '../fixtures/teamImport'
 
 const deploymentTiles = (type: State): number[] =>
   MAPS[DEFAULT_MAP_KEY]!.grid.filter((entry) => entry.type === type).flatMap((entry) => entry.hex)
@@ -23,11 +24,8 @@ const clickTile = async (hexId: number): Promise<void> => {
   await nextTick()
 }
 
-let teardown: (() => void) | undefined
-
 afterEach(() => {
-  teardown?.()
-  teardown = undefined
+  unmountAll()
   leaveTeamImport()
 })
 
@@ -56,44 +54,20 @@ const mountReplay = async (
     () => '5v5',
     () => 'sl',
   )
-  api.shots.value = [
+  api.shots.value = [readyShot('frame', 'replay', reading)]
+  mountInPage(
     {
-      id: 'frame',
-      kind: 'replay',
-      name: 'frame.png',
-      size: 1,
-      thumb: 'blob:frame',
-      status: 'ready',
-      error: null,
-      cards: {},
-      artifactCards: {},
-      unitOverrides: {},
-      unitCards: [],
-      tilePicks: {},
-      overrides: {},
-      artifactOverrides: {},
-      resultOverrides: {},
-      reading,
+      render: () =>
+        h(TeamImportReplay, {
+          shot: api.shots.value[0]!,
+          mapKey: DEFAULT_MAP_KEY,
+          sides,
+          placed: null,
+          onSetPick: api.setTilePick,
+        }),
     },
-  ]
-  const host = document.createElement('div')
-  document.body.append(host)
-  const app = createApp({
-    render: () =>
-      h(TeamImportReplay, {
-        shot: api.shots.value[0]!,
-        mapKey: DEFAULT_MAP_KEY,
-        sides,
-        placed: null,
-        onSetPick: api.setTilePick,
-      }),
-  })
-  app.use(pinia)
-  app.mount(host)
-  teardown = () => {
-    app.unmount()
-    host.remove()
-  }
+    pinia,
+  )
   await nextTick()
   return { picks: () => api.shots.value[0]!.tilePicks, setPick: api.setTilePick }
 }

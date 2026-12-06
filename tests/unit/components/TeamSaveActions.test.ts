@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { createApp, h, nextTick, reactive } from 'vue'
+import { h, nextTick, reactive } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import TeamSaveActions from '@/components/teams/TeamSaveActions.vue'
 import type { TeamModeKey, VariantMatch } from '@/lib/teams/modes'
+import { mountInPage, unmountAll } from '../fixtures/mount'
 
 /* New's two-step confirm must belong to the boards it was armed for: a mode
  * switch, a type switch, or a Load inside the window replaces them, and the
@@ -18,11 +19,8 @@ interface ActionsState {
   sourceId: string | null
 }
 
-let teardown: (() => void) | undefined
-
 afterEach(() => {
-  teardown?.()
-  teardown = undefined
+  unmountAll()
 })
 
 const mountActions = async () => {
@@ -36,17 +34,12 @@ const mountActions = async () => {
     sourceId: null,
   })
   const newTeam = vi.fn()
-  const host = document.createElement('div')
-  document.body.append(host)
-  const app = createApp({
-    render: () => h(TeamSaveActions, { ...state, onNewTeam: newTeam }),
-  })
-  app.use(pinia)
-  app.mount(host)
-  teardown = () => {
-    app.unmount()
-    host.remove()
-  }
+  mountInPage(
+    {
+      render: () => h(TeamSaveActions, { ...state, onNewTeam: newTeam }),
+    },
+    pinia,
+  )
   await nextTick()
   return { state, newTeam }
 }

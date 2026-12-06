@@ -8,7 +8,7 @@ import { Grid } from '@/lib/grid'
 import { SkillManager } from '@/lib/skills/skill'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
-import { ALLY_A, ALLY_B, ENEMY_A, PHRAESTO, PHRAESTO_COMPANION } from '../fixtures/characters'
+import { ALLY_A, ALLY_B, ENEMY_A, EVIE, PHRAESTO, PHRAESTO_COMPANION } from '../fixtures/characters'
 import { STANDARD_ARENA, STANDARD_GRID } from '../fixtures/grid'
 import { NO_LOOKUPS } from '../fixtures/skills'
 
@@ -53,15 +53,18 @@ describe('move.ts', () => {
 
   describe('executeMoveCharacter - same team movement', () => {
     it('should move a character within its own team and refresh active skills', () => {
-      const update = vi.spyOn(skillManager, 'updateActiveSkills')
+      // Evie's quill points at her rearmost ally, so its target shows the refresh.
+      const quillTarget = () => [...skillManager.getAllSkillTargets().values()][0]?.targetHexId
+      executePlaceCharacter(grid, skillManager, 3, EVIE, Team.ALLY)
       performPlace(grid, 1, ALLY_A, Team.ALLY)
+      expect(quillTarget()).toBeUndefined()
       expect(executeMoveCharacter(grid, skillManager, 1, 2, ALLY_A)).toBe(true)
       expect(grid.getTileById(1).characterId).toBeUndefined()
       expect(grid.getTileById(2).characterId).toBe(ALLY_A)
       expect(grid.getTileById(2).team).toBe(Team.ALLY)
       expect(grid.getTileById(1).state).toBe(State.AVAILABLE_ALLY)
       expect(grid.getTileById(2).state).toBe(State.OCCUPIED_ALLY)
-      expect(update).toHaveBeenCalledWith(grid)
+      expect(quillTarget()).toBe(2)
 
       performPlace(grid, 4, ENEMY_A, Team.ENEMY)
       expect(executeMoveCharacter(grid, skillManager, 4, 5, ENEMY_A)).toBe(true)

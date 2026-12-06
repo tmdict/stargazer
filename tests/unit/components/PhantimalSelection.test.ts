@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createApp, h, nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -11,6 +11,7 @@ import { Team } from '@/lib/types/team'
 import { useCharacterStore } from '@/stores/character'
 import { useGameDataStore } from '@/stores/gameData'
 import { useGridStore } from '@/stores/grid'
+import { mountInPage, unmountAll } from '../fixtures/mount'
 
 const phantimal = (id: number, name: string): PhantimalType => ({
   id,
@@ -24,11 +25,8 @@ const phantimal = (id: number, name: string): PhantimalType => ({
 const WEDGE = phantimal(1, 'wedge')
 const OTHER = phantimal(2, 'other')
 
-let teardown: (() => void) | undefined
-
 afterEach(() => {
-  teardown?.()
-  teardown = undefined
+  unmountAll()
 })
 
 describe('a phantimal click', () => {
@@ -61,17 +59,12 @@ describe('a phantimal click', () => {
         .getTilesWithCharacters()
         .find((tile) => tile.team === team && isPhantimalId(tile.characterId!))?.characterId ?? null
 
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp({
-      render: () => h(PhantimalSelection, { phantimals: [WEDGE, OTHER] }),
-    })
-    app.use(pinia)
-    app.mount(host)
-    teardown = () => {
-      app.unmount()
-      host.remove()
-    }
+    mountInPage(
+      {
+        render: () => h(PhantimalSelection, { phantimals: [WEDGE, OTHER] }),
+      },
+      pinia,
+    )
     await nextTick()
     const wedge = document.querySelectorAll('.phantimal')[0]!
     const other = document.querySelectorAll('.phantimal')[1]!

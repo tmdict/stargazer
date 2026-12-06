@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createApp, h, nextTick, ref } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -8,12 +8,10 @@ import type { RosterImportShot } from '@/composables/useRosterImport'
 import type { HeroReading } from '@/lib/import/card/types'
 import type { ReviewedCard } from '@/lib/import/review'
 import type { RosterImportPlan } from '@/lib/rosterImport'
-
-let teardown: (() => void) | undefined
+import { mountInPage, unmountAll } from '../fixtures/mount'
 
 afterEach(() => {
-  teardown?.()
-  teardown = undefined
+  unmountAll()
 })
 
 const card = (shotId: string, key: string): ReviewedCard => ({
@@ -47,14 +45,7 @@ describe('the roster review', () => {
   it('keeps the hero picker open when a screenshot read meanwhile puts a card ahead of it', async () => {
     setActivePinia(createPinia())
     const plan = ref(planOf([card('b', 'r1c1')]))
-    const host = document.createElement('div')
-    document.body.append(host)
-    const app = createApp({ render: () => h(RosterImportReview, { plan: plan.value, shots }) })
-    app.mount(host)
-    teardown = () => {
-      app.unmount()
-      host.remove()
-    }
+    mountInPage({ render: () => h(RosterImportReview, { plan: plan.value, shots }) })
 
     document.querySelector<HTMLButtonElement>('.cell-name')!.click()
     await nextTick()

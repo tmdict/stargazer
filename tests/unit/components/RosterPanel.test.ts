@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createApp, h, nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -10,6 +10,7 @@ import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
 import { characterDisplayName } from '@/utils/nameFormatting'
+import { mountInPage, unmountAll } from '../fixtures/mount'
 
 /* Select mode on the Rosters tab: which heroes a level chip reaches. Dragging
  * across heroes: which heroes a stroke changes. */
@@ -24,11 +25,8 @@ beforeAll(() => {
   })) as never
 })
 
-let teardown: (() => void) | undefined
-
 afterEach(() => {
-  teardown?.()
-  teardown = undefined
+  unmountAll()
   localStorage.clear()
 })
 
@@ -47,15 +45,7 @@ const mountPanel = async (): Promise<ReturnType<typeof useRosters>> => {
       ids.flatMap((id, i) => (i % 3 === 2 ? [] : [[id, { [ATTR_PARAGON]: i % 5 }]])),
     ),
   )
-  const host = document.createElement('div')
-  document.body.append(host)
-  const app = createApp({ render: () => h(RosterPanel, { scrollable: false }) })
-  app.use(pinia)
-  app.mount(host)
-  teardown = () => {
-    app.unmount()
-    host.remove()
-  }
+  mountInPage({ render: () => h(RosterPanel, { scrollable: false }) }, pinia)
   await nextTick()
   return rosters
 }
