@@ -21,8 +21,6 @@ const { games } = defineProps<{ games: readonly WwwShown[] }>()
 const i18n = useI18nStore()
 
 const picked = ref(0)
-// A later prediction can hold fewer games than the one picked.
-const shownGame = computed(() => Math.min(picked.value, games.length - 1))
 
 const chances = computed(() => games.map((game) => game.panel.shown / 1000))
 const match = computed(() => matchChances(chances.value))
@@ -30,7 +28,7 @@ const segments = computed(() =>
   chances.value.map((chance, index) => ({
     key: String(index),
     label: i18n.t('app.www-game', { n: index + 1 }),
-    selected: shownGame.value === index,
+    selected: picked.value === index,
     chance,
   })),
 )
@@ -68,7 +66,7 @@ const segments = computed(() =>
       </span>
     </SegmentedPicker>
 
-    <WwwResult :panel="games[shownGame]!.panel" :groups="games[shownGame]!.groups" />
+    <WwwResult :panel="games[picked]!.panel" :groups="games[picked]!.groups" />
   </div>
 </template>
 
