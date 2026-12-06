@@ -102,9 +102,9 @@ describe('a table where one source always makes a pack', () => {
     )
 
   it('gives one pack to 18 badges and to 36, and a second pack to 39', () => {
-    expect(solve(18).chance(buy(0))).toBeCloseTo(1 / 2, 9)
-    expect(solve(36).chance(buy(0))).toBeCloseTo(1 / 2, 9)
-    expect(solve(39).chance(buy(0))).toBeCloseTo(57 / 64, 9)
+    expect(solve(18).chance(buy(0), Infinity)).toBeCloseTo(1 / 2, 9)
+    expect(solve(36).chance(buy(0), Infinity)).toBeCloseTo(1 / 2, 9)
+    expect(solve(39).chance(buy(0), Infinity)).toBeCloseTo(57 / 64, 9)
   })
 
   it('reads a source with nothing listed as one that only shows Artifact EXP', () => {
@@ -120,10 +120,10 @@ describe('a table where one source always makes a pack', () => {
       FACTS,
       createSolverCache(),
     )
-    expect(solved.chance(buy(0))).toBeCloseTo(57 / 64, 9)
+    expect(solved.chance(buy(0), Infinity)).toBeCloseTo(57 / 64, 9)
     // The pack can only have come from the one source that makes it.
     const blocked = [card(), card('random-pack'), card('random-pack')]
-    expect(readShop(checked, blocked)).toBeNull()
+    expect(readShop(checked, blocked, [])).toBeNull()
   })
 })
 
@@ -260,7 +260,9 @@ describe('against a counter that follows every outcome', () => {
       createSolverCache(),
     )
     return Math.max(
-      ...moves.map((move) => Math.abs(solved.chance(move) - counter(need, badges, shown, move))),
+      ...moves.map((move) =>
+        Math.abs(solved.chance(move, Infinity) - counter(need, badges, shown, move)),
+      ),
     )
   }
 
@@ -349,7 +351,7 @@ describe('rules that always hold', () => {
     expect(moves.length).toBeGreaterThan(8)
     for (const move of moves) {
       const { floor, ceiling } = solved.range(move)
-      const answer = solved.chance(move)
+      const answer = solved.chance(move, Infinity)
       expect(answer).toBeGreaterThanOrEqual(floor - 1e-9)
       expect(answer).toBeLessThanOrEqual(ceiling + 1e-9)
     }
@@ -402,7 +404,10 @@ describe('a cache kept through a shop visit', () => {
       FACTS,
       kept,
     )
-    return moves.flatMap((move) => [...Object.values(solved.range(move)), solved.chance(move)])
+    return moves.flatMap((move) => [
+      ...Object.values(solved.range(move)),
+      solved.chance(move, Infinity),
+    ])
   }
   const furthestApart = (one: number[], other: number[]) =>
     Math.max(...one.map((value, i) => Math.abs(value - other[i]!)))

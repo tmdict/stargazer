@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import TeamImportModal from '@/components/modals/TeamImportModal.vue'
 import type { ImportShot } from '@/composables/useTeamImport'
 import { useUnitLabels } from '@/composables/useUnitLabels'
-import type { TeamImportPlan } from '@/lib/teams/teamImport'
 import { useGameDataStore } from '@/stores/gameData'
 import { holdTeamImport, leaveTeamImport } from '../fixtures/teamImport'
 
@@ -87,12 +86,10 @@ const mountImport = async () => {
   )
   api.shots.value = [reactive(sample())]
   Object.assign(api.names, { prefix: '', left: '', right: '' })
-  const saved = vi.fn<(plan: TeamImportPlan) => void>()
   const host = document.createElement('div')
   document.body.append(host)
   const app = createApp({
-    render: () =>
-      h(TeamImportModal, { show: true, activeMode: '3v3', variant: null, onImportMatch: saved }),
+    render: () => h(TeamImportModal, { show: true, activeMode: '3v3', variant: null }),
   })
   app.use(pinia)
   app.mount(host)
@@ -101,10 +98,10 @@ const mountImport = async () => {
     host.remove()
   }
   await nextTick()
-  return { api, saved }
+  return { api }
 }
 
-describe('match import review and save', () => {
+describe('match import review', () => {
   it('keeps paragon confirmation separate when confirming the hero', async () => {
     const { api } = await mountImport()
     expect(document.querySelector('.cell.review')).not.toBeNull()

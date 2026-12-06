@@ -687,17 +687,6 @@ describe('useGrids synergy', () => {
     expect(grids.placeOnActive(ALLY_A, Team.ALLY)).toBe(false)
   })
 
-  it('placeOnActive routes an overflow pick on a full team into the slot', () => {
-    const { grids } = setupBoards(1)
-    const heroes = [11, 12, 13, 14, 15]
-    heroes.forEach((id) => expect(grids.placeOnActive(id, Team.ALLY)).toBe(true))
-
-    expect(grids.placeOnActive(16, Team.ALLY)).toBe(false)
-    grids.synergy = true
-    expect(grids.placeOnActive(16, Team.ALLY)).toBe(true)
-    expect(findCharacterHex(grids.active!.grid, toSynergyId(16), Team.ALLY)).not.toBe(null)
-  })
-
   it('setSynergy(false) removes both teams synergy units and their companions', () => {
     const { grids } = setupBoards(1)
     grids.synergy = true

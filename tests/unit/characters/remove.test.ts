@@ -63,7 +63,7 @@ describe('remove.ts', () => {
       const result = executeRemoveCharacter(grid, skillManager, 1)
 
       expect(result).toBe(true)
-      expect(skillManager.hasActiveSkill(PHRAESTO)).toBe(false)
+      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(false)
       // Teardown removed the companion and the capacity bonus with it
       expect(findCharacterHex(grid, PHRAESTO_COMPANION, Team.ALLY)).toBeNull()
       expect(getMaxTeamSize(grid, Team.ALLY)).toBe(5)
@@ -78,7 +78,7 @@ describe('remove.ts', () => {
       expect(result).toBe(true)
       expect(grid.getTileById(1).characterId).toBeUndefined()
       expect(grid.getTileById(companionHex).characterId).toBeUndefined()
-      expect(skillManager.hasActiveSkill(PHRAESTO)).toBe(false)
+      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(false)
     })
 
     it('should remove orphaned companion directly', () => {
@@ -105,7 +105,7 @@ describe('remove.ts', () => {
       expect(getTilesWithCharacters(grid)).toHaveLength(0)
       expect(grid.getTileById(1).state).toBe(State.AVAILABLE_ALLY)
       expect(grid.getTileById(4).state).toBe(State.AVAILABLE_ENEMY)
-      expect(skillManager.hasActiveSkill(PHRAESTO)).toBe(false)
+      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(false)
       expect(getMaxTeamSize(grid, Team.ALLY)).toBe(5)
     })
   })

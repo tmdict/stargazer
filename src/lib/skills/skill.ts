@@ -7,7 +7,6 @@ import type { BadgeIcon } from '../types/unitBadge'
 // Underscore imports use SkillBase<unknown>, wrapped below with Skill = SkillBase<SkillContext>
 import {
   getCharacterSkill as _getCharacterSkill,
-  registerSkill as _registerSkill,
   hasCompanionSkill,
   hasSkill,
   type SkillBase,
@@ -119,13 +118,9 @@ const NOTHING_HIDDEN: ReadonlySet<string> = new Set()
 // Concrete skill type for character implementations
 export type Skill = SkillBase<SkillContext>
 
-// Typed wrappers binding SkillContext to generic registry functions
+// A typed wrapper binding SkillContext to the generic registry function
 export function getCharacterSkill(characterId: number): Skill | undefined {
   return _getCharacterSkill<SkillContext>(characterId)
-}
-
-export function registerSkill(skill: Skill): void {
-  _registerSkill<SkillContext>(skill)
 }
 
 function dropTileColor(
@@ -178,14 +173,8 @@ export class SkillManager {
     return `${characterId}-${team}`
   }
 
-  hasActiveSkill(characterId: number, team?: Team): boolean {
-    if (team !== undefined) {
-      return this.getSkillKey(characterId, team) in this.activeSkills
-    }
-    for (const info of Object.values(this.activeSkills)) {
-      if (info.characterId === characterId) return true
-    }
-    return false
+  hasActiveSkill(characterId: number, team: Team): boolean {
+    return this.getSkillKey(characterId, team) in this.activeSkills
   }
 
   activateCharacterSkill(characterId: number, hexId: number, team: Team, grid: Grid): boolean {
@@ -330,21 +319,11 @@ export class SkillManager {
   }
 
   // Border channel
-  getTileColorModifier(hexId: number): string[] | undefined {
-    const counts = this.tileColorModifiers.get(hexId)
-    return counts && counts.size > 0 ? [...counts.keys()] : undefined
-  }
-
   getTileColorModifiers(hidden = NOTHING_HIDDEN): Map<number, string[]> {
     return this.visibleColors(this.tileColorModifiers, false, hidden)
   }
 
   // Fill channel
-  getTileFillModifier(hexId: number): string[] | undefined {
-    const counts = this.tileFillModifiers.get(hexId)
-    return counts && counts.size > 0 ? [...counts.keys()] : undefined
-  }
-
   getTileFillModifiers(hidden = NOTHING_HIDDEN): Map<number, string[]> {
     return this.visibleColors(this.tileFillModifiers, true, hidden)
   }

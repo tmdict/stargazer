@@ -400,14 +400,27 @@ describe('a recorded board', () => {
     }
   }
 
-  // A shipped team alone on the map it was recorded on.
-  const onOwnMap = (source: number, index: number) => {
-    const t = data.maps[source]!.teams[index]!
-    const choice = choiceOf(source, index)
-    const board: SlBoard = { layout: presetLayout(data.maps[source]!.key)!, map: 0, source }
-    const played = boardDraws(data, { chance: 0, odds: [], teams: [choice] }, [board])[0]!.played!
-    return { t, choice, board, played }
+  const ownBoard = (source: number): SlBoard => ({
+    layout: presetLayout(data.maps[source]!.key)!,
+    map: 0,
+    source,
+  })
+  const drawOn = (file: SlData, source: number, index: number) =>
+    boardDraw(file, choiceOf(source, index), ownBoard(source))
+  // A shipped team drawn alone on the map it was recorded on, once for every
+  // test that reads it.
+  const ownDraws = new Map<string, ReturnType<typeof boardDraw>>()
+  const ownDraw = (source: number, index: number) => {
+    const key = `${source}|${index}`
+    if (!ownDraws.has(key)) ownDraws.set(key, drawOn(data, source, index))
+    return ownDraws.get(key)!
   }
+  const onOwnMap = (source: number, index: number) => ({
+    t: data.maps[source]!.teams[index]!,
+    choice: choiceOf(source, index),
+    board: ownBoard(source),
+    played: ownDraw(source, index).played!,
+  })
 
   // The data file with one team's first placement changed.
   const withPlacement = (
@@ -429,10 +442,6 @@ describe('a recorded board', () => {
           },
     ),
   })
-  const drawOn = (file: SlData, source: number, index: number) => {
-    const { choice, board } = onOwnMap(source, index)
-    return boardDraw(file, choice, board)
-  }
   const recordedTeams = data.maps.flatMap((m, source) =>
     m.teams.flatMap((t, index) => (t.placements[0]?.s.length ? [{ source, index }] : [])),
   )
@@ -452,7 +461,7 @@ describe('a recorded board', () => {
     const margin = data.placement.weights.margin ?? 0
     // A team the rules score lower than the engine's, by less than a fifth.
     const close = recordedTeams.slice(0, 200).find(({ source, index }) => {
-      const { scores } = drawOn(data, source, index)
+      const { scores } = ownDraw(source, index)
       return scores!.played < scores!.engine - margin - 1 && scores!.played >= 0.85 * scores!.engine
     })!
     expect(close).toBeDefined()

@@ -73,16 +73,17 @@ const steps = (asked: Asked, searchMs = 5000, sliceMs = 50): (ShopResult | null)
 const stages = (asked: Asked, searchMs?: number): ShopResult[] =>
   steps(asked, searchMs).filter((step) => step !== null)
 
-/** The settled answers, by the wanted item's name or the kind of an "any" goal. */
-function answers(asked: Asked): Record<string, ShopAnswer> {
-  const last = stages(asked).at(-1)!
-  return Object.fromEntries(
-    last.answers.map((answer) => [
+/** A result's answers, by the wanted item's name or the kind of an "any" goal. */
+const answersOf = (result: ShopResult): Record<string, ShopAnswer> =>
+  Object.fromEntries(
+    result.answers.map((answer) => [
       'name' in answer.goal ? answer.goal.name : answer.goal.kind,
       answer,
     ]),
   )
-}
+
+/** The settled answers of a request. */
+const answers = (asked: Asked) => answersOf(stages(asked).at(-1)!)
 
 describe('the goals of a request', () => {
   const kinds = (asked: Asked) => Object.keys(answers(asked))
@@ -128,10 +129,12 @@ describe('the goals of a request', () => {
       card('rare-equipment', { equipment: 'r1', locked: true, lockedAt: 3 }),
     )
     const items = ['L1', 'M1', 'W1', 'G1', 'r1', 'e1', 'p1']
-    expect(stages(asked).at(-1)).toMatchObject({ skipped: [] })
-    expect(kinds(asked)).toEqual([...items, 'any-hero', 'any-equipment', 'any'])
-    expect(stages({ ...asked, cards: kept }).at(-1)).toMatchObject({ skipped: [{ kind: 'any' }] })
-    expect(kinds({ ...asked, cards: kept })).toEqual([...items, 'any-hero', 'any-equipment'])
+    const open = stages(asked).at(-1)!
+    expect(open).toMatchObject({ skipped: [] })
+    expect(Object.keys(answersOf(open))).toEqual([...items, 'any-hero', 'any-equipment', 'any'])
+    const held = stages({ ...asked, cards: kept }).at(-1)!
+    expect(held).toMatchObject({ skipped: [{ kind: 'any' }] })
+    expect(Object.keys(answersOf(held))).toEqual([...items, 'any-hero', 'any-equipment'])
   })
 
   it('leaves out a goal that spans targets when it is too large at the level the shop rises to', () => {

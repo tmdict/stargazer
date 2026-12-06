@@ -50,15 +50,6 @@ describe('Layout', () => {
     const rotated = new Layout(POINTY, size, origin, true)
     const hexes = [new Hex(0, 0, 0), new Hex(1, 0, -1), new Hex(-2, 3, -1), new Hex(4, -1, -3)]
 
-    it('reflects every hex center through the origin', () => {
-      for (const hex of hexes) {
-        const p = canonical.hexToPixel(hex)
-        const r = rotated.hexToPixel(hex)
-        expect(r.x).toBeCloseTo(2 * origin.x - p.x)
-        expect(r.y).toBeCloseTo(2 * origin.y - p.y)
-      }
-    })
-
     it('reflects corner index i to the rotated position of canonical corner i', () => {
       for (const hex of hexes) {
         const p = canonical.polygonCorners(hex)

@@ -113,7 +113,7 @@ describe('place.ts', () => {
       expect(isCharacterOnTeam(grid, PHRAESTO, Team.ALLY)).toBe(false)
       expect(isCharacterOnTeam(grid, ALLY_B, Team.ALLY)).toBe(true)
       // Teardown removed the companion and the capacity bonus with it
-      expect(skillManager.hasActiveSkill(PHRAESTO)).toBe(false)
+      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(false)
       expect(findCharacterHex(grid, PHRAESTO_COMPANION, Team.ALLY)).toBeNull()
       expect(getMaxTeamSize(grid, Team.ALLY)).toBe(5)
     })
@@ -146,7 +146,7 @@ describe('place.ts', () => {
       expect(grid.getTileById(companionHex).characterId).toBe(ALLY_B)
       expect(isCharacterOnTeam(grid, PHRAESTO, Team.ALLY)).toBe(false)
       expect(isCharacterOnTeam(grid, PHRAESTO_COMPANION, Team.ALLY)).toBe(false)
-      expect(skillManager.hasActiveSkill(PHRAESTO)).toBe(false)
+      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(false)
       expect(getMaxTeamSize(grid, Team.ALLY)).toBe(5)
     })
 
@@ -160,7 +160,7 @@ describe('place.ts', () => {
       const tile = grid.getTileById(1)
       expect(tile.characterId).toBeUndefined()
       expect(tile.state).toBe(State.AVAILABLE_ALLY)
-      expect(skillManager.hasActiveSkill(PHRAESTO)).toBe(false)
+      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(false)
     })
 
     it('should replace an occupant when the team is at max capacity', () => {

@@ -31,16 +31,16 @@ describe('kulu (Demolition Zone)', () => {
     expect(executePlaceCharacter(grid, skillManager, 1, KULU, Team.ALLY)).toBe(true)
 
     for (const id of [...ALLY_ONLY, ...SHARED]) {
-      expect(skillManager.getTileColorModifier(id)).toBeDefined()
-      expect(skillManager.getTileFillModifier(id)).toBeDefined()
+      expect(skillManager.getTileColorModifiers().get(id)).toBeDefined()
+      expect(skillManager.getTileFillModifiers().get(id)).toBeDefined()
       expect(grid.getTileById(id).state).toBe(originalStates.get(id))
     }
 
     expect(executeRemoveCharacter(grid, skillManager, 1)).toBe(true)
 
     for (const id of [...ALLY_ONLY, ...SHARED]) {
-      expect(skillManager.getTileColorModifier(id)).toBeUndefined()
-      expect(skillManager.getTileFillModifier(id)).toBeUndefined()
+      expect(skillManager.getTileColorModifiers().get(id)).toBeUndefined()
+      expect(skillManager.getTileFillModifiers().get(id)).toBeUndefined()
     }
   })
 
@@ -50,9 +50,9 @@ describe('kulu (Demolition Zone)', () => {
 
     expect(executeRemoveCharacter(grid, skillManager, 1)).toBe(true)
 
-    for (const id of ALLY_ONLY) expect(skillManager.getTileColorModifier(id)).toBeUndefined()
+    for (const id of ALLY_ONLY) expect(skillManager.getTileColorModifiers().get(id)).toBeUndefined()
     for (const id of [...SHARED, ...ENEMY_ONLY]) {
-      expect(skillManager.getTileColorModifier(id)).toBeDefined()
+      expect(skillManager.getTileColorModifiers().get(id)).toBeDefined()
     }
   })
 })

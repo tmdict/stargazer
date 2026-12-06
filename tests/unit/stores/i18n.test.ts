@@ -24,7 +24,6 @@ describe('i18nStore', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals()
-    vi.restoreAllMocks()
   })
 
   describe('locale persistence', () => {

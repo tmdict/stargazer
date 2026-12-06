@@ -118,9 +118,6 @@ export const teamLeans = (
   back: leans.back.filter((hero) => heroes.includes(hero)),
 })
 
-const fallsBack = (goal: RuleGoal): boolean =>
-  !(typeof goal === 'object' && 'target' in goal && goal.fallback === false)
-
 /**
  * Scores the board a team stands on: its own rules, the rules of the enemy units
  * it could face there, its heroes on the map's buff tile, and where its heroes
@@ -424,8 +421,7 @@ export class PlacementScorer {
       return
     }
     const listName = goalList(rule.goal)
-    const names = listName === undefined ? [] : [listName]
-    if (listName !== undefined && fallsBack(rule.goal)) names.push(FALLBACK_LIST)
+    const names = listName === undefined ? [] : [listName, FALLBACK_LIST]
     for (const name of names) {
       if (!this.list(name)) {
         this.skipped.push({ owner, reason: `no list ${name}` })
@@ -508,8 +504,7 @@ export class PlacementScorer {
   // in order, then those below it, with how many are above.
   private ranked(goal: RuleGoal, holder: number | undefined): { order: number[]; above: number } {
     const name = goalList(goal)!
-    const fallback = fallsBack(goal)
-    const key = `${name}|${holder}|${fallback}`
+    const key = `${name}|${holder}`
     let found = this.rankings.get(key)
     if (!found) {
       const others = this.heroes.filter((hero) => hero !== holder)
@@ -521,7 +516,7 @@ export class PlacementScorer {
         }
       }
       found = onTeam(this.list(name)!)
-      if (!found.order.length && fallback) found = onTeam(this.list(FALLBACK_LIST)!)
+      if (!found.order.length) found = onTeam(this.list(FALLBACK_LIST)!)
       this.rankings.set(key, found)
     }
     return found

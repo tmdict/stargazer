@@ -223,7 +223,8 @@ function setupsOf(records: { name: string; data: string }[]): Setup[] {
         // A locked stage, or a Treasure Rush team played again the same day,
         // repeats a set-up, which counts once.
         const placed = [...side.tiles].sort(([a], [b]) => a - b).map(([u, t]) => `${u}@${t}`)
-        const key = `${season}|${players[team - 1]}|${map}|${unmarked}|${placed.join(',')}`
+        const { artifact } = side.team
+        const key = [season, players[team - 1], map, unmarked, artifact, ...placed].join('|')
         if (!found.has(key)) found.set(key, { season, live, map, unmarked, ...side })
       }
     }

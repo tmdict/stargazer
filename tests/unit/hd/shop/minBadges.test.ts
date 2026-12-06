@@ -63,7 +63,7 @@ function solve(asked: Asked) {
     get reason() {
       const chance = solveMaxChance(shop, asked.goal, reading, pool, FACTS, createSolverCache())
       const wait = asked.next ? plan : null
-      return best && stopReason(best, shop, FACTS, (move) => chance.chance(move), wait)
+      return best && stopReason(best, shop, FACTS, (move) => chance.chance(move, Infinity), wait)
     },
   }
 }

@@ -28,7 +28,6 @@ describe('useSkillSearch ranking', () => {
     await loadSkillLocale('pt')
 
     const results = useSkillSearch(ref('rolan'), ref('en'), ref('en')).value
-    expect(results).not.toBeNull()
     expect(results![0]!.slug).toBe('rolan')
     expect(results![0]!.hits[0]!.loc).toBe('name')
 

@@ -76,12 +76,12 @@ describe('createTileHighlightSkill', () => {
     let next = 3
     const skill = buildSkill(() => ({ targetHexId: next, targetCharacterId: 42 }))
     skill.onActivate(buildContext(grid, skillManager))
-    expect(skillManager.getTileColorModifier(3)).toContain(TILE_COLOR)
+    expect(skillManager.getTileColorModifiers().get(3)).toContain(TILE_COLOR)
 
     next = 4
     skill.onUpdate!(buildContext(grid, skillManager))
-    expect(skillManager.getTileColorModifier(3)).toBeUndefined()
-    expect(skillManager.getTileColorModifier(4)).toContain(TILE_COLOR)
+    expect(skillManager.getTileColorModifiers().get(3)).toBeUndefined()
+    expect(skillManager.getTileColorModifiers().get(4)).toContain(TILE_COLOR)
   })
 
   it('clears target and removes tile color on update miss', () => {
@@ -92,7 +92,7 @@ describe('createTileHighlightSkill', () => {
     skill.onUpdate!(buildContext(grid, skillManager))
 
     expect(skillManager.getSkillTarget(CHARACTER_ID, Team.ALLY)).toBeUndefined()
-    expect(skillManager.getTileColorModifier(3)).toBeUndefined()
+    expect(skillManager.getTileColorModifiers().get(3)).toBeUndefined()
   })
 })
 
@@ -113,14 +113,7 @@ describe('createCompanionSkill', () => {
       ...overrides,
     })
 
-  const context = (): SkillContext => ({
-    grid,
-    hexId: CASTER_HEX,
-    team: Team.ALLY,
-    characterId: CHARACTER_ID,
-    skillManager,
-    lookups: NO_LOOKUPS,
-  })
+  const context = () => buildContext(grid, skillManager)
 
   const companionTiles = () =>
     grid.getAllTiles().filter((t) => t.characterId !== undefined && t.characterId > 10000)

@@ -58,7 +58,7 @@ function readAt(odds: LevelOdds, card: ShopCard, lower: readonly LevelOdds[]): L
 export function readShop(
   odds: LevelOdds,
   cards: readonly ShopCard[],
-  lower: readonly LevelOdds[] = [],
+  lower: readonly LevelOdds[],
 ): ShopReading | null {
   const all = cards.map((_, index) => index)
   const named = all.filter((index) => cards[index].good)

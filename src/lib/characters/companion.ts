@@ -8,7 +8,7 @@ import { performPlace } from './place'
 import { performRemove } from './remove'
 import { COMPANION_ID_OFFSET } from './unitIds'
 
-export interface CompanionPosition {
+interface CompanionPosition {
   companionId: number
   hexId: number
   team: Team

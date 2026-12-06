@@ -6,9 +6,9 @@ import { toPhantimalId } from '@/lib/characters/phantimal'
 import { executePlaceCharacter } from '@/lib/characters/place'
 import { COMPANION_ID_OFFSET } from '@/lib/characters/unitIds'
 import { Grid } from '@/lib/grid'
+import { registerSkill } from '@/lib/skills/registry'
 import {
   getCharacterSkill,
-  registerSkill,
   SkillManager,
   type SkillContext,
   type SkillLookups,

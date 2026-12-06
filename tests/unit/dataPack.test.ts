@@ -127,13 +127,6 @@ describe('build checks', () => {
     })
   })
 
-  it('note seasonal text that is not out yet', () => {
-    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), [])).toEqual({
-      problems: [],
-      notes: ['frosthelm has no text in the pack', 'beetle has no text in the pack'],
-    })
-  })
-
   it('note Honor Duel entries the pack lacks in one line per list', () => {
     for (const name of ['cloak', 'bow', 'blade']) put(`repo/src/data/hd/equipment/${name}.json`)
     put('pack/text/hd/en/equipment.json', '{"cloak":{},"bow":{}}')

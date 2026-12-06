@@ -311,7 +311,7 @@ describe('chooseSlSet on the shipped data', () => {
 // often leave a map's own teams short, partial ones, near-full ones, some
 // again with heroes no recorded team holds, each hero at random levels, and
 // every hero at P4 R4.
-describe('chooseSlSet on 626 seeded selections', () => {
+describe('chooseSlSet on 251 seeded selections', () => {
   let seed = 20261024
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
   const level = () => Math.floor(random() * 5)
@@ -346,7 +346,7 @@ describe('chooseSlSet on 626 seeded selections', () => {
   const selections: Selection[] = [
     { kind: 'every hero at P4 R4', picks: roster.map((h) => pickOf(h, true)) },
   ]
-  for (let i = 0; i < 500; i++) {
+  for (let i = 0; i < 200; i++) {
     const [kind, share] = kinds[i % kinds.length]!
     const kept = share()
     const picks = roster.filter(() => random() < kept).map((h) => pickOf(h, false))

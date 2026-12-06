@@ -64,7 +64,6 @@ describe('useTeamsPersistence', () => {
     persistence.startAutosave()
 
     const loaded = persistence.load('1v1')
-    expect(loaded).not.toBeNull()
     expect(loaded!.sourceId).toBe('abc')
     expect(loaded!.data).toBe(readEnvelope('1v1').data)
 

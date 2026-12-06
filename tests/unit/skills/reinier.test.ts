@@ -39,20 +39,20 @@ describe('reinier tile highlighting', () => {
 
     reinier().onActivate(ctx())
 
-    const allyBorder = skillManager.getTileColorModifier(ALLY_HEX)
+    const allyBorder = skillManager.getTileColorModifiers().get(ALLY_HEX)
     expect(allyBorder).toHaveLength(1)
-    expect(skillManager.getTileColorModifier(enemyHex)).toEqual(allyBorder)
+    expect(skillManager.getTileColorModifiers().get(enemyHex)).toEqual(allyBorder)
   })
 
   it('clears the highlight on update once the pair disappears', () => {
     placeOnTile(grid, enemyHex, 200, Team.ENEMY)
     reinier().onActivate(ctx())
-    expect(skillManager.getTileColorModifier(ALLY_HEX)).toBeDefined()
+    expect(skillManager.getTileColorModifiers().get(ALLY_HEX)).toBeDefined()
 
     removeFromTile(grid, enemyHex)
     reinier().onUpdate!(ctx())
 
-    expect(skillManager.getTileColorModifier(ALLY_HEX)).toBeUndefined()
-    expect(skillManager.getTileColorModifier(enemyHex)).toBeUndefined()
+    expect(skillManager.getTileColorModifiers().get(ALLY_HEX)).toBeUndefined()
+    expect(skillManager.getTileColorModifiers().get(enemyHex)).toBeUndefined()
   })
 })

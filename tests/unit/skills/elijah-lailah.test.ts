@@ -56,8 +56,8 @@ describe('elijah-lailah between-tile borders and connection line', () => {
 
     runSkill()
 
-    expect(skillManager.getTileColorModifier(BETWEEN_A)).toBeDefined()
-    expect(skillManager.getTileColorModifier(BETWEEN_B)).toBeUndefined() // empty cell
+    expect(skillManager.getTileColorModifiers().get(BETWEEN_A)).toBeDefined()
+    expect(skillManager.getTileColorModifiers().get(BETWEEN_B)).toBeUndefined() // empty cell
   })
 
   it('borders nothing when the twins are not on a shared axis', () => {
@@ -66,7 +66,7 @@ describe('elijah-lailah between-tile borders and connection line', () => {
 
     runSkill()
 
-    expect(skillManager.getTileColorModifier(BETWEEN_A)).toBeUndefined()
+    expect(skillManager.getTileColorModifiers().get(BETWEEN_A)).toBeUndefined()
   })
 
   // The colors themselves are design constants; assert the faction-driven *choice*
@@ -79,15 +79,15 @@ describe('elijah-lailah between-tile borders and connection line', () => {
     factions.set(100, 'wilder')
     factions.set(101, 'wilder')
     runSkill()
-    const shared = skillManager.getTileColorModifier(BETWEEN_A)![0]
+    const shared = skillManager.getTileColorModifiers().get(BETWEEN_A)![0]
 
     factions.set(101, 'mauler')
     runSkill()
-    const mixed = skillManager.getTileColorModifier(BETWEEN_A)![0]
+    const mixed = skillManager.getTileColorModifiers().get(BETWEEN_A)![0]
 
     removeFromTile(grid, BETWEEN_B)
     runSkill()
-    const lone = skillManager.getTileColorModifier(BETWEEN_A)![0]
+    const lone = skillManager.getTileColorModifiers().get(BETWEEN_A)![0]
 
     expect(shared).not.toBe(mixed)
     expect(lone).toBe(shared)
@@ -113,6 +113,6 @@ describe('elijah-lailah between-tile borders and connection line', () => {
       { from: ELIJAH_HEX, to: BETWEEN_B },
       { from: BETWEEN_B, to: FAR_COMPANION },
     ])
-    expect(skillManager.getTileColorModifier(BETWEEN_B)).toBeUndefined()
+    expect(skillManager.getTileColorModifiers().get(BETWEEN_B)).toBeUndefined()
   })
 })

@@ -14,7 +14,7 @@ export interface MaxChance {
    * The chance after a first move, within the cache's tolerance. Throws
    * `OutOfTime` once `deadline`, a `performance.now()` time, passes.
    */
-  chance: (move: Move, deadline?: number) => number
+  chance: (move: Move, deadline: number) => number
 }
 
 /**
@@ -66,7 +66,7 @@ export function solveMaxChance(
 
   return {
     range: (move) => ({ floor: after(move, search.floor), ceiling: after(move, search.ceiling) }),
-    chance: (move, deadline = Infinity) => {
+    chance: (move, deadline) => {
       search.stats.deadline = deadline
       return after(move, search.value)
     },

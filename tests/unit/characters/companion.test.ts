@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { isCompanionId } from '@/lib/characters/character'
-import { restoreCompanions, type CompanionPosition } from '@/lib/characters/companion'
+import { restoreCompanions } from '@/lib/characters/companion'
 import { PHANTIMAL_ID_OFFSET } from '@/lib/characters/unitIds'
 import { Grid } from '@/lib/grid'
 import { SkillManager } from '@/lib/skills/skill'
@@ -37,7 +37,7 @@ describe('companion', () => {
     // The store-and-restore round trip runs for real in move.test.ts's rollback.
     describe('restoreCompanions', () => {
       it('only restores companions for specified main character', () => {
-        const companionPositions: CompanionPosition[] = [
+        const companionPositions = [
           { companionId: 10100, hexId: 2, team: Team.ALLY, mainCharId: 100 },
           { companionId: 10200, hexId: 3, team: Team.ALLY, mainCharId: 200 },
         ]

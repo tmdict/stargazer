@@ -20,7 +20,7 @@ export const goalWord = (goal: RuleGoal): string => {
   if (typeof goal === 'string') return goal
   if ('most' in goal) return `most-${goal.most}`
   return Object.keys(goal).find(
-    (key) => !['fallback', 'others', 'sameFaction', 'nonHero', 'least'].includes(key),
+    (key) => !['others', 'sameFaction', 'nonHero', 'least'].includes(key),
   )!
 }
 

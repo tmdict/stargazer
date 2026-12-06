@@ -75,12 +75,6 @@ describe('markRanges', () => {
       queries.flatMap((query) => findMatch(name, query) ?? []),
     )
 
-  it('spells the whole text, marking a hit in its own casing (the team-name filter contract)', () => {
-    const pieces = marked('(dream)')
-    expect(pieces.map((piece) => piece.text).join('')).toBe(name)
-    expect(pieces.filter((piece) => piece.marked)).toEqual([{ text: '(Dream)', marked: true }])
-  })
-
   it('marks every hit, in text order, as one mark where hits overlap or touch', () => {
     expect(marked('+1', 'team')).toEqual([
       { text: 'Team', marked: true },

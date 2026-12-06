@@ -54,7 +54,7 @@ export const cards = (...shown: ShopCard[]): ShopCard[] => [
 
 /** The cards as read at a level, for a shop the level can show. */
 export function read(odds: LevelOdds, shown: readonly ShopCard[]): ShopReading {
-  const reading = readShop(odds, shown)
+  const reading = readShop(odds, shown, [])
   if (!reading) throw new Error('the shop cannot happen at this level')
   return reading
 }
@@ -98,5 +98,5 @@ export function chance(asked: Asked, move: Move = REROLL): number {
     pools(asked.sell),
     FACTS,
     createSolverCache(),
-  ).chance(move)
+  ).chance(move, Infinity)
 }

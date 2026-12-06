@@ -30,7 +30,7 @@ A list names heroes best first and can bring in another list's heroes at that po
 
 | Goal                     | Met                                                                                                                                                      |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `target`                 | The effect lands on the team's first hero on the list. A team with none of the list's heroes falls back on the `damage` list, unless `fallback: false`.  |
+| `target`                 | The effect lands on the team's first hero on the list. A team with none of the list's heroes falls back on the `damage` list.                            |
 | `include`                | A share for each of the team's listed heroes the effect reaches, with the same fallback.                                                                 |
 | `avoid`                  | The effect misses the team's first hero on the list.                                                                                                     |
 | `atMost`, `exactly`      | The count of units on the marked tiles, with `sameFaction` one faction among them.                                                                       |

@@ -20,7 +20,7 @@ describe('reading the shop', () => {
         { good: 'artifact-exp', percent: 25 },
       ],
     ]
-    const reading = readShop(odds, [card('hero'), card('random-pack'), card()])!
+    const reading = readShop(odds, [card('hero'), card('random-pack'), card()], [])!
     expect(reading.cards).toEqual([0, 1])
     expect(reading.worlds).toEqual([
       { origins: [1, 0], chance: 0.25 },
@@ -30,7 +30,7 @@ describe('reading the shop', () => {
 
   it('lets a locked blank card hold a source', () => {
     const odds = [[{ good: 'hero', percent: 100 }], [{ good: 'random-pack', percent: 100 }]]
-    const reading = readShop(odds, [card(null, { locked: true }), card('hero')])!
+    const reading = readShop(odds, [card(null, { locked: true }), card('hero')], [])!
     expect(reading.cards).toEqual([1, 0])
     expect(reading.worlds).toEqual([{ origins: [0, 1], chance: 1 }])
   })
@@ -38,7 +38,7 @@ describe('reading the shop', () => {
   it('keeps some of the locked blank cards as every way of handing out their sources would', () => {
     const odds = levelOdds(2)
     const blank = card(null, { locked: true })
-    const reading = readShop(odds, [blank, card('hero'), blank, blank, card('rare-equipment')])!
+    const reading = readShop(odds, [blank, card('hero'), blank, blank, card('rare-equipment')], [])!
     expect(reading.cards).toEqual([1, 4, 0, 2, 3])
 
     // The hero card, and the first two blank cards for the sources they hold together.
@@ -77,7 +77,7 @@ describe('reading the shop', () => {
   it('reads a locked card of a product its level never makes against the level below', () => {
     const lower = [levelOdds(3), levelOdds(2), levelOdds(1)]
     const kept = cards(card('rare-equipment', { locked: true }), card('hero'))
-    expect(readShop(levelOdds(4), kept)).toBeNull()
+    expect(readShop(levelOdds(4), kept, [])).toBeNull()
 
     // At level 3 only the first and the fifth source make Rare equipment.
     const reading = readShop(levelOdds(4), kept, lower)!
@@ -208,7 +208,7 @@ describe('an example shop', () => {
     for (let level = 1; level <= 5; level++) {
       for (let n = 0; n < 40; n++) {
         const shop = sampleShop(levelOdds(level), FACTS, names, random)
-        expect(readShop(levelOdds(level), shop)).not.toBeNull()
+        expect(readShop(levelOdds(level), shop, [])).not.toBeNull()
         expect(shop.filter((shown) => !named(shown))).toEqual([])
       }
     }

@@ -25,7 +25,6 @@ const LILY_MAY = 54
 const MEHIRA = 94
 const PHRAESTO = 50
 const LUDOVIC = 53
-const EVIE = 113
 const REINIER = 31
 const SAIDA = 87
 const GUNNAR = 106
@@ -83,18 +82,6 @@ describe('placement scoring', () => {
     const data = { ...DATA, lists: { ...DATA.lists, alna: [SENEA] } }
     const at = { [ALNA]: 4, [ORION]: 5, [SYLPHIRA]: 7, [PERSEUS]: 2, [DIONEL]: 6 }
     expect(metOf(scoredAt(at, data), ALNA)).toBe(1)
-  })
-
-  // Evie's quill follows the rearmost ally, the lowest tile number. With no
-  // fallback, Sylphira on the damage list is not counted in place of the list.
-  it('leaves a target goal with no fallback unmet when the team has none of its list', () => {
-    const quillMet = (at: Record<number, number>) =>
-      scoredAt(at)
-        .goals()
-        .find(({ owner, rule }) => owner === EVIE && rule.team === 'ally' && rule.goal !== 'most')!
-        .met
-    expect(quillMet({ [EVIE]: 13, [ORION]: 1, [ALNA]: 3, [SYLPHIRA]: 4, [SENEA]: 6 })).toBe(1)
-    expect(quillMet({ [EVIE]: 13, [SYLPHIRA]: 1, [ALNA]: 3, [SENEA]: 4, [ROLAN]: 6 })).toBeNull()
   })
 
   // Ravion's Objectives go to the two rearmost allies, the lowest tile numbers.
