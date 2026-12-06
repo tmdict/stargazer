@@ -38,7 +38,7 @@ const section = (label: string, rows: DropdownItem[]): DropdownItem[] =>
 const items = computed<DropdownItem[]>(() => [
   ...section(i18n.t('app.pvp'), [
     page('guide-sl', i18n.t('app.sl-title'), SL_GENERATOR_PATH, BETA),
-    page('guide-www', i18n.t('app.www-title'), WWW_PATH, BETA),
+    page('guide-www', i18n.t('app.www-title'), WWW_PATH),
     ...PVP_SEASONS.map(({ season, live }) => ({
       key: `report-${season}`,
       label: `${interpolate(i18n.t('app.season'), { n: season })} ${i18n.t('app.pvp-report')}`,

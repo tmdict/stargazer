@@ -222,7 +222,7 @@ const idle = computed(() => [
 
 <style scoped>
 .shop-answer {
-  --disc-ring: rgba(255, 255, 255, 0.5);
+  --disc-ring: var(--disc-ring-dark);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -230,7 +230,7 @@ const idle = computed(() => [
   padding: 14px;
   border: 1px solid var(--import-border);
   border-radius: var(--radius-large);
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--color-bg-inset);
   color: var(--import-text);
 }
 

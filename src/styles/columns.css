@@ -1,20 +1,6 @@
 .columns-page {
   --columns-top: 12px;
   --columns-height: calc(100vh - 24px);
-  align-items: stretch;
-  gap: 12px;
-  width: 100%;
-  padding: 18px 24px 48px;
-  background: var(--color-bg-page);
-  color: var(--reading-text);
-}
-
-.columns-page h1 {
-  margin: 0;
-  font-size: var(--reading-title-size);
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: left;
   color: var(--reading-text);
 }
 
@@ -23,13 +9,6 @@
   grid-template-columns: 240px minmax(0, 1fr) clamp(300px, 20vw, 380px);
   align-items: start;
   gap: 16px;
-}
-
-.columns-panel {
-  border: 1px solid var(--panel-dark-edge);
-  border-radius: var(--radius-large);
-  background: var(--color-bg-reading);
-  box-shadow: var(--shadow-panel);
 }
 
 .columns-side {
@@ -55,10 +34,6 @@
 }
 
 @media (max-width: 700px) {
-  .columns-page {
-    padding: 14px 16px 32px;
-  }
-
   .columns-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;

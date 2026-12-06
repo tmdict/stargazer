@@ -13,8 +13,8 @@ import RulesLeans from '@/components/guide/rules/RulesLeans.vue'
 import RulesListChip from '@/components/guide/rules/RulesListChip.vue'
 import RulesListPanel from '@/components/guide/rules/RulesListPanel.vue'
 import RulesLists from '@/components/guide/rules/RulesLists.vue'
+import RulesMap from '@/components/guide/rules/RulesMap.vue'
 import RulesNav from '@/components/guide/rules/RulesNav.vue'
-import RulesTexts from '@/components/guide/rules/RulesTexts.vue'
 import RulesUnitView from '@/components/guide/rules/RulesUnitView.vue'
 import BaseModal from '@/components/modals/BaseModal.vue'
 import IconChevronRight from '@/components/ui/IconChevronRight.vue'
@@ -100,9 +100,9 @@ function go(id: string): void {
 </script>
 
 <template>
-  <main class="columns-page">
+  <main class="full-page columns-page">
     <header>
-      <h1>{{ t('rules-title') }}</h1>
+      <h1 class="reading-title">{{ t('rules-title') }}</h1>
     </header>
 
     <div class="columns-layout">
@@ -119,17 +119,17 @@ function go(id: string): void {
       </button>
       <nav
         ref="nav"
-        class="columns-panel columns-side columns-nav"
+        class="page-panel columns-side columns-nav"
         :class="{ open: navOpen }"
         :aria-label="t('rules-title')"
       >
         <RulesNav v-model:query="query" :current="view" @go="go" />
       </nav>
 
-      <article :id="view" class="columns-panel columns-main content">
+      <article :id="view" class="page-panel columns-main content">
         <RulesUnitView v-if="unit" :unit :open-list @open="open" />
         <RulesLeans v-else-if="view === 'leans'" />
-        <RulesTexts v-else-if="view === 'map'" view="map" :count="4" />
+        <RulesMap v-else-if="view === 'map'" />
         <RulesLists
           v-else-if="view === 'lists'"
           :groups="listGroups"
@@ -137,14 +137,10 @@ function go(id: string): void {
           @go="go"
           @open="open"
         />
-        <RulesTexts v-else-if="view === 'questions'" view="questions" :count="4" />
         <RulesHow v-else @open="open" />
       </article>
 
-      <aside
-        class="columns-panel columns-side rules-aside content"
-        :aria-label="t('rules-row-list')"
-      >
+      <aside class="page-panel columns-side rules-aside content" :aria-label="t('rules-row-list')">
         <RulesListPanel v-if="openList" :key="openList" :name="openList" @go="go" @open="open" />
         <template v-else>
           <h2>{{ t('rules-lists') }}</h2>

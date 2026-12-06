@@ -39,6 +39,7 @@ import { duelEquipment } from '@/utils/duelCatalog'
 import { below } from '@/utils/popupLayout'
 
 import '@/components/guide/sl/sl.css'
+import '@/styles/content.css'
 import '@/components/guide/shop/shop.css'
 
 const i18n = useI18nStore()
@@ -152,7 +153,7 @@ watch(
 </script>
 
 <template>
-  <main class="sl-page shop-page" data-theme="dark">
+  <main class="full-page sl-page shop-page dark-content" data-theme="dark">
     <SlHead
       :title="i18n.t('app.shop-title')"
       :help-label="i18n.t('app.shop-how-to')"

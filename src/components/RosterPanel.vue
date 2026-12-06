@@ -143,16 +143,9 @@ const {
 
 <style scoped>
 .roster-panel {
-  --dock-scale: 1.2;
   display: flex;
   flex-direction: column;
   gap: var(--picker-row-gap);
-}
-
-@media (max-width: 480px) {
-  .roster-panel {
-    --dock-scale: 1.1;
-  }
 }
 
 .roster-bar {
@@ -163,7 +156,6 @@ const {
   gap: var(--spacing-sm) var(--spacing-lg);
 }
 
-/* Clear of the panel's own scrollbar. */
 @media (min-width: 769px) {
   .roster-bar {
     padding-right: var(--picker-scrollbar-inset);

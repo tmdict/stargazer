@@ -101,7 +101,7 @@ export function unitPicture(unit: RuleUnit): string | null {
 // The page's parts that are no unit's: the intro first, the rest after the
 // units.
 export const HOW_VIEW = 'how'
-export const SHARED_VIEWS = ['leans', 'map', 'lists', 'questions'] as const
+export const SHARED_VIEWS = ['leans', 'map', 'lists'] as const
 
 const unitById = new Map(RULE_UNITS.map((unit) => [unit.id, unit]))
 export const ruleUnitOf = (id: string): RulesUnit | undefined => unitById.get(id)

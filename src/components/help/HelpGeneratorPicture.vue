@@ -9,6 +9,7 @@ import HelpScene from '@/components/help/HelpScene.vue'
 import TeamModePicker from '@/components/teams/TeamModePicker.vue'
 import TeamVariantPicker from '@/components/teams/TeamVariantPicker.vue'
 import DropdownSelect from '@/components/ui/DropdownSelect.vue'
+import IconSparkle from '@/components/ui/IconSparkle.vue'
 import UpgradeDockLabel from '@/components/ui/UpgradeDockLabel.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useHelpLocale } from '@/composables/useHelpLocale'
@@ -50,7 +51,7 @@ const characterId = (slug: string): number =>
 <template>
   <HelpScene>
     <template #from>
-      <HelpMock :caption="label('sl-title')" data-theme="dark">
+      <HelpMock :caption="label('sl-title')">
         <div class="help-mock-bar">
           <UpgradeDockLabel>{{ label('sl-roster') }}</UpgradeDockLabel>
           <DropdownSelect :label="ROSTER_NAME" lit />
@@ -64,7 +65,10 @@ const characterId = (slug: string): number =>
             :has-content="false"
             :lang
           />
-          <span class="solid-btn help-sl-action">{{ label('sl-generate') }}</span>
+          <span class="solid-btn help-sl-action generate-btn">
+            <IconSparkle :size="16" class="generate-sparkle" aria-hidden="true" />
+            {{ label('sl-generate') }}
+          </span>
         </div>
         <div class="help-heroes">
           <span v-for="hero in HEROES" :key="hero.slug" class="help-hero">
@@ -85,7 +89,11 @@ const characterId = (slug: string): number =>
     </template>
 
     <template #to>
-      <HelpMock :caption="interpolate(label('sl-map'), { n: 1 })" data-theme="dark">
+      <HelpMock
+        :caption="interpolate(label('sl-map'), { n: 1 })"
+        class="dark-content"
+        data-theme="dark"
+      >
         <div class="help-sl-board">
           <HelpBoard :tokens="TEAM" />
         </div>

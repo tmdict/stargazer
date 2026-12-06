@@ -2,7 +2,9 @@
 /* A row of pill segments: the Teams mode and type pickers and the Saved Teams
    sort and filters (`small`). The default slot replaces a segment's label,
    e.g. with a ConfirmLabel for a two-step confirm. The owner can narrow a
-   `small` segment's side padding with `--segment-inline-padding`. */
+   `small` segment's side padding with `--segment-inline-padding`, and set the
+   picked segment's fill and text with `--segment-active-bg` and
+   `--segment-active-color`. */
 
 export interface Segment {
   key: string
@@ -93,8 +95,8 @@ const { anchor, payload: tip, onMouseEnter, onMouseLeave } = useHoverTooltip<str
 }
 
 .segment.active {
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--segment-active-bg, var(--color-primary));
+  color: var(--segment-active-color, #fff);
 }
 
 .segment.confirm-armed {

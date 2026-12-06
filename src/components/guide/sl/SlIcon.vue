@@ -72,7 +72,7 @@ const { name, label } = defineProps<{
 </template>
 
 <style scoped>
-.sl-icon {
+:where(.sl-icon) {
   flex: none;
   width: 24px;
   height: 24px;

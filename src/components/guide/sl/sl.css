@@ -1,21 +1,10 @@
 .sl-page {
   --control-height-compact: var(--control-height);
-  --sl-page-gutter: 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 14px;
-  width: 100%;
-  padding: 18px var(--sl-page-gutter) 48px;
-  background: var(--color-bg-page);
   color: var(--color-text-primary);
 }
 
-@media (max-width: 768px) {
-  .sl-page {
-    --sl-page-gutter: 16px;
-    padding: 16px var(--sl-page-gutter) 40px;
-  }
+.sl-page .sl-top {
+  display: contents;
 }
 
 .sl-page .sl-line {
@@ -39,16 +28,6 @@
   white-space: nowrap;
 }
 
-.sl-page .sl-action.outline {
-  background: transparent;
-  color: var(--color-primary);
-}
-
-.sl-page .sl-action.outline:hover {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
-}
-
 .sl-page .sl-action:disabled:not([aria-busy='true']) {
   opacity: 0.5;
   cursor: default;
@@ -65,12 +44,6 @@
   .sl-page .sl-action {
     min-height: var(--control-height-mobile);
   }
-}
-
-.sl-page .sl-panel {
-  border: 1px solid var(--panel-edge);
-  border-radius: var(--radius-large);
-  background: var(--color-bg-primary);
 }
 
 .sl-page .sl-help {

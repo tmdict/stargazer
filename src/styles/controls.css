@@ -39,7 +39,7 @@
 
 .control-btn.secondary:hover,
 .solid-btn.secondary:hover {
-  color: var(--color-primary);
+  color: var(--secondary-hover-text);
   border-color: var(--color-primary);
   background: var(--color-bg-tertiary);
 }

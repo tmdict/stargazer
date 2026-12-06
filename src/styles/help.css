@@ -20,6 +20,7 @@
 .help-scene .help-sl-action {
   display: inline-flex;
   align-items: center;
+  gap: var(--spacing-xs);
   padding: 4px 12px;
   font-size: 0.85rem;
   white-space: nowrap;

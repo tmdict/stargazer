@@ -1,20 +1,22 @@
 <script setup lang="ts">
 /* Each team's chance either side of a bar split at Team A's, Team A on the
-   left: a game's in its result, and the match's. */
+   left: a game's in its result, and the match's, which can end in a draw. */
 
+import WwwChanceBar from './WwwChanceBar.vue'
 import { slPercent } from '@/components/guide/sl/useSlNames'
 
-const { chance } = defineProps<{
+const { chance, draw = 0 } = defineProps<{
   // Team A's.
   chance: number
+  draw?: number
 }>()
 </script>
 
 <template>
   <div class="www-chances">
     <span class="www-pct a">{{ slPercent(chance) }}</span>
-    <span class="www-track" aria-hidden="true"><i :style="{ width: `${chance * 100}%` }" /></span>
-    <span class="www-pct b">{{ slPercent(1 - chance) }}</span>
+    <WwwChanceBar :chance :draw />
+    <span class="www-pct b">{{ slPercent(1 - chance - draw) }}</span>
   </div>
 </template>
 
@@ -39,19 +41,5 @@ const { chance } = defineProps<{
 
 .b {
   color: var(--unit-frame-enemy);
-}
-
-.www-track {
-  display: block;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: var(--unit-frame-enemy);
-}
-
-.www-track > i {
-  display: block;
-  height: 100%;
-  background: var(--unit-frame-ally);
 }
 </style>

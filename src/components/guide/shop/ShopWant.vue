@@ -72,7 +72,7 @@ const step = (by: 1 | -1): void => {
 
 <style scoped>
 .shop-want {
-  --disc-ring: rgba(255, 255, 255, 0.5);
+  --disc-ring: var(--disc-ring-dark);
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -80,7 +80,7 @@ const step = (by: 1 | -1): void => {
   padding: 5px 8px 5px 6px;
   border: 1px solid var(--import-border);
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.18);
+  background: var(--color-bg-inset);
   color: var(--import-text);
   font-weight: 600;
 }
@@ -108,7 +108,7 @@ button {
 }
 
 button:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--import-surface-hover);
   color: var(--import-text);
 }
 

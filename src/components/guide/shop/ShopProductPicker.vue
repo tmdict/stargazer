@@ -179,7 +179,7 @@ const name = (named: Pick<ShopCard, 'hero' | 'equipment'>): void => {
 </script>
 
 <template>
-  <div v-if="step === 'product'" class="shop-popup products">
+  <div v-if="step === 'product'" class="shop-popup products" data-theme="dark">
     <div class="head">
       <button type="button" class="shop-pill-button" @click="empty">
         {{ i18n.t('app.shop-picker-empty') }}
@@ -234,7 +234,7 @@ const name = (named: Pick<ShopCard, 'hero' | 'equipment'>): void => {
       </div>
     </template>
   </div>
-  <div v-else class="shop-popup">
+  <div v-else class="shop-popup" data-theme="dark">
     <p class="shop-popup-title">
       {{ i18n.t(step === 'hero' ? 'app.shop-picker-which-hero' : 'app.shop-picker-which-piece') }}
       <button type="button" class="shop-pill-button" @click="emit('close')">
@@ -264,7 +264,7 @@ const name = (named: Pick<ShopCard, 'hero' | 'equipment'>): void => {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
+  color: var(--import-label);
 }
 
 .group:first-child {
@@ -287,7 +287,7 @@ const name = (named: Pick<ShopCard, 'hero' | 'equipment'>): void => {
   padding: 3px 7px 3px 4px;
   border: 1px solid transparent;
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--import-surface);
   color: #fff;
   font: inherit;
   text-align: left;
@@ -295,7 +295,7 @@ const name = (named: Pick<ShopCard, 'hero' | 'equipment'>): void => {
 }
 
 .good:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--import-surface-hover);
 }
 
 .good.on {

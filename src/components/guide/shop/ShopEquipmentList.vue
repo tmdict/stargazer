@@ -102,7 +102,7 @@ const takeOnly = (): void => {
 
 <style scoped>
 .shop-equipment {
-  --disc-ring: rgba(255, 255, 255, 0.5);
+  --disc-ring: var(--disc-ring-dark);
   flex: none;
   display: flex;
   flex-direction: column;

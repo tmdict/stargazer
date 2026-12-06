@@ -228,7 +228,7 @@ const unitCardAnchor = computed(() => {
     :better="shown.better.length > 0"
   />
   <Teleport v-if="holdBox" to="body">
-    <span class="sl-hold" :style="holdBox"><HoldRing /></span>
+    <span class="sl-hold" data-theme="dark" :style="holdBox"><HoldRing /></span>
   </Teleport>
 </template>
 

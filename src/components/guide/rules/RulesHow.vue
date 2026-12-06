@@ -39,6 +39,7 @@ const keys = computed(() =>
     <p>{{ t('rules-how-best') }}</p>
     <p>{{ t('rules-how-phantimal') }}</p>
     <p>{{ t('rules-how-hard') }}</p>
+    <p>{{ t('rules-how-generator') }}</p>
 
     <h2>{{ t('rules-how-reading') }}</h2>
     <RulesCard

@@ -1,6 +1,6 @@
 # Screenshot Import
 
-The screenshot imports read the game's own screens on the device and turn what they show into app data. The team import reads match result screens, formation panels and replay frames into a new team on the Teams page. The roster import reads the hero roster (the Resonating Hall) into a new roster. Who Would Win?'s import reads the Supreme League's knockout matchup list into that page's five games. Each import has its own review and plan. Under them they share the image code, the hero card reader, the workers, the references and the faces learned from corrections.
+The screenshot imports read the game's own screens on the device and turn what they show into app data. The team import reads match result screens, formation panels and replay frames into a new team on the Teams page. The roster import reads the hero roster (the Resonating Hall) into a new roster. Who Would Win?'s import reads the Supreme League's knockout matchup list into five games on that page. Each import has its own review and plan. Under them they share the image code, the hero card reader, the workers, the references and the faces learned from corrections.
 
 What makes it hard is that screenshots vary. Players crop them, phones have different shapes, desktop captures have other windows around the game, and the in-game card zooms each portrait slightly differently. So every reader finds its screen before it reads anything, and says how sure it is of every field. Nothing reads text: every landmark is a shape, a colour or a picture.
 
@@ -140,7 +140,7 @@ Players take the knockout list in one or two screenshots. Each game's panel is f
 
 The plan puts the panels together into games. A screenshot's panels are consecutive games, and two panels of different screenshots are one game when a side's settled heroes overlap, since a player fields each hero once in a match. For each part of a card the sure readings stand over the unsure ones. An artifact not read surely is left empty, so another season's artifact, whose icon the app does not have, never goes in as a wrong one.
 
-A card or artifact its screenshots read differently, or that its side fields in two games, holds back Save. Save replaces all five games, and a game the screenshots do not show becomes an empty one.
+A card or artifact its screenshots read differently, or that its side fields in two games, holds back Save. Save replaces the page's games with five, and a game the screenshots do not show becomes an empty one.
 
 ## Limits
 

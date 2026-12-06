@@ -10,6 +10,7 @@
   --color-neutral: #666;
   --color-neutral-hover: #333;
   --color-header-gold: #f7d87c;
+  --color-on-gold: #222;
   --color-generate: #535c6d;
   --color-generate-hover: #4a5262;
   --color-generate-text: #fff;
@@ -48,6 +49,7 @@
   --dock-chip-fill: rgba(0, 0, 0, 0.09);
   --dock-chip-fill-hover: rgba(0, 0, 0, 0.14);
   --dock-scale: 1;
+  --roster-dock-scale: 1.2;
 
   --color-ally: #36958e;
   --color-enemy: #c82333;
@@ -171,7 +173,12 @@
 
   --section-radius: var(--radius-large);
   --panel-edge: transparent;
-  --panel-dark-edge: rgba(255, 255, 255, 0.1);
+  --dark-step-raised: 6%;
+  --dark-step-field: 8%;
+  --dark-step-edge: 10%;
+  --dark-step-border: 15%;
+  --panel-dark-edge: rgba(255, 255, 255, var(--dark-step-edge));
+  --disc-ring-dark: rgba(255, 255, 255, 0.5);
 
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
@@ -195,7 +202,7 @@
   --reading-text: #fff;
   --reading-text-opacity: 0.9;
   --reading-muted: rgba(255, 255, 255, 0.62);
-  --reading-picture: rgba(255, 255, 255, 0.06);
+  --reading-picture: rgba(255, 255, 255, var(--dark-step-raised));
 
   --color-bg-reading: #262626;
 
@@ -206,6 +213,7 @@
 
   --control-font-size: 0.85rem;
   --control-font-weight: 600;
+  --secondary-hover-text: var(--color-primary);
   --control-height: 36px;
   --control-height-compact: 32px;
   --control-height-tablet: 34px;
@@ -222,9 +230,9 @@
 
   --field-dark-font-size: 12px;
   --field-dark-padding: 4px 8px;
-  --field-dark-border: 1px solid rgba(255, 255, 255, 0.15);
+  --field-dark-border: 1px solid rgba(255, 255, 255, var(--dark-step-border));
   --field-dark-radius: var(--radius-medium);
-  --field-dark-background: rgba(255, 255, 255, 0.08);
+  --field-dark-background: rgba(255, 255, 255, var(--dark-step-field));
 
   --help-mark-opacity: 0.55;
   --help-target-fill: #e3f2f0;
@@ -411,6 +419,42 @@
   --shadow-float: 0 1px 3px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
+:root {
+  --dark-content-page: var(--color-bg-page);
+  --dark-content-primary: var(--color-bg-reading);
+  --dark-content-shadow: var(--shadow-panel);
+  --dark-content-secondary: color-mix(
+    in srgb,
+    #fff var(--dark-step-field),
+    var(--color-bg-reading)
+  );
+  --dark-content-raised: color-mix(in srgb, #fff var(--dark-step-raised), var(--color-bg-reading));
+  --dark-content-border: color-mix(in srgb, #fff var(--dark-step-border), var(--color-bg-reading));
+  --dark-content-border-light: color-mix(
+    in srgb,
+    #fff var(--dark-step-edge),
+    var(--color-bg-reading)
+  );
+}
+
+:root:not([data-theme='dark']) [data-theme='dark'].dark-content,
+:root:not([data-theme='dark']) .dark-content [data-theme='dark'] {
+  --color-bg-page: var(--dark-content-page);
+  --color-bg-reading: var(--dark-content-primary);
+  --color-bg-primary: var(--dark-content-primary);
+  --color-bg-secondary: var(--dark-content-secondary);
+  --color-bg-tertiary: var(--dark-content-raised);
+  --color-bg-raised: var(--dark-content-raised);
+  --color-bg-subtle: var(--dark-content-raised);
+  --color-border-primary: var(--dark-content-border);
+  --color-border-light: var(--dark-content-border-light);
+  --shadow-panel: var(--dark-content-shadow);
+}
+
+[data-theme='dark'].dark-content {
+  --secondary-hover-text: var(--color-text-primary);
+}
+
 @media (max-width: 1280px) {
   :root {
     --stack-gap: var(--spacing-lg);
@@ -429,6 +473,7 @@
 
 @media (max-width: 480px) {
   :root {
+    --roster-dock-scale: 1.1;
     --board-gutter: var(--spacing-xs);
     --section-radius: 0;
     --stack-gap: var(--spacing-xs);

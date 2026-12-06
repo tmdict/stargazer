@@ -137,7 +137,7 @@ const under = (event: MouseEvent): DOMRect =>
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--color-bg-inset);
   color: var(--import-text-dim);
   font-size: 22px;
 }
@@ -177,7 +177,7 @@ const under = (event: MouseEvent): DOMRect =>
   padding: 0;
   border: 1px solid var(--import-border-strong);
   border-radius: 50%;
-  background: #1b1e24;
+  background: var(--color-bg-primary);
   color: var(--import-text-dim);
   font-size: 14px;
   cursor: pointer;
@@ -191,7 +191,7 @@ const under = (event: MouseEvent): DOMRect =>
 .locked .lock {
   border-color: var(--color-header-gold);
   background: var(--color-header-gold);
-  color: #222;
+  color: var(--color-on-gold);
 }
 
 .locked-at {
@@ -202,7 +202,7 @@ const under = (event: MouseEvent): DOMRect =>
   padding: 0 8px;
   border: 1px solid var(--color-header-gold);
   border-radius: 999px;
-  background: #1b1e24;
+  background: var(--color-bg-primary);
   color: var(--color-header-gold);
   font: inherit;
   font-size: 11px;
@@ -214,7 +214,7 @@ const under = (event: MouseEvent): DOMRect =>
 
 .locked-at:hover:not(:disabled) {
   background: var(--color-header-gold);
-  color: #222;
+  color: var(--color-on-gold);
 }
 
 .locked-at:disabled {

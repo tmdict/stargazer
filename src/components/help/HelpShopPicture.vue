@@ -46,7 +46,7 @@ const buy = computed(() =>
 <template>
   <HelpScene>
     <template #from>
-      <HelpMock :caption="label('shop-window')" data-theme="dark">
+      <HelpMock :caption="label('shop-window')" class="dark-content" data-theme="dark">
         <div class="help-shop-cards">
           <span
             v-for="(card, index) in CARDS"
@@ -75,7 +75,7 @@ const buy = computed(() =>
     </template>
 
     <template #to>
-      <HelpMock :caption="label('shop-answers-head')" data-theme="dark">
+      <HelpMock :caption="label('shop-answers-head')" class="dark-content" data-theme="dark">
         <div class="help-shop-head">
           <GuidePortrait :slug="WANTED" :lang :size="34" />
           <b>{{ heroName }}</b>

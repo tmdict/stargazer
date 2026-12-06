@@ -122,11 +122,11 @@ const listMaxHeight = usePanelFit(listRef, () => open.value && !floating)
 const floatingStyle = useFloatingPanel(rootRef, listRef, () => open.value && floating)
 
 // A list on <body> leaves the data-theme region it opened in (a page that keeps
-// one look), so it takes that region's look along.
-const regionTheme = (): string | undefined => {
-  const region = rootRef.value?.closest('[data-theme]')
-  if (!region || region === document.documentElement) return undefined
-  return region.getAttribute('data-theme') ?? undefined
+// one look), so it takes that region's look along, its dark-content surfaces
+// included.
+const region = (): Element | null => {
+  const el = rootRef.value?.closest('[data-theme]') ?? null
+  return el === document.documentElement ? null : el
 }
 
 const clearing = computed(() => clearable && lit)
@@ -330,9 +330,16 @@ const pressSegment = (): void => {
         v-if="open"
         ref="listRef"
         class="list"
-        :class="[variant, { floating, custom: $slots.default }]"
+        :class="[
+          variant,
+          {
+            floating,
+            custom: $slots.default,
+            'dark-content': floating && region()?.classList.contains('dark-content'),
+          },
+        ]"
         :style="floating ? floatingStyle : { maxHeight: listMaxHeight }"
-        :data-theme="floating ? regionTheme() : undefined"
+        :data-theme="floating ? (region()?.getAttribute('data-theme') ?? undefined) : undefined"
         v-on="listEvents"
       >
         <slot :close="hide">

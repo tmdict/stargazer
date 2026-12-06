@@ -45,6 +45,6 @@ const i18n = useI18nStore()
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--reading-muted);
 }
 </style>

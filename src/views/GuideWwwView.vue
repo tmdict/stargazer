@@ -2,18 +2,19 @@
 /* Who Would Win?: two teams of heroes at their levels, each with an optional
    artifact, and which should win and why from the PvP data file's model of
    recorded games (lib/pvp/www), worked out in the Supreme League worker
-   (useSlEngine). One game holds one such game, and Match the five games of a
-   Supreme League match, with Team A's chance to win the match; useWwwGames
-   holds the games, and Screenshots fills all five from screenshots of the
-   Supreme League's knockout list (WwwImportButton). A tap on a slot, then a
+   (useSlEngine). The page starts with one such game, and Add game adds more,
+   up to the five of a Supreme League match; with more than one, the result
+   opens with each team's chance to win most of them. useWwwGames holds the
+   games, and Screenshots fills all five from screenshots of the Supreme
+   League's knockout list (WwwImportButton). A tap on a slot, then a
    hero in the grid, fills the slot. Wider than a tablet, a click on an empty
    slot also opens the board's hero picker under it, which fills the team's
    open slots in turn, as the board's popup fills a team's tiles; narrower, the
    grid is a bottom sheet and the tap opens it, as a board's tile tap does. As
-   on a board, a click on a hero or an artifact takes it off. Each mode keeps
-   the result last made in it, which stays as it was made until Predict winner
-   is pressed again. It is pre-rendered with its heading alone, and the games
-   and the result are drawn after mount. */
+   on a board, a click on a hero or an artifact takes it off. The result stays
+   as it was made until Predict winner is pressed again or a game is removed.
+   It is pre-rendered with its heading alone, and the games and the result are
+   drawn after mount. */
 
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 
@@ -29,21 +30,24 @@ import WwwResult, { type WwwShown } from '@/components/guide/www/WwwResult.vue'
 import WwwTeamLevels from '@/components/guide/www/WwwTeamLevels.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import ClearButton from '@/components/ui/ClearButton.vue'
+import IconPlus from '@/components/ui/IconPlus.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
-import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
 import SelectionPopup from '@/components/ui/SelectionPopup.vue'
 import { useSlFile } from '@/components/guide/sl/useSlFile'
-import { useWwwGames, type WwwMode, type WwwSlotAt } from '@/components/guide/www/useWwwGames'
+import { useWwwGames, type WwwSlotAt } from '@/components/guide/www/useWwwGames'
+import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
 import { compareCharacters } from '@/lib/filterOrder'
 import type { Point } from '@/lib/layout'
-import type { TeamSide, WwwTeam } from '@/lib/pvp/www/panel'
+import { WWW_GAMES, type WwwGame as WwwGameState } from '@/lib/pvp/www/match'
+import { SIDES, type TeamSide, type WwwTeam } from '@/lib/pvp/www/panel'
 import type { CharacterType } from '@/lib/types/character'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { setupWwwContentMeta } from '@/utils/contentMeta'
 
 import '@/components/guide/sl/sl.css'
+import '@/styles/content.css'
 
 const i18n = useI18nStore()
 setupWwwContentMeta(computed(() => i18n.currentLocale))
@@ -65,14 +69,13 @@ const {
 const aboutOpen = ref(false)
 
 const {
-  mode,
   games,
   target,
-  showing,
   fielded,
   heroIds,
   elsewhere,
-  setMode,
+  addGame,
+  removeGame,
   selectSlot,
   toggleHero,
   setLevel,
@@ -85,22 +88,13 @@ const {
 
 const sheetExpanded = ref(false)
 
-const MODES: readonly { key: WwwMode; label: string }[] = [
-  { key: 'one', label: 'app.www-one-game' },
-  { key: 'match', label: 'app.www-match' },
-]
-const modes = computed(() =>
-  MODES.map(({ key, label }) => ({ key, label: i18n.t(label), selected: mode.value === key })),
-)
-
 const taken = computed(() => (target.value ? heroIds(target.value) : []))
 const gridHeroes = computed(() => {
   if (!target.value) return heroes.value
   const out = elsewhere(target.value).heroes
   return heroes.value.filter((c) => !out.has(c.id))
 })
-const sideSlots = (side: TeamSide) =>
-  showing.value.flatMap((game) => games.value[game]![side].heroes)
+const sideSlots = (side: TeamSide) => games.value.flatMap((game) => game[side].heroes)
 
 const narrow = useNarrowViewport()
 const heroPicker = ref<{ game: number; side: TeamSide; position: Point } | null>(null)
@@ -150,6 +144,33 @@ const pickerArtifacts = computed(() => {
   const out = elsewhere(at).artifacts
   return gameData.pickerArtifacts.filter((artifact) => !out.has(artifact.id))
 })
+const { armed: removeArmed, confirm: confirmRemove, disarm: disarmRemove } = useArmedConfirm()
+
+const shown = ref<WwwShown[] | null>(null)
+// A result asked for before a removal numbers its games as they were.
+let removals = 0
+
+// A game with anything in it goes on a second press. The open pickers, an
+// armed remove and the result hold a game by its number, which a removal
+// changes.
+const dropGame = (game: number): void => {
+  const filled = SIDES.some(
+    (side) => games.value[game]![side].artifact !== null || heroIds({ game, side }).length > 0,
+  )
+  if (filled && !confirmRemove(String(game))) return
+  disarmRemove()
+  heroPicker.value = null
+  artifactPicker.value = null
+  removeGame(game)
+  removals++
+  shown.value = null
+}
+
+const fillGames = (next: (WwwGameState | null)[]): void => {
+  disarmRemove()
+  fill(next)
+}
+
 const pickedArtifact = (id: number): void => {
   const at = artifactPicker.value
   if (!at) return
@@ -157,8 +178,6 @@ const pickedArtifact = (id: number): void => {
   artifactPicker.value = null
 }
 
-const results = ref<Record<WwwMode, WwwShown[] | null>>({ one: null, match: null })
-const shown = computed(() => results.value[mode.value])
 const resultEl = useTemplateRef<HTMLElement>('result')
 
 // Plain copies: the worker cannot take Vue's reactive objects.
@@ -177,29 +196,42 @@ const teamFor = (game: number, side: TeamSide): WwwTeam => {
 const predictWinner = async (): Promise<void> => {
   const file = slFile()
   if (!file || !fielded.value) return
-  const made = mode.value
   const group = (kind: number | null) => (kind === null ? null : file.families[kind]!)
   await run(
     async () => {
-      results.value[made] = await Promise.all(
-        showing.value.map(async (game) => {
+      const asked = removals
+      const made = await Promise.all(
+        games.value.map(async (_, game) => {
           const panel = await predict({ a: teamFor(game, 'a'), b: teamFor(game, 'b') })
           return { panel, groups: { a: group(panel.kinds.a), b: group(panel.kinds.b) } }
         }),
       )
+      if (asked === removals) shown.value = made
     },
     () => {
-      results.value[made] = null
+      shown.value = null
     },
   )
   await nextTick()
-  resultEl.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  // Reached from below, `nearest` would stop at the result's last line and
+  // leave the chances above the window.
+  const above = (resultEl.value?.getBoundingClientRect().top ?? 0) < 0
+  resultEl.value?.scrollIntoView({ behavior: 'smooth', block: above ? 'start' : 'nearest' })
 }
 </script>
 
 <template>
-  <main class="sl-page www-page" data-theme="dark">
-    <SlHead :title="i18n.t('app.www-title')" :records="heading" @about="aboutOpen = true" />
+  <main class="full-page sl-page www-page">
+    <!-- On the page background, which is dark in both looks. -->
+    <div class="sl-top" data-theme="dark">
+      <SlHead :title="i18n.t('app.www-title')" :records="heading" @about="aboutOpen = true" />
+      <p v-if="heading?.retired" class="sl-line sl-note">
+        {{ i18n.t('app.www-previous-season') }}
+      </p>
+      <p v-if="loadFailed" class="sl-line sl-note">
+        {{ i18n.t('app.sl-load-failed') }}
+      </p>
+    </div>
     <SlAbout
       v-if="heading"
       :show="aboutOpen"
@@ -208,24 +240,36 @@ const predictWinner = async (): Promise<void> => {
       :seasons="heading.seasons"
       @close="aboutOpen = false"
     />
-    <p v-if="heading?.retired" class="sl-line sl-note">{{ i18n.t('app.www-previous-season') }}</p>
-    <p v-if="loadFailed" class="sl-line sl-note">
-      {{ i18n.t('app.sl-load-failed') }}
-    </p>
 
-    <section v-if="mounted" class="sl-panel www-editor">
-      <SegmentedPicker class="www-mode" :segments="modes" @select="setMode" />
+    <section v-if="mounted" class="page-panel www-editor dark-content" data-theme="dark">
+      <div ref="result" class="www-result-slot">
+        <template v-if="shown">
+          <WwwMatchResult v-if="shown.length > 1" :games="shown" />
+          <WwwResult v-else :panel="shown[0]!.panel" :groups="shown[0]!.groups" />
+        </template>
+      </div>
       <div class="www-games">
         <WwwGame
-          v-for="game in showing"
+          v-for="(team, game) in games"
           :key="game"
-          :game="games[game]!"
-          :number="mode === 'match' ? game + 1 : null"
+          :game="team"
+          :number="games.length > 1 ? game + 1 : null"
           :target="target?.game === game ? target : null"
+          :remove-armed="removeArmed === String(game)"
           @slot="(side, slot, under) => pickSlot({ game, side, slot }, under)"
           @artifact="(side, under) => pickArtifact(game, side, under)"
           @level="(side, slot, attr, level) => setLevel({ game, side, slot }, attr, level)"
+          @remove="dropGame(game)"
         />
+        <button
+          v-if="games.length < WWW_GAMES"
+          type="button"
+          class="solid-btn sl-action secondary www-add"
+          @click="addGame"
+        >
+          <IconPlus />
+          {{ i18n.t('app.www-add-game') }}
+        </button>
       </div>
       <div class="www-actions">
         <WwwTeamLevels
@@ -234,8 +278,8 @@ const predictWinner = async (): Promise<void> => {
           @level="(attr, level) => setTeamLevel('a', attr, level)"
         />
         <div class="www-buttons">
-          <WwwImportButton @fill="fill" />
-          <button type="button" class="solid-btn sl-action outline" @click="swapSides">
+          <WwwImportButton @fill="fillGames" />
+          <button type="button" class="solid-btn sl-action secondary" @click="swapSides">
             <IconSwap :size="14" />
             {{ i18n.t('app.swap-sides') }}
           </button>
@@ -261,13 +305,6 @@ const predictWinner = async (): Promise<void> => {
         />
       </div>
     </section>
-
-    <div v-if="mounted" ref="result" class="www-result-slot">
-      <template v-if="shown">
-        <WwwMatchResult v-if="mode === 'match'" :games="shown" />
-        <WwwResult v-else :panel="shown[0]!.panel" :groups="shown[0]!.groups" />
-      </template>
-    </div>
 
     <BottomSheet v-if="mounted" v-model:expanded="sheetExpanded" :desktop-rail="false">
       <WwwHeroGrid :characters="gridHeroes" :taken :locked @pick="pickHero" />
@@ -302,11 +339,12 @@ const predictWinner = async (): Promise<void> => {
 
 <style scoped>
 .www-page {
-  --www-result-max: 1200px;
+  --www-result-max: 640px;
 }
 
 .www-editor {
   --www-cell-inset: 4px;
+  color: var(--color-text-primary);
   display: grid;
   justify-content: center;
   gap: 24px;
@@ -314,13 +352,13 @@ const predictWinner = async (): Promise<void> => {
   container-type: inline-size;
 }
 
-.www-mode {
-  justify-self: center;
-}
-
 .www-games {
   display: grid;
   gap: 18px;
+}
+
+.www-add {
+  justify-self: center;
 }
 
 .www-actions {
@@ -348,6 +386,8 @@ const predictWinner = async (): Promise<void> => {
 }
 
 .www-result-slot {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-border-light);
   scroll-margin-top: var(--spacing-lg);
 }
 

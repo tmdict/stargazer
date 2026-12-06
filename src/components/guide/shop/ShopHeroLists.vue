@@ -39,7 +39,7 @@ const toggle = (list: 'sell' | 'mythic', hero: string): void =>
       <component :is="index ? 'h2' : 'h1'">{{ i18n.t(list.head) }}</component>
       <p>{{ i18n.t(list.note, { sell: SHOP_FACTS.sell }) }}</p>
       <!-- A popup is dark in both looks, so the list takes the dark colours. -->
-      <div class="heroes" data-theme="dark">
+      <div class="heroes dark-content" data-theme="dark">
         <button
           v-for="hero in heroes"
           :key="hero.name"

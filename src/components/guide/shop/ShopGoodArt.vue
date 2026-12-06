@@ -83,7 +83,7 @@ const faction = computed(() => !icon && good.faction && gameData.getIcon(`factio
   width: 100%;
   aspect-ratio: 1;
   border-radius: inherit;
-  background: rgba(0, 0, 0, 0.22);
+  background: var(--color-bg-inset);
   overflow: hidden;
 }
 
@@ -133,10 +133,10 @@ const faction = computed(() => !icon && good.faction && gameData.getIcon(`factio
 }
 
 .pair .picture.portrait {
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid var(--import-border-strong);
   border-radius: 12%;
-  background: #2f3540;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  background: var(--color-bg-secondary);
+  box-shadow: var(--shadow-small);
 }
 
 .mark {

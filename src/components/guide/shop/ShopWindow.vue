@@ -55,7 +55,7 @@ const clear = (): void => {
 </script>
 
 <template>
-  <section class="sl-panel shop-box shop-window">
+  <section class="page-panel shop-box shop-window">
     <header class="head">
       <h2 class="shop-heading">
         {{ i18n.t('app.shop-window') }}
@@ -118,7 +118,7 @@ const clear = (): void => {
   padding: 1px 10px;
   border-radius: 999px;
   background: var(--color-header-gold);
-  color: #222;
+  color: var(--color-on-gold);
   font-size: 13px;
   font-weight: 700;
 }

@@ -31,7 +31,7 @@ const handleFill = (games: (WwwGame | null)[]): void => {
 </script>
 
 <template>
-  <button type="button" class="solid-btn sl-action outline" @click="openModal">
+  <button type="button" class="solid-btn sl-action secondary" @click="openModal">
     <IconImagePlus :size="14" />
     {{ i18n.t('app.www-import-button') }}
   </button>

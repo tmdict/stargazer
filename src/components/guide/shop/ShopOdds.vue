@@ -47,7 +47,7 @@ const sources = computed(() => MEASURED_ODDS.levels[shown.value - 1] ?? [])
     <p>{{ i18n.t('app.shop-odds-lead') }}</p>
     <p class="reading-secondary">{{ i18n.t('app.shop-odds-range') }}</p>
     <!-- A popup is dark in both looks, so what follows the look takes its dark colours. -->
-    <div data-theme="dark">
+    <div class="dark-content" data-theme="dark">
       <SegmentedPicker
         v-slot="{ segment }"
         class="levels"
@@ -59,7 +59,7 @@ const sources = computed(() => MEASURED_ODDS.levels[shown.value - 1] ?? [])
         <span class="narrow">{{ segment.short }}</span>
       </SegmentedPicker>
     </div>
-    <table class="shop-odds" data-theme="dark">
+    <table class="shop-odds dark-content" data-theme="dark">
       <tbody>
         <tr v-for="(entries, index) in sources" :key="index">
           <th scope="row">{{ i18n.t('app.shop-odds-source', { n: index + 1 }) }}</th>

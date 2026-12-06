@@ -12,8 +12,6 @@ import {
 import { SIDES, type TeamSide } from '@/lib/pvp/www/panel'
 import { useRosters } from '@/stores/rosters'
 
-export type WwwMode = 'one' | 'match'
-
 export interface WwwSlotAt {
   game: number
   side: TeamSide
@@ -28,22 +26,19 @@ const emptyGame = (): WwwGame => ({ a: emptyTeam(), b: emptyTeam() })
 
 const other = (side: TeamSide): TeamSide => (side === 'a' ? 'b' : 'a')
 
-/* Who Would Win?'s games, the mode that shows them and the slot the hero grid
- * fills next. One game shows game 1 and Match all five, and the page's buttons
- * act on the games shown. A side fields each hero and each artifact once over
- * the five games, as a player does in a match, so its pickers leave out what
- * it fields in its other games, shown or not, and Swap sides swaps all five.
- * A hero added to Team A starts at the active roster's levels and one added to
- * Team B at the top levels, as the generator treats a visitor and their
- * opponents. The games live in the page alone. */
+/* Who Would Win?'s games and the slot the hero grid fills next. The page
+ * starts with one game and holds up to WWW_GAMES, the games of a Supreme
+ * League match. A side fields each hero and each artifact once over its
+ * games, as a player does in a match, so its pickers leave out what it fields
+ * in its other games. A hero added to Team A starts at the active roster's
+ * levels and one added to Team B at the top levels, as the generator treats a
+ * visitor and their opponents. The games live in the page alone. */
 export function useWwwGames() {
   const rosters = useRosters()
-  const mode = ref<WwwMode>('one')
-  const games = ref<WwwGame[]>(Array.from({ length: WWW_GAMES }, emptyGame))
-  // Always an empty slot of a game shown, or null when they are all full.
+  const games = ref<WwwGame[]>([emptyGame()])
+  // Always an empty slot, or null when they are all full.
   const target = ref<WwwSlotAt | null>({ game: 0, side: 'a', slot: 0 })
 
-  const showing = computed(() => (mode.value === 'one' ? [0] : games.value.map((_, i) => i)))
   const teamAt = (at: { game: number; side: TeamSide }): WwwTeamState =>
     games.value[at.game]![at.side]
   const heroIds = (at: { game: number; side: TeamSide }): number[] =>
@@ -51,7 +46,7 @@ export function useWwwGames() {
 
   // A team short of five is predicted with its empty slots.
   const fielded = computed(() =>
-    showing.value.every((game) => SIDES.every((side) => heroIds({ game, side }).length > 0)),
+    games.value.every((_, game) => SIDES.every((side) => heroIds({ game, side }).length > 0)),
   )
 
   // What the side fields in its other games.
@@ -71,12 +66,11 @@ export function useWwwGames() {
   }
 
   // The next empty slot after `from` on its team, then the first on its game's
-  // other team, then in the games shown after it.
+  // other team, then in the games after it.
   const nextOpen = (from: WwwSlotAt): WwwSlotAt | null => {
-    const order = showing.value
-    const start = order.indexOf(from.game)
-    for (let step = 0; step < order.length; step++) {
-      const game = order[(start + step) % order.length]!
+    const count = games.value.length
+    for (let step = 0; step < count; step++) {
+      const game = (from.game + step) % count
       for (const side of [from.side, other(from.side)]) {
         const slots = teamAt({ game, side }).heroes
         const after = step === 0 && side === from.side ? from.slot : -1
@@ -89,12 +83,24 @@ export function useWwwGames() {
     return null
   }
 
-  const setMode = (next: WwwMode): void => {
-    mode.value = next
-    if (!target.value || !showing.value.includes(target.value.game)) {
-      // From before game 1's first slot.
-      target.value = nextOpen({ game: 0, side: 'a', slot: -1 })
-    }
+  // From before a game's first slot.
+  const firstOpen = (game = 0): WwwSlotAt | null => nextOpen({ game, side: 'a', slot: -1 })
+
+  const addGame = (): void => {
+    if (games.value.length >= WWW_GAMES) return
+    games.value.push(emptyGame())
+    target.value ??= firstOpen(games.value.length - 1)
+  }
+
+  // The games after it move up one.
+  const removeGame = (index: number): void => {
+    if (games.value.length <= 1) return
+    games.value.splice(index, 1)
+    const at = target.value
+    target.value =
+      at && at.game !== index
+        ? { ...at, game: at.game > index ? at.game - 1 : at.game }
+        : firstOpen()
   }
 
   // Makes `at` the slot to fill and returns whether it is open for a hero. A
@@ -130,8 +136,8 @@ export function useWwwGames() {
   }
 
   const setTeamLevel = (side: TeamSide, attr: WwwLevelAttr, level: number): void => {
-    for (const game of showing.value) {
-      for (const hero of teamAt({ game, side }).heroes) if (hero) hero[attr] = level
+    for (const game of games.value) {
+      for (const hero of game[side].heroes) if (hero) hero[attr] = level
     }
   }
 
@@ -145,27 +151,24 @@ export function useWwwGames() {
   }
 
   const clear = (): void => {
-    for (const i of showing.value) games.value[i] = emptyGame()
+    games.value = games.value.map(emptyGame)
     target.value = { game: 0, side: 'a', slot: 0 }
   }
 
-  // Replaces all five games, whichever mode is shown, a null one with an empty
-  // game, and switches to Match.
+  // Replaces the games with a match's five, a null one with an empty game.
   const fill = (next: readonly (WwwGame | null)[]): void => {
     games.value = Array.from({ length: WWW_GAMES }, (_, i) => next[i] ?? emptyGame())
-    mode.value = 'match'
-    target.value = nextOpen({ game: 0, side: 'a', slot: -1 })
+    target.value = firstOpen()
   }
 
   return {
-    mode: readonly(mode),
     games,
     target: readonly(target),
-    showing,
     fielded,
     heroIds,
     elsewhere,
-    setMode,
+    addGame,
+    removeGame,
     selectSlot,
     toggleHero,
     setLevel,

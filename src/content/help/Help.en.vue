@@ -450,8 +450,9 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span>
-              In the <b>Guide</b>, open <RouterLink :to="WWW_PATH">Who Would Win?</RouterLink>.
-              Choose <b>One game</b>, or <b>Match</b> for the five games of a Supreme League match.
+              In the <b>Guide</b>, open <RouterLink :to="WWW_PATH">Who Would Win?</RouterLink>. It
+              starts with one game. <b>Add game</b> adds more, up to the five of a Supreme League
+              match.
             </span>
           </li>
           <li>
@@ -489,10 +490,10 @@ const SKILL = {
       </div>
       <ul class="help-notes reading-secondary">
         <li>
-          In <b>Match</b>, a team fields each hero and artifact once across the five games, as in
-          the game, so the lists leave out what it already uses. The result gives Team A's chance to
-          win three games of five, the chance of each final score, and a line for each game. Pick
-          one to see its reasons.
+          With more than one game, a team fields each hero and artifact once across them, as in the
+          game, so the lists leave out what it already uses. The result gives Team A's chance to win
+          more than half of the games and a button for each game. Pick one to see its reasons. The ×
+          beside a game's name removes that game.
         </li>
         <li>
           <b>Screenshots</b> fills all five games from the Supreme League knockout matchup screen.
@@ -507,7 +508,7 @@ const SKILL = {
           A mark next to the verdict warns where the records are thin, such as a hero with few
           recorded games. Such a hero counts as close to average.
         </li>
-        <li><b>Swap sides</b> swaps the two teams, and <b>Clear</b> empties the games shown.</li>
+        <li><b>Swap sides</b> swaps the two teams, and <b>Clear</b> empties every game.</li>
       </ul>
     </div>
   </section>

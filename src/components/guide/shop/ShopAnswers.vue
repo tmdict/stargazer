@@ -39,7 +39,7 @@ const leftOut = computed(() =>
 </script>
 
 <template>
-  <section class="sl-panel shop-box">
+  <section class="page-panel shop-box">
     <h2 class="shop-heading">
       {{ i18n.t('app.shop-answers-head') }}
       <span class="shop-dim">{{ i18n.t('app.shop-answers-sub', { level, badges }) }}</span>

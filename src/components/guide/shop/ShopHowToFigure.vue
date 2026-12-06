@@ -86,7 +86,7 @@ const shown = example === 'move' ? MOVE : STOP
   <div class="shop-how-figure" :class="example">
     <div class="drawing">
       <RunePicture class="picture" :words="WORDS" aria-hidden="true" inert>
-        <div class="shop-page" data-theme="dark">
+        <div class="shop-page dark-content" data-theme="dark">
           <div class="shop-text">
             <ShopAnswerCard
               :answer="shown.answer"

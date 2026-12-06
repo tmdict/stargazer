@@ -36,8 +36,7 @@ import { useI18nStore } from '@/stores/i18n'
 import { localizedDisplayName } from '@/utils/nameFormatting'
 import { curatedHeroName, textGap } from '@/utils/skillLabels'
 
-// The match result names the game shown at the top of its panel.
-const { panel, groups, title } = defineProps<WwwShown & { title?: string }>()
+const { panel, groups } = defineProps<WwwShown>()
 
 const i18n = useI18nStore()
 const gameData = useGameDataStore()
@@ -79,6 +78,16 @@ const {
   hoverClose: warnClose,
   toggle: warnToggle,
 } = useInfoTip()
+const noteTip = useInfoTip<string>()
+const { anchor: noteAnchor, payload: note } = noteTip
+const noteOn = (key: string) => ({
+  mouseenter: (event: MouseEvent) => noteTip.hoverOpen(event, i18n.t(key)),
+  mouseleave: noteTip.hoverClose,
+  focus: (event: FocusEvent) => noteTip.hoverOpen(event, i18n.t(key)),
+  blur: noteTip.hoverClose,
+  click: (event: MouseEvent) => noteTip.toggle(event, i18n.t(key)),
+})
+
 const verdict = computed(() =>
   i18n.t(`app.www-verdict-${panel.verdict}`, { team: teamName(panel.shown >= 500 ? 'a' : 'b') }),
 )
@@ -143,8 +152,7 @@ const warningText = (warning: WwwWarning): string => {
 </script>
 
 <template>
-  <section class="sl-panel www-result">
-    <p v-if="title" class="www-title">{{ title }}</p>
+  <section class="www-result">
     <WwwChances :chance="panel.shown / 1000" />
     <p class="www-verdict">
       {{ verdict
@@ -349,7 +357,11 @@ const warningText = (warning: WwwWarning): string => {
         <span class="l">{{
           panel.lineups.a ? recordText(panel.lineups.a) : i18n.t('app.www-no-record')
         }}</span>
-        <span class="c">{{ i18n.t('app.www-lineup-record') }}</span>
+        <span class="c">
+          <button type="button" class="sl-help" v-on="noteOn('app.www-note-lineup-record')">
+            {{ i18n.t('app.www-lineup-record') }}
+          </button>
+        </span>
         <span class="r">{{
           panel.lineups.b ? recordText(panel.lineups.b) : i18n.t('app.www-no-record')
         }}</span>
@@ -363,15 +375,26 @@ const warningText = (warning: WwwWarning): string => {
             })
           }}
         </span>
-        <span class="c">{{ i18n.t('app.www-hero-games') }}</span>
+        <span class="c">
+          <button type="button" class="sl-help" v-on="noteOn('app.www-note-hero-games')">
+            {{ i18n.t('app.www-hero-games') }}
+          </button>
+        </span>
       </div>
       <div class="www-row">
         <span class="l">{{ numberText(panel.points.a) }}</span>
-        <span class="c">{{ i18n.t('app.www-rivalry-points') }}</span>
+        <span class="c">
+          <button type="button" class="sl-help" v-on="noteOn('app.www-note-rivalry-points')">
+            {{ i18n.t('app.www-rivalry-points') }}
+          </button>
+        </span>
         <span class="r">{{ numberText(panel.points.b) }}</span>
       </div>
     </div>
 
+    <TooltipPopup v-if="note && noteAnchor" :target-element="noteAnchor" max-width="290px">
+      <template #content>{{ note }}</template>
+    </TooltipPopup>
     <TooltipPopup v-if="warnAnchor" :target-element="warnAnchor" max-width="290px">
       <template #content>
         <span v-for="(warning, i) in panel.warnings" :key="i" class="www-warning">{{
@@ -389,7 +412,6 @@ const warningText = (warning: WwwWarning): string => {
   justify-content: center;
   gap: 8px;
   min-width: 0;
-  padding: 14px 16px 16px;
   container-type: inline-size;
 }
 
@@ -408,19 +430,9 @@ const warningText = (warning: WwwWarning): string => {
   color: var(--color-text-primary);
 }
 
-.www-title {
-  margin: 0 0 4px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--color-text-primary);
-}
-
 .www-sub {
   margin: 6px 0 0;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -464,7 +476,7 @@ const warningText = (warning: WwwWarning): string => {
   grid-column: 2;
   display: grid;
   justify-items: center;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.06em;
@@ -510,7 +522,7 @@ const warningText = (warning: WwwWarning): string => {
 }
 
 .www-total {
-  border-top-color: var(--color-text-secondary);
+  border-top-color: var(--color-border-primary);
 }
 
 .www-total > .c {
@@ -646,6 +658,12 @@ const warningText = (warning: WwwWarning): string => {
 
 .www-evidence .www-row > .c {
   font-weight: 500;
+}
+
+.www-evidence .sl-help {
+  letter-spacing: inherit;
+  text-transform: inherit;
+  white-space: normal;
 }
 
 .www-warning {

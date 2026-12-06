@@ -6,7 +6,6 @@ import SlPortrait from '@/components/guide/sl/SlPortrait.vue'
 import WwwChances from '@/components/guide/www/WwwChances.vue'
 import HelpMock from '@/components/help/HelpMock.vue'
 import HelpScene from '@/components/help/HelpScene.vue'
-import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useHelpLocale } from '@/composables/useHelpLocale'
 import { useGameDataStore } from '@/stores/gameData'
@@ -16,11 +15,6 @@ import { appLabel } from '@/utils/skillLabels'
 const lang = useHelpLocale()
 const label = (key: string): string => appLabel(key, lang.value)
 const gameData = useGameDataStore()
-
-const modes = computed(() => [
-  { key: 'one', label: label('www-one-game'), selected: true },
-  { key: 'match', label: label('www-match'), selected: false },
-])
 
 // Team A at a roster's levels and Team B at the top levels, as the page starts
 // them; the artifact is a permanent one, so the picture outlasts a season.
@@ -76,10 +70,7 @@ const characterId = (slug: string): number =>
 <template>
   <HelpScene>
     <template #from>
-      <HelpMock :caption="label('www-title')" data-theme="dark">
-        <div class="help-mock-bar centered">
-          <SegmentedPicker :segments="modes" />
-        </div>
+      <HelpMock :caption="label('www-title')" class="dark-content" data-theme="dark">
         <template v-for="(team, t) in teams" :key="team.side">
           <span v-if="t" class="help-www-vs">VS</span>
           <div class="help-www-team" :class="team.side">
@@ -105,7 +96,7 @@ const characterId = (slug: string): number =>
     </template>
 
     <template #to>
-      <HelpMock :caption="label('www-why')" data-theme="dark">
+      <HelpMock :caption="label('www-why')" class="dark-content" data-theme="dark">
         <WwwChances :chance="CHANCE" />
         <p class="help-www-verdict">
           {{ interpolate(label('www-verdict-favoured'), { team: label('www-team-a') }) }}
@@ -225,6 +216,7 @@ const characterId = (slug: string): number =>
   margin: 8px 0 12px;
   font-size: 0.9rem;
   text-align: center;
+  color: var(--color-text-primary);
 }
 
 .help-www-row {

@@ -33,7 +33,7 @@ const i18n = useI18nStore()
 
 <template>
   <header class="sl-head">
-    <h1>{{ title }}<SlBeta /></h1>
+    <h1 class="reading-title">{{ title }}<SlBeta /></h1>
     <p v-if="records || aboutLabel">
       <template v-if="records">
         {{ i18n.t('app.sl-records', { season: records.season, date: records.date }) }}
@@ -66,15 +66,6 @@ const i18n = useI18nStore()
   align-items: baseline;
   flex-wrap: wrap;
   gap: 4px 12px;
-}
-
-.sl-head h1 {
-  margin: 0;
-  font-size: 26px;
-  line-height: 1.15;
-  font-weight: 700;
-  text-align: left;
-  color: var(--color-text-primary);
 }
 
 .sl-head p {

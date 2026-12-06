@@ -51,9 +51,6 @@ const props = defineProps<{
   sourceKey: string | null
   armedConfirm: ReturnType<typeof useArmedConfirm>
   hideMechanics?: boolean
-  // For a host whose dock is the larger one (--dock-scale 1.4): its rows
-  // stack at the widths that size needs.
-  largeDock?: boolean
   locked?: LockedHeroes
 }>()
 
@@ -322,7 +319,7 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
 </script>
 
 <template>
-  <div class="roster-editor" :class="{ selecting, 'large-dock': largeDock }">
+  <div class="roster-editor" :class="{ selecting }">
     <UpgradeDock v-if="selecting" class="roster-dock">
       <div class="dock-rows select-rows">
         <span class="dock-group">
@@ -489,6 +486,7 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
 
 <style scoped>
 .roster-editor {
+  --dock-scale: var(--roster-dock-scale);
   display: flex;
   flex-direction: column;
   gap: var(--picker-row-gap);
@@ -496,10 +494,6 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
 
 .roster-dock {
   container: roster-dock / inline-size;
-}
-
-.large-dock .roster-dock {
-  container-name: roster-dock-large;
 }
 
 .dock-rows {
@@ -533,47 +527,7 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
   }
 }
 
-@container roster-dock-large (max-width: 660px) {
-  .dock-rows {
-    display: grid;
-    grid-template-columns: auto 1fr;
-  }
-  .dock-group {
-    display: contents;
-  }
-  .dock-divider {
-    display: none;
-  }
-}
-
 @container roster-dock (max-width: 665px) {
-  .select-rows {
-    display: grid;
-    grid-template-columns: auto 1fr;
-  }
-  .select-rows .dock-group {
-    display: contents;
-  }
-  .select-rows .dock-divider {
-    display: none;
-  }
-  .tick-controls,
-  .done-slot {
-    grid-row: 1;
-    grid-column: 2;
-  }
-  .tick-controls {
-    justify-self: start;
-  }
-  .done-slot {
-    justify-self: end;
-  }
-  .level-label {
-    display: inline;
-  }
-}
-
-@container roster-dock-large (max-width: 765px) {
   .select-rows {
     display: grid;
     grid-template-columns: auto 1fr;

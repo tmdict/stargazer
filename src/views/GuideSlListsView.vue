@@ -167,7 +167,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <main ref="page" class="columns-page lists-page" @pointerdown="drag.onDown" @dragstart.prevent>
+  <main
+    ref="page"
+    class="full-page columns-page lists-page"
+    @pointerdown="drag.onDown"
+    @dragstart.prevent
+  >
     <header>
       <p class="back">
         <RouterLink v-slot="{ href, navigate }" :to="SL_RULES_PATH" custom>
@@ -176,11 +181,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
           >
         </RouterLink>
       </p>
-      <h1>{{ t('lists-title') }}</h1>
+      <h1 class="reading-title">{{ t('lists-title') }}</h1>
       <p class="intro">{{ t('lists-intro') }}</p>
     </header>
 
-    <div class="tools">
+    <div class="page-panel tools">
       <button
         type="button"
         class="lists-btn"
@@ -244,17 +249,17 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
       </button>
       <nav
         ref="nav"
-        class="columns-panel columns-side columns-nav"
+        class="page-panel columns-side columns-nav"
         :class="{ open: navOpen }"
         :aria-label="t('lists-title')"
       >
         <ListsNav :current @go="go" />
       </nav>
-      <section :id="current" class="columns-panel columns-main lists-main">
+      <section :id="current" class="page-panel columns-main lists-main">
         <ListsEditor @go="go" @compare="compareOpen = true" />
       </section>
       <aside
-        class="columns-panel columns-side lists-aside"
+        class="page-panel columns-side lists-aside"
         data-drag="pool"
         :aria-label="t('lists-add-heroes')"
       >
@@ -310,10 +315,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border: 1px solid var(--panel-dark-edge);
-  border-radius: var(--radius-large);
-  background: var(--color-bg-reading);
-  box-shadow: var(--shadow-panel);
 }
 
 .spacer {

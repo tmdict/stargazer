@@ -86,7 +86,7 @@ const under = (event: MouseEvent): DOMRect =>
 </script>
 
 <template>
-  <section class="sl-panel shop-box shop-form">
+  <section class="page-panel shop-box shop-form">
     <div class="top">
       <div class="levels" role="group" :aria-label="i18n.t('app.shop-level-label')">
         <span class="shop-label">{{ i18n.t('app.shop-level-label') }}</span>
@@ -187,7 +187,7 @@ const under = (event: MouseEvent): DOMRect =>
         <button
           v-if="working"
           type="button"
-          class="solid-btn sl-action outline"
+          class="solid-btn sl-action secondary"
           @click="emit('cancel')"
         >
           {{ i18n.t('app.cancel') }}
@@ -234,7 +234,7 @@ const under = (event: MouseEvent): DOMRect =>
   padding: 0 8px;
   border: var(--field-dark-border);
   border-radius: var(--field-dark-radius);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--color-bg-inset);
   color: var(--import-text);
   font: inherit;
   font-size: 13px;
@@ -243,7 +243,7 @@ const under = (event: MouseEvent): DOMRect =>
 }
 
 .choice:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--import-border-strong);
 }
 
 .choice:disabled {
@@ -290,12 +290,12 @@ const under = (event: MouseEvent): DOMRect =>
   padding: 0 10px;
   border: var(--field-dark-border);
   border-radius: var(--field-dark-radius);
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--color-bg-inset);
 }
 
 .field:focus-within,
 .lists:hover {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--import-border-strong);
 }
 
 .lists {

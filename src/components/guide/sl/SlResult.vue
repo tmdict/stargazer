@@ -92,10 +92,10 @@ const oneBoard = computed(() => shown.teams.length === 1)
 </script>
 
 <template>
-  <section class="sl-panel sl-band">
+  <section class="page-panel sl-band">
     <div class="sl-band-head">
       <span class="sl-actions">
-        <button type="button" class="solid-btn sl-action outline" @click="explaining = true">
+        <button type="button" class="solid-btn sl-action secondary" @click="explaining = true">
           <IconHelpSmall :size="14" />
           {{ i18n.t('app.sl-explain') }}
         </button>
@@ -152,8 +152,7 @@ const oneBoard = computed(() => shown.teams.length === 1)
   align-items: center;
   gap: 6px 16px;
   padding: 9px 18px;
-  background: var(--color-bg-raised);
-  border-bottom: 1px solid var(--color-border-primary);
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .sl-band-head .sl-data-limit {
@@ -221,7 +220,7 @@ const oneBoard = computed(() => shown.teams.length === 1)
 }
 
 @media (max-width: 768px) {
-  .sl-panel.sl-band {
+  .page-panel.sl-band {
     border-color: transparent;
   }
 }

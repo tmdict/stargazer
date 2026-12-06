@@ -1,0 +1,5 @@
+{
+  "en": "The generator lowers a team's chance to win on a map where its skills work less well than on the map it played most. It does this even when the team has games on that map.",
+  "zh": "如果队伍的技能在某张地图上不如在其最常出战的地图上发挥得好，生成器就会降低队伍在那张地图上的胜率，即使队伍在那张地图上有对局也一样。",
+  "ko": "팀의 스킬이 가장 많이 싸운 맵보다 어떤 맵에 덜 맞으면, 그 맵에 팀의 전투 기록이 있더라도 생성기가 그 맵에서의 승률을 낮춥니다."
+}

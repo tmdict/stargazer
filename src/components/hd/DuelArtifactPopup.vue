@@ -128,7 +128,7 @@ const takeOnly = (): void => {
 
 <style scoped>
 .shop-popup {
-  --disc-ring: rgba(255, 255, 255, 0.5);
+  --disc-ring: var(--disc-ring-dark);
 }
 
 .held {

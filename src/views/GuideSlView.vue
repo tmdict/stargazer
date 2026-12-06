@@ -60,6 +60,7 @@ import { useTeamLibrary } from '@/stores/teamLibrary'
 import { setupSlContentMeta } from '@/utils/contentMeta'
 
 import '@/components/guide/sl/sl.css'
+import '@/styles/content.css'
 
 const i18n = useI18nStore()
 setupSlContentMeta(computed(() => i18n.currentLocale))
@@ -268,8 +269,20 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
 </script>
 
 <template>
-  <main class="sl-page" data-theme="dark">
-    <SlHead :title="i18n.t('app.sl-title')" :records="heading" rules @about="aboutOpen = true" />
+  <main class="full-page sl-page">
+    <!-- On the page background, which is dark in both looks. -->
+    <div class="sl-top" data-theme="dark">
+      <SlHead :title="i18n.t('app.sl-title')" :records="heading" rules @about="aboutOpen = true" />
+      <p v-if="heading?.retired" class="sl-line sl-note">
+        {{ i18n.t('app.sl-previous-season') }}
+      </p>
+      <p v-if="heading?.newMaps && variant === 'sl'" class="sl-line sl-note">
+        {{ i18n.t('app.sl-new-maps') }}
+      </p>
+      <p v-if="loadFailed" class="sl-line sl-note">
+        {{ i18n.t('app.sl-load-failed') }}
+      </p>
+    </div>
     <SlAbout
       v-if="heading"
       :show="aboutOpen"
@@ -278,15 +291,8 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
       :seasons="heading.seasons"
       @close="aboutOpen = false"
     />
-    <p v-if="heading?.retired" class="sl-line sl-note">{{ i18n.t('app.sl-previous-season') }}</p>
-    <p v-if="heading?.newMaps && variant === 'sl'" class="sl-line sl-note">
-      {{ i18n.t('app.sl-new-maps') }}
-    </p>
-    <p v-if="loadFailed" class="sl-line sl-note">
-      {{ i18n.t('app.sl-load-failed') }}
-    </p>
 
-    <div v-if="mounted" ref="result" class="sl-result-slot">
+    <div v-if="mounted" ref="result" class="sl-result-slot dark-content" data-theme="dark">
       <SlResult
         v-if="shown && drawn"
         v-model:engine-on="engineOn"
@@ -301,7 +307,7 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
       </p>
     </div>
 
-    <section v-if="mounted" class="sl-panel sl-picker">
+    <section v-if="mounted" class="sl-picker">
       <SlBar
         v-model:mode="mode"
         v-model:maps="maps"
@@ -322,7 +328,6 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
         :armed-confirm
         :locked
         hide-mechanics
-        large-dock
         @edit="edit"
         @settle="rosters.active && report()"
       />
@@ -334,6 +339,7 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
 .sl-result-slot {
   margin: 4px 0;
   line-height: 1.7;
+  color: var(--color-text-primary);
   scroll-margin-top: var(--spacing-lg);
 }
 
@@ -342,23 +348,20 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
 }
 
 .sl-picker {
-  --dock-scale: 1.4;
+  --dock-scale: var(--roster-dock-scale);
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 14px 16px 16px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-large);
+  background: var(--color-bg-primary);
 }
 
 @media (max-width: 768px) {
-  .sl-panel.sl-picker {
+  .sl-picker {
     padding: 12px;
     border-color: transparent;
-  }
-}
-
-@media (max-width: 480px) {
-  .sl-picker {
-    --dock-scale: 1;
   }
 }
 </style>
