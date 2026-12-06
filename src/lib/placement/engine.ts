@@ -321,6 +321,86 @@ function pickOf(
   return pick!.positions
 }
 
+// The phantimal's bodies that may move tried on every open tile, the heroes
+// kept where `positions` has them, each try scored with the Spirit Marks read
+// as they land, and the best score among the tries and `positions` itself.
+function phantimalTries(
+  board: PlacementBoard,
+  scorer: PlacementScorer,
+  positions: readonly number[],
+  bodies: readonly number[],
+): {
+  tried: { positions: number[]; score: PlacementScore }[]
+  start: PlacementScore
+  top: PlacementScore
+} {
+  const scoreAt = (next: readonly number[]): PlacementScore => {
+    board.place(next)
+    return scorer.score(true)
+  }
+  const start = scoreAt(positions)
+  const taken = new Set(positions.filter((_, i) => !bodies.includes(i)))
+  const open = board.tiles.filter((hexId) => !taken.has(hexId))
+  const tried = [...everyPlacement(open, bodies.length)].map((tiles) => {
+    const next = [...positions]
+    bodies.forEach((i, k) => (next[i] = tiles[k]!))
+    return { positions: next, score: scoreAt(next) }
+  })
+  const top = tried.reduce((best, { score }) => (compare(score, best) < 0 ? score : best), start)
+  return { tried, start, top }
+}
+
+// The pick among the placements the search finds equally good. The search
+// cannot tell apart two of them that differ only in whether a Spirit Mark has
+// a hero to land on: it counts a Mark only on the hero its list ranks first,
+// standing where it leans. So the pick is made among those whose Marks land
+// best once the phantimal is placed last. A hero's lean still comes before a
+// Mark: a placement is left out when it stands a hero off its side that the
+// pick made without the Marks keeps on it.
+function pickLanding(
+  board: PlacementBoard,
+  scorer: PlacementScorer,
+  keys: string[],
+  scores: ReadonlyMap<string, PlacementScore>,
+  bodies: readonly number[],
+  margin: number,
+): number[] {
+  const placed = (among: string[]) =>
+    among.map((key) => ({ positions: positionsOf(key), total: scores.get(key)!.total }))
+  const first = pickOf(board, scorer, placed(keys))
+  if (!bodies.length || keys.length < 2) return first
+
+  const offSide = (positions: readonly number[]): number[] => {
+    board.place(positions)
+    return scorer.offSide()
+  }
+  const allowed = new Set(offSide(first))
+  const heroesOf = (key: string): string =>
+    positionsOf(key)
+      .filter((_, i) => !bodies.includes(i))
+      .join(',')
+  const landed = new Map<string, PlacementScore | null>()
+  for (const key of keys) {
+    const heroes = heroesOf(key)
+    if (landed.has(heroes)) continue
+    const positions = positionsOf(key)
+    landed.set(
+      heroes,
+      offSide(positions).every((unit) => allowed.has(unit))
+        ? phantimalTries(board, scorer, positions, bodies).top
+        : null,
+    )
+  }
+  const top = [...landed.values()].reduce((best, score) =>
+    score && (!best || compare(score, best) < 0) ? score : best,
+  )!
+  const best = keys.filter((key) => {
+    const score = landed.get(heroesOf(key))
+    return score && asGoodAs(score, top, margin)
+  })
+  return best.includes(keyOf(first)) ? first : pickOf(board, scorer, placed(best))
+}
+
 // The phantimal placed last. The search counts a Spirit Mark only on a hero
 // standing where it leans, so that no hero leaves its side for one, which
 // also leaves a Mark the phantimal could land on a hero where it stands worth
@@ -335,19 +415,7 @@ function phantimalLast(
   margin: number,
 ): number[] {
   if (!bodies.length) return positions
-  const scoreAt = (next: readonly number[]): PlacementScore => {
-    board.place(next)
-    return scorer.score(true)
-  }
-  const start = scoreAt(positions)
-  const taken = new Set(positions.filter((_, i) => !bodies.includes(i)))
-  const open = board.tiles.filter((hexId) => !taken.has(hexId))
-  const tried = [...everyPlacement(open, bodies.length)].map((tiles) => {
-    const next = [...positions]
-    bodies.forEach((i, k) => (next[i] = tiles[k]!))
-    return { positions: next, score: scoreAt(next) }
-  })
-  const top = tried.reduce((best, { score }) => (compare(score, best) < 0 ? score : best), start)
+  const { tried, start, top } = phantimalTries(board, scorer, positions, bodies)
   if (!beats(top, start, margin)) return positions
   return pickOf(
     board,
@@ -364,8 +432,10 @@ function phantimalLast(
  * lean, and the rules of the enemy units it could face there, and returns the
  * best, with how many were about as good and which tiles each hero kept among
  * them. A placement that keeps more of the team's hard rules is the better one
- * whatever the rest scores. The phantimal is then placed again where its Spirit
- * Marks land best on the heroes as they stand. A rebuild gives the same
+ * whatever the rest scores. Among the placements about as good, the pick is
+ * one that leaves the phantimal's Spirit Marks a hero to land on without a
+ * hero leaving the side it leans to, and the phantimal is then placed again
+ * where they land best on the heroes as they stand. A rebuild gives the same
  * placement.
  */
 export function placeTeam(
@@ -379,14 +449,10 @@ export function placeTeam(
   const margin = data.weights.margin ?? 0
   const { keys, complete } = search.equallyGood(margin, !options.full)
 
-  const picked = pickOf(
-    board,
-    scorer,
-    keys.map((key) => ({ positions: positionsOf(key), total: search.scores.get(key)!.total })),
-  )
   const bodies = board.units.flatMap((unit, i) =>
     inPhantimalBand(unit) && !options.held?.has(unit) ? [i] : [],
   )
+  const picked = pickLanding(board, scorer, keys, search.scores, bodies, margin)
   const positions = phantimalLast(board, scorer, picked, bodies, margin)
   const kept = team.heroes.map((_, i) =>
     [...new Set(keys.map((key) => positionsOf(key)[i]!))].sort((a, b) => a - b),

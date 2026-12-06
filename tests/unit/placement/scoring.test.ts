@@ -488,6 +488,21 @@ describe('placement search', () => {
     expect(placed.positions[placed.units.indexOf(WEDGE_OF_MATTER)]).toBe(13)
   })
 
+  // preset-sr2, Saida leaning front. The search rates 777 placements the same,
+  // 38 points: it counts no Mark on Frieren, whom the Wedge of Matter's list
+  // does not rank first. With Frieren in front of the Wedge its Mark lands on
+  // her for half, 42 points as the Marks land. Both Marks land in full, for
+  // 46, only with Saida in the back half.
+  it('picks, among placements the search rates the same, one a Spirit Mark lands on with no hero off its side', () => {
+    const team = { heroes: [SAIDA, GUNNAR, FRIEREN, CONTESS], phantimal: WEDGE_OF_MATTER }
+    const data = { ...HARD, leans: { front: [SAIDA], back: [] } }
+    const map = presetLayout('preset-sr2')!
+    const board = new PlacementBoard(team, map, PLACEMENT_LOOKUPS)
+    const scorer = new PlacementScorer(board, team, data)
+    board.place(placeTeam(team, map, data, PLACEMENT_LOOKUPS).positions)
+    expect(scorer.score(true).goals).toBe(42)
+  })
+
   // On preset-sr1 a hero behind Gunnar and Himmel's Hero Party each have a
   // placement, and none has both.
   it('says whether a map has a placement that keeps all of a team’s hard rules', () => {

@@ -562,7 +562,7 @@ export class PlacementScorer {
     const tiles = [...landed, ...marked]
     return this.alliesOn(
       holder !== undefined && inPhantimalBand(holder) && !settled
-        ? tiles.filter((hexId) => !this.offSide(hexId))
+        ? tiles.filter((hexId) => !this.offSideAt(hexId))
         : tiles,
       holder,
     )
@@ -656,13 +656,18 @@ export class PlacementScorer {
     ).length
   }
 
-  private offSide(hexId: number): boolean {
+  private offSideAt(hexId: number): boolean {
     const unit = this.board.grid.getTileById(hexId).characterId
     if (unit === undefined) return false
     const hero = ruleUnit(unit)
     const depth = this.depth.get(hexId)
     if (depth === undefined) return false
     return (this.front.includes(hero) && depth < 0.5) || (this.back.includes(hero) && depth > 0.5)
+  }
+
+  // The units standing off the side their hero leans to.
+  offSide(): number[] {
+    return this.board.units.filter((unit) => this.offSideAt(this.board.tileOf(unit)))
   }
 
   private leaning(): number {
