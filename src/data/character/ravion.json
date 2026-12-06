@@ -23,9 +23,9 @@
   "rules": [
     {
       "team": "ally",
-      "goal": { "target": "damage" },
+      "goal": { "target": "ravion" },
       "weight": "aim",
-      "note": "Ravion's Objectives go to the two rearmost allies, best two damage dealers."
+      "note": "Ravion's Objectives go to the two rearmost allies, the two teammates his list ranks first."
     }
   ]
 }

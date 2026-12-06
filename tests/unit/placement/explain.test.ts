@@ -29,7 +29,7 @@ const WEDGE_OF_POWER = WEDGE_OF_MATTER + COMPANION_ID_OFFSET
 const MAP = presetLayout('arena2')!
 
 const DATA: PlacementData = {
-  lists: { damage: [ORION, SYLPHIRA, DIONEL] },
+  lists: { damage: [ORION, SYLPHIRA, DIONEL], ravion: [ORION, SYLPHIRA, DIONEL] },
   leans: { front: [], back: [] },
   weights: { aim: 10, buff: 3, lean: 0.2, margin: 1 },
   pickRates: {},

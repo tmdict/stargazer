@@ -44,6 +44,7 @@ const DATA: PlacementData = {
   lists: {
     alna: [SYLPHIRA],
     damage: [ORION, SYLPHIRA, DIONEL],
+    ravion: [ORION, SYLPHIRA, DIONEL],
     'temp-buff': [ORION, PERSEUS, DIONEL],
     taichi: [{ list: 'temp-buff' }, { list: 'damage' }],
     'wedge-of-matter': [ALNA],
@@ -106,8 +107,8 @@ describe('placement scoring', () => {
 
   // Ravion's Objectives go to the two rearmost allies, tiles 1 and 2.
   it('fills the places the heroes above a list line leave open with any hero below it', () => {
-    const ravionMet = (damage: PlacementData['lists'][string], more = {}) => {
-      const data = { ...DATA, lists: { ...DATA.lists, damage, ...more } }
+    const ravionMet = (ravion: PlacementData['lists'][string], more = {}) => {
+      const data = { ...DATA, lists: { ...DATA.lists, ravion, ...more } }
       const at = { [RAVION]: 13, [ORION]: 1, [DIONEL]: 2, [SYLPHIRA]: 6, [ALNA]: 7 }
       return metOf(scoredAt(at, data), RAVION)
     }
