@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createApp, defineComponent, h, nextTick, ref, type Ref } from 'vue'
+import { nextTick, ref, type Ref } from 'vue'
 import { createHead } from '@unhead/vue/client'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -7,41 +7,29 @@ import type { GuidePage } from '@/lib/guide'
 import { SITE_ORIGIN } from '@/lib/site'
 import type { AppLocale } from '@/lib/types/i18n'
 import { setupGuideContentMeta } from '@/utils/contentMeta'
+import { mountInPage, unmountAll } from '../fixtures/mount'
 
 describe('setupGuideContentMeta', () => {
-  let teardown: (() => void) | undefined
+  afterEach(unmountAll)
 
-  afterEach(() => {
-    teardown?.()
-    teardown = undefined
-  })
-
-  // Mounts a component that sets the page's head and returns the resolved
-  // title and canonical link.
+  // Mounts a component that sets the page's head and returns a reader of the
+  // title and canonical link written into the document.
   const mount = (locale: Ref<AppLocale>, page: GuidePage) => {
-    const head = createHead()
-    const app = createApp(
-      defineComponent({
+    mountInPage(
+      {
         setup() {
           setupGuideContentMeta(locale, page)
-          return () => h('div')
+          return () => null
         },
-      }),
+      },
+      createHead(),
     )
-    app.use(head)
-    const host = document.createElement('div')
-    document.body.append(host)
-    app.mount(host)
-    teardown = () => {
-      app.unmount()
-      host.remove()
-    }
     return async () => {
-      const tags = await head.resolveTags()
+      // The client head writes to the document on a timer after each change.
+      await new Promise((resolve) => setTimeout(resolve))
       return {
-        title: tags.find((tag) => tag.tag === 'title')?.textContent,
-        canonical: tags.find((tag) => tag.tag === 'link' && tag.props.rel === 'canonical')?.props
-          .href,
+        title: document.title,
+        canonical: document.head.querySelector('link[rel="canonical"]')?.getAttribute('href'),
       }
     }
   }

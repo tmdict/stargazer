@@ -23,11 +23,24 @@ defineProps<{
 </script>
 
 <template>
+  <RouterLink v-if="to" :to class="row" :class="{ selected, sub, action }">
+    <span class="label"
+      ><span v-if="lead" class="lead">{{ lead }}</span
+      >{{ label }}</span
+    >
+    <span
+      v-if="meta !== undefined"
+      class="meta"
+      :class="{ colored: metaColor }"
+      :style="metaColor && { '--meta-color': metaColor }"
+      >{{ meta }}</span
+    >
+  </RouterLink>
   <component
-    :is="to ? RouterLink : href ? 'a' : 'button'"
-    :to
+    :is="href ? 'a' : 'button'"
+    v-else
     :href
-    :type="to || href ? undefined : 'button'"
+    :type="href ? undefined : 'button'"
     class="row"
     :class="{ selected, sub, action }"
   >

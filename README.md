@@ -15,7 +15,7 @@ AFK Journey arena simulator built with Vue 3 and TypeScript. Place characters on
 
 ## Quick Start
 
-**Prerequisites:** Node.js 22+, Git
+**Prerequisites:** Node.js 22.22.2+, 24.15+ or 26+, Git
 
 ```bash
 git clone <repository-url>

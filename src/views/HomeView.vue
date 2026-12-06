@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useHead } from '@unhead/vue'
 
 import CharacterSelection from '@/components/CharacterSelection.vue'
 import DebugPanel from '@/components/debug/DebugPanel.vue'
@@ -36,6 +37,7 @@ import { useShareLink } from '@/composables/useShareLink'
 import { useToast } from '@/composables/useToast'
 import { decodeDuelBoard } from '@/lib/hd/boardLink'
 import { HONOR_DUEL_IN_PACK } from '@/lib/hd/pack'
+import { SITE_TITLE } from '@/lib/site'
 import { encodeGridStateToUrl } from '@/lib/teams/codec'
 import { serializeGridState } from '@/lib/teams/gridStateSerializer'
 import { State } from '@/lib/types/state'
@@ -49,6 +51,10 @@ import { useI18nStore } from '@/stores/i18n'
 import { useMapEditorStore } from '@/stores/mapEditor'
 import { isNarrowBreakpoint } from '@/utils/breakpoints'
 import { getDuelLinkFromUrl, getEncodedStateFromUrl } from '@/utils/linkState'
+
+// The pre-render's head writer escapes a title read from index.html a second
+// time, and the client keeps the previous page's title when this page sets none.
+useHead({ title: SITE_TITLE })
 
 const gridStore = useGridStore()
 const grids = useGrids()

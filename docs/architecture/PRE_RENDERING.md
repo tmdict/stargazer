@@ -21,7 +21,7 @@ The hard rule is that the client's first render must equal the baked HTML, or th
        then dist/.vite is removed
 ```
 
-`npm run build` runs the data step, the type check and the pre-rendered build; `build:ssg` is the same without the type check. `build:spa` skips pre-rendering, and the dev server is SPA only.
+`npm run build` runs the data step, the type check and the pre-rendered build; `build:ssg` is the same without the type check. `build:spa` skips pre-rendering, and the dev server is SPA only. Both pre-rendered builds start vite-ssg with `NODE_ENV=production`: vite-ssg loads Vue before Vite sets `NODE_ENV`, Vue picks its development or production files when first loaded, and the development files keep the templates' comments in every page and script.
 
 The client build puts the entry and everything it imports statically into one script file and one style file (`codeSplitting` in `vite.config.ts`). Every page loads all of that code, and split automatically it becomes dozens of small files, each a request and a preload tag on every page. The count matters to the build as well: vite-ssg searches a page's head before it adds each preload tag, so the time to render the pages grows with the square of the files a page preloads. Code imported on demand is split automatically.
 
@@ -29,7 +29,7 @@ The client build also writes `dist/.vite/ssr-manifest.json`, which the page rend
 
 `getSSGRoutes` (`vite.config.ts`) lists the pages. The skill pages come from the skill text: each hero with skill text in a language gets a page in that language. A `SKILL_LOCALES` row with no hero text fails the build, because that table also drives the globe menu and `hreflang`, and a silent skip would ship links to pages that do not exist. Guide pages come from `GUIDE_PAGES`, and the Help page from `APP_LOCALES`.
 
-`processRenderedPage` stamps `<html lang>` from the URL prefix and `<body lang>` with the app locale the page was rendered in (English under a text-only prefix), the pair the i18n store keeps in the browser ([Architecture](../ARCHITECTURE.md)). It also removes duplicate asset links, since vite-ssg emits asset `<link>` tags in two passes and a module reachable from both appears twice. On skill pages it also preloads the language chunk and writes the meta description ([Skills](./SKILLS.md#skill-text-and-pages)). The chunk lookup reads the client build's manifest in `dist/.vite`, which works because vite-ssg finishes the client build before rendering.
+`processRenderedPage` stamps `<html lang>` from the URL prefix and `<body lang>` with the app locale the page was rendered in (English under a text-only prefix), the pair the i18n store keeps in the browser ([Architecture](../ARCHITECTURE.md)). On skill pages it also preloads the language chunk and writes the meta description ([Skills](./SKILLS.md#skill-text-and-pages)). The chunk lookup reads the client build's manifest in `dist/.vite`, which works because vite-ssg finishes the client build before rendering.
 
 `src/main.ssg.ts` and `src/router/index.ts` share `routes`, `scrollBehavior` and `installRouterGuards` from `src/router/routes.ts`, so the guard set cannot drift between the two entries. The skill-locale guard and how languages load are in [Skills](./SKILLS.md#loading-languages).
 
@@ -61,7 +61,7 @@ A skill page's prefix names only its text, so a saved site language frames it as
 
 vite-ssg creates its own unhead instance on the server and the client, and `src/main.ts` creates one from `@unhead/vue/client`. The root `@unhead/vue` range must stay within the range vite-ssg depends on, so npm installs one copy. A second copy would split the app's `useHead` calls from the server head.
 
-`/share` and `/skills` set their own title and canonical through `useHead`, and `/` keeps the `index.html` defaults. The build fills the site's address into `index.html` from `SITE_ORIGIN` in `src/lib/site.ts`, the one place it is written.
+`/share` and `/skills` set their own title and canonical through `useHead`, and `/` sets only its title and keeps the other `index.html` defaults. The head writer reads a title from `index.html` as written and escapes it again, so every pre-rendered page sets its title through `useHead`. The build fills the site's address and title into `index.html` from `SITE_ORIGIN` and `SITE_TITLE` in `src/lib/site.ts`, the one place each is written.
 
 ## Chunk error recovery
 

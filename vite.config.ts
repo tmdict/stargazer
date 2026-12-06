@@ -19,7 +19,7 @@ import {
   WWW_PATH,
 } from './src/lib/guide.ts'
 import { helpPath } from './src/lib/help.ts'
-import { SITE_ORIGIN } from './src/lib/site.ts'
+import { SITE_ORIGIN, SITE_TITLE } from './src/lib/site.ts'
 import { skillPath } from './src/lib/skillPath.ts'
 import { APP_LOCALES, isAppLocale, SKILL_LOCALES } from './src/lib/types/i18n.ts'
 import { HIGHLIGHT_RE, splitHighlightToken } from './src/utils/textHighlight.ts'
@@ -110,18 +110,6 @@ function extractContentDescription(html: string): string | null {
   return text.slice(0, cut > 0 ? cut : 150) + ' ...'
 }
 
-/** vite-ssg emits asset `<link>` tags in two passes (static manifest +
- * dynamic-import resolution); modules reachable from both are listed twice.
- * Keep the first occurrence per href. */
-function dedupeAssetLinks(html: string): string {
-  const seen = new Set<string>()
-  return html.replace(/<link[^>]+href="(\/assets\/[^"]+)"[^>]*>\s*/g, (full, href: string) => {
-    if (seen.has(href)) return ''
-    seen.add(href)
-    return full
-  })
-}
-
 // The lazy locale chunk is imported by the route guard only after the app
 // bundle executes; preloading it on its own pages saves a round trip on cold
 // loads (the primary path for shared/SEO links into skill pages). The build's
@@ -154,8 +142,6 @@ function processRenderedPage(route: string, html: string): string {
       .replace(/<body[^>]*>/, `<body lang="${chrome}">`)
   }
 
-  html = dedupeAssetLinks(html)
-
   const skillMatch = route.match(SKILL_ROUTE_RE)
   if (skillMatch) {
     const href = localeChunkHref(skillMatch[1])
@@ -168,14 +154,17 @@ function processRenderedPage(route: string, html: string): string {
     const description = extractContentDescription(html)
     if (description) {
       const escaped = description.replace(/"/g, '&quot;')
-      html = html.replace(
-        /<meta name="description" content="[^"]*">/,
-        `<meta name="description" content="${escaped}">`,
-      )
-      html = html.replace(
-        /<meta property="og:description" content="[^"]*">/,
-        `<meta property="og:description" content="${escaped}">`,
-      )
+      for (const [tag, attr] of [
+        [/<meta name="description" content="[^"]*">/, 'name="description"'],
+        [/<meta property="og:description" content="[^"]*">/, 'property="og:description"'],
+      ] as const) {
+        if (!tag.test(html)) {
+          console.warn(
+            `[ssg] no ${attr} tag to replace on ${route}; it keeps the template default.`,
+          )
+        }
+        html = html.replace(tag, `<meta ${attr} content="${escaped}">`)
+      }
     } else {
       console.warn(
         `[ssg] extractContentDescription found nothing on ${route}; meta description falling back to template default.`,
@@ -194,10 +183,11 @@ export default defineConfig({
     imagetools(),
     guideReports(),
     {
-      name: 'site-origin',
+      name: 'site-values',
       transformIndexHtml: {
         order: 'pre',
-        handler: (html) => html.replaceAll('%SITE_ORIGIN%', SITE_ORIGIN),
+        handler: (html) =>
+          html.replaceAll('%SITE_ORIGIN%', SITE_ORIGIN).replaceAll('%SITE_TITLE%', SITE_TITLE),
       },
     },
     packModule({

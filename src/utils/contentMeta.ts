@@ -75,7 +75,7 @@ export function setupSkillContentMeta(name: string, locale: SkillLocale): void {
       // The data step refuses a pack that lacks a hero in any language, so the
       // alternate set is reciprocal across all 16 pages.
       ...SKILL_LOCALES.map(({ code }) => ({
-        rel: 'alternate',
+        rel: 'alternate' as const,
         hreflang: code,
         href: `${ORIGIN}${skillPath(code, name)}`,
       })),
@@ -228,11 +228,15 @@ function setupPageMeta(
           ...(perLocale
             ? [
                 ...APP_LOCALES.map((code) => ({
-                  rel: 'alternate',
+                  rel: 'alternate' as const,
                   hreflang: code,
                   href: `${ORIGIN}${pathFor(code)}`,
                 })),
-                { rel: 'alternate', hreflang: 'x-default', href: `${ORIGIN}${pathFor('en')}` },
+                {
+                  rel: 'alternate' as const,
+                  hreflang: 'x-default',
+                  href: `${ORIGIN}${pathFor('en')}`,
+                },
               ]
             : []),
         ],
