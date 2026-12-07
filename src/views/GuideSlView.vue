@@ -26,6 +26,7 @@ import SlHead from '@/components/guide/sl/SlHead.vue'
 import SlResult, { type SlShown, type SlShownTeam } from '@/components/guide/sl/SlResult.vue'
 import RosterEditor from '@/components/RosterEditor.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 import IconSparkle from '@/components/ui/IconSparkle.vue'
 import UpgradeDockLabel from '@/components/ui/UpgradeDockLabel.vue'
 import { useSlFile } from '@/components/guide/sl/useSlFile'
@@ -319,6 +320,17 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
       </p>
     </div>
 
+    <!-- Phones only: on wider screens the roster sits on the page, so an empty
+         page needs no hint. -->
+    <div
+      v-if="mounted && !shown && !noSet && !busy && !loadFailed && !drawOnArrival"
+      class="sl-empty page-panel"
+    >
+      <div class="content">
+        <EmptyState :tip="i18n.t('app.sl-empty-hint')" @click="sheetExpanded = true" />
+      </div>
+    </div>
+
     <!-- Closed at the start over a set drawn on arrival. The data loads after
          mount, so drawOnArrival still holds when the sheet first renders. -->
     <BottomSheet
@@ -381,6 +393,12 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
 
 .sl-result-slot:empty {
   display: none;
+}
+
+@media (min-width: 769px) {
+  .sl-empty {
+    display: none;
+  }
 }
 
 .sl-peek,

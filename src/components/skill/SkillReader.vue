@@ -2,8 +2,8 @@
 import { computed, onMounted, watch } from 'vue'
 
 import SkillSections from './SkillSections.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 import IconGlobe from '@/components/ui/IconGlobe.vue'
-import IconInfo from '@/components/ui/IconInfo.vue'
 import { useRecentHeroes } from '@/composables/useRecentHeroes'
 import type { SkillLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
@@ -40,42 +40,19 @@ const sectionsKey = computed(() => `${visibleSlug.value}:${props.lang}`)
   <div class="page-panel">
     <div class="content">
       <SkillSections v-if="visibleSlug" :key="sectionsKey" :slug="visibleSlug" :lang />
-      <div v-else class="empty-state" @click="emit('emptyClick')">
-        <IconInfo :size="40" class="empty-icon" />
-        <p class="empty-tip">{{ i18n.t('app.skill-empty-hint') }}</p>
+      <EmptyState v-else :tip="i18n.t('app.skill-empty-hint')" @click="emit('emptyClick')">
         <!-- States the fact without naming the globe menu, which isn't on
              screen here. -->
         <p class="empty-locale">
           <IconGlobe :size="14" aria-hidden="true" />
           {{ i18n.t('app.skill-locale-empty') }}
         </p>
-      </div>
+      </EmptyState>
     </div>
   </div>
 </template>
 
 <style scoped>
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 540px;
-  padding-top: var(--spacing-2xl);
-  text-align: center;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.empty-icon {
-  opacity: 0.4;
-  margin-bottom: var(--spacing-md);
-}
-
-.empty-tip {
-  margin: 0;
-  font-size: 1rem;
-  max-width: 320px;
-}
-
 .empty-locale {
   display: inline-flex;
   align-items: center;
@@ -83,11 +60,5 @@ const sectionsKey = computed(() => `${visibleSlug.value}:${props.lang}`)
   margin: var(--spacing-sm) 0 0;
   font-size: 0.9rem;
   color: rgba(255, 255, 255, 0.4);
-}
-
-@media (max-width: 768px) {
-  .empty-state {
-    cursor: pointer;
-  }
 }
 </style>
