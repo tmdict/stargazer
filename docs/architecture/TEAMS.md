@@ -29,11 +29,11 @@ Every stored form of a team, whether a mode's autosave, a saved team or a backup
 
 ## Modes and types
 
-`src/lib/teams/modes.ts` defines both. Board counts are unique across modes, so a mode key, a board count, an autosave slot and a link's mode id all name the same thing. The page's picker names a mode by its number of maps. An in-game mode that uses existing board counts is a `TEAM_VARIANTS` row plus a label, not a new mode, and never reaches storage or links. A type names the modes it is played in: Supreme League only `5v5`, Treasure Rush `2v2` to `5v5` with the same map on every board. A type with buff tiles or a place among the Arena's map buttons keeps its list in `src/data/maps.json`; Treasure Rush has neither, so its list is in `TEAM_VARIANTS` itself.
+`src/lib/teams/modes.ts` defines both. Board counts are unique across modes, so a mode key, a board count, an autosave slot and a link's mode id all name the same thing. The page's picker names a mode by its number of maps. An in-game mode that uses existing board counts is a list in `src/data/maps.json`, a `TEAM_VARIANTS` row and a label, not a new mode, and never reaches storage or links. A type names the modes it is played in: Supreme League only `5v5`, Treasure Rush `2v2` to `5v5` with the same map on every board. Each type keeps its list in `src/data/maps.json`, which also gives the Arena its map buttons.
 
 A team's type is never stored. `matchVariant` compares the boards' maps, in order, against the default list and then the mode's types, and the result is either a type, the default, or nothing for hand-picked maps. Because it is derived, a season that changes the Supreme League map list only edits that one list, in `src/data/maps.json`: saved teams keep their maps and stop reading as Supreme League.
 
-The lists also carry the buff tiles, since the game gives a buff to a mode's board rather than to its map. A set of boards whose maps match a type as a whole takes each board's buffs from that type's entry, and any other set takes none, so links, saved teams and exports hold no buff data. This file is a data contract. Each type is its boards in board order:
+The lists also carry the buff tiles, since the game gives a buff to a mode's board rather than to its map. A set of boards whose maps match a type as a whole takes each board's buffs from that type's entry, and any other set takes none, so links, saved teams and exports hold no buff data. This file is a data contract. Each type is its boards in board order, and a type that plays one map on every board lists it once:
 
 ```json
 {
@@ -49,17 +49,26 @@ The lists also carry the buff tiles, since the game gives a buff to a mode's boa
         { "id": "swift-shadow", "tiles": [17, 29] }
       ]
     }
+  ],
+  "tr": [
+    {
+      "map": "preset-sr13",
+      "buffs": [
+        { "id": "battle-fervor", "tiles": [1, 45] },
+        { "id": "swift-shadow", "tiles": [17, 29] }
+      ]
+    }
   ]
 }
 ```
 
-| Field           | Type            | Rule                                                                                                         |
-| --------------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
-| `sl`, `gd`      | list            | A type's boards in board order, under its `TEAM_VARIANTS` key.                                               |
-| `map`           | string          | The map's file name under `src/data/arena/`, at most once in a list.                                         |
-| `buffs`         | list, optional  | The board's buffs; missing means none.                                                                       |
-| `buffs[].id`    | string          | The name of the buff's text under `src/locales/buff/`: the game's own sentence for it in each app locale.    |
-| `buffs[].tiles` | list of numbers | The tiles it sits on, each an ally or enemy tile of the map and in no other buff of the board, in any order. |
+| Field            | Type            | Rule                                                                                                          |
+| ---------------- | --------------- | ------------------------------------------------------------------------------------------------------------- |
+| `sl`, `gd`, `tr` | list            | A type's boards in board order, under its `TEAM_VARIANTS` key; one entry when every board plays the same map. |
+| `map`            | string          | The map's file name under `src/data/arena/`, at most once in a list.                                          |
+| `buffs`          | list, optional  | The board's buffs; missing means none.                                                                        |
+| `buffs[].id`     | string          | The name of the buff's text under `src/locales/buff/`: the game's own sentence for it in each app locale.     |
+| `buffs[].tiles`  | list of numbers | The tiles it sits on, each an ally or enemy tile of the map and in no other buff of the board, in any order.  |
 
 `src/lib/mapModeLists.ts` refuses a list that breaks a rule when it loads.
 

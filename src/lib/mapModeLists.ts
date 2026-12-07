@@ -1,4 +1,5 @@
-/* The mode map lists: each mode's boards in order, with their buffs. */
+/* The mode map lists: each mode's boards in order, with their buffs. A mode
+ * that plays one map on every board lists it once. */
 
 import modeMapLists from '@/data/maps.json'
 import { fileStem } from '@/utils/fileStem'

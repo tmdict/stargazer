@@ -16,5 +16,14 @@
         { "id": "swift-shadow", "tiles": [17, 29] }
       ]
     }
+  ],
+  "tr": [
+    {
+      "map": "preset-sr13",
+      "buffs": [
+        { "id": "battle-fervor", "tiles": [1, 45] },
+        { "id": "swift-shadow", "tiles": [17, 29] }
+      ]
+    }
   ]
 }

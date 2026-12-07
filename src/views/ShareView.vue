@@ -194,7 +194,6 @@ const editLink = computed(() => {
       </div>
 
       <DragDropProvider>
-        <!-- Several boards reuse the Teams boards row, including its wrap layout. -->
         <BoardsRow
           v-if="isMultiBoard"
           :wrap="wrapBoards"

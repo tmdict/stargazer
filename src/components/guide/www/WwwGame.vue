@@ -16,7 +16,6 @@ const { game, number, target, removeArmed } = defineProps<{
   number: number | null
   // The slot the hero grid fills next, when it is in this game.
   target: { side: TeamSide; slot: number } | null
-  // The remove button waits for its second press.
   removeArmed: boolean
 }>()
 

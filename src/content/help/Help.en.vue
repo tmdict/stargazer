@@ -782,8 +782,8 @@ const SKILL = {
       <li>
         <IconChevronRight :size="18" />
         <span>
-          In the Arena, the <b>Map</b> buttons above the hero list load the Supreme League and Guild
-          Duel maps, with their buff tiles.
+          In the Arena, the <b>Map</b> buttons above the hero list load the Supreme League, Guild
+          Duel and Treasure Rush maps, with their buff tiles.
         </span>
       </li>
       <li>
