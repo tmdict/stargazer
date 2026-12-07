@@ -438,11 +438,6 @@ const intro = computed((): string => {
   .stat-name {
     white-space: normal;
   }
-  .lvl {
-    min-width: 26px;
-    padding: 2px 4px;
-    font-size: 10px;
-  }
   .faction-icons img {
     width: 16px;
     height: 16px;

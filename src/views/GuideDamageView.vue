@@ -55,7 +55,7 @@ const CARDS: readonly TypeCard[] = [
 
 <template>
   <main>
-    <article class="container page-panel guide-panel">
+    <article class="page-panel guide-panel">
       <div class="content">
         <h1>{{ label('damage-types') }}</h1>
         <p>{{ label('damage-intro') }}</p>

@@ -47,14 +47,19 @@ const {
 
 // A mechanic link (`/skills?tag=debuff&mods=global` or `/skills?energy=500`)
 // seeds the mechanic filter. First applied after mount: the baked page has no
-// query, and the first client render has to match it.
+// query, and the first client render has to match it. Applied again on moving
+// between the index and a hero's page, which share this picker: the index's
+// list has to be the one its address names.
 const route = useRoute()
 const router = useRouter()
 const applyLink = () => {
   mechanicFilter.value = fromMechanicQuery(route.query, loadTagVocabulary())
 }
 onMounted(applyLink)
-watch([() => route.query.tag, () => route.query.mods, () => route.query.energy], applyLink)
+watch(
+  [() => route.name, () => route.query.tag, () => route.query.mods, () => route.query.energy],
+  applyLink,
+)
 
 // On the index the address names the filter, which makes it the link to share.
 // Replaced, not pushed: a pick is not a step for Back to undo.

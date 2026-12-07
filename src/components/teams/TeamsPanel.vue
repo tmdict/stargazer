@@ -93,7 +93,7 @@ const handleArenaSelected = (mapKey: string) => {
 </script>
 
 <template>
-  <BottomSheet v-model:expanded="sheetExpanded" :desktop-rail="false" @dismiss="clearTargets">
+  <BottomSheet v-model:expanded="sheetExpanded" :desktop-rail="false" flush @dismiss="clearTargets">
     <TabView v-model="activeTab" :tabs fill eager>
       <template #characters>
         <CharacterSelection :characters :is-draggable="true" :scrollable="false" />

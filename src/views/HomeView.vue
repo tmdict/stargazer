@@ -348,7 +348,7 @@ const handleResetMap = () => {
   <main>
     <DragDropProvider>
       <div class="sections-container">
-        <div ref="boardPanel" class="section">
+        <div ref="boardPanel" class="page-panel page-panel-primary board-panel">
           <SeasonNotice />
           <GridContainer
             :context="activeContext"
@@ -381,7 +381,7 @@ const handleResetMap = () => {
         </div>
 
         <!-- Side panel (a pull-up bottom sheet over the grid on mobile). -->
-        <BottomSheet v-model:expanded="sheetExpanded" @dismiss="clearTargets">
+        <BottomSheet v-model:expanded="sheetExpanded" flush @dismiss="clearTargets">
           <TabView :tabs :model-value="activeTab" fill eager @update:model-value="handleTabChange">
             <template #characters>
               <CharacterSelection :characters="gameDataStore.characters" :is-draggable="true">
@@ -434,6 +434,14 @@ const handleResetMap = () => {
   width: 100%;
 }
 
+.board-panel {
+  --board-panel-pad: 2em;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--board-panel-pad);
+}
+
 @media (max-width: 768px) {
   main {
     padding-bottom: 0;
@@ -443,18 +451,18 @@ const handleResetMap = () => {
     flex: 1;
   }
 
-  .sections-container > .section:first-child {
+  .board-panel {
     flex: 1;
     padding-left: var(--board-gutter);
     padding-right: var(--board-gutter);
-    padding-bottom: calc(var(--tabview-inset-y) + var(--bottom-sheet-clearance));
+    padding-bottom: calc(var(--board-panel-pad) + var(--bottom-sheet-clearance));
   }
 }
 
 /* A phone's board box is wider than the screen, past which it holds only empty
    margin. */
 @media (max-width: 480px) {
-  .sections-container > .section:first-child {
+  .board-panel {
     padding-top: var(--board-gutter);
     overflow-x: clip;
   }
@@ -469,14 +477,14 @@ const handleResetMap = () => {
     align-items: flex-start;
   }
 
-  .sections-container > .section:first-child {
+  .board-panel {
     flex: 0 0 660px;
     width: 660px;
   }
 }
 
 @media (min-width: 1600px) {
-  .sections-container > .section:first-child {
+  .board-panel {
     flex-basis: 720px;
     width: 720px;
   }

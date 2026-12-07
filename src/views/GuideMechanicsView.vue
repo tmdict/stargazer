@@ -113,7 +113,7 @@ watch([() => route.query.tag, () => route.query.mods, () => route.query.energy],
 
 <template>
   <main>
-    <article class="container page-panel guide-panel">
+    <article class="page-panel guide-panel">
       <div class="content">
         <div class="toolbar" :class="{ resettable: hasFilter }" @click="handleToolbarClick">
           <label class="search" @click.stop>

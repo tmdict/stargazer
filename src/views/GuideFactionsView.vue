@@ -131,7 +131,7 @@ const bonusBlocks = computed(() => [
 
 <template>
   <main>
-    <article class="container page-panel guide-panel">
+    <article class="page-panel guide-panel">
       <div class="content">
         <h1>{{ label('faction-bonus') }}</h1>
         <p>{{ label('faction-bonus-intro') }}</p>

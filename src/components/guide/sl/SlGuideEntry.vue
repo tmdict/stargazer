@@ -42,7 +42,7 @@ const maps = SL_PREVIEW.teams.slice(0, MAPS).map((team, index) => {
 </script>
 
 <template>
-  <article class="container page-panel guide-panel">
+  <article class="page-panel guide-panel">
     <section class="content link-area">
       <LinkHeading :to="SL_GENERATOR_PATH">
         {{ appLabel('sl-title', lang) }}<SlBeta in-link />

@@ -153,15 +153,17 @@ watch(
 </script>
 
 <template>
-  <main class="full-page sl-page shop-page dark-content" data-theme="dark">
-    <SlHead
-      :title="i18n.t('app.shop-title')"
-      :help-label="i18n.t('app.shop-how-to')"
-      :about-label="i18n.t('app.shop-see-odds')"
-      :guide="{ to: HD_SHOP_PROBABILITY_PATH, label: i18n.t('app.shop-probability-link') }"
-      @help="howToOpen = true"
-      @about="oddsOpen = true"
-    />
+  <main class="tool-page sl-page shop-page dark-content" data-theme="dark">
+    <div class="sl-top page-text">
+      <SlHead
+        :title="i18n.t('app.shop-title')"
+        :help-label="i18n.t('app.shop-how-to')"
+        :about-label="i18n.t('app.shop-see-odds')"
+        :guide="{ to: HD_SHOP_PROBABILITY_PATH, label: i18n.t('app.shop-probability-link') }"
+        @help="howToOpen = true"
+        @about="oddsOpen = true"
+      />
+    </div>
     <ShopHowTo :show="howToOpen" @close="howToOpen = false" />
     <ShopOdds :show="oddsOpen" :level="form.level.value" @close="oddsOpen = false" />
 
@@ -201,7 +203,7 @@ watch(
         @cancel="engine.cancel"
       />
       <div ref="answers" class="shop-answers-slot">
-        <p v-if="engine.failed.value" class="shop-note warn">
+        <p v-if="engine.failed.value" class="shop-note warn page-text">
           {{ i18n.t('app.shop-failed') }}
         </p>
         <ShopAnswers

@@ -34,7 +34,7 @@ const content = computed(() => CONTENT[lang.value])
 
 <template>
   <main>
-    <article class="container page-panel guide-panel">
+    <article class="page-panel guide-panel">
       <div class="content shop-probability">
         <component :is="content" />
       </div>

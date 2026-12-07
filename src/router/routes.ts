@@ -187,7 +187,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/skills',
     name: 'skills',
-    component: () => import('@/views/SkillsView.vue'),
+    component: () => import('@/views/SkillView.vue'),
   },
   // Client-only image tool (canvas/clipboard/file APIs); not pre-rendered.
   {

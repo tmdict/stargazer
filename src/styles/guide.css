@@ -1,6 +1,5 @@
 .guide-panel {
   --guide-panel-bg: var(--color-bg-reading);
-  margin: 0;
   container-type: inline-size;
 }
 

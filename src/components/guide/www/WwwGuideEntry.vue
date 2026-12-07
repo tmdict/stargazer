@@ -17,7 +17,7 @@ const TEAMS = {
 </script>
 
 <template>
-  <article class="container page-panel guide-panel">
+  <article class="page-panel guide-panel">
     <section class="content link-area">
       <LinkHeading :to="WWW_PATH">
         {{ appLabel('www-title', lang) }}<SlBeta in-link />

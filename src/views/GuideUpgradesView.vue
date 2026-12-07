@@ -19,7 +19,7 @@ useGameDataStore().initializeContentData()
 
 <template>
   <main>
-    <article class="container page-panel guide-panel">
+    <article class="page-panel guide-panel">
       <div class="content">
         <GuideUpgradeSection :lang />
       </div>

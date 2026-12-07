@@ -47,7 +47,7 @@ const tiles = loadMechanicGroups().map((group) => {
 </script>
 
 <template>
-  <article class="container page-panel guide-panel">
+  <article class="page-panel guide-panel">
     <div class="content link-area">
       <LinkHeading :to="page">{{ label('mechanics') }}</LinkHeading>
       <p class="guide-blurb">{{ label('guide-mechanics-blurb') }}</p>

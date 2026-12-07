@@ -27,7 +27,7 @@ const label = (key: string): string => appLabel(key, props.lang)
 </script>
 
 <template>
-  <article class="container page-panel guide-panel">
+  <article class="page-panel guide-panel">
     <div class="content">
       <h2>{{ label(heading) }}</h2>
       <p class="guide-blurb">{{ label(blurb) }}</p>

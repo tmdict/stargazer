@@ -37,8 +37,7 @@ const sectionsKey = computed(() => `${visibleSlug.value}:${props.lang}`)
 </script>
 
 <template>
-  <!-- .container + .content from content.css: visual match to SkillModal. -->
-  <div class="container page-panel">
+  <div class="page-panel">
     <div class="content">
       <SkillSections v-if="visibleSlug" :key="sectionsKey" :slug="visibleSlug" :lang />
       <div v-else class="empty-state" @click="emit('emptyClick')">
@@ -56,12 +55,6 @@ const sectionsKey = computed(() => `${visibleSlug.value}:${props.lang}`)
 </template>
 
 <style scoped>
-/* content.css centers .container with `margin: auto`, which would
-   vertically center the panel in its flex slot. */
-.container {
-  margin: 0;
-}
-
 .empty-state {
   display: flex;
   flex-direction: column;

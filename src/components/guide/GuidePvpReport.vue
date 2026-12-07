@@ -26,7 +26,7 @@ const title = computed(() => {
 </script>
 
 <template>
-  <article class="container page-panel guide-panel">
+  <article class="page-panel guide-panel">
     <section class="content link-area">
       <LinkHeading :href="pvpReportHref(summary.season, lang)">
         {{ title }}

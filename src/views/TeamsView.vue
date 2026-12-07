@@ -287,7 +287,7 @@ const handleCopyLink = () => {
          so characters can be dragged between them. -->
     <DragDropProvider>
       <div class="teams-layout">
-        <section class="section">
+        <section class="page-panel page-panel-primary teams-main">
           <!-- eager: keep the boards panel mounted across tab switches (board state
                lives in the store, but this avoids remount churn + keeps the export
                target rendered). -->
@@ -351,6 +351,13 @@ const handleCopyLink = () => {
   width: 100%;
 }
 
+.teams-main {
+  --tabview-tab-basis: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
 .page-title {
   margin: 0 0 var(--spacing-lg);
   font-size: 1.3rem;
@@ -361,6 +368,13 @@ const handleCopyLink = () => {
 @media (max-width: 768px) {
   main {
     padding-bottom: var(--bottom-sheet-clearance);
+  }
+}
+
+@media (max-width: 480px) {
+  .teams-main {
+    --tabview-side-border: 0;
+    --tabview-radius: 0;
   }
 }
 </style>

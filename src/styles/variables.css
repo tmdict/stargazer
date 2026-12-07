@@ -171,7 +171,7 @@
   --radius-large: 8px;
   --radius-round: 50%;
 
-  --section-radius: var(--radius-large);
+  --panel-radius: var(--radius-large);
   --panel-edge: transparent;
   --dark-step-raised: 6%;
   --dark-step-field: 8%;
@@ -277,6 +277,9 @@
   --skill-popup-width: 960px;
 
   --stack-gap: var(--spacing-xl);
+  --page-inset: 30px;
+  --page-pad-top: var(--spacing-2xl);
+  --page-pad-bottom: var(--spacing-2xl);
 
   --panel-min-height: 656px;
   --panel-inset: var(--spacing-lg);
@@ -458,14 +461,20 @@
 @media (max-width: 1280px) {
   :root {
     --stack-gap: var(--spacing-lg);
+    --page-inset: var(--spacing-lg);
+    --page-pad-top: var(--spacing-lg);
+    --page-pad-bottom: var(--spacing-lg);
   }
 }
 
 @media (max-width: 768px) {
   :root {
     --picker-row-gap: var(--spacing-md);
-    --section-radius: var(--radius-medium);
+    --panel-radius: var(--radius-medium);
     --stack-gap: var(--spacing-md);
+    --page-inset: var(--spacing-md);
+    --page-pad-top: var(--spacing-md);
+    --page-pad-bottom: var(--spacing-md);
     --reading-title-size: 22px;
     --reading-heading-size: 17px;
   }
@@ -475,8 +484,10 @@
   :root {
     --roster-dock-scale: 1.1;
     --board-gutter: var(--spacing-xs);
-    --section-radius: 0;
+    --panel-radius: 0;
     --stack-gap: var(--spacing-xs);
+    --page-pad-top: 0;
+    --page-pad-bottom: 0;
     --tab-font-size: 0.8rem;
     --reading-title-size: 20px;
     --reading-heading-size: 16px;

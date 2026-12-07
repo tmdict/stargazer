@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 
 import {
   SHEET_EXPANDED_FRACTION,
@@ -13,7 +13,11 @@ import { useScrollLock } from '@/composables/useScrollLock'
 // on mobile.
 // The slot holds the page's content (tabs / hero list); its own fill + scroll
 // stays in the page since each content component scrolls differently.
-const { initialExpanded = false, desktopRail = true } = defineProps<{
+const {
+  initialExpanded = false,
+  desktopRail = true,
+  flush = false,
+} = defineProps<{
   /** Start expanded (vs. peeked) on first mobile mount. */
   initialExpanded?: boolean
   /**
@@ -22,6 +26,8 @@ const { initialExpanded = false, desktopRail = true } = defineProps<{
    * page below the grid (the single-column 5 v 5 layout). Mobile is a sheet either way.
    */
   desktopRail?: boolean
+  /** No padding of its own on wide screens, for content that pads itself (a TabView). */
+  flush?: boolean
 }>()
 
 // Two-way so the page can open/collapse it (e.g. on a grid-cell tap) while the
@@ -64,19 +70,34 @@ watch(sheetExpanded, (open) => {
   if (!open && narrow.value) closeDropdowns()
 })
 
-// Lock the page behind while the sheet is expanded on mobile, so dragging the
-// scrim (or anywhere off the sheet) can't scroll the page underneath. No-op on
-// desktop, where the sheet is a static column.
+// Lock the page behind while the sheet is expanded on mobile, so dragging
+// anywhere off the sheet can't scroll the page underneath. No-op on desktop,
+// where the sheet is a static column.
 useScrollLock(computed(() => narrow.value && expanded.value))
 
 // The release that expanded the sheet can land its synthesized click on the
-// scrim before the glide reaches the finger, dismissing the sheet it just
-// opened — hence the justToggled guard.
-const onScrimClick = () => {
+// backdrop before the glide reaches the finger, which would dismiss the sheet
+// it just opened.
+const onBackdropClick = () => {
   if (justToggled()) return
   sheetExpanded.value = false
   emit('dismiss')
 }
+
+// The peek slot covers the top of the content while the sheet rests closed. It
+// shows only once the sheet has come to rest, so a sheet on the move shows its
+// content and never both: at rest part of the slot sits below the screen.
+const peek = useTemplateRef<HTMLElement>('peek')
+const atPeek = ref(true)
+watch(peek, (el, _, onCleanup) => {
+  if (!el) return
+  const observer = new IntersectionObserver(
+    ([entry]) => (atPeek.value = !!entry && entry.intersectionRatio < 1),
+    { threshold: 1 },
+  )
+  observer.observe(el)
+  onCleanup(() => observer.disconnect())
+})
 
 // Imperative open for "tap the empty content to reveal the panel": a no-op on
 // desktop, where the panel column is always visible (there's no sheet).
@@ -109,10 +130,11 @@ const onSheetClickCapture = (e: MouseEvent) => {
 </script>
 
 <template>
-  <div v-if="expanded && narrow" class="sheet-scrim" @click="onScrimClick" />
+  <div v-if="expanded && narrow" class="sheet-backdrop" @click="onBackdropClick" />
   <div
-    class="bottom-sheet"
+    class="bottom-sheet page-panel page-panel-primary"
     :class="{
+      flush,
       'is-dragging': dragging,
       'is-snapping': snapping,
       'is-collapsed': !expanded,
@@ -123,6 +145,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
   >
     <div
       class="sheet-handle-area"
+      :class="{ 'has-peek': !!$slots.peek }"
       @touchstart.passive="onTouchStart"
       @touchmove.passive="onTouchMove"
       @touchend="onTouchEnd"
@@ -130,6 +153,9 @@ const onSheetClickCapture = (e: MouseEvent) => {
       @mousedown="onMouseDown"
     >
       <span class="sheet-handle" />
+      <div v-if="$slots.peek" ref="peek" class="sheet-peek" :class="{ shown: atPeek }">
+        <slot name="peek" />
+      </div>
     </div>
     <!-- Hosts the overscroll-to-collapse listeners; transparent to layout. -->
     <div
@@ -148,14 +174,13 @@ const onSheetClickCapture = (e: MouseEvent) => {
 <style scoped>
 .bottom-sheet {
   width: 100%;
-  --tabview-inset-y: 2em;
-  --tabview-inset-x: var(--content-padding-x);
-  padding: var(--tabview-inset-y) var(--tabview-inset-x);
-  background-color: var(--color-bg-primary);
-  border-radius: var(--radius-large);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
+  padding: 2em var(--content-padding-x);
   display: flex;
   flex-direction: column;
+}
+
+.bottom-sheet.flush {
+  padding: 0;
 }
 
 .sheet-handle-area {
@@ -175,20 +200,10 @@ const onSheetClickCapture = (e: MouseEvent) => {
   }
 }
 
-.sheet-scrim {
+.sheet-backdrop {
   position: fixed;
   inset: 0;
   z-index: 799;
-  background: rgba(0, 0, 0, 0.08);
-  animation: sheet-fade-in 0.2s ease;
-}
-@keyframes sheet-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
 }
 
 @media (max-width: 768px) {
@@ -198,8 +213,8 @@ const onSheetClickCapture = (e: MouseEvent) => {
     right: 0;
     bottom: 0;
     height: var(--sheet-expanded);
-    --tabview-inset-y: 0;
-    --tabview-inset-x: 0;
+    padding: 0;
+    --sheet-handle-height: 28px;
     --tabview-side-border: 0;
     --tabview-radius: 0;
     border-radius: var(--radius-large) var(--radius-large) 0 0;
@@ -222,9 +237,29 @@ const onSheetClickCapture = (e: MouseEvent) => {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 28px;
+    height: var(--sheet-handle-height);
     touch-action: none;
     cursor: grab;
+  }
+  .sheet-handle-area.has-peek {
+    position: relative;
+    z-index: 1;
+  }
+  .sheet-peek {
+    position: absolute;
+    inset-inline: 0;
+    /* 1px into the handle area and 2px past the closed sheet's bottom edge, so
+       it covers the content even when the sheet sits on a fraction of a pixel,
+       and so the observer can tell the sheet is resting closed. */
+    top: calc(100% - 1px);
+    height: calc(var(--sheet-peek) - var(--sheet-handle-height) + 3px);
+    background: var(--color-bg-primary);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sheet-peek.shown {
+    opacity: 1;
+    pointer-events: auto;
   }
   .sheet-handle {
     width: 40px;

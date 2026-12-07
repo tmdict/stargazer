@@ -25,6 +25,9 @@ import SlBar, { type MapsChoice } from '@/components/guide/sl/SlBar.vue'
 import SlHead from '@/components/guide/sl/SlHead.vue'
 import SlResult, { type SlShown, type SlShownTeam } from '@/components/guide/sl/SlResult.vue'
 import RosterEditor from '@/components/RosterEditor.vue'
+import BottomSheet from '@/components/ui/BottomSheet.vue'
+import IconSparkle from '@/components/ui/IconSparkle.vue'
+import UpgradeDockLabel from '@/components/ui/UpgradeDockLabel.vue'
 import { useSlFile } from '@/components/guide/sl/useSlFile'
 import { useSlRoster } from '@/components/guide/sl/useSlRoster'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
@@ -89,6 +92,14 @@ const debug = computed(() => route.query.tab === 'debug')
 const { show } = useToast()
 
 const aboutOpen = ref(false)
+// The phone sheet holding the roster: open over the empty page, closed by
+// Generate so the boards show and by a failed load so its note shows. Closed,
+// its bar stands in for Generate's label while the data loads or a set is
+// worked out.
+const sheetExpanded = ref(false)
+watch(loadFailed, (failed) => {
+  if (failed) sheetExpanded.value = false
+})
 
 const { levels, edit, dirty, saveRoster, exportShown, report } = useSlRoster(heroes, locked)
 
@@ -171,6 +182,7 @@ const picksOf = (levels: Record<string, AttrRecord>): SlPick[] =>
 const generate = async (): Promise<void> => {
   const file = slFile()
   if (!file) return
+  sheetExpanded.value = false
   await run(
     async () => {
       const picks = picksOf(levels.value)
@@ -269,9 +281,9 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
 </script>
 
 <template>
-  <main class="full-page sl-page">
+  <main class="tool-page sl-page">
     <!-- On the page background, which is dark in both looks. -->
-    <div class="sl-top" data-theme="dark">
+    <div class="sl-top page-text" data-theme="dark">
       <SlHead :title="i18n.t('app.sl-title')" :records="heading" rules @about="aboutOpen = true" />
       <p v-if="heading?.retired" class="sl-line sl-note">
         {{ i18n.t('app.sl-previous-season') }}
@@ -302,36 +314,60 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
         :open-armed
         @open="open"
       />
-      <p v-else-if="noSet" class="sl-line">
+      <p v-else-if="noSet" class="sl-line page-text">
         {{ noSet === 1 ? i18n.t('app.sl-no-team') : i18n.t('app.sl-no-set', { count: noSet }) }}
       </p>
     </div>
 
-    <section v-if="mounted" class="sl-picker">
-      <SlBar
-        v-model:mode="mode"
-        v-model:maps="maps"
-        :pages="offeredPages"
-        :busy
-        :ready
-        :waiting
-        :dirty
-        :new-name="rosters.nextName"
-        :export-file="rosters.active ? undefined : exportShown"
-        @generate="generate"
-        @save-roster="saveRoster"
-      />
-      <RosterEditor
-        :heroes
-        :levels
-        :source-key="rosters.activeId"
-        :armed-confirm
-        :locked
-        hide-mechanics
-        @edit="edit"
-        @settle="rosters.active && report()"
-      />
-    </section>
+    <!-- Closed at the start over a set drawn on arrival. The data loads after
+         mount, so drawOnArrival still holds when the sheet first renders. -->
+    <BottomSheet
+      v-if="mounted"
+      v-model:expanded="sheetExpanded"
+      :initial-expanded="!drawOnArrival"
+      :desktop-rail="false"
+      flush
+    >
+      <template #peek>
+        <p class="sl-peek">
+          <span v-if="busy || waiting || (drawOnArrival && !loadFailed)" class="sl-peek-status">
+            <IconSparkle :size="16" class="sparkle-busy" aria-hidden="true" />
+            {{ i18n.t(busy ? 'app.sl-generating' : 'app.sl-getting-ready') }}
+          </span>
+          <template v-else>
+            <UpgradeDockLabel>{{ i18n.t('app.sl-roster') }}</UpgradeDockLabel>
+            <span class="sl-peek-name">{{ rosters.active?.name ?? i18n.t('app.all-heroes') }}</span>
+          </template>
+        </p>
+      </template>
+      <template #default>
+        <div v-scroll-chain class="sl-picker">
+          <SlBar
+            v-model:mode="mode"
+            v-model:maps="maps"
+            :pages="offeredPages"
+            :busy
+            :ready
+            :waiting
+            :dirty
+            :new-name="rosters.nextName"
+            :export-file="rosters.active ? undefined : exportShown"
+            @generate="generate"
+            @save-roster="saveRoster"
+          />
+          <RosterEditor
+            :heroes
+            :levels
+            :source-key="rosters.activeId"
+            :armed-confirm
+            :locked
+            hide-mechanics
+            @edit="edit"
+            @settle="rosters.active && report()"
+          />
+        </div>
+      </template>
+    </BottomSheet>
   </main>
 </template>
 
@@ -347,21 +383,58 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
   display: none;
 }
 
+.sl-peek,
 .sl-picker {
   --dock-scale: var(--roster-dock-scale);
+}
+
+.sl-picker {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 14px 16px 16px;
-  border: 1px solid var(--panel-edge);
-  border-radius: var(--radius-large);
-  background: var(--color-bg-primary);
+}
+
+.sl-peek {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  margin: 0;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.sl-peek-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sl-peek-status svg {
+  color: var(--color-primary);
+}
+
+.sl-peek-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 @media (max-width: 768px) {
+  main {
+    padding-bottom: calc(var(--page-pad-bottom) + var(--bottom-sheet-clearance));
+  }
+
   .sl-picker {
-    padding: 12px;
-    border-color: transparent;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 12px 12px;
   }
 }
 </style>

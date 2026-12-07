@@ -4,10 +4,11 @@ import { createHead } from '@unhead/vue/client'
 
 import App from './App.vue'
 import { vScrollChain } from '@/directives/scrollChain'
-import router from '@/router'
+import router, { markAppMounted } from '@/router'
 
 import './styles/base.css'
 import './styles/controls.css'
+import './styles/page.css'
 import './styles/variables.css'
 
 const app = createApp(App)
@@ -22,4 +23,13 @@ app.directive('scroll-chain', vScrollChain)
 if (document.readyState === 'loading') {
   await new Promise((resolve) => document.addEventListener('DOMContentLoaded', resolve))
 }
-app.mount('#app')
+// Mounting replaces the pre-rendered page. Before the first route resolves
+// that would draw the home page's top bar over an empty page for a few frames.
+// A first route that fails mounts all the same, so the top bar still works.
+// Not awaited: a route's chunk imports this one, so it would wait on this
+// module while this module waited on it.
+const mount = (): void => {
+  app.mount('#app')
+  markAppMounted()
+}
+void router.isReady().then(mount, mount)

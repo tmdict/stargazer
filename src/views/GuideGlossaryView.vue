@@ -70,7 +70,7 @@ const linked = computed(() => (mounted.value ? route.hash.slice(1) : ''))
 
 <template>
   <main>
-    <article class="container page-panel guide-panel">
+    <article class="page-panel guide-panel">
       <div class="content">
         <h1>{{ label('glossary') }}</h1>
 

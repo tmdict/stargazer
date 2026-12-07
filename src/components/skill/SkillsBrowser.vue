@@ -30,12 +30,14 @@ const namesOnly = import.meta.env.SSR && props.slug !== null
 // stays peeked on a hero page (so it doesn't cover the reader), and collapses
 // when navigating to a hero. Tapping the empty reader re-reveals it.
 const expanded = ref(false)
+const sheet = ref<InstanceType<typeof BottomSheet> | null>(null)
 // Keyed on slug AND lang: a search result can land on the same hero in
 // another language, which should collapse the sheet like any navigation.
 watch(
   () => [props.slug, props.lang] as const,
-  ([slug]) => {
-    expanded.value = false
+  ([slug], [previousSlug]) => {
+    if (slug === null && previousSlug !== null) sheet.value?.expand()
+    else expanded.value = false
     // Narrow-desktop stacked layout only: the hero list sits below the reader, so
     // selecting a hero leaves the user scrolled past the content. Jump back to
     // the top to reveal it. Side-by-side (>= SPLIT_MIN_WIDTH) keeps the reader
@@ -47,8 +49,6 @@ watch(
     if (!isMobileSheet && !isSideBySide) window.scrollTo(0, 0)
   },
 )
-
-const sheet = ref<InstanceType<typeof BottomSheet> | null>(null)
 </script>
 
 <template>

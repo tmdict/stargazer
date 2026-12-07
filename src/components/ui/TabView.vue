@@ -71,7 +71,6 @@ if (import.meta.env.DEV) {
 
 <style scoped>
 .tab-view {
-  margin: calc(-1 * var(--tabview-inset-y, 0px)) calc(-1 * var(--tabview-inset-x, 0px));
   display: flex;
   flex-direction: column;
 }

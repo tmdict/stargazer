@@ -142,60 +142,6 @@ li {
   }
 }
 
-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: var(--spacing-2xl) 2em;
-  width: 100%;
-  margin: 0 auto;
-}
-
-@media (max-width: 1280px) {
-  main {
-    padding: var(--spacing-lg);
-  }
-}
-
-@media (max-width: 768px) {
-  main {
-    padding: var(--spacing-md);
-  }
-}
-
-@media (max-width: 480px) {
-  main {
-    padding: 0;
-  }
-}
-
-.section {
-  --tabview-inset-y: 2em;
-  --tabview-inset-x: 2em;
-  --tabview-tab-basis: 0;
-  padding: var(--tabview-inset-y) var(--tabview-inset-x);
-  width: 100%;
-  background-color: var(--color-bg-primary);
-  border-radius: var(--section-radius);
-  box-shadow: inset 0 0 0 1px var(--panel-edge);
-  display: flex;
-  flex-direction: column;
-}
-
-@media (max-width: 768px) {
-  .section {
-    box-shadow: none;
-  }
-}
-
-@media (max-width: 480px) {
-  .section {
-    --tabview-side-border: 0;
-    --tabview-radius: 0;
-  }
-}
-
 .content {
   font-family: var(--font-content);
 }

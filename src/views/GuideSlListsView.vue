@@ -169,11 +169,11 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 <template>
   <main
     ref="page"
-    class="full-page columns-page lists-page"
+    class="tool-page columns-page lists-page"
     @pointerdown="drag.onDown"
     @dragstart.prevent
   >
-    <header>
+    <header class="page-text">
       <p class="back">
         <RouterLink v-slot="{ href, navigate }" :to="SL_RULES_PATH" custom>
           <a :href @click="back($event, navigate)"
@@ -217,7 +217,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
       </button>
     </div>
 
-    <div v-if="editor.saveFailed.value || editor.notes.value.length" class="notes">
+    <div v-if="editor.saveFailed.value || editor.notes.value.length" class="notes page-text">
       <div v-if="editor.saveFailed.value" class="lists-notice bad">
         <span>{{ t('lists-save-failed') }}</span>
       </div>
@@ -234,12 +234,12 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
       </div>
     </div>
 
-    <p v-if="!editor.names.value.length" class="none">{{ t('lists-none') }}</p>
+    <p v-if="!editor.names.value.length" class="none page-text">{{ t('lists-none') }}</p>
     <div v-else class="columns-layout">
       <button
         ref="toggle"
         type="button"
-        class="columns-toggle"
+        class="page-panel columns-toggle"
         :aria-expanded="navOpen"
         @click="navOpen = !navOpen"
       >
@@ -347,7 +347,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 
 @media (max-width: 1100px) {
   .lists-aside {
-    grid-column: 1 / -1;
+    grid-column: -2 / -1;
     position: static;
     max-height: none;
   }

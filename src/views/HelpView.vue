@@ -35,7 +35,7 @@ onMounted(() => {
 
 <template>
   <main>
-    <article class="container page-panel help" :class="{ touch }">
+    <article class="page-panel help" :class="{ touch }">
       <div class="content">
         <component :is="content" />
       </div>
@@ -46,7 +46,9 @@ onMounted(() => {
 <style scoped>
 .help {
   container: help / inline-size;
+  width: 100%;
   max-width: 1180px;
+  margin-inline: auto;
 }
 
 /* ---- Copies of app controls ---- */

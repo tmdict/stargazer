@@ -108,8 +108,8 @@ usePopupLink(
 )
 
 // Saved preferences are read only after mount, so the first render matches the
-// baked HTML. The first route has not resolved here, so the address stands in
-// for it.
+// baked HTML. A first route that failed is still unresolved here, so the
+// address stands in for it.
 onMounted(() => {
   i18n.initializeSkillLocale()
   const path = window.location.pathname

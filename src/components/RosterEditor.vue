@@ -242,6 +242,8 @@ const onPress = (character: CharacterType, event: MouseEvent): void => {
   if (selecting.value ? !owned : (event.target as Element).closest('.pill-slot')) return
   const on = selecting.value ? !ticked.value.has(character.id) : !owned
   stroke = { on, from: character, crossed: new Set(), held: true, edited: false }
+  // In a phone sheet the same press would also start dragging the sheet.
+  event.stopPropagation()
 }
 
 const paint = (current: Stroke, heroes: readonly CharacterType[]): void => {

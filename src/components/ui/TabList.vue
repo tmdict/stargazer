@@ -98,6 +98,7 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
   border: none;
   cursor: pointer;
   font-weight: 700;
+  white-space: nowrap;
   text-transform: uppercase;
   letter-spacing: var(--tab-letter-spacing);
   font-size: var(--tab-font-size);
@@ -159,7 +160,6 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
     grid-template-columns: minmax(9px, var(--spacing-lg)) auto auto minmax(9px, var(--spacing-lg));
     border-bottom: 2.5px solid transparent;
     padding: var(--spacing-lg) 0 var(--spacing-md);
-    white-space: nowrap;
   }
 
   .tab-btn > span {
@@ -228,11 +228,10 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
   }
 
   .tab-btn {
-    flex: 1 1 var(--tabview-tab-basis, auto);
-    min-width: 100px;
+    flex: 1 0 var(--tabview-tab-basis, auto);
     justify-content: center;
     margin: 0 -1px -1px 0;
-    padding: var(--spacing-sm) var(--spacing-lg);
+    padding: var(--spacing-sm) 1px;
     line-height: 1.2;
     border-right: 1px solid var(--color-border-primary);
     border-bottom: 1px solid var(--color-border-primary);
@@ -265,14 +264,7 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
 }
 
 @media (max-width: 480px) {
-  .tab-buttons {
-    flex-wrap: nowrap;
-    min-width: 0;
-  }
-
   .tab-btn {
-    min-width: 0;
-    padding: var(--spacing-sm) 6px;
     letter-spacing: 0.03em;
   }
 }

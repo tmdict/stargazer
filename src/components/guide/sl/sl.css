@@ -4,7 +4,9 @@
 }
 
 .sl-page .sl-top {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
 }
 
 .sl-page .sl-line {

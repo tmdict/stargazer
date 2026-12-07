@@ -218,10 +218,4 @@ const oneBoard = computed(() => shown.teams.length === 1)
     padding: 18px 10px;
   }
 }
-
-@media (max-width: 768px) {
-  .page-panel.sl-band {
-    border-color: transparent;
-  }
-}
 </style>

@@ -68,7 +68,7 @@ const bands = computed((): Band[] => [
 </script>
 
 <template>
-  <article class="container page-panel guide-panel">
+  <article class="page-panel guide-panel">
     <div class="content link-area">
       <LinkHeading :to="guidePath('upgrades')">{{ label('upgrades') }}</LinkHeading>
       <p class="guide-blurb">{{ label('guide-upgrades-blurb') }}</p>

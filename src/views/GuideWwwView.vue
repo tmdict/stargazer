@@ -221,9 +221,9 @@ const predictWinner = async (): Promise<void> => {
 </script>
 
 <template>
-  <main class="full-page sl-page www-page">
+  <main class="tool-page sl-page www-page">
     <!-- On the page background, which is dark in both looks. -->
-    <div class="sl-top" data-theme="dark">
+    <div class="sl-top page-text" data-theme="dark">
       <SlHead :title="i18n.t('app.www-title')" :records="heading" @about="aboutOpen = true" />
       <p v-if="heading?.retired" class="sl-line sl-note">
         {{ i18n.t('app.www-previous-season') }}
@@ -408,7 +408,7 @@ const predictWinner = async (): Promise<void> => {
 
 @media (max-width: 768px) {
   .www-page {
-    padding-bottom: calc(40px + var(--bottom-sheet-clearance));
+    padding-bottom: calc(var(--page-pad-bottom) + var(--bottom-sheet-clearance));
   }
   .www-editor {
     padding: 12px;

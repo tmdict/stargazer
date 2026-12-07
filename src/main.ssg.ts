@@ -7,6 +7,7 @@ import { installRouterGuards, routes, scrollBehavior } from '@/router/routes'
 
 import './styles/base.css'
 import './styles/controls.css'
+import './styles/page.css'
 import './styles/variables.css'
 
 /**

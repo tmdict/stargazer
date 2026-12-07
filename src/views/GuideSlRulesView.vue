@@ -100,8 +100,8 @@ function go(id: string): void {
 </script>
 
 <template>
-  <main class="full-page columns-page">
-    <header>
+  <main class="tool-page columns-page">
+    <header class="page-text">
       <h1 class="reading-title">{{ t('rules-title') }}</h1>
     </header>
 
@@ -109,7 +109,7 @@ function go(id: string): void {
       <button
         ref="toggle"
         type="button"
-        class="columns-toggle"
+        class="page-panel columns-toggle"
         :aria-expanded="navOpen"
         @click="navOpen = !navOpen"
       >
@@ -126,31 +126,35 @@ function go(id: string): void {
         <RulesNav v-model:query="query" :current="view" @go="go" />
       </nav>
 
-      <article :id="view" class="page-panel columns-main content">
-        <RulesUnitView v-if="unit" :unit :open-list @open="open" />
-        <RulesLeans v-else-if="view === 'leans'" />
-        <RulesMap v-else-if="view === 'map'" />
-        <RulesLists
-          v-else-if="view === 'lists'"
-          :groups="listGroups"
-          :open-list
-          @go="go"
-          @open="open"
-        />
-        <RulesHow v-else @open="open" />
+      <article :id="view" class="page-panel columns-main">
+        <div class="content">
+          <RulesUnitView v-if="unit" :unit :open-list @open="open" />
+          <RulesLeans v-else-if="view === 'leans'" />
+          <RulesMap v-else-if="view === 'map'" />
+          <RulesLists
+            v-else-if="view === 'lists'"
+            :groups="listGroups"
+            :open-list
+            @go="go"
+            @open="open"
+          />
+          <RulesHow v-else @open="open" />
+        </div>
       </article>
 
-      <aside class="page-panel columns-side rules-aside content" :aria-label="t('rules-row-list')">
-        <RulesListPanel v-if="openList" :key="openList" :name="openList" @go="go" @open="open" />
-        <template v-else>
-          <h2>{{ t('rules-lists') }}</h2>
-          <template v-for="group in listGroups" :key="group.key">
-            <p class="rules-group">{{ group.label }}</p>
-            <div class="index">
-              <RulesListChip v-for="name in group.names" :key="name" :name @open="open" />
-            </div>
+      <aside class="page-panel columns-side rules-aside" :aria-label="t('rules-row-list')">
+        <div class="content">
+          <RulesListPanel v-if="openList" :key="openList" :name="openList" @go="go" @open="open" />
+          <template v-else>
+            <h2>{{ t('rules-lists') }}</h2>
+            <template v-for="group in listGroups" :key="group.key">
+              <p class="rules-group">{{ group.label }}</p>
+              <div class="index">
+                <RulesListChip v-for="name in group.names" :key="name" :name @open="open" />
+              </div>
+            </template>
           </template>
-        </template>
+        </div>
       </aside>
     </div>
 
@@ -165,7 +169,7 @@ function go(id: string): void {
 </template>
 
 <style scoped>
-.rules-aside.content {
+.rules-aside > .content {
   padding: 14px;
 }
 
