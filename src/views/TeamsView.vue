@@ -72,7 +72,7 @@ const tabs = computed(() => [
 const isGridTab = computed(() => activeTab.value === 'teams')
 
 // Display flags drive every board (global controls); the share link serializes them.
-// 3-2 "wrap" boards layout vs one row; serialized with the other display flags.
+// Two-row "wrap" boards layout vs one row; serialized with the other display flags.
 const wrapBoards = ref(false)
 const { showSkills, showPerspective, currentBreakpoint, toFlags, applyFlags } = useDisplayFlags({
   wrap: wrapBoards,

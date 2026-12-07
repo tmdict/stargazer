@@ -20,6 +20,7 @@
   --color-accent-text: #cdeeea;
 
   --nav-pill-font-size: 0.85rem;
+  --nav-pill-line-height: 21px;
   --nav-pill-padding-block: 4px;
   --nav-pill-radius: 10px;
   --nav-pill-bg: rgba(255, 255, 255, 0.1);
@@ -218,6 +219,7 @@
   --control-height-compact: 32px;
   --control-height-tablet: 34px;
   --control-height-mobile: 30px;
+  --control-group-gap: var(--spacing-sm);
   --toggle-chip-padding-tablet: 5px 11px;
   --toggle-chip-padding-mobile: 4px 10px;
   --toggle-chip-font-size-tablet: 0.78rem;
@@ -469,6 +471,7 @@
 
 @media (max-width: 768px) {
   :root {
+    --control-group-gap: 14px;
     --picker-row-gap: var(--spacing-md);
     --panel-radius: var(--radius-medium);
     --stack-gap: var(--spacing-md);

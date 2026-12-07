@@ -1,7 +1,7 @@
 /* Contract tests for the wire-id registry. The mode table duplicates board
  * counts by hand (the file must stay a pure leaf), so these tests pin the ids
- * in use (reassigning one silently re-routes every live link) and keep the
- * table complete against the real TEAM_MODES data it mirrors. Map ids are the
+ * in use (a team mode's id is its board count) and keep the table complete
+ * against the real TEAM_MODES data it mirrors. Map ids are the
  * arena files' own; here they only have to fit the wire field. The mode table
  * grows only for a new board count: an in-game mode on an existing count is a
  * TEAM_VARIANTS row and has no wire presence. */
@@ -19,8 +19,10 @@ describe('wire registry', () => {
     expect(modes).toEqual([
       { wireId: 0, key: 'arena', boardCount: 1 },
       { wireId: 1, key: '1v1', boardCount: 1 },
-      { wireId: 2, key: '3v3', boardCount: 3 },
-      { wireId: 3, key: '5v5', boardCount: 5 },
+      { wireId: 2, key: '2v2', boardCount: 2 },
+      { wireId: 3, key: '3v3', boardCount: 3 },
+      { wireId: 4, key: '4v4', boardCount: 4 },
+      { wireId: 5, key: '5v5', boardCount: 5 },
     ])
     expect(modes.map((mode) => mode!.key)).toEqual(['arena', ...Object.keys(TEAM_MODES)])
   })

@@ -173,6 +173,10 @@ const {
   gap: var(--spacing-sm);
 }
 
+.roster-actions {
+  gap: var(--control-group-gap);
+}
+
 .roster-name-input {
   min-width: 0;
   min-height: 28px;

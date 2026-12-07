@@ -2,8 +2,9 @@
 import { TEAM_MODES, type TeamModeKey } from '@/lib/teams/modes'
 
 /* MountOnVisible placeholder height for a team's thumbnail. Boards wrap three
-   per row (CSS below); the row constant sits between the rendered row heights
-   at phone and desktop widths — an offscreen placeholder needs no better. */
+   per row, or two for four boards (CSS below); the row constant sits between
+   the rendered row heights at phone and desktop widths, and an offscreen
+   placeholder needs no better. */
 const BOARD_ROW_PX = 130
 const PREVIEW_PADDING_PX = 16
 export function estimatedPreviewHeight(mode: TeamModeKey): number {
@@ -104,7 +105,7 @@ const spotlit = computed(() => boards.value?.some((board) => board.matched) ?? f
 </script>
 
 <template>
-  <div class="team-preview" :class="{ large }">
+  <div class="team-preview" :class="{ large, pairs: boards?.length === 4 }">
     <template v-if="boards">
       <BoardThumbnail
         v-for="(board, index) in boards"
@@ -143,6 +144,15 @@ const spotlit = computed(() => boards.value?.some((board) => board.matched) ?? f
   height: auto;
 }
 
+.team-preview.pairs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, min(30%, 165px)));
+}
+
+.team-preview.pairs .board-thumb {
+  width: 100%;
+}
+
 .board-thumb.dimmed {
   opacity: 0.35;
 }
@@ -156,6 +166,10 @@ const spotlit = computed(() => boards.value?.some((board) => board.matched) ?? f
 .team-preview.large .board-thumb {
   flex: 0 1 290px;
   max-width: 340px;
+}
+
+.team-preview.large.pairs {
+  grid-template-columns: repeat(2, minmax(0, 290px));
 }
 
 .preview-broken {

@@ -112,8 +112,8 @@ const modeFiltered = computed(() =>
 )
 
 // The type row exists only for a board count with named types; its choices
-// come from the registry, so a new type appears here by itself. A type belongs
-// to one board count, so any change of the mode filter resets the selection:
+// come from the registry, so a new type appears here by itself. The types
+// differ by board count, so any change of the mode filter resets the selection:
 // a stale one would show an empty list with nothing lit.
 type TypeFilter = 'all' | TeamVariantChoice
 const typeFilter = ref<TypeFilter>('all')
@@ -673,7 +673,7 @@ const exportTip = computed((): string =>
 .library-actions {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-sm);
+  gap: var(--control-group-gap);
 }
 
 .empty-state {

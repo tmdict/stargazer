@@ -335,6 +335,7 @@ nav {
 
 .nav-text-link {
   font-size: var(--nav-pill-font-size);
+  line-height: var(--nav-pill-line-height);
   font-weight: 600;
   color: #ddd;
   text-decoration: none;
@@ -356,7 +357,6 @@ nav {
 .nav-whats-new {
   position: relative;
   font-family: inherit;
-  line-height: inherit;
   border: none;
   cursor: pointer;
 }
@@ -409,7 +409,6 @@ nav {
   .menu {
     order: 1;
     margin-left: auto;
-    gap: 1rem;
   }
 
   .nav-tabs {
@@ -453,16 +452,13 @@ nav {
     transform: scale(1.1);
   }
 
-  .menu {
-    gap: 0.8rem;
-  }
-
   .menu button {
     font-size: 1rem;
   }
 
   .nav-text-link {
     font-size: 0.72rem;
+    line-height: 18px;
     padding: 6px 4px;
     letter-spacing: 0.02em;
   }

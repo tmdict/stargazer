@@ -59,6 +59,10 @@ const shortcut = useShortcutLabel()
   flex-shrink: 0;
 }
 
+.search-label {
+  line-height: var(--nav-pill-line-height);
+}
+
 .search-kbd {
   min-width: 46px;
   text-align: center;

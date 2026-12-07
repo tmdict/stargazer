@@ -14,7 +14,7 @@ import { DEFAULT_MAP_KEY, getMapByKey } from '@/lib/maps'
 import { artifactSurvives, isRetiredSeason } from '@/lib/seasonal'
 import { encodeTeamData } from '@/lib/teams/codec'
 import { serializeMultiGridState, type BoardInput } from '@/lib/teams/gridStateSerializer'
-import { TEAM_MODE_ORDER, TEAM_MODES } from '@/lib/teams/modes'
+import { teamModeForBoardCount } from '@/lib/teams/modes'
 import { FULL_GRID } from '@/lib/types/grid'
 import { Team } from '@/lib/types/team'
 import type { SlData, SlPlacement, SlUnit } from '../data/types'
@@ -76,6 +76,6 @@ export function slTeamData(
       getAttrs: (side, unitId) => (side === Team.ALLY ? (levels.get(unitId) ?? {}) : {}),
     }
   })
-  const mode = TEAM_MODE_ORDER.find((key) => TEAM_MODES[key].boardCount === drawn.length)
+  const mode = teamModeForBoardCount(drawn.length)
   return encodeTeamData(serializeMultiGridState(drawn, 0, undefined, mode))
 }

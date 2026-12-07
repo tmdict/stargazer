@@ -1,10 +1,10 @@
 <script lang="ts">
 /* A row of pill segments: the Teams mode and type pickers and the Saved Teams
    sort and filters (`small`). The default slot replaces a segment's label,
-   e.g. with a ConfirmLabel for a two-step confirm. The owner can narrow a
-   `small` segment's side padding with `--segment-inline-padding`, and set the
-   picked segment's fill and text with `--segment-active-bg` and
-   `--segment-active-color`. */
+   e.g. with a ConfirmLabel for a two-step confirm. `lead` names the row in
+   front of its segments. The owner can narrow a segment's side padding with
+   `--segment-inline-padding`, and set the picked segment's fill and text with
+   `--segment-active-bg` and `--segment-active-color`. */
 
 export interface Segment {
   key: string
@@ -23,6 +23,7 @@ import { useHoverTooltip } from '@/composables/useHoverTooltip'
 defineProps<{
   segments: readonly T[]
   small?: boolean
+  lead?: string
 }>()
 
 const emit = defineEmits<{ select: [key: T['key']] }>()
@@ -37,6 +38,7 @@ const { anchor, payload: tip, onMouseEnter, onMouseLeave } = useHoverTooltip<str
        full keyboard interaction, where role="radio" would promise the roving
        arrow-key pattern without delivering it. -->
   <div class="segmented-picker" :class="{ small }" role="group">
+    <span v-if="lead" class="lead" aria-hidden="true">{{ lead }}</span>
     <button
       v-for="segment in segments"
       :key="segment.key"
@@ -71,11 +73,20 @@ const { anchor, payload: tip, onMouseEnter, onMouseLeave } = useHoverTooltip<str
   padding: 2px;
 }
 
+.lead {
+  align-self: center;
+  padding: 0 4px 0 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
 .segment {
   border: none;
   background: transparent;
   border-radius: 999px;
-  padding: 5px 16px;
+  padding: 5px var(--segment-inline-padding, 16px);
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--color-text-secondary);
@@ -106,7 +117,7 @@ const { anchor, payload: tip, onMouseEnter, onMouseLeave } = useHoverTooltip<str
 
 @media (max-width: 480px) {
   .segmented-picker:not(.small) .segment {
-    padding: 4px 10px;
+    padding: 4px var(--segment-inline-padding, 10px);
     font-size: 0.78rem;
   }
 }

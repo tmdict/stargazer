@@ -24,6 +24,7 @@ import { HONOR_DUEL_IN_PACK } from '@/lib/hd/pack'
 import { SITE_ORIGIN } from '@/lib/site'
 import { decodeLinkFromUrl } from '@/lib/teams/codec'
 import { unpackDisplayFlags, type DisplayFlags } from '@/lib/teams/gridStateSerializer'
+import { TEAM_MODES, teamModeForBoardCount } from '@/lib/teams/modes'
 import { useBoardRestore } from '@/stores/boardRestore'
 import { useDuelBoard } from '@/stores/duelBoard'
 import { useGameDataStore } from '@/stores/gameData'
@@ -94,7 +95,7 @@ watch(currentBreakpoint, applyMultiSize)
 
 const hasValidGrid = ref(false)
 const showSkills = ref(false)
-const wrapBoards = ref(false) // 5 v 5 only: 3-2 layout vs one row
+const wrapBoards = ref(false) // Two rows of boards vs one row
 
 // Grid-info visibility is the viewer's own shared pref, not the link's.
 const { prefs: gridInfoPrefs } = useGridInfoPrefs()
@@ -111,9 +112,9 @@ const applyFlags = (flags: Required<DisplayFlags>): void => {
   showSkills.value = flags.showSkills
   gridStore.teamView = flags.teamView
   gridStore.inverted = flags.inverted
-  // Wrap is a 5-board layout; a stray wrap bit on a smaller payload is
-  // ignored (BoardsRow degrades gracefully anyway; this is cosmetic).
-  wrapBoards.value = flags.wrap && grids.contexts.length === 5
+  // A stray wrap bit on a payload whose mode has no wrap layout is ignored.
+  const mode = teamModeForBoardCount(grids.contexts.length)
+  wrapBoards.value = flags.wrap && mode !== undefined && TEAM_MODES[mode].canWrap
 }
 
 // Restore state from URL
@@ -193,8 +194,13 @@ const editLink = computed(() => {
       </div>
 
       <DragDropProvider>
-        <!-- Multi (5 v 5) reuses the Teams boards row, including the 3-2 wrap layout. -->
-        <BoardsRow v-if="isMultiBoard" :wrap="wrapBoards" :can-wrap>
+        <!-- Several boards reuse the Teams boards row, including its wrap layout. -->
+        <BoardsRow
+          v-if="isMultiBoard"
+          :wrap="wrapBoards"
+          :can-wrap
+          :board-count="grids.contexts.length"
+        >
           <div v-for="ctx in grids.contexts" :key="ctx.id" class="share-board">
             <GridContainer :context="ctx" :info :show-skills :readonly="true" />
             <TeamPowerPanel

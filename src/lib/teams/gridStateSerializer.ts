@@ -48,7 +48,8 @@ export interface DisplayFlags {
   showSkills?: boolean
   teamView?: boolean
   inverted?: boolean
-  // Five-board modes only: the 3-2 "wrap" boards layout (vs one row). The Arena never sets it.
+  // Modes of four or five boards only: the two-row "wrap" boards layout (vs
+  // one row). The Arena never sets it.
   wrap?: boolean
 }
 

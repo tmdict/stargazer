@@ -129,8 +129,8 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span>
-              Choose <b>1v1</b>, <b>3v3</b> or <b>5v5</b>. <b>SL</b> and <b>GD</b> load the Supreme
-              League and Guild Duel maps.
+              Choose the number of <b>Maps</b>, from 1 to 5. <b>SL</b>, <b>GD</b> and <b>TR</b> load
+              the Supreme League, Guild Duel and Treasure Rush maps.
             </span>
           </li>
           <li>
@@ -362,8 +362,8 @@ const SKILL = {
       <HelpGeneratorPicture />
       <div class="help-side">
         <p class="help-lead">
-          Get a team for each map of a 1v1, 3v3 or 5v5 match, Supreme League and Guild Duel
-          included, made from your own heroes and picked from games players recorded.
+          Get a team for each map of a match of 1 to 5 maps, Supreme League and Guild Duel included,
+          made from your own heroes and picked from games players recorded.
         </p>
         <ol class="help-steps">
           <li>
@@ -396,8 +396,8 @@ const SKILL = {
           </li>
           <li>
             <span>
-              Choose <b>1v1</b>, <b>3v3</b> or <b>5v5</b>, then the maps as on the Teams page:
-              <b>SL</b> and <b>GD</b> for the Supreme League and Guild Duel maps, or
+              Choose the number of <b>Maps</b>, then the maps as on the Teams page: <b>SL</b>,
+              <b>GD</b> and <b>TR</b> for the Supreme League, Guild Duel and Treasure Rush maps, or
               <b>Default</b> to use map 1 for every grid. Then press <b>Generate</b>.
             </span>
           </li>

@@ -164,6 +164,10 @@ const save = (): void => {
   column-gap: var(--spacing-lg);
 }
 
+.sl-bar-group:not(.sl-bar-roster) {
+  gap: var(--control-group-gap);
+}
+
 .generate-sparkle {
   margin-left: -3px;
 }
@@ -186,7 +190,7 @@ const save = (): void => {
 
 @media (max-width: 480px) {
   .sl-bar {
-    column-gap: var(--spacing-sm);
+    column-gap: var(--control-group-gap);
   }
   .sl-bar-roster {
     flex-basis: 100%;

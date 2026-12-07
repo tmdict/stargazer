@@ -6,13 +6,13 @@
  * wire id all key off this table. Board counts are unique across modes, so a
  * mode key, a board count and a wire id name the same thing.
  *
- * A variant is a named per-board map list within one mode (Supreme League,
- * Guild Duel). It is derived from the boards' ordered map keys wherever it is
- * needed and never persisted: nothing about it reaches the JSON payload, the
- * wire, or a storage key, so anything not present in the boards themselves
- * cannot be a variant. A new in-game mode on an existing board count is a
- * TEAM_VARIANTS row plus a label file; only a new board count is a new mode
- * (a TEAM_MODES row, a wire id, a slot).
+ * A variant is a named per-board map list (Supreme League, Guild Duel), played
+ * in one mode or, as Treasure Rush is, in several. It is derived from the
+ * boards' ordered map keys wherever it is needed and never persisted: nothing
+ * about it reaches the JSON payload, the wire, or a storage key, so anything
+ * not present in the boards themselves cannot be a variant. A new in-game mode
+ * on existing board counts is a TEAM_VARIANTS row plus a label file; only a
+ * new board count is a new mode (a TEAM_MODES row, a wire id, a slot).
  */
 
 import type { MultiGridState } from '@/lib/teams/gridStateSerializer'
@@ -20,9 +20,9 @@ import { MODE_BOARDS, type ModeListKey } from '../mapModeLists'
 import { DEFAULT_MAP_KEY, mapTileRows } from '../maps'
 import { stripRetiredSeasonal } from '../seasonal'
 
-export type TeamModeKey = '1v1' | '3v3' | '5v5'
+export type TeamModeKey = '1v1' | '2v2' | '3v3' | '4v4' | '5v5'
 
-export type TeamVariantKey = ModeListKey
+export type TeamVariantKey = ModeListKey | 'tr'
 
 export interface TeamModeConfig {
   key: TeamModeKey
@@ -32,74 +32,82 @@ export interface TeamModeConfig {
   defaultMaps: string[]
   // The variant a fresh slate opens on; absent means the default maps.
   initialVariant?: TeamVariantKey
-  // Wrap (the 3-2 boards layout) only makes sense for 5-board modes.
+  // Whether the boards can sit in two rows: 2-2 for four boards, 3-2 for five.
   canWrap: boolean
   // Whether the mode fields a synergy hero: the in-game friend-assist mechanic
   // is 1v1-only, and normalizeTeamPayload strips y from modes without it. The
   // Format menu shows with it, as its other format also needs a lone board.
   allowSynergy: boolean
+  // Whether the screenshot import reads the mode's matches: its readers know
+  // a match of one map, and the map strip of a match of three or five.
+  canImport: boolean
 }
 
 export interface TeamVariantConfig {
   key: TeamVariantKey
-  mode: TeamModeKey
+  // The modes it is played in; one with fewer boards than `maps` uses the
+  // first of them.
+  modes: TeamModeKey[]
   labelKey: string
-  // One map key per board, in board order: the in-game list for this mode.
+  // One map key per board, in board order: the in-game list.
   maps: string[]
 }
 
 const defaultMapList = (count: number): string[] => Array<string>(count).fill(DEFAULT_MAP_KEY)
 
+const teamMode = (
+  key: TeamModeKey,
+  boardCount: number,
+  initialVariant?: TeamVariantKey,
+): TeamModeConfig => ({
+  key,
+  labelKey: `app.mode-${key}`,
+  boardCount,
+  defaultMaps: defaultMapList(boardCount),
+  ...(initialVariant && { initialVariant }),
+  canWrap: boardCount > 3,
+  allowSynergy: boardCount === 1,
+  canImport: [1, 3, 5].includes(boardCount),
+})
+
 export const TEAM_MODES: Record<TeamModeKey, TeamModeConfig> = {
-  '1v1': {
-    key: '1v1',
-    labelKey: 'app.mode-1v1',
-    boardCount: 1,
-    defaultMaps: defaultMapList(1),
-    canWrap: false,
-    allowSynergy: true,
-  },
-  '3v3': {
-    key: '3v3',
-    labelKey: 'app.mode-3v3',
-    boardCount: 3,
-    defaultMaps: defaultMapList(3),
-    initialVariant: 'gd',
-    canWrap: false,
-    allowSynergy: false,
-  },
-  '5v5': {
-    key: '5v5',
-    labelKey: 'app.mode-5v5',
-    boardCount: 5,
-    defaultMaps: defaultMapList(5),
-    initialVariant: 'sl',
-    canWrap: true,
-    allowSynergy: false,
-  },
+  '1v1': teamMode('1v1', 1),
+  '2v2': teamMode('2v2', 2),
+  '3v3': teamMode('3v3', 3, 'gd'),
+  '4v4': teamMode('4v4', 4),
+  '5v5': teamMode('5v5', 5, 'sl'),
 }
 
-/* A season rotation edits a variant's map list in src/data/maps.json, its maps
- * and their buffs together, and nowhere else: slots and records keep their
- * maps, and boards that no longer match simply stop reading as that variant. */
-const listMaps = (key: TeamVariantKey): string[] => MODE_BOARDS[key].map((board) => board.map)
+/* A variant with buff tiles or a place among the Arena's map buttons keeps its
+ * list in src/data/maps.json, where a map appears at most once; Treasure Rush
+ * has neither and repeats one map, so its list is here. A season rotation edits
+ * a variant's list, its maps and their buffs together, and nowhere else: slots
+ * and records keep their maps, and boards that no longer match simply stop
+ * reading as that variant. */
+const listMaps = (key: ModeListKey): string[] => MODE_BOARDS[key].map((board) => board.map)
 
 export const TEAM_VARIANTS: Record<TeamVariantKey, TeamVariantConfig> = {
   sl: {
     key: 'sl',
-    mode: '5v5',
+    modes: ['5v5'],
     labelKey: 'app.mode-sl',
     maps: listMaps('sl'),
   },
   gd: {
     key: 'gd',
-    mode: '3v3',
+    modes: ['3v3'],
     labelKey: 'app.mode-gd',
     maps: listMaps('gd'),
   },
+  tr: {
+    key: 'tr',
+    modes: ['2v2', '3v3', '4v4', '5v5'],
+    labelKey: 'app.mode-tr',
+    maps: Array<string>(TEAM_MODES['5v5'].boardCount).fill('preset-sr13'),
+  },
 }
 
-export const TEAM_MODE_ORDER: TeamModeKey[] = ['1v1', '3v3', '5v5']
+export const TEAM_MODE_ORDER: TeamModeKey[] = ['1v1', '2v2', '3v3', '4v4', '5v5']
 
 export const DEFAULT_TEAM_MODE: TeamModeKey = '5v5'
 
@@ -114,11 +122,19 @@ export type VariantMatch = TeamVariantChoice | null
 export const isTeamModeKey = (key: unknown): key is TeamModeKey =>
   typeof key === 'string' && Object.hasOwn(TEAM_MODES, key)
 
-export const variantsForMode = (mode: TeamModeKey): TeamVariantConfig[] =>
-  Object.values(TEAM_VARIANTS).filter((variant) => variant.mode === mode)
+export const teamModeForBoardCount = (count: number): TeamModeKey | undefined =>
+  TEAM_MODE_ORDER.find((key) => TEAM_MODES[key].boardCount === count)
 
 export const variantMaps = (mode: TeamModeKey, choice: TeamVariantChoice): string[] =>
-  choice === DEFAULT_VARIANT ? TEAM_MODES[mode].defaultMaps : TEAM_VARIANTS[choice].maps
+  choice === DEFAULT_VARIANT
+    ? TEAM_MODES[mode].defaultMaps
+    : TEAM_VARIANTS[choice].maps.slice(0, TEAM_MODES[mode].boardCount)
+
+// The mode's variants, each with the maps of that mode's boards.
+export const variantsForMode = (mode: TeamModeKey): TeamVariantConfig[] =>
+  Object.values(TEAM_VARIANTS)
+    .filter((variant) => variant.modes.includes(mode))
+    .map((variant) => ({ ...variant, maps: variantMaps(mode, variant.key) }))
 
 export const initialMaps = (mode: TeamModeKey): string[] =>
   variantMaps(mode, TEAM_MODES[mode].initialVariant ?? DEFAULT_VARIANT)

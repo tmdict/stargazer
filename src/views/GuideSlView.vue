@@ -36,7 +36,7 @@ import { readSavedBoards, readTeamsSlot } from '@/composables/useGridPersistence
 import { useToast } from '@/composables/useToast'
 import type { AttrRecord } from '@/lib/characters/attributes'
 import { tilesLayout } from '@/lib/mapLookup'
-import { modeLayout } from '@/lib/mapModeLists'
+import { isModeListKey, modeLayout } from '@/lib/mapModeLists'
 import type { MapLayout } from '@/lib/maps'
 import type { SlData } from '@/lib/pvp/data/types'
 import { shownFormation } from '@/lib/pvp/generator/formation'
@@ -154,12 +154,12 @@ const boardsFor = (file: SlData): SlBoard[] => {
   if (own) return layoutBoards(file, own.layouts)
   const list = variant.value ?? DEFAULT_VARIANT
   const keys = variantMaps(mode.value, list)
-  return list === DEFAULT_VARIANT
-    ? slBoards(file, keys)
-    : layoutBoards(
+  return isModeListKey(list)
+    ? layoutBoards(
         file,
         keys.map((key) => modeLayout(list, key)!),
       )
+    : slBoards(file, keys)
 }
 
 const shown = ref<SlShown | null>(null)

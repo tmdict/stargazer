@@ -206,7 +206,7 @@ describe('binaryEncoder', () => {
         { m: 'preset-sr1' },
       ] as BoardState[],
     }
-    const GOLDEN_TEAMS_ENCODED = 'ikUgEgQLAAILAAEJAQHRBQA'
+    const GOLDEN_TEAMS_ENCODED = 'i0UgEgQLAAILAAEJAQHRBQA'
 
     it('encodes the golden arena link to the frozen string', () => {
       expect(bytesToUrlSafe(arenaLink(GOLDEN_ARENA_BOARD, 0b10110))).toBe(GOLDEN_ARENA_ENCODED)

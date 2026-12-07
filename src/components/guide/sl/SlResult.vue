@@ -45,9 +45,8 @@ import SlMapColumn from './SlMapColumn.vue'
 import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import IconArrowUpRight from '@/components/ui/IconArrowUpRight.vue'
 import IconHelpSmall from '@/components/ui/IconHelpSmall.vue'
-import { buffTilesOf, modeBuffs } from '@/lib/mapModeLists'
+import { buffTilesOf, isModeListKey, modeBuffs } from '@/lib/mapModeLists'
 import { shownFormation } from '@/lib/pvp/generator/formation'
-import { DEFAULT_VARIANT } from '@/lib/teams/modes'
 import { teamPreviewBoards } from '@/lib/teams/preview'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -71,9 +70,7 @@ const boards = computed(() => teamPreviewBoards(data) ?? [])
 const buffTiles = computed(() => {
   const { variant } = shown
   return boards.value.map((board) =>
-    variant === null || variant === DEFAULT_VARIANT
-      ? []
-      : buffTilesOf(modeBuffs(variant, board.mapKey)),
+    isModeListKey(variant) ? buffTilesOf(modeBuffs(variant, board.mapKey)) : [],
   )
 })
 const onEngine = computed(() =>

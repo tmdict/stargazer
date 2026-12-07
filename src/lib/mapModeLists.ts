@@ -62,8 +62,11 @@ function loadModeLists(): Record<ModeListKey, readonly ModeBoard[]> {
   return lists
 }
 
-// Each mode's boards in board order, keyed as the Teams page's variants.
+// Each mode's boards in board order, under the key of its Teams page variant.
 export const MODE_BOARDS = loadModeLists()
+
+export const isModeListKey = (key: unknown): key is ModeListKey =>
+  typeof key === 'string' && Object.hasOwn(MODE_BOARDS, key)
 
 // The buffs a map carries on a mode's list; none for a map off it.
 export const modeBuffs = (mode: ModeListKey, mapKey: string): readonly TileBuff[] =>

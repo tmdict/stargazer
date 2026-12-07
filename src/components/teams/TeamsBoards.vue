@@ -52,8 +52,8 @@ const { sourceName, dirty, pendingName } = defineProps<{
   pendingName: string | null
   // Mobile: tap a cell to target it for the picker sheet; desktop: the on-grid popup.
   tapMode: boolean
-  // Wrap is a desktop-only, 5-board-only layout: its toggle is hidden and the row
-  // stays single on the narrow (sheet) view and in smaller modes.
+  // Wrap is a desktop-only layout for modes of four or five boards: its toggle is
+  // hidden and the row stays single on the narrow (sheet) view and in smaller modes.
   canWrap: boolean
 }>()
 
@@ -61,7 +61,7 @@ const { sourceName, dirty, pendingName } = defineProps<{
 // restore sets them); GridControls writes them and every board reads them.
 const showPerspective = defineModel<boolean>('showPerspective', { required: true })
 const showSkills = defineModel<boolean>('showSkills', { required: true })
-// 3-2 "wrap" boards layout vs one row. Owned by TeamsView and serialized with the
+// Two-row "wrap" boards layout vs one row. Owned by TeamsView and serialized with the
 // other display flags, so a share link reproduces it.
 const wrap = defineModel<boolean>('wrap', { required: true })
 
@@ -192,6 +192,7 @@ const {
         />
         <TeamLoadMenu :active-mode />
         <TeamImportButton
+          v-if="TEAM_MODES[activeMode].canImport"
           :active-mode
           :variant
           @import-match="(plan, name) => emit('importMatch', plan, name)"
@@ -199,7 +200,7 @@ const {
       </template>
     </GridControls>
 
-    <BoardsRow :wrap :can-wrap>
+    <BoardsRow :wrap :can-wrap :board-count="grids.contexts.length">
       <GridBoard
         v-for="ctx in grids.contexts"
         :key="ctx.id"

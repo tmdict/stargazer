@@ -7,34 +7,33 @@
 import { computed } from 'vue'
 
 import { useSelectionState } from '@/composables/useSelectionState'
-import { TEAM_VARIANTS, type TeamVariantKey } from '@/lib/teams/modes'
+import { isModeListKey, MODE_BOARDS, type ModeListKey } from '@/lib/mapModeLists'
 import { useGrids } from '@/stores/grids'
 import { readStorage, removeStorage, writeStorage } from '@/utils/storage'
 
 const PICK_KEY = 'stargazer.arena.variant'
 
-const isVariantKey = (value: string | null): value is TeamVariantKey =>
-  value !== null && Object.hasOwn(TEAM_VARIANTS, value)
-
 export interface ArenaMapSlot {
   // `SL1` to `GD3`. One map can be on two lists (SL1 and GD1 are both arena1),
   // so a slot is known by its key.
   key: string
-  mode: TeamVariantKey
+  mode: ModeListKey
   map: string
   number: number
 }
 
-// One slot for each board of every team type's list, so a season rotation in
-// the registry updates them by itself.
-const SLOTS: readonly ArenaMapSlot[] = Object.values(TEAM_VARIANTS).flatMap((variant) =>
-  variant.maps.map((map, index) => ({
-    key: `${variant.key.toUpperCase()}${index + 1}`,
-    mode: variant.key,
-    map,
-    number: index + 1,
-  })),
-)
+// One slot for each board of every mode map list, so a season rotation in the
+// lists updates them by itself.
+const SLOTS: readonly ArenaMapSlot[] = Object.keys(MODE_BOARDS)
+  .filter(isModeListKey)
+  .flatMap((mode) =>
+    MODE_BOARDS[mode].map(({ map }, index) => ({
+      key: `${mode.toUpperCase()}${index + 1}`,
+      mode,
+      map,
+      number: index + 1,
+    })),
+  )
 
 export function useArenaPick() {
   const grids = useGrids()
@@ -42,7 +41,7 @@ export function useArenaPick() {
 
   // A slot picked: the board moves onto its map with everything on it. A tile
   // tapped before may be another side's on the new map, or hold a unit.
-  const pick = (mode: TeamVariantKey, map: string): void => {
+  const pick = (mode: ModeListKey, map: string): void => {
     const board = grids.active
     if (!board || !grids.moveToMap(board, map)) return
     clearTargetHex()
@@ -62,7 +61,11 @@ export function useArenaPick() {
   const restore = (): void => {
     const mode = readStorage(PICK_KEY)
     const map = grids.active?.currentMap
-    if (isVariantKey(mode) && map !== undefined && TEAM_VARIANTS[mode].maps.includes(map)) {
+    if (
+      isModeListKey(mode) &&
+      map !== undefined &&
+      MODE_BOARDS[mode].some((board) => board.map === map)
+    ) {
       grids.arenaPick = { mode, map }
     } else if (mode !== null) {
       removeStorage(PICK_KEY)

@@ -89,11 +89,11 @@ A change that outgrows a field needs a new format, which breaks every existing l
 
 ## Wire registries
 
-`src/lib/teams/wire.ts` maps the string keys to small ids. Modes are `arena` 0, `1v1` 1, `3v3` 2 and `5v5` 3. A mode is a board count, so the table grows only for a new count, and a type such as Supreme League travels as the boards' map ids. Map id 0 means no map, which Arena boards always use because their serialized tiles are authoritative. Every other map id is the `id` in the map's own arena JSON (`src/data/arena/`), which `src/lib/maps.ts` loads and checks for uniqueness; `wire.ts` looks it up in both directions.
+`src/lib/teams/wire.ts` maps the string keys to small ids. The Arena is mode 0, and a team mode's id is its board count, `1v1` 1 to `5v5` 5, so the table grows only for a new count. A type such as Supreme League travels as the boards' map ids. Map id 0 means no map, which Arena boards always use because their serialized tiles are authoritative. Every other map id is the `id` in the map's own arena JSON (`src/data/arena/`), which `src/lib/maps.ts` loads and checks for uniqueness; `wire.ts` looks it up in both directions.
 
 The file imports no Vue and, apart from `maps.ts` (which loads only the arena JSON), no data, because the codec imports it. Contract tests check the mode table against `TEAM_MODES` instead.
 
-An id stays fixed while its mode or map exists, since reassigning one that live data still carries would silently re-route those links. A retired id goes through a conversion window: a temporary migration converts it for as long as the migration lives, and the id is free once it is deleted. Seasonal preset maps rotate the same way.
+A map id stays fixed while its map exists, since reassigning one that live data still carries would silently re-route those links. A retired id goes through a conversion window: a temporary migration converts it for as long as the migration lives, and the id is free once it is deleted. Seasonal preset maps rotate the same way.
 
 ## Reading a link
 

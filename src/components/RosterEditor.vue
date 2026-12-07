@@ -512,6 +512,10 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
   gap: var(--spacing-sm);
 }
 
+.dock-controls {
+  gap: var(--control-group-gap);
+}
+
 .level-label {
   display: none;
 }

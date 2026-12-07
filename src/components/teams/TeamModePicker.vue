@@ -1,6 +1,6 @@
 <script setup lang="ts">
-/* Segmented team-mode picker. Each mode keeps its own persisted boards, so
-   switching is lossless. */
+/* Segmented team-mode picker, each mode named by its number of maps. Each mode
+   keeps its own persisted boards, so switching is lossless. */
 
 import { computed } from 'vue'
 
@@ -26,7 +26,7 @@ const label = (key: string): string => (lang ? appKeyLabel(key, lang) : i18n.t(k
 const segments = computed(() =>
   TEAM_MODE_ORDER.map((key) => ({
     key,
-    label: label(TEAM_MODES[key].labelKey),
+    label: String(TEAM_MODES[key].boardCount),
     selected: activeMode === key,
   })),
 )
@@ -34,8 +34,16 @@ const segments = computed(() =>
 
 <template>
   <SegmentedPicker
+    class="team-mode-picker"
     :segments
-    :aria-label="i18n.t('app.teams')"
+    :lead="label('app.maps')"
+    :aria-label="label('app.maps')"
     @select="emit('switchMode', $event)"
   />
 </template>
+
+<style scoped>
+.team-mode-picker {
+  --segment-inline-padding: 11px;
+}
+</style>

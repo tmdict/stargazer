@@ -33,7 +33,7 @@ describe('TEAM_MODES registry', () => {
   it('points every initialVariant at a variant of that mode', () => {
     for (const cfg of Object.values(TEAM_MODES)) {
       if (cfg.initialVariant === undefined) continue
-      expect(TEAM_VARIANTS[cfg.initialVariant].mode).toBe(cfg.key)
+      expect(TEAM_VARIANTS[cfg.initialVariant].modes).toContain(cfg.key)
     }
   })
 })
@@ -74,7 +74,7 @@ describe('isTeamModeKey', () => {
     expect(isTeamModeKey('3v3')).toBe(true)
     expect(isTeamModeKey('5v5')).toBe(true)
     expect(isTeamModeKey('5v5sl')).toBe(false)
-    expect(isTeamModeKey('2v2')).toBe(false)
+    expect(isTeamModeKey('6v6')).toBe(false)
     expect(isTeamModeKey(undefined)).toBe(false)
     expect(isTeamModeKey(3)).toBe(false)
     // Inherited property names are not modes.
@@ -85,7 +85,7 @@ describe('isTeamModeKey', () => {
 
 describe('resolveTeamMode', () => {
   it('treats a contradictory mode as absent (count wins)', () => {
-    expect(resolveTeamMode({ ...boards(2), mode: '5v5' })).toBe('3v3')
+    expect(resolveTeamMode({ ...boards(2), mode: '5v5' })).toBe('2v2')
     expect(resolveTeamMode({ ...boards(5), mode: '3v3' })).toBe('5v5')
   })
 
@@ -96,9 +96,9 @@ describe('resolveTeamMode', () => {
 
   it('infers the smallest fitting mode for mode-less payloads', () => {
     expect(resolveTeamMode(boards(1))).toBe('1v1')
-    expect(resolveTeamMode(boards(2))).toBe('3v3')
+    expect(resolveTeamMode(boards(2))).toBe('2v2')
     expect(resolveTeamMode(boards(3))).toBe('3v3')
-    expect(resolveTeamMode(boards(4))).toBe('5v5')
+    expect(resolveTeamMode(boards(4))).toBe('4v4')
     expect(resolveTeamMode(boards(5))).toBe('5v5')
   })
 })

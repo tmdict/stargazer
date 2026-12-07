@@ -1,6 +1,6 @@
 # Teams
 
-The Teams page (`/teams`) edits several boards at once and keeps a library of saved teams. A mode is a board count (1v1, 3v3, 5v5), and each mode keeps its own working team, so switching modes never loses work. Within a mode, a type such as Supreme League or Guild Duel is a named list of maps, one per board.
+The Teams page (`/teams`) edits several boards at once and keeps a library of saved teams. A mode is a board count, `1v1` to `5v5` for one to five boards, and each mode keeps its own working team, so switching modes never loses work. Within a mode, a type such as Supreme League, Guild Duel or Treasure Rush is a named list of maps, one per board.
 
 What makes the page tricky is that the same team data enters from many places (the mode's autosave, a saved team, a share link, a one-sided load, a screenshot import), and all of them must end up as boards that obey the same rules.
 
@@ -29,7 +29,7 @@ Every stored form of a team, whether a mode's autosave, a saved team or a backup
 
 ## Modes and types
 
-`src/lib/teams/modes.ts` defines both. Board counts are unique across modes, so a mode key, a board count, an autosave slot and a link's mode id all name the same thing. An in-game mode that uses an existing board count is a `TEAM_VARIANTS` row plus a label, not a new mode, and never reaches storage or links.
+`src/lib/teams/modes.ts` defines both. Board counts are unique across modes, so a mode key, a board count, an autosave slot and a link's mode id all name the same thing. The page's picker names a mode by its number of maps. An in-game mode that uses existing board counts is a `TEAM_VARIANTS` row plus a label, not a new mode, and never reaches storage or links. A type names the modes it is played in: Supreme League only `5v5`, Treasure Rush `2v2` to `5v5` with the same map on every board. A type with buff tiles or a place among the Arena's map buttons keeps its list in `src/data/maps.json`; Treasure Rush has neither, so its list is in `TEAM_VARIANTS` itself.
 
 A team's type is never stored. `matchVariant` compares the boards' maps, in order, against the default list and then the mode's types, and the result is either a type, the default, or nothing for hand-picked maps. Because it is derived, a season that changes the Supreme League map list only edits that one list, in `src/data/maps.json`: saved teams keep their maps and stop reading as Supreme League.
 
@@ -73,7 +73,7 @@ The page keeps these `localStorage` keys. The library's shape is under Saved-tea
 
 | Key                             | Example          | Holds                                                                                                                      |
 | ------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `stargazer.teams.mode`          | `"5v5"`          | The last-used mode: `1v1`, `3v3` or `5v5`. Anything else reads as `5v5`.                                                   |
+| `stargazer.teams.mode`          | `"5v5"`          | The last-used mode: `1v1`, `2v2`, `3v3`, `4v4` or `5v5`. Anything else reads as `5v5`.                                     |
 | `stargazer.teams.active.<mode>` | the object below | One mode's working boards (its slot). The page autosaves it on every change and reads it on open and on every mode switch. |
 | `stargazer.teams.display`       | `"6"`            | The display toggles as a decimal number, in the link's display-flags bit layout. Anything else reads as the defaults.      |
 | `stargazer.teams.saved`         | see below        | The saved-team library.                                                                                                    |
@@ -131,7 +131,7 @@ Display toggles (skills, perspective, team view, invert, wrap) are device prefer
 | ----------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`        | string | Required, not empty. Kept across export and import.                                                                                                             |
 | `name`      | string | Required. Trimmed and cut to `MAX_NAME_LENGTH` (60) characters, not empty after trimming.                                                                       |
-| `mode`      | string | Required: `1v1`, `3v3` or `5v5`. The number of boards in `data` must match (1, 3 or 5).                                                                         |
+| `mode`      | string | Required: `1v1`, `2v2`, `3v3`, `4v4` or `5v5`. The number of boards in `data` must match (1 to 5).                                                              |
 | `data`      | string | Required. The boards in the JSON interchange format ([URL Serialization](./URL_SERIALIZATION.md)), canonical: no `active` or `d`, fixed key order. Must decode. |
 | `createdAt` | number | Milliseconds since the epoch. Missing or not a number reads as `0`.                                                                                             |
 | `updatedAt` | number | Milliseconds since the epoch. Missing or not a number reads as `0`.                                                                                             |

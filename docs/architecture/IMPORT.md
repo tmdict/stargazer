@@ -146,6 +146,8 @@ A card or artifact its screenshots read differently, or that its side fields in 
 
 Every screenshot must be at least 400 px wide; narrower ones are refused unread.
 
+The team import reads a match of one map, and the map strip of a match of three or five, so the Teams page offers it only in those modes.
+
 Nothing reads text, but other game languages are untested on the match screens. A game update that moves or recolours a landmark stops that screen reading until its reader is checked again.
 
 Seasonal artifacts are matched against the icons the app ships, so a new season's artifacts read once the data pack holds their icons ([Seasonal Content](./SEASONAL.md)), and a new hero once its portrait is in the app. Until then the reader marks them unsure.
