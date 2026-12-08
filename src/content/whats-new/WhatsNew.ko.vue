@@ -125,8 +125,7 @@ const editionDate = whatsNewEditionDate('ko')
     <section class="whats-new-entry">
       <h2>새 주소</h2>
       <p>
-        Stargazer가 <b>{{ SITE_HOST }}</b
-        >으로 이사했습니다. 예전 주소의 링크도 이곳으로 연결됩니다.
+        Stargazer가 <b>{{ SITE_HOST }}</b>으로 이사했습니다. 예전 주소의 링크도 이곳으로 연결됩니다.
       </p>
     </section>
   </article>

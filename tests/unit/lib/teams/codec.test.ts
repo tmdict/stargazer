@@ -19,6 +19,11 @@ describe('stored-data codec', () => {
       expect(decodeTeamData(encodeTeamData(state))).toEqual(state)
     })
 
+    it("drops buff tiles, which a team's boards never hold of their own", () => {
+      const boards = [{ m: 'arena1', b: 'junk' }, { b: [[3, 1]] }]
+      expect(decodeTeamData(encodeRaw({ boards }))!.boards).toEqual([{ m: 'arena1' }, {}])
+    })
+
     it('sanitizes a crafted invalid season instead of letting it flow', () => {
       const boards = [{ m: 'arena1' }]
       // 1e300 passes Number.isInteger; the upper bound catches it.

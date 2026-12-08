@@ -22,6 +22,9 @@ export type RuleGoal =
   | { target: string; others?: number }
   | { avoid: string }
   | { include: string }
+  // The enemy units the effect lands on: how often one of them is a hero
+  // above the named list's line, as the enemy is seen to stand on the map.
+  | { strike: string }
   | { atMost: number }
   // sameFaction: the units counted also share one faction. nonHero: the share of
   // the goal met when a unit other than the team's heroes, such as a phantimal,

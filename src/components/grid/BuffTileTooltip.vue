@@ -7,6 +7,9 @@ import { useI18nStore } from '@/stores/i18n'
 defineProps<{
   buff: string
   targetElement: Element
+  // The Map Editor shows the marks whatever Grid Info says, so its card leaves
+  // the Grid Info hint out.
+  editing?: boolean
 }>()
 
 const i18n = useI18nStore()
@@ -15,7 +18,10 @@ const i18n = useI18nStore()
 <template>
   <TooltipPopup :target-element>
     <template #content>
-      <TooltipCard :name="i18n.t('app.buff-tile')" :hint="i18n.t('app.turn-off-buff-tiles')">
+      <TooltipCard
+        :name="i18n.t('app.buff-tile')"
+        :hint="editing ? undefined : i18n.t('app.turn-off-buff-tiles')"
+      >
         <BuffTileText :buff />
       </TooltipCard>
     </template>

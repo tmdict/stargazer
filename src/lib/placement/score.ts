@@ -7,11 +7,12 @@ import type { Hex } from '../hex'
 import { configTiles } from '../maps'
 import { defaultCanTraverse } from '../pathfinding'
 import { getCharacterSkill, type SkillContext } from '../skills/skill'
+import { getSymmetricalHexId } from '../skills/utils/symmetry'
 import type { Rule, RuleGoal, RuleTeam } from '../types/rule'
 import { State } from '../types/state'
 import { Team } from '../types/team'
 import { PlacementBoard } from './board'
-import { goalList, isHalfGoal, isHardRule, readsSkill } from './goals'
+import { goalList, isHalfGoal, isHardRule, isStrikeGoal, readsSkill } from './goals'
 import { expandList, type ListHeroes } from './lists'
 import { artifactReach, cardUnit, ruleUnit, skillReach, tileReach, type Reach } from './reach'
 import type { PlacementData, PlacementTeam } from './types'
@@ -82,6 +83,9 @@ interface Effect {
   best?: number
   // How many heroes a target goal wants, however many the effect reaches.
   marks: number
+  // For a strike goal: what each of the holder's tiles earns, the map's best
+  // tile the whole goal.
+  strike?: ReadonlyMap<number, number>
 }
 
 const countsAllies = (goal: RuleGoal): boolean =>
@@ -188,7 +192,7 @@ export class PlacementScorer {
       }
       for (const rule of rules) {
         this.addEffect('unit', unit, unit, rule, (b) => {
-          if (isHalfGoal(rule.goal)) return [{ landed: [], marked: [] }]
+          if (isHalfGoal(rule.goal) || isStrikeGoal(rule.goal)) return [{ landed: [], marked: [] }]
           const others = b.units.filter((other) => other !== unit && ruleUnit(other) === unit)
           if (!rule.tile) {
             const bodies = rule.from === 'companion' ? others : [unit]
@@ -443,6 +447,9 @@ export class PlacementScorer {
     if (rule.goal === 'most' || (typeof rule.goal === 'object' && 'most' in rule.goal)) {
       effect.best = holder === undefined ? 0 : this.bestCount(effect, holder)
     }
+    if (isStrikeGoal(rule.goal) && holder !== undefined) {
+      effect.strike = this.strikeTiles(ruleUnit(holder), rule.goal.strike)
+    }
     ;(team === 'ally' ? this.effects : this.threatEffects).push(effect)
   }
 
@@ -471,6 +478,27 @@ export class PlacementScorer {
       best = Math.max(best, count)
     }
     return best
+  }
+
+  // A strike goal's tiles: each tile's share of the formations recorded on the
+  // map against the best tile's. A map with none takes a default for a skill
+  // that lands across the board from its holder: the enemy's strongest heroes
+  // are taken to stand on its buff tiles and at the far end of its side, so a
+  // tile facing an enemy buff tile is as good as the rearmost, and the others
+  // fall off toward the middle of the map.
+  private strikeTiles(unit: number, list: string): ReadonlyMap<number, number> | undefined {
+    const { grid, layout, tiles } = this.board
+    const recorded = this.data.strikes?.(layout.key, unit, list)
+    const facesBuff = (hexId: number): boolean => {
+      const facing = getSymmetricalHexId(grid, hexId)
+      return (
+        facing !== undefined && this.enemyTiles.has(facing) && layout.buffTiles.includes(facing)
+      )
+    }
+    const share = (hexId: number): number =>
+      recorded ? (recorded.get(hexId) ?? 0) : facesBuff(hexId) ? 1 : 1 - this.depth.get(hexId)!
+    const best = Math.max(...tiles.map(share))
+    return best > 0 ? new Map(tiles.map((hexId) => [hexId, share(hexId) / best])) : undefined
   }
 
   private countMarked(
@@ -591,6 +619,7 @@ export class PlacementScorer {
     if (goal === 'most' || 'most' in goal) {
       return effect.best ? this.countMarked(goal, marked, this.board, holder) / effect.best : null
     }
+    if ('strike' in goal) return effect.strike?.get(this.board.tileOf(holder!)) ?? null
     if ('atMost' in goal) return this.alliesOn(marked, holder).size <= goal.atMost ? 1 : 0
     if ('exactly' in goal) {
       // A companion takes a tile of its own, so it counts as a unit other than

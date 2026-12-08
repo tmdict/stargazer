@@ -12,7 +12,7 @@ Every link uses one self-describing codec. The envelope names a mode (the Arena 
 
 The format has no version field. The app and its links deploy together, links are disposable, and only the Arena autosave outlives a deploy. Golden-string tests freeze the layout, so any change to field order, section order, bit width or the URL alphabet fails them.
 
-Decoding is strict, so a payload decodes exactly or not at all. Unknown mode ids, unknown map ids and unknown bitmap bits reject it. So do a counted section with a zero count (the encoder never writes an empty section) and a map id on an Arena board. After the last board the stream must end cleanly, with fewer than 8 bits left and all of them zero. These rules exist because short payloads in other formats would otherwise read as plausible near-empty links.
+Decoding is strict, so a payload decodes exactly or not at all. Unknown mode ids, map ids and buff ids reject it, and so do buff rows out of tile order. So do a counted section with a zero count (the encoder never writes an empty section), a map id on an Arena board and buff tiles on a team mode's board. After the last board the stream must end cleanly, with fewer than 8 bits left and all of them zero. These rules exist because short payloads in other formats would otherwise read as plausible near-empty links.
 
 ## Binary wire format
 
@@ -28,7 +28,7 @@ Envelope, once (14 bits)
 Board header, once per board (14 bits)
   map id           6                    wire registry; 0 = no map
   section bitmap   8                    0 t, 1 c, 2 a, 3 s phantimals, 4 y,
-                                        5 u, 6 s companions; 7 spare
+                                        5 u, 6 s companions, 7 b
 
 Sections, in bitmap-bit order
   tiles            count 6 + 9 each     hex 6, state 3
@@ -40,6 +40,7 @@ Sections, in bitmap-bit order
                                         attr id 6, value 4
   phantimal        count 4 + 13 each    hex 6, owner local id 4,
   companions                            companion index N 2, team 1
+  buff tiles       count 6 + 12 each    hex 6, buff id 6
 ```
 
 Teams are written as `team - 1` and read back with `+ 1`. The flags byte is always present: the encoder requires `d`, so every link carries its sender's display flags. Grid Info visibility is a device preference (`useGridInfoPrefs`) and never travels in a link.
@@ -47,6 +48,21 @@ Teams are written as `team - 1` and read back with `+ 1`. The flags byte is alwa
 A board list that disagrees with the mode's board count is trimmed or padded with empty boards, because the decoder takes the count from the mode. A map key that names no registered map encodes as 0: the board still restores from its tiles. `decodeLink` returns null without logging, because old and mangled links are ordinary input. The bytes become text in a base64 variant (alphabet `A-Za-z0-9-_`, no padding) that the JSON format shares.
 
 In memory, a board keeps phantimals and their companions together in `s`, a phantimal as its local id L and a companion as `N × 10000 + L`. The encoder splits the companions into the bit 6 section so the phantimal entry keeps its fixed 4-bit id, and the decoder appends them back to `s` after the phantimals. A companion entry with index 0 rejects, because index 0 is the phantimal itself. A board without companions leaves bit 6 unset.
+
+Buff tiles are a board's `b`, rows of `[hexId, buffId]` in tile order. Only the Arena board carries them, since its buffs can be its own ([Grid](./GRID.md#map-editor)). A team mode's boards take theirs from the mode's map list, so the encoder leaves the section out of them. This Arena board has ally tiles 3 and 17, with Battle Fervor (1) on 3 and Swift Shadow (2) on 17, and with display flags 22 it encodes as `gAUQKAyJIgxBJAA`:
+
+```json
+{
+  "t": [
+    [3, 1],
+    [17, 1]
+  ],
+  "b": [
+    [3, 1],
+    [17, 2]
+  ]
+}
+```
 
 Synergy locals reuse the character field's id space (hero as its base id, a companion as `N × 10000 + base`), and restore adds the synergy band offset back. An upgrade row's character id 0 is reserved for a future team-wide row. The id ranges themselves are in [Grid & Characters](./GRID.md).
 
@@ -59,6 +75,7 @@ Synergy locals reuse the character field's id space (hero as its base id, a comp
 - Artifact ids 1 to 63 or null. An out-of-range id becomes null so the other side's artifact survives, and an `a` that is not a two-element array is dropped.
 - Phantimal entries L from 1 to 15, or `N × 10000 + L` with N from 1 to 3, at most 15 across both sections.
 - Upgrade rows with known attr ids only and character ids 0 to 65535. Values clamp to the attribute's range for that hero (a skill mode's range is the hero's mode list, so a row for a hero without modes drops), duplicates keep the last row, default-valued rows drop (matching `canonicalAttrRows`), and at most 63 remain.
+- Buff rows with a known buff id, one per tile (a tile's first row wins), sorted by tile, at most 63.
 - Teams 1 or 2.
 
 A section left empty is omitted, which the decoder's zero-count rule relies on.
@@ -73,7 +90,7 @@ Contract tests fail when a mode, map or attr outgrows its field, including an at
 | Active board           | 3    | 8        | modes of up to 8 boards                            |
 | Display flags          | 8    | 8        | bits 5 to 7 spare                                  |
 | Map id                 | 6    | 63       | 0 is no map; seasonal preset ids rotate            |
-| Section bitmap         | 8    | 8        | bit 7 spare                                        |
+| Section bitmap         | 8    | 8        | every bit in use                                   |
 | Hex id                 | 6    | 63       | the grid can grow to 63 hexes                      |
 | Tile state             | 3    | 8        | one more state                                     |
 | Character id           | 16   | 65,535   | companion index N up to 6 for base ids below 5,536 |
@@ -82,14 +99,16 @@ Contract tests fail when a mode, map or attr outgrows its field, including an at
 | Attr id                | 6    | 63       | append-only ids                                    |
 | Attr value             | 4    | 15       | level caps up to 15, 16 modes per hero             |
 | Upgrade rows per board | 6    | 63       | 6 attrs per hero on a full board of 10 heroes      |
+| Buff id                | 6    | 63       | 0 is never a buff                                  |
+| Buff tiles per board   | 6    | 63       | every tile of the grid                             |
 
-Adding content needs no format change: new heroes, maps, team types, board counts, artifacts, phantimal types, upgrade kinds, display toggles in the spare bits, and one more section in the spare bitmap bit. A team type does not touch the wire at all.
+Adding content needs no format change: new heroes, maps, buffs, team types, board counts, artifacts, phantimal types, upgrade kinds and display toggles in the spare bits. A team type does not touch the wire at all. A new section does need a new format, since the section bitmap is full.
 
 A change that outgrows a field needs a new format, which breaks every existing link. The Arena autosave is then converted once by a temporary migration holding a frozen copy of the old decoder.
 
 ## Wire registries
 
-`src/lib/teams/wire.ts` maps the string keys to small ids. The Arena is mode 0, and a team mode's id is its board count, `1v1` 1 to `5v5` 5, so the table grows only for a new count. A type such as Supreme League travels as the boards' map ids. Map id 0 means no map, which Arena boards always use because their serialized tiles are authoritative. Every other map id is the `id` in the map's own arena JSON (`src/data/arena/`), which `src/lib/maps.ts` loads and checks for uniqueness; `wire.ts` looks it up in both directions.
+`src/lib/teams/wire.ts` maps the string keys to small ids. A buff's id is in its own table there: `battle-fervor` is 1 and `swift-shadow` is 2. 0 is never a buff, an id stays with its buff for good, and a new buff takes the next number. The Arena is mode 0, and a team mode's id is its board count, `1v1` 1 to `5v5` 5, so the table grows only for a new count. A type such as Supreme League travels as the boards' map ids. Map id 0 means no map, which Arena boards always use because their serialized tiles are authoritative. Every other map id is the `id` in the map's own arena JSON (`src/data/arena/`), which `src/lib/maps.ts` loads and checks for uniqueness; `wire.ts` looks it up in both directions.
 
 The file imports no Vue and, apart from `maps.ts` (which loads only the arena JSON), no data, because the codec imports it. Contract tests check the mode table against `TEAM_MODES` instead.
 
@@ -107,7 +126,7 @@ The Arena also reads `?tab=` for its side panel: `characters` (the default), `se
 
 `applyGridState` (`src/stores/boardRestore.ts`) first picks the map. A payload without `m` (Arena links and the autosave) adopts the preset its tiles reproduce, found by `findMapByTiles`, and otherwise every tile resets. Multi-board restores build each board on `resolveBoardMap`, the same rule canonicalization uses. It then restores in this order, each step for a reason:
 
-1. Tiles.
+1. Tiles, then the board's own buffs, each kept only on an ally or enemy tile.
 2. Characters. Each main is placed (its skill spawns its companions), and those companions move to their saved hexes before the next main, so a spawned companion never takes a tile a later main needs.
 3. Synergy units, with the same main and companion handling. They come before phantimals so a phantimal whose faction count depends on the synergy hero still qualifies.
 4. Upgrade attributes, then artifacts.
@@ -160,6 +179,8 @@ The payload is url-safe base64 (the same alphabet as links, no padding) of UTF-8
 | `u`         | `[team, characterId, attrId, value]` | hero attributes (1 paragon, 2 EX refinement, 3 skill mode), sorted, defaults left out  |
 | `a`         | `[allyArtifact, enemyArtifact]`      | artifact ids, `null` for none                                                          |
 | `m`         | a string                             | the board's map key                                                                    |
+
+Buff tiles (`b`) are not part of this format. `decodeTeamData` drops a `b` from every board it reads, so one in an imported file is ignored.
 
 The serializer always writes `season`, and canonicalization keeps it instead of re-stamping. An absent `season` means no provenance, so readers treat the content as current. `decodeTeamData` rejects a payload unless every board is a plain object whose sections have these shapes, and it drops an invalid `season`. A payload with no mode, or a mode that disagrees with its board count, resolves to the smallest mode that fits (`resolveTeamMode`). Team types are never written: they are derived from the maps. The canonical form used by saved teams drops `active` and `d`, writes board keys in `BOARD_CONTENT_KEYS` order, normalizes `u` rows, and leaves out what the serializer never writes: an empty section, and an `a` that is not an ally and enemy pair with at least one set ([Teams](./TEAMS.md)). A saved team's data is interchange JSON, not a link: sharing goes through an export file or Copy Link, which re-encodes it as binary (`encodeMultiGridStateToLinkUrl`).
 

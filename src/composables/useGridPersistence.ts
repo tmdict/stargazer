@@ -153,6 +153,8 @@ export function useArenaPersistence(getFlags: () => DisplayFlags): BoardWriter {
         artifactStore.enemyArtifactId,
         getFlags(),
         grids.active?.getAttrs,
+        // A mode map's buffs stay with its list, so a rotation changes them.
+        grids.arenaPick ? undefined : grids.active?.buffs,
       ),
     ),
   )

@@ -11,11 +11,13 @@
 
 import { unitData } from '@/lib/characters/unitData'
 import { MAPS } from '@/lib/maps'
+import { isStrikeGoal } from '@/lib/placement/goals'
 import { PLACEMENT_LOOKUPS } from '@/lib/placement/lookups'
 import { teamLeans } from '@/lib/placement/score'
 import type { SlData, SlEveryMapTeam, SlFitSet, SlFitTable } from '../data/types'
 import { slFit, teamOf } from './fit'
 import { slBoards } from './setType'
+import { strikesOf } from './strikes'
 
 export { decodeSlData, decodeSlFits, encodeSlFits } from '../data/codec'
 
@@ -94,9 +96,10 @@ export function fitRow(
 }
 
 /* What a lineup's row is made from, beside the code and the maps: its main
- * map, its units' data files, its heroes' leans, and each list and weight in
+ * map, its units' data files, its heroes' leans, each list and weight in
  * `reads` as the data file holds it, an every entry with the heroes it brings
- * in. Anything else the data file tunes the engine with counts whole. */
+ * in, and what its units' strike goals read on every map. Anything else the
+ * data file tunes the engine with counts whole. */
 export function rowInputs(
   data: SlData,
   { heroes, home }: SlEveryMapTeam,
@@ -105,9 +108,18 @@ export function rowInputs(
 ): unknown {
   const { lists, leans, weights, ...rest } = data.placement
   const { phantimal } = teamOf(data, heroes, plain)
+  const units = phantimal === undefined ? heroes : [...heroes, phantimal]
+  const strikes = strikesOf(data)
   return {
     home: data.maps[home]!.key,
-    units: (phantimal === undefined ? heroes : [...heroes, phantimal]).map(unitData),
+    units: units.map(unitData),
+    strikes: units.flatMap((unit) =>
+      PLACEMENT_LOOKUPS.rulesOf(unit).flatMap(({ goal }) =>
+        isStrikeGoal(goal)
+          ? [fitMaps().map((map) => [...(strikes(map, unit, goal.strike) ?? [])])]
+          : [],
+      ),
+    ),
     leans: teamLeans(leans, heroes),
     lists: reads.lists.map((name) => [
       name,

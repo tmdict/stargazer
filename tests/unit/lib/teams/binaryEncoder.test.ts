@@ -25,6 +25,15 @@ describe('binaryEncoder', () => {
         },
       ],
       ['a team-scope sentinel row (characterId 0)', { u: [[1, 0, 2, 4]] }],
+      [
+        'buff tiles',
+        {
+          b: [
+            [3, 1],
+            [17, 2],
+          ],
+        },
+      ],
     ])('round-trips an arena board with %s', (_, board) => {
       const decoded = decodeLink(arenaLink(board as BoardState))
       expect(decoded).toEqual({ mode: 'arena', active: 0, d: FLAGS, boards: [board] })
@@ -95,17 +104,6 @@ describe('binaryEncoder', () => {
       expect(decodeLink(bytes)).toBeNull()
     })
 
-    it('rejects unknown section-bitmap bits', () => {
-      const bytes = v2Bytes((push) => {
-        push(0, 3)
-        push(0, 3)
-        push(0, 8)
-        push(0, 6)
-        push(0x40, 8) // spare bit 6 set
-      })
-      expect(decodeLink(bytes)).toBeNull()
-    })
-
     // The encoder never writes an empty section (validation drops them), and
     // arena boards never carry a map. Without these two rejections a minimal
     // parse fits inside a few foreign bytes, so short v1 payloads misread as
@@ -136,6 +134,59 @@ describe('binaryEncoder', () => {
     it('strips a crafted map from an arena board on encode', () => {
       const decoded = decodeLink(arenaLink({ m: 'arena1', t: [[1, 1]] }))
       expect(decoded!.boards[0]).toEqual({ t: [[1, 1]] })
+    })
+
+    // A team mode's boards take their buffs from the mode's map list, so only
+    // the Arena board carries buff tiles.
+    it("rejects a team mode's board carrying buff tiles", () => {
+      const bytes = v2Bytes((push) => {
+        push(1, 3) // 1v1
+        push(0, 3)
+        push(0, 8)
+        push(1, 6) // arena1
+        push(0x80, 8) // buff tiles section present
+        push(1, 6)
+        push(3, 6) // tile 3
+        push(1, 6) // buff 1
+      })
+      expect(decodeLink(bytes)).toBeNull()
+    })
+
+    it("strips crafted buff tiles from a team mode's board on encode", () => {
+      const decoded = decodeLink(
+        encodeLink({ mode: '1v1', d: FLAGS, boards: [{ m: 'arena1', b: [[3, 1]] }] }),
+      )
+      expect(decoded!.boards[0]).toEqual({ m: 'arena1' })
+    })
+
+    it('rejects a buff id the registry lacks', () => {
+      const bytes = v2Bytes((push) => {
+        push(0, 3) // arena
+        push(0, 3)
+        push(0, 8)
+        push(0, 6)
+        push(0x80, 8) // buff tiles section present
+        push(1, 6)
+        push(3, 6) // tile 3
+        push(63, 6) // no such buff
+      })
+      expect(decodeLink(bytes)).toBeNull()
+    })
+
+    it('rejects buff rows out of tile order, which two rows for one tile are', () => {
+      const bytes = v2Bytes((push) => {
+        push(0, 3) // arena
+        push(0, 3)
+        push(0, 8)
+        push(0, 6)
+        push(0x80, 8) // buff tiles section present
+        push(2, 6)
+        push(3, 6) // tile 3
+        push(1, 6)
+        push(3, 6) // tile 3 again
+        push(2, 6)
+      })
+      expect(decodeLink(bytes)).toBeNull()
     })
 
     // The full-consumption rule: trailing content beyond the mode's boards
@@ -222,6 +273,23 @@ describe('binaryEncoder', () => {
       })
     })
 
+    const GOLDEN_BUFF_BOARD: BoardState = {
+      t: [
+        [3, 1],
+        [17, 1],
+      ],
+      b: [
+        [3, 1],
+        [17, 2],
+      ],
+    }
+    const GOLDEN_BUFF_ENCODED = 'gAUQKAyJIgxBJAA'
+
+    it('encodes and decodes the golden buff tiles link as the frozen string', () => {
+      expect(bytesToUrlSafe(arenaLink(GOLDEN_BUFF_BOARD, 0b10110))).toBe(GOLDEN_BUFF_ENCODED)
+      expect(decodeLink(urlSafeToBytes(GOLDEN_BUFF_ENCODED)!)!.boards).toEqual([GOLDEN_BUFF_BOARD])
+    })
+
     it('encodes the golden teams link to the frozen string', () => {
       expect(bytesToUrlSafe(encodeLink(GOLDEN_TEAMS_LINK))).toBe(GOLDEN_TEAMS_ENCODED)
     })
@@ -262,6 +330,23 @@ describe('binaryEncoder', () => {
       expect(result).toEqual({
         t: [[1, 2]],
         c: [[2, 100, 1]],
+      })
+    })
+
+    it('keeps one known buff per tile, in tile order', () => {
+      const result = roundTrip({
+        b: [
+          [17, 2],
+          [3, 63], // no such buff
+          [17, 1], // tile 17 again
+          [3, 1],
+        ],
+      })
+      expect(result).toEqual({
+        b: [
+          [3, 1],
+          [17, 2],
+        ],
       })
     })
 

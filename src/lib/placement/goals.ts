@@ -4,10 +4,10 @@
 import type { HalfGoal, Rule, RuleGoal } from '../types/rule'
 
 // How a unit's own effect reads: given to heroes, or reaching as much as it can
-// or its own other body. A goal about enemy heroes explains nothing on our side.
+// or its own other body. A goal against our heroes explains nothing on our side.
 export function effectVerb(goal: RuleGoal): 'gives' | 'reaches' | undefined {
-  if (goal === 'most' || goal === 'companion' || (typeof goal === 'object' && 'most' in goal))
-    return 'reaches'
+  if (goal === 'most' || goal === 'companion') return 'reaches'
+  if (typeof goal === 'object' && ('most' in goal || 'strike' in goal)) return 'reaches'
   if (typeof goal === 'object' && ('target' in goal || 'include' in goal || 'exactly' in goal))
     return 'gives'
   return undefined
@@ -32,6 +32,9 @@ export const effectName = (file: string, { from, goal }: Rule): string => {
   return `${file}${from === 'companion' ? '-companion' : ''}${counted}`
 }
 
+export const isStrikeGoal = (goal: RuleGoal): goal is { strike: string } =>
+  typeof goal === 'object' && 'strike' in goal
+
 // A goal for the half of the ally tiles its holder stands in.
 export const isHalfGoal = (goal: RuleGoal): goal is HalfGoal => goal === 'back' || goal === 'front'
 
@@ -51,5 +54,6 @@ export function goalList(goal: RuleGoal): string | undefined {
   if (typeof goal !== 'object') return undefined
   if ('target' in goal) return goal.target
   if ('include' in goal) return goal.include
+  if ('strike' in goal) return goal.strike
   return 'avoid' in goal ? goal.avoid : undefined
 }

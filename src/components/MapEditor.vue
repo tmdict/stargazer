@@ -1,57 +1,83 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed } from 'vue'
 
 import ArenaPreviewGrid from '@/components/grid/ArenaPreviewGrid.vue'
+import BuffTileMarks from '@/components/grid/BuffTileMarks.vue'
 import TileSwatch from '@/components/grid/TileSwatch.vue'
 import HelpLink from '@/components/ui/HelpLink.vue'
 import IconFill from '@/components/ui/IconFill.vue'
 import ToggleChip from '@/components/ui/ToggleChip.vue'
+import { BUFF_IDS } from '@/lib/mapModeLists'
 import { State } from '@/lib/types/state'
 import { useI18nStore } from '@/stores/i18n'
+import { useMapEditorStore, type MapBrush } from '@/stores/mapEditor'
 
 const i18n = useI18nStore()
+const editor = useMapEditorStore()
 
 // Gates the grid's paint mode; HomeView binds this via v-model.
 const editorEnabled = defineModel<boolean>('enabled', { default: false })
 
-const selectedState = ref<State>(State.DEFAULT)
+const emit = defineEmits<{ arenaSelected: [mapKey: string] }>()
 
-interface StateOption {
+const SWATCH_CORNERS = [
+  { x: 30, y: 7 },
+  { x: 46, y: 15 },
+  { x: 46, y: 37 },
+  { x: 30, y: 45 },
+  { x: 14, y: 37 },
+  { x: 14, y: 15 },
+]
+const SWATCH_POINTS = SWATCH_CORNERS.map(({ x, y }) => `${x},${y}`).join(' ')
+const BUFF_MARK = [{ hexId: 0, corners: SWATCH_CORNERS }]
+
+interface BrushOption {
+  key: string
+  brush: MapBrush
   state: State
+  marked: boolean
   labelKey: string
 }
 
-const stateOptions: StateOption[] = [
-  { state: State.DEFAULT, labelKey: 'app.empty' },
-  { state: State.AVAILABLE_ALLY, labelKey: 'app.ally-tile' },
-  { state: State.AVAILABLE_ENEMY, labelKey: 'app.enemy-tile' },
-  { state: State.BLOCKED, labelKey: 'app.blocked' },
-  { state: State.BLOCKED_BREAKABLE, labelKey: 'app.breakable' },
+const tile = (state: State, labelKey: string): BrushOption => ({
+  key: `state-${state}`,
+  brush: { state },
+  state,
+  marked: false,
+  labelKey,
+})
+
+// A buff brush is drawn on an ally tile: a buff sits only on a tile a hero
+// can stand on.
+const buff = (id: string | null, labelKey: string): BrushOption => ({
+  key: `buff-${id}`,
+  brush: { buff: id },
+  state: State.AVAILABLE_ALLY,
+  marked: id !== null,
+  labelKey,
+})
+
+const tileOptions: BrushOption[] = [
+  tile(State.DEFAULT, 'app.empty'),
+  tile(State.AVAILABLE_ALLY, 'app.ally-tile'),
+  tile(State.AVAILABLE_ENEMY, 'app.enemy-tile'),
+  tile(State.BLOCKED, 'app.blocked'),
+  tile(State.BLOCKED_BREAKABLE, 'app.breakable'),
+]
+const buffOptions: BrushOption[] = [
+  ...BUFF_IDS.map((id) => buff(id, `app.${id}`)),
+  buff(null, 'app.no-buff'),
 ]
 
-const emit = defineEmits<{
-  stateSelected: [state: State]
-  applyAllTiles: [state: State]
-  resetMap: []
-  arenaSelected: [mapKey: string]
-}>()
-
-const selectState = (state: State) => {
-  selectedState.value = state
-  emit('stateSelected', state)
+const isPicked = ({ brush }: BrushOption): boolean => {
+  const picked = editor.brush
+  return 'state' in brush
+    ? 'state' in picked && picked.state === brush.state
+    : 'buff' in picked && picked.buff === brush.buff
 }
 
-const handleApplyAllTiles = () => {
-  emit('applyAllTiles', selectedState.value)
-}
-
-const handleResetMap = () => {
-  emit('resetMap')
-}
-
-const handleArenaSelected = (mapKey: string) => {
-  emit('arenaSelected', mapKey)
-}
+// Fill paints every tile, which only a tile type can cover.
+const fillState = computed(() => ('state' in editor.brush ? editor.brush.state : null))
 </script>
 
 <template>
@@ -73,18 +99,24 @@ const handleArenaSelected = (mapKey: string) => {
 
       <p v-if="editorEnabled" class="editor-description">{{ i18n.t('app.editor-tip') }}</p>
 
-      <div class="state-options">
+      <div
+        v-for="(options, row) in [tileOptions, buffOptions]"
+        :key="row"
+        class="state-options"
+        :class="{ 'buff-options': row === 1 }"
+      >
         <button
-          v-for="option in stateOptions"
-          :key="option.state"
+          v-for="option in options"
+          :key="option.key"
           class="state-button"
-          :class="{ active: selectedState === option.state }"
+          :class="{ active: isPicked(option) }"
           :disabled="!editorEnabled"
-          @click="selectState(option.state)"
+          @click="editor.brush = option.brush"
         >
           <div class="hex-preview">
             <svg width="60" height="60" viewBox="0 0 60 60">
-              <TileSwatch :state="option.state" points="30,7 46,15 46,37 30,45 14,37 14,15" />
+              <TileSwatch :state="option.state" :points="SWATCH_POINTS" />
+              <BuffTileMarks v-if="option.marked" :tiles="BUFF_MARK" :hex-size="19" />
             </svg>
           </div>
           <span class="state-label">{{ i18n.t(option.labelKey) }}</span>
@@ -92,10 +124,14 @@ const handleArenaSelected = (mapKey: string) => {
       </div>
 
       <div class="map-editor-actions">
-        <button class="fill-button" :disabled="!editorEnabled" @click="handleApplyAllTiles">
+        <button
+          class="fill-button"
+          :disabled="!editorEnabled || fillState === null"
+          @click="fillState !== null && editor.resetAllHexesToState(fillState)"
+        >
           <IconFill :size="14" /> {{ i18n.t('app.fill') }}
         </button>
-        <button class="clear-button" :disabled="!editorEnabled" @click="handleResetMap">
+        <button class="clear-button" :disabled="!editorEnabled" @click="editor.resetToCurrentMap()">
           {{ i18n.t('app.clear') }}
         </button>
       </div>
@@ -103,7 +139,7 @@ const handleArenaSelected = (mapKey: string) => {
 
     <section class="map-section">
       <h3 class="section-title">{{ i18n.t('app.preset') }}</h3>
-      <ArenaPreviewGrid @arena-selected="handleArenaSelected" />
+      <ArenaPreviewGrid @arena-selected="emit('arenaSelected', $event)" />
     </section>
   </div>
 </template>
@@ -159,8 +195,12 @@ const handleArenaSelected = (mapKey: string) => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 0.5rem;
   justify-content: center;
+}
+
+.buff-options {
+  margin-bottom: 1.5rem;
 }
 
 .state-button {
@@ -261,6 +301,10 @@ const handleArenaSelected = (mapKey: string) => {
 @media (max-width: 768px) {
   .state-options {
     gap: 0.35rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .buff-options {
     margin-bottom: 1rem;
   }
 

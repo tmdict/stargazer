@@ -1,6 +1,12 @@
 import { collapseAttrRows, isKnownAttrId, type AttrRow } from '@/lib/characters/attributes'
 import { joinPhantimalBandLocal, splitPhantimalBandLocal } from '@/lib/characters/phantimal'
-import { mapKeyByWireId, mapWireIdByKey, wireModeById, wireModeByKey } from '@/lib/teams/wire'
+import {
+  buffKeyByWireId,
+  mapKeyByWireId,
+  mapWireIdByKey,
+  wireModeById,
+  wireModeByKey,
+} from '@/lib/teams/wire'
 import { BitReader, BitWriter, inRange } from './bitCodec'
 import type { BoardState, GridState } from './gridStateSerializer'
 
@@ -23,8 +29,8 @@ import type { BoardState, GridState } from './gridStateSerializer'
  * - Map id (6 bits): wire registry; 0 = none (arena boards, whose serialized
  *   tiles are authoritative).
  * - Section bitmap (8 bits): bit 0 tiles · 1 characters · 2 artifacts ·
- *   3 phantimals · 4 synergy · 5 upgrades · 6 phantimal companions; bit 7
- *   spare for a future section. Sections are written in bit order.
+ *   3 phantimals · 4 synergy · 5 upgrades · 6 phantimal companions · 7 buff
+ *   tiles. Sections are written in bit order.
  *
  * Sections:
  * - tiles:      count (6) + 9 bits/entry  — hexId 6 · state 3
@@ -36,6 +42,9 @@ import type { BoardState, GridState } from './gridStateSerializer'
  *   team-scope sentinel) · attrId 6 · value 4
  * - phantimal companions: count (4) + 13 bits/entry: hexId 6 · owner local
  *   id 4 · companion index N 2 · team 1
+ * - buff tiles: count (6) + 12 bits/entry: hexId 6 · buff id 6 (wire
+ *   registry). The Arena board alone carries them: a team mode's boards take
+ *   their buffs from the mode's map list.
  *
  * GridState keeps phantimal companions in `s` as band-local values
  * (N * 10000 + L); the encoder splits them into their own section and the
@@ -46,10 +55,11 @@ import type { BoardState, GridState } from './gridStateSerializer'
  * see grid.ts), which caps companion index N at 6 for base ids below 5536.
  *
  * Decoding is STRICT — a payload either is a link this encoder could have
- * produced, or it rejects. Unknown mode, map, or section-bitmap bits reject;
+ * produced, or it rejects. An unknown mode or map rejects;
  * an arena-mode board carrying a map id rejects (arena boards never encode
- * one); a counted section with a zero count rejects (validation never emits
- * empty sections); and the entire input must be consumed with only zero
+ * one), as do a team mode's board carrying buff tiles and a buff id the
+ * registry lacks; a counted section with a zero count rejects (validation
+ * never emits empty sections); and the entire input must be consumed with only zero
  * padding bits remaining. Together these make another format's bytes, such
  * as a link from a retired format, practically impossible to misread as a
  * valid link. Near-empty payloads especially need the arena-map and
@@ -88,6 +98,9 @@ const UPGRADE_COUNT_BITS = 6
 const MAX_UPGRADE_COUNT = (1 << UPGRADE_COUNT_BITS) - 1 // 63
 const ATTR_ID_BITS = 6 // Supports attrIds 1-63
 const ATTR_VALUE_BITS = 4 // Supports values 0-15; registry maxes must fit
+const BUFF_ID_BITS = 6 // Supports buff ids 1-63
+const BUFF_COUNT_BITS = 6
+const MAX_BUFF_COUNT = (1 << BUFF_COUNT_BITS) - 1 // 63
 
 const SECTION_TILES = 0x01
 const SECTION_CHARACTERS = 0x02
@@ -96,14 +109,7 @@ const SECTION_PHANTIMALS = 0x08
 const SECTION_SYNERGY = 0x10
 const SECTION_UPGRADES = 0x20
 const SECTION_PHANTIMAL_COMPANIONS = 0x40
-const KNOWN_SECTIONS =
-  SECTION_TILES |
-  SECTION_CHARACTERS |
-  SECTION_ARTIFACTS |
-  SECTION_PHANTIMALS |
-  SECTION_SYNERGY |
-  SECTION_UPGRADES |
-  SECTION_PHANTIMAL_COMPANIONS
+const SECTION_BUFFS = 0x80
 
 /* A decoded (or encodable) link: the envelope plus one content board per the
  * mode's board count. `mode` is the wire registry key — 'arena' or a team
@@ -248,6 +254,18 @@ function validateGridState(state: GridState): GridState {
     }
   }
 
+  // A tile holds one buff, so its first row wins; rows go out in tile order.
+  if (state.b && Array.isArray(state.b)) {
+    const buffed = new Set<number>()
+    const b = filterRows(state.b, 'buff tile', MAX_BUFF_COUNT, ([hexId, buffId]) => {
+      if (!inRange(hexId, 1, 63) || buffed.has(hexId!)) return false
+      if (buffId === undefined || buffKeyByWireId(buffId) === undefined) return false
+      buffed.add(hexId!)
+      return true
+    })
+    if (b) validated.b = b.sort((one, other) => one[0]! - other[0]!)
+  }
+
   return validated
 }
 
@@ -278,6 +296,7 @@ function encodeBoard(writer: BitWriter, board: BoardState): void {
   if (state.y) bitmap |= SECTION_SYNERGY
   if (state.u) bitmap |= SECTION_UPGRADES
   if (companions.length) bitmap |= SECTION_PHANTIMAL_COMPANIONS
+  if (state.b) bitmap |= SECTION_BUFFS
   writer.writeBits(bitmap, SECTION_BITMAP_BITS)
 
   if (state.t) {
@@ -340,6 +359,14 @@ function encodeBoard(writer: BitWriter, board: BoardState): void {
       writer.writeBits(entry[2]! - 1, TEAM_BITS)
     }
   }
+
+  if (state.b) {
+    writer.writeBits(state.b.length, BUFF_COUNT_BITS)
+    for (const entry of state.b) {
+      writer.writeBits(entry[0]!, HEX_ID_BITS)
+      writer.writeBits(entry[1]!, BUFF_ID_BITS)
+    }
+  }
 }
 
 export function encodeLink(link: BinaryLinkInput): Uint8Array {
@@ -365,12 +392,10 @@ export function encodeLink(link: BinaryLinkInput): Uint8Array {
   writer.writeBits(link.d, DISPLAY_FLAGS_BITS)
   for (const board of boards) {
     // Arena boards never carry a map on the wire (their tiles are
-    // authoritative), and the decoder rejects one; strip a crafted `m` so
-    // every encoder output stays decodable.
-    encodeBoard(
-      writer,
-      mode.wireId === 0 && board.m !== undefined ? { ...board, m: undefined } : board,
-    )
+    // authoritative) and a team mode's boards never carry buff tiles. The
+    // decoder rejects either, so a crafted `m` or `b` is stripped to keep
+    // every encoder output decodable.
+    encodeBoard(writer, mode.wireId === 0 ? { ...board, m: undefined } : { ...board, b: undefined })
   }
   return writer.getBytes()
 }
@@ -384,7 +409,6 @@ function decodeBoard(reader: BitReader): BoardState | null {
   }
 
   const bitmap = reader.readBits(SECTION_BITMAP_BITS)
-  if ((bitmap & ~KNOWN_SECTIONS) !== 0) return null
 
   const board: BoardState = {}
   if (mapKey !== undefined) board.m = mapKey
@@ -474,6 +498,20 @@ function decodeBoard(reader: BitReader): BoardState | null {
     }
   }
 
+  if (bitmap & SECTION_BUFFS) {
+    const count = reader.readBits(BUFF_COUNT_BITS)
+    if (count === 0) return null
+    board.b = []
+    let last = 0
+    for (let i = 0; i < count; i++) {
+      const hexId = reader.readBits(HEX_ID_BITS)
+      const buffId = reader.readBits(BUFF_ID_BITS)
+      if (hexId <= last || buffKeyByWireId(buffId) === undefined) return null
+      last = hexId
+      board.b.push([hexId, buffId])
+    }
+  }
+
   return board
 }
 
@@ -491,9 +529,10 @@ export function decodeLink(bytes: Uint8Array): BinaryLinkState | null {
     for (let i = 0; i < mode.boardCount; i++) {
       const board = decodeBoard(reader)
       if (board === null) return null
-      // Arena boards never carry a map (the encoder strips one); a map here
-      // proves the bytes are another format's.
-      if (mode.wireId === 0 && board.m !== undefined) return null
+      // Arena boards never carry a map and a team mode's boards never carry
+      // buff tiles (the encoder strips both); either here proves the bytes
+      // are another format's.
+      if (mode.wireId === 0 ? board.m !== undefined : board.b !== undefined) return null
       boards.push(board)
     }
 

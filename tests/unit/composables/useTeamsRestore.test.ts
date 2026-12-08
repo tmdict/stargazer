@@ -100,7 +100,7 @@ describe('useTeamsRestore', () => {
     grids.setActive(0)
     expect(character.placeCharacterOnHex(1, 11, Team.ALLY)).toBe(true)
     grids.setActive(2)
-    expect(character.placeCharacterOnHex(2, 12, Team.ALLY)).toBe(true)
+    expect(character.placeCharacterOnHex(4, 12, Team.ALLY)).toBe(true)
     await nextTick() // let autosave mirror the edits
     const savedFive = readEnvelope('5v5').data
 
@@ -111,7 +111,7 @@ describe('useTeamsRestore', () => {
     expect(restore.variant.value).toBe('gd')
     const fiveBoards = decodeBoards(readEnvelope('5v5').data)
     expect(fiveBoards.boards[0]!.c).toEqual([[1, 11, Team.ALLY]])
-    expect(fiveBoards.boards[2]!.c).toEqual([[2, 12, Team.ALLY]])
+    expect(fiveBoards.boards[2]!.c).toEqual([[4, 12, Team.ALLY]])
     const threeBoards = decodeBoards(readEnvelope('3v3').data)
     expect(threeBoards.boards.every((b) => !b.c)).toBe(true)
 
@@ -139,12 +139,12 @@ describe('useTeamsRestore', () => {
     restore.sourceId.value = 'team-sl'
     grids.setActive(0)
     character.placeCharacterOnHex(1, 11, Team.ALLY)
-    // Board 1 stands on SR11, board 2 on arena3: ally tile 3 is on arena1
-    // too, ally tile 21 is not.
+    // Board 1 stands on SR11, board 2 on SR9: ally tile 3 is on arena1
+    // too, ally tile 25 is not.
     grids.setActive(1)
     character.placeCharacterOnHex(3, 12, Team.ALLY)
     grids.setActive(2)
-    character.placeCharacterOnHex(21, 13, Team.ALLY)
+    character.placeCharacterOnHex(25, 13, Team.ALLY)
 
     restore.switchVariant('default')
     expect(currentMaps(grids)).toEqual(Array<string>(5).fill(DEFAULT_MAP_KEY))
@@ -158,7 +158,7 @@ describe('useTeamsRestore', () => {
     expect(boards[1]!.c).toEqual([[3, 12, Team.ALLY]])
     const [moved] = boards[2]!.c!
     expect(moved!.slice(1)).toEqual([13, Team.ALLY])
-    expect(moved![0]).not.toBe(21)
+    expect(moved![0]).not.toBe(25)
 
     restore.switchVariant('sl')
     expect(currentMaps(grids)).toEqual(TEAM_VARIANTS.sl.maps)

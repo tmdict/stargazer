@@ -45,6 +45,7 @@ import { lineupKey } from '../data/sides'
 import type { SlData, SlFitTable } from '../data/types'
 import type { SlBoard } from './setType'
 import type { StoredPoints } from './storedFits'
+import { strikesOf } from './strikes'
 
 export interface SlFitRequest {
   board: SlBoard
@@ -131,7 +132,7 @@ const hasHardRule = ({ heroes, phantimal }: PlacementTeam): boolean =>
 
 export function fitPoints(data: SlData, { heroes, from, home, board, plain }: FitJob): FitPoints {
   const team = teamOf(data, heroes, plain)
-  const placement = { ...data.placement, pickRates: {} }
+  const placement = { ...data.placement, pickRates: {}, strikes: strikesOf(data) }
   const place = (layout: MapLayout, enough?: number): MapPoints =>
     effectPoints(team, { ...layout, buffTiles: [] }, placement, PLACEMENT_LOOKUPS, enough)
   const placed =

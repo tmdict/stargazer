@@ -19,5 +19,13 @@
     ],
     "dot": [{ "skill3": 1, "mods": ["shadewing"] }],
     "special-target": [{ "skill2": 1 }, { "awakening": 1 }]
-  }
+  },
+  "rules": [
+    {
+      "team": "ally",
+      "goal": { "strike": "damage" },
+      "weight": "aim",
+      "note": "Aneva's guillotine and her first Rending Hook go to the enemy unit closest to her mirror tile, so she stands where that unit is most often a damage dealer in the formations recorded on the map. On a map with none, her tiles facing an enemy buff tile and those at the far end of her side come first."
+    }
+  ]
 }

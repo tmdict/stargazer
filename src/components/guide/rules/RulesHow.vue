@@ -22,6 +22,7 @@ const keys = computed(() =>
       list: bold('rules-row-list'),
       goes: bold('rules-row-goes-to'),
       counts: bold('rules-row-counts'),
+      lands: bold('rules-row-lands-on'),
       targets: bold('rules-row-targets'),
       keep: bold('rules-row-keep-away'),
       tile: bold('rules-row-tile'),

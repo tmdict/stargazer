@@ -20,7 +20,7 @@ import { hasCharacter, teamHasOpenSlot } from '@/lib/characters/character'
 import type { Hex } from '@/lib/hex'
 import { BOARD_SIZE } from '@/lib/layout'
 import { buffAt } from '@/lib/mapModeLists'
-import { getTeamFromTileState, State } from '@/lib/types/state'
+import { getTeamFromTileState } from '@/lib/types/state'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { useMapEditorStore } from '@/stores/mapEditor'
@@ -36,7 +36,6 @@ interface Props {
   showSkills: boolean
   // Map editor props
   isMapEditorMode: boolean
-  selectedMapEditorState: State
   // Interaction control
   readonly?: boolean
   // The sheet layout's tap-to-place instead of the desktop popup.
@@ -115,8 +114,7 @@ const handleHexClick = (hex: Hex, event: MouseEvent) => {
   }
 
   if (props.isMapEditorMode) {
-    const hexId = hex.getId()
-    mapEditorStore.setHexState(hexId, props.selectedMapEditorState)
+    mapEditorStore.paint(hex.getId())
     return
   }
 
@@ -271,7 +269,6 @@ onUnmounted(() => {
       :show-tile-ids="info.tileIds"
       :show-coordinates="info.coordinates"
       :is-map-editor-mode
-      :selected-map-editor-state
       :show-skills
       :readonly
       :rules="rulesCard"
@@ -348,6 +345,7 @@ onUnmounted(() => {
     v-if="buffTileEl && buffTileCard"
     :buff="buffTileCard"
     :target-element="buffTileEl"
+    :editing="isMapEditorMode"
   />
 
   <!-- Teleported out of the map container so its transforms don't skew the popup. -->

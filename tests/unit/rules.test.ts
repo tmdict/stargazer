@@ -19,7 +19,7 @@ import { loadAppLocales } from '@/utils/localeLoader'
 import { placeOnTile } from './fixtures/skills'
 
 const FIELDS = new Set(['team', 'goal', 'tile', 'distance', 'from', 'weight', 'hard', 'note'])
-const LIST_GOALS = new Set(['target', 'avoid', 'include'])
+const LIST_GOALS = new Set(['target', 'avoid', 'include', 'strike'])
 const COUNT_GOALS = new Set(['atMost', 'exactly'])
 const MOST_KINDS = new Set(['walls', 'allies'])
 const TILE_WORDS = new Set(['behind', 'front', 'around', 'row', 'mirror-around'])
@@ -84,6 +84,8 @@ function shapeProblems(rules: readonly Rule[], tile: 'always' | 'never' | 'may')
     }
     if (inHalf(rule.goal) && (rule.team !== 'ally' || rule.tile !== undefined || tile === 'never'))
       problems.push('a back or front goal on an enemy, tile or artifact rule')
+    if (word === 'strike' && (rule.team !== 'ally' || rule.tile !== undefined || tile !== 'may'))
+      problems.push("a strike goal off a unit's own skill rule for our team")
     if (
       rule.distance !== undefined &&
       (rule.tile !== 'around' || !Number.isInteger(rule.distance) || rule.distance < 2)

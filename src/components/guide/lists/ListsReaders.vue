@@ -73,12 +73,10 @@ const broughtInto = (parent: { list: string; entry: number; below: boolean }) =>
         </RouterLink>
         <p class="note">{{ t(reader.card.note) }}</p>
         <p v-if="reader.card.targets" class="how">
-          <b>{{ t('rules-row-targets') }}</b
-          >{{ t(reader.card.targets) }}
+          <b>{{ t('rules-row-targets') }}</b>{{ t(reader.card.targets) }}
         </p>
         <p v-if="cardUse(reader.card)" class="how">
-          <b>{{ cardUse(reader.card)!.label }}</b
-          >{{ cardUse(reader.card)!.text }}
+          <b>{{ cardUse(reader.card)!.label }}</b>{{ cardUse(reader.card)!.text }}
         </p>
       </li>
       <li v-for="parent in parents" :key="parent.list" class="via">

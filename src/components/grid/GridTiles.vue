@@ -29,7 +29,6 @@ interface Props {
   showTileIds: boolean
   showCoordinates: boolean
   isMapEditorMode: boolean
-  selectedMapEditorState: State
   showSkills: boolean
   readonly?: boolean
   rules?: PlacementTip | null
@@ -214,7 +213,7 @@ const handleHexMouseEnter = (hex: Hex) => {
   if (props.isMapEditorMode && isMapEditorDragging.value) {
     const hexId = hex.getId()
     if (!paintedHexes.value.has(hexId)) {
-      mapEditorStore.setHexState(hexId, props.selectedMapEditorState)
+      mapEditorStore.paint(hexId)
       paintedHexes.value.add(hexId)
     }
   }

@@ -33,13 +33,13 @@ Every stored form of a team, whether a mode's autosave, a saved team or a backup
 
 A team's type is never stored. `matchVariant` compares the boards' maps, in order, against the default list and then the mode's types, and the result is either a type, the default, or nothing for hand-picked maps. Because it is derived, a season that changes the Supreme League map list only edits that one list, in `src/data/maps.json`: saved teams keep their maps and stop reading as Supreme League.
 
-The lists also carry the buff tiles, since the game gives a buff to a mode's board rather than to its map. A set of boards whose maps match a type as a whole takes each board's buffs from that type's entry, and any other set takes none, so links, saved teams and exports hold no buff data. This file is a data contract. Each type is its boards in board order, and a type that plays one map on every board lists it once:
+The lists also carry the buff tiles, since the game gives a buff to a mode's board rather than to its map. A set of boards whose maps match a type as a whole takes each board's buffs from that type's entry, and any other set takes none, so saved teams, exports and the Teams page's links hold no buff data. The Arena board alone can hold buffs of its own, which its links carry ([Grid](./GRID.md#map-editor)). This file is a data contract. Each type is its boards in board order, and a type that plays one map on every board lists it once:
 
 ```json
 {
   "sl": [
     { "map": "arena1" },
-    { "map": "arena3", "buffs": [{ "id": "swift-shadow", "tiles": [21, 25] }] }
+    { "map": "preset-sr9", "buffs": [{ "id": "battle-fervor", "tiles": [4, 42] }] }
   ],
   "gd": [
     {

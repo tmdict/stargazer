@@ -24,7 +24,18 @@ export interface PlacementData {
   // For each map, the share of the board sides recorded there, in every
   // format, that each enemy hero with a rule against us is on, by hero id.
   pickRates: Record<string, Record<string, number>>
+  // What a strike goal reads; without it every map takes the goal's default.
+  strikes?: StrikeShares
 }
+
+// On a map, from each tile a unit can stand on: the share of the formations
+// recorded there, standing as the enemy, in which the unit's skill lands on a
+// hero above a list's line. Undefined for a map with no recorded formation.
+export type StrikeShares = (
+  map: string,
+  unit: number,
+  list: string,
+) => ReadonlyMap<number, number> | undefined
 
 // Data-store facts the engine needs beyond the skills' own.
 export interface PlacementLookups extends SkillLookups {

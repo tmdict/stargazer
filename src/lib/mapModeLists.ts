@@ -80,6 +80,30 @@ export const buffTilesOf = (buffs: readonly TileBuff[]): number[] =>
 export const buffAt = (buffs: readonly TileBuff[], hexId: number): string | undefined =>
   buffs.find((buff) => buff.tiles.includes(hexId))?.id
 
+// The buffs left on the tiles `keeps` passes; a buff left with no tile goes.
+export const buffsOn = (
+  buffs: readonly TileBuff[],
+  keeps: (hexId: number) => boolean,
+): TileBuff[] =>
+  buffs
+    .map(({ id, tiles }) => ({ id, tiles: tiles.filter(keeps) }))
+    .filter(({ tiles }) => tiles.length > 0)
+
+// The buffs with one tile under buff `id`, or under none for null.
+export const withBuffAt = (
+  buffs: readonly TileBuff[],
+  hexId: number,
+  id: string | null,
+): TileBuff[] => {
+  const rest = buffsOn(buffs, (tile) => tile !== hexId)
+  if (id === null) return rest
+  const held = rest.find((buff) => buff.id === id)
+  if (!held) return [...rest, { id, tiles: [hexId] }]
+  return rest.map((buff) => (buff === held ? { id, tiles: [...buff.tiles, hexId] } : buff))
+}
+
+export const BUFF_IDS: readonly string[] = [...BUFF_TEXTS].sort()
+
 // A preset as a board of a mode stands on it, with the buff tiles it has on
 // that mode's list.
 export const modeLayout = (mode: ModeListKey, key: string): MapLayout | undefined =>

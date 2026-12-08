@@ -5,7 +5,6 @@ import GridManager from './GridManager.vue'
 import { provideGridContext } from '@/composables/useGridContext'
 import type { GridInfoView } from '@/composables/useGridInfoPrefs'
 import { BOARD_SIZE } from '@/lib/layout'
-import { State } from '@/lib/types/state'
 import { type GridContext } from '@/stores/gridContext'
 
 interface Props {
@@ -18,7 +17,6 @@ interface Props {
   showSkills: boolean
   // Map editor props
   isMapEditorMode?: boolean
-  selectedMapEditorState?: State
   // Interaction control
   readonly?: boolean
   // The sheet layout's tap-to-place instead of the desktop popup.
@@ -27,7 +25,6 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   isMapEditorMode: false,
-  selectedMapEditorState: State.DEFAULT,
   readonly: false,
 })
 
@@ -124,15 +121,7 @@ const shiftStyle = computed(() => {
     <div ref="board" class="board" :style="squash.board">
       <div :style="clipStyle">
         <div :style="shiftStyle">
-          <GridManager
-            :info
-            :show-debug
-            :show-skills
-            :is-map-editor-mode
-            :selected-map-editor-state
-            :readonly
-            :tap-mode
-          />
+          <GridManager :info :show-debug :show-skills :is-map-editor-mode :readonly :tap-mode />
         </div>
       </div>
     </div>

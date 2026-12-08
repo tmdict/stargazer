@@ -142,7 +142,7 @@ export interface SlData {
   order: number[]
   // What the placement engine is tuned with, but for the pick rates, which
   // each map's entry holds.
-  placement: Omit<PlacementData, 'pickRates'>
+  placement: Omit<PlacementData, 'pickRates' | 'strikes'>
   model: SlModel
   // Per group, then one for teams outside every group: the artifacts a team
   // turns to when its own are taken, first choice first.

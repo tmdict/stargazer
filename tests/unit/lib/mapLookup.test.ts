@@ -67,7 +67,7 @@ describe('tilesLayout', () => {
     expect(tilesLayout([...occupied].reverse()).key).toBe(layout.key)
     expect(tilesLayout(tilesOf('arena1').slice(1)).key).not.toBe(layout.key)
     expect(layout.key).not.toBe('arena1')
-    expect(layout.buffTiles).toEqual([])
+    expect(layout.buffTiles).toEqual([2])
     expect(configTiles(layout.config, Team.ALLY)).toEqual(configTiles(MAPS.arena1!, Team.ALLY))
   })
 })

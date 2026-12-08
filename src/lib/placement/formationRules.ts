@@ -13,8 +13,9 @@ export type RuleUnitKind = 'hero' | 'phantimal' | 'artifact' | 'charm'
 // What a rule wants of its list: our team's first hero on it, with any other
 // hero earning a share under first-others, or under first-any once the heroes
 // stand (a phantimal's Spirit Mark); every hero on it the effect reaches; or,
-// for an enemy hero, not our first hero on it where its skill lands.
-export type ListUse = 'first' | 'first-others' | 'first-any' | 'every' | 'avoid'
+// for an enemy hero, not our first hero on it where its skill lands; or, for a
+// strike goal, an enemy hero above its line.
+export type ListUse = 'first' | 'first-others' | 'first-any' | 'every' | 'avoid' | 'strike'
 
 export interface RuleCard {
   team: RuleTeam
@@ -66,6 +67,7 @@ function ruleCard(
     if ('target' in goal) {
       card.use = goal.others ? 'first-others' : kind === 'phantimal' ? 'first-any' : 'first'
     } else if ('include' in goal) card.use = 'every'
+    else if ('strike' in goal) card.use = 'strike'
     else {
       card.use = 'avoid'
       card.targets = targetsKey(file)

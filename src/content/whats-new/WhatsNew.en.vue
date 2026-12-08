@@ -123,8 +123,8 @@ const editionDate = whatsNewEditionDate('en')
     <section class="whats-new-entry">
       <h2>New address</h2>
       <p>
-        Stargazer has moved to <b>{{ SITE_HOST }}</b
-        >. Links to the old address still bring you here.
+        Stargazer has moved to <b>{{ SITE_HOST }}</b>. Links to the old address still bring you
+        here.
       </p>
     </section>
   </article>

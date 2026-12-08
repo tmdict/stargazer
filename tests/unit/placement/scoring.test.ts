@@ -32,6 +32,7 @@ const CONTESS = 109
 const FRIEREN = 111
 const HIMMEL = 112
 const ISABELLA = 93
+const ANEVA = 133
 const CANDLEFLAME = 7
 const WEDGE_OF_MATTER = toPhantimalId(5)
 const WEDGE_OF_POWER = WEDGE_OF_MATTER + COMPANION_ID_OFFSET
@@ -83,6 +84,28 @@ describe('placement scoring', () => {
     const data = { ...DATA, lists: { ...DATA.lists, alna: [SENEA] } }
     const at = { [ALNA]: 4, [ORION]: 5, [SYLPHIRA]: 7, [PERSEUS]: 2, [DIONEL]: 6 }
     expect(metOf(scoredAt(at, data), ALNA)).toBe(1)
+  })
+
+  it("scores a strike goal by its tile's share of the recorded formations against the best tile's", () => {
+    const shares = new Map([
+      [1, 0.2],
+      [2, 0.5],
+    ])
+    const data = { ...DATA, strikes: () => shares }
+    expect(metOf(scoredAt({ [ANEVA]: 2 }, data), ANEVA)).toBe(1)
+    expect(metOf(scoredAt({ [ANEVA]: 1 }, data), ANEVA)).toBeCloseTo(0.4)
+    expect(metOf(scoredAt({ [ANEVA]: 13 }, data), ANEVA)).toBe(0)
+  })
+
+  // With no recorded formation the rearmost tile is the best and the
+  // frontmost the worst. Tile 7 is the seventh of arena2's ten ally tiles, and
+  // its mirror tile is enemy tile 40.
+  it('falls back on the far end of the side and on a tile facing an enemy buff tile', () => {
+    expect(metOf(scoredAt({ [ANEVA]: 1 }), ANEVA)).toBe(1)
+    expect(metOf(scoredAt({ [ANEVA]: 7 }), ANEVA)).toBeCloseTo(1 / 3)
+    expect(metOf(scoredAt({ [ANEVA]: 13 }), ANEVA)).toBe(0)
+    const buffed = { ...MAP, buffTiles: [6, 40] }
+    expect(metOf(scoredAt({ [ANEVA]: 7 }, DATA, buffed), ANEVA)).toBe(1)
   })
 
   // Ravion's Objectives go to the two rearmost allies, the lowest tile numbers.

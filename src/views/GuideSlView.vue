@@ -51,7 +51,9 @@ import {
   TEAM_MODE_ORDER,
   TEAM_MODES,
   variantMaps,
+  variantsForMode,
   type TeamModeKey,
+  type TeamVariantChoice,
   type VariantMatch,
 } from '@/lib/teams/modes'
 import { holdsUnsavedWork } from '@/lib/teams/savedTeam'
@@ -143,7 +145,20 @@ const openMode = (next: TeamModeKey): void => {
   const own = pageBoards.value.find((boards) => boards.page === arrived)
   maps.value = own ? (own.match ?? own.page) : (TEAM_MODES[next].initialVariant ?? DEFAULT_VARIANT)
 }
-watch(mode, openMode)
+// The list picked by hand, which a switch of mode keeps while the new mode has
+// it. A list a mode opened on is not one, or a mode without the picked list
+// would hand its own to the next. null after a pick of a page's boards.
+let pickedList: TeamVariantChoice | null = null
+const pickMaps = (choice: MapsChoice): void => {
+  maps.value = choice
+  pickedList = isGeneratorFrom(choice) ? null : choice
+}
+watch(mode, (next) => {
+  openMode(next)
+  const offered =
+    pickedList === DEFAULT_VARIANT || variantsForMode(next).some((list) => list.key === pickedList)
+  if (pickedList !== null && offered) maps.value = pickedList
+})
 
 const boardsFor = (file: SlData): SlBoard[] => {
   const own = pageBoards.value.find((boards) => boards.page === maps.value)
@@ -171,6 +186,9 @@ const drawn = computed(
 )
 // How many teams the last Generate could not make; 0 when it made them.
 const noSet = ref(0)
+// Said once each time the page opens: a Supreme League map has no recorded
+// teams yet.
+let newMapsTold = false
 const resultEl = useTemplateRef<HTMLElement>('result')
 
 const picksOf = (levels: Record<string, AttrRecord>): SlPick[] =>
@@ -227,6 +245,15 @@ const generate = async (): Promise<void> => {
         encode: (formations) => slTeamData(file, set, picks, boards, formations),
       }
       noSet.value = set ? 0 : boards.length
+      if (
+        set &&
+        !newMapsTold &&
+        chosenFor.variant === 'sl' &&
+        boards.some((b) => b.source === null)
+      ) {
+        newMapsTold = true
+        show(i18n.t('app.sl-new-maps'), 'info', 6000)
+      }
     },
     () => {
       shown.value = null
@@ -305,9 +332,6 @@ const emptyTip = computed(() =>
       <p v-if="heading?.retired" class="sl-line sl-note">
         {{ i18n.t('app.sl-previous-season') }}
       </p>
-      <p v-if="heading?.newMaps && variant === 'sl'" class="sl-line sl-note">
-        {{ i18n.t('app.sl-new-maps') }}
-      </p>
       <p v-if="loadFailed" class="sl-line sl-note">
         {{ i18n.t('app.sl-load-failed') }}
       </p>
@@ -357,7 +381,8 @@ const emptyTip = computed(() =>
       <div v-scroll-chain class="sl-picker">
         <SlBar
           v-model:mode="mode"
-          v-model:maps="maps"
+          :maps
+          @update:maps="pickMaps"
           :pages="offeredPages"
           :busy
           :ready

@@ -14,7 +14,7 @@
  * every board, since all boards render at one size and one set of display flags.
  */
 
-import { computed, effectScope, reactive, ref, watch, type Ref } from 'vue'
+import { computed, effectScope, reactive, ref, shallowRef, watch, type Ref } from 'vue'
 
 import { HERO_ATTR_RULES, type AttrRecord } from '@/lib/characters/attributes'
 import {
@@ -53,7 +53,13 @@ import { duelBuffs } from '@/lib/hd/maps'
 import { DUEL_ATTR_RULES } from '@/lib/hd/units'
 import type { Hex } from '@/lib/hex'
 import { BASE_HEX_RADIUS, BOARD_SIZE, Layout, PERSPECTIVE, POINTY, type Point } from '@/lib/layout'
-import { buffTilesOf, modeBuffs, type ModeListKey, type TileBuff } from '@/lib/mapModeLists'
+import {
+  buffsOn,
+  buffTilesOf,
+  modeBuffs,
+  type ModeListKey,
+  type TileBuff,
+} from '@/lib/mapModeLists'
 import { getMapByKey } from '@/lib/maps'
 import { getClosestTargetMap } from '@/lib/pathfinding'
 import { isPermanentArtifactId } from '@/lib/seasonal'
@@ -130,7 +136,8 @@ export interface GridContext {
   duelArtifacts: { ally: DuelArtifactSlot | null; enemy: DuelArtifactSlot | null }
 
   // Derived (per board)
-  // The board's buffs on its mode's list, and their tiles together.
+  // The board's buffs, its mode's list's or else its own, and their tiles
+  // together.
   buffs: readonly TileBuff[]
   buffTiles: readonly number[]
   layout: Layout
@@ -187,6 +194,8 @@ export interface GridContext {
   setAttrs: (team: Team, characterId: number, record: AttrRecord) => void
   handleDrop: (payload: CharacterDropPayload, targetHexId: number) => boolean
   switchMap: (mapKey: string) => boolean
+  // The board's own buffs, which show while no mode's list gives it any.
+  setBuffs: (buffs: readonly TileBuff[]) => void
   clearCharacters: () => void
   // One side wiped: every unit on the team (heroes, phantimal, synergy), its
   // hero values, and its artifact of either list.
@@ -211,6 +220,7 @@ export function createGridContext(
   const skillManager = reactive(new SkillManager(UNIT_LOOKUPS)) as SkillManager
 
   const currentMap = ref(mapKey)
+  const ownBuffs = shallowRef<readonly TileBuff[]>([])
   const artifacts = { ally: ref<number | null>(null), enemy: ref<number | null>(null) }
   const duelArtifacts = {
     ally: ref<DuelArtifactSlot | null>(null),
@@ -505,8 +515,17 @@ export function createGridContext(
     Object.assign(grid, new Grid(FULL_GRID, config))
     skillManager.reset()
     currentMap.value = mapKey
+    ownBuffs.value = []
     pruneAttrs()
     return true
+  }
+
+  // A buff sits on a deployment tile, where a hero can stand.
+  const setBuffs = (buffs: readonly TileBuff[]): void => {
+    ownBuffs.value = buffsOn(buffs, (hexId) => {
+      const hex = grid.getHexByIdOrUndefined(hexId)
+      return hex !== undefined && getTeamFromTileState(grid.getTile(hex).state) !== null
+    })
   }
 
   const clearCharacters = (): void => {
@@ -538,7 +557,7 @@ export function createGridContext(
   const ctx = scope.run(() => {
     const buffs = computed((): readonly TileBuff[] => {
       if (kind === 'honorDuel') return duelBuffs(currentMap.value)
-      return buffMode?.value ? modeBuffs(buffMode.value, currentMap.value) : []
+      return buffMode?.value ? modeBuffs(buffMode.value, currentMap.value) : ownBuffs.value
     })
     const buffTiles = computed((): readonly number[] => buffTilesOf(buffs.value))
     const hexScale = computed(() => hexSize.value.x / BASE_HEX_RADIUS)
@@ -813,6 +832,7 @@ export function createGridContext(
     setAttrs,
     handleDrop,
     switchMap,
+    setBuffs,
     clearCharacters,
     clearTeam,
     clearArtifacts,
