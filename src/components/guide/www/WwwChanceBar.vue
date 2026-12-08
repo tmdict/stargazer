@@ -3,7 +3,6 @@
    share between the teams' parts. */
 
 const { draw = 0 } = defineProps<{
-  // Team A's.
   chance: number
   draw?: number
 }>()

@@ -38,8 +38,7 @@ export const findMapByTiles = (tiles: readonly number[][]): string | undefined =
   return LAYOUTS.find((preset) => preset.layout === layout)?.key
 }
 
-// The layout serialized `[hexId, state]` tiles stand on, with a preset's buff
-// tiles. A Map Editor map has none, since the editor cannot place them.
+// The layout serialized `[hexId, state]` tiles stand on, with its buff tiles.
 export const tilesLayout = (
   tiles: readonly number[][],
   buffTiles: readonly number[] = [],
@@ -56,7 +55,7 @@ export const tilesLayout = (
     .sort(([a], [b]) => a - b)
     .map(([type, hex]) => ({ type, hex: hex.sort((a, b) => a - b) }))
   const key = layoutKey(grid.flatMap(({ type, hex }) => hex.map((id) => tileKey(id, type))))
-  return { key: `edited:${key}`, config: { id: 0, name: '', grid }, buffTiles: [] }
+  return { key: `edited:${key}`, config: { id: 0, name: '', grid }, buffTiles }
 }
 
 // The layout a live board's tiles stand on.

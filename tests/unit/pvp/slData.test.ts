@@ -76,7 +76,9 @@ function fills(picked: ReadonlySet<number>): boolean {
       (team) =>
         !team.some((id) => used.has(id)) && fill(pools, board + 1, new Set([...used, ...team])),
     )
-  const own = boards.map((b) => allowed(data.maps[b.source!]!.teams, picked))
+  const own = boards.map((b) =>
+    b.source === null ? [] : allowed(data.maps[b.source]!.teams, picked),
+  )
   const every = allowed(data.everyMap, picked)
   return (
     fill(own) || fill(own.map((pool) => (pool.length ? pool : every))) || fill(own.map(() => every))
@@ -246,10 +248,11 @@ describe('the fit table of the shipped PvP data', () => {
 describe('chooseSlSet on the shipped data', () => {
   // A team only an earlier season recorded on a map, with games enough for the
   // last evidence rule, is the one team a selection of its heroes makes there.
+  // A league map new to the list has no entry in the file yet.
   it('draws teams only an earlier season recorded, on the league maps and arena1', () => {
     const checked = [...new Set([...TEAM_VARIANTS.sl.maps, 'arena1'])].filter((key) => {
       const source = data.maps.findIndex((m) => m.key === key)
-      expect(source).toBeGreaterThanOrEqual(0)
+      if (source < 0) return false
       const index = data.maps[source]!.teams.findIndex(
         (t) =>
           !t.artifacts.length &&

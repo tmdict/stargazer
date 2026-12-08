@@ -4,13 +4,14 @@
 // only the aim, and the lists and weights it names are valued outside it. An
 // effect Stargazer draws no skill for, such as a charm's, names its tile
 // instead, as does one the battle aims, such as Reinier's swap, which takes any
-// teammate next to him.
+// teammate next to him whose tile an enemy tile mirrors.
 export type RuleTeam = 'ally' | 'enemy'
 
 // Where an effect that names its tile acts: on the unit behind or in front of
-// its holder, on the tiles around it, on the other tiles of its row, or on the
-// tiles mirroring its own side's tiles around it.
-type RuleTile = 'behind' | 'front' | 'around' | 'row' | 'mirror-around'
+// its holder, on the tiles around it, on the other tiles of its row, on the
+// tiles mirroring its own side's tiles around it, or on those of its own side's
+// tiles around it that a tile of the other side mirrors.
+type RuleTile = 'behind' | 'front' | 'around' | 'row' | 'mirror-around' | 'around-mirrored'
 
 // The holder in the back half of the ally tiles, or in the front half, as a
 // lean measures them. Either reads no effect, so it needs no skill.
@@ -22,6 +23,9 @@ export type RuleGoal =
   | { target: string; others?: number }
   | { avoid: string }
   | { include: string }
+  // The enemy units the effect lands on: how often one of them is a hero
+  // above the named list's line, as the enemy is seen to stand on the map.
+  | { strike: string }
   | { atMost: number }
   // sameFaction: the units counted also share one faction. nonHero: the share of
   // the goal met when a unit other than the team's heroes, such as a phantimal,

@@ -8,6 +8,7 @@ import { findMapByTiles, resolveBoardMap } from '@/lib/mapLookup'
 import { availableState } from '@/lib/maps'
 import { decodeGridStateFromUrl, decodeTeamData } from '@/lib/teams/codec'
 import {
+  buffsFromRows,
   unitRowKind,
   unpackDisplayFlags,
   type BoardState,
@@ -104,6 +105,8 @@ export const useBoardRestore = defineStore('boardRestore', () => {
         }
       })
     }
+
+    grids.active!.setBuffs(buffsFromRows(gridState.b ?? []))
 
     // Restore one character band ([hexId, localId, team] entries whose locals
     // share c's id space; `toUnitId` lifts a local into the band's namespace).

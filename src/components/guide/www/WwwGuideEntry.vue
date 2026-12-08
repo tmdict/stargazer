@@ -2,7 +2,6 @@
 /* Who Would Win?'s card on the guide index. */
 
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
-import SlBeta from '@/components/guide/sl/SlBeta.vue'
 import LinkHeading from '@/components/ui/LinkHeading.vue'
 import { WWW_PATH } from '@/lib/guide'
 import type { AppLocale } from '@/lib/types/i18n'
@@ -20,7 +19,7 @@ const TEAMS = {
   <article class="page-panel guide-panel">
     <section class="content link-area">
       <LinkHeading :to="WWW_PATH">
-        {{ appLabel('www-title', lang) }}<SlBeta in-link />
+        {{ appLabel('www-title', lang) }}
       </LinkHeading>
       <p class="guide-blurb">{{ appLabel('www-blurb', lang) }}</p>
       <!-- In the page's team shades, which it keeps in both looks. -->

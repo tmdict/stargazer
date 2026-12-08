@@ -27,8 +27,6 @@ import SlResult, { type SlShown, type SlShownTeam } from '@/components/guide/sl/
 import RosterEditor from '@/components/RosterEditor.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import IconSparkle from '@/components/ui/IconSparkle.vue'
-import UpgradeDockLabel from '@/components/ui/UpgradeDockLabel.vue'
 import { useSlFile } from '@/components/guide/sl/useSlFile'
 import { useSlRoster } from '@/components/guide/sl/useSlRoster'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
@@ -53,7 +51,9 @@ import {
   TEAM_MODE_ORDER,
   TEAM_MODES,
   variantMaps,
+  variantsForMode,
   type TeamModeKey,
+  type TeamVariantChoice,
   type VariantMatch,
 } from '@/lib/teams/modes'
 import { holdsUnsavedWork } from '@/lib/teams/savedTeam'
@@ -94,9 +94,7 @@ const { show } = useToast()
 
 const aboutOpen = ref(false)
 // The phone sheet holding the roster: open over the empty page, closed by
-// Generate so the boards show and by a failed load so its note shows. Closed,
-// its bar stands in for Generate's label while the data loads or a set is
-// worked out.
+// Generate so the boards show and by a failed load so its note shows.
 const sheetExpanded = ref(false)
 watch(loadFailed, (failed) => {
   if (failed) sheetExpanded.value = false
@@ -147,7 +145,20 @@ const openMode = (next: TeamModeKey): void => {
   const own = pageBoards.value.find((boards) => boards.page === arrived)
   maps.value = own ? (own.match ?? own.page) : (TEAM_MODES[next].initialVariant ?? DEFAULT_VARIANT)
 }
-watch(mode, openMode)
+// The list picked by hand, which a switch of mode keeps while the new mode has
+// it. A list a mode opened on is not one, or a mode without the picked list
+// would hand its own to the next. null after a pick of a page's boards.
+let pickedList: TeamVariantChoice | null = null
+const pickMaps = (choice: MapsChoice): void => {
+  maps.value = choice
+  pickedList = isGeneratorFrom(choice) ? null : choice
+}
+watch(mode, (next) => {
+  openMode(next)
+  const offered =
+    pickedList === DEFAULT_VARIANT || variantsForMode(next).some((list) => list.key === pickedList)
+  if (pickedList !== null && offered) maps.value = pickedList
+})
 
 const boardsFor = (file: SlData): SlBoard[] => {
   const own = pageBoards.value.find((boards) => boards.page === maps.value)
@@ -175,6 +186,9 @@ const drawn = computed(
 )
 // How many teams the last Generate could not make; 0 when it made them.
 const noSet = ref(0)
+// Said once each time the page opens: a Supreme League map has no recorded
+// teams yet.
+let newMapsTold = false
 const resultEl = useTemplateRef<HTMLElement>('result')
 
 const picksOf = (levels: Record<string, AttrRecord>): SlPick[] =>
@@ -231,6 +245,15 @@ const generate = async (): Promise<void> => {
         encode: (formations) => slTeamData(file, set, picks, boards, formations),
       }
       noSet.value = set ? 0 : boards.length
+      if (
+        set &&
+        !newMapsTold &&
+        chosenFor.variant === 'sl' &&
+        boards.some((b) => b.source === null)
+      ) {
+        newMapsTold = true
+        show(i18n.t('app.sl-new-maps'), 'info', 6000)
+      }
     },
     () => {
       shown.value = null
@@ -279,18 +302,35 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
   drawOnArrival.value = false
   void generate()
 })
+
+// On phones Generate's label is in the sheet, which is closed during a run and
+// while a set drawn on arrival loads, so the empty page says what the label
+// would. `waiting` leaves out the page's own read of the data file, which a
+// set drawn on arrival also waits for.
+const emptyTip = computed(() =>
+  i18n.t(
+    busy.value
+      ? 'app.sl-generating'
+      : waiting.value || drawOnArrival.value
+        ? 'app.sl-getting-ready'
+        : 'app.sl-empty-hint',
+  ),
+)
 </script>
 
 <template>
   <main class="tool-page sl-page">
     <!-- On the page background, which is dark in both looks. -->
     <div class="sl-top page-text" data-theme="dark">
-      <SlHead :title="i18n.t('app.sl-title')" :records="heading" rules @about="aboutOpen = true" />
+      <SlHead
+        :title="i18n.t('app.sl-title')"
+        beta
+        :records="heading"
+        rules
+        @about="aboutOpen = true"
+      />
       <p v-if="heading?.retired" class="sl-line sl-note">
         {{ i18n.t('app.sl-previous-season') }}
-      </p>
-      <p v-if="heading?.newMaps && variant === 'sl'" class="sl-line sl-note">
-        {{ i18n.t('app.sl-new-maps') }}
       </p>
       <p v-if="loadFailed" class="sl-line sl-note">
         {{ i18n.t('app.sl-load-failed') }}
@@ -315,19 +355,17 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
         :open-armed
         @open="open"
       />
-      <p v-else-if="noSet" class="sl-line page-text">
+      <p v-else-if="noSet" class="sl-line page-text" :class="{ 'sl-outdated': busy }">
         {{ noSet === 1 ? i18n.t('app.sl-no-team') : i18n.t('app.sl-no-set', { count: noSet }) }}
       </p>
     </div>
 
     <!-- Phones only: on wider screens the roster sits on the page, so an empty
-         page needs no hint. -->
-    <div
-      v-if="mounted && !shown && !noSet && !busy && !loadFailed && !drawOnArrival"
-      class="sl-empty page-panel"
-    >
+         page needs no hint. During a run it also stands in for the last run's
+         line, which phones hide until the new result. -->
+    <div v-if="mounted && !shown && (busy || (!noSet && !loadFailed))" class="sl-empty page-panel">
       <div class="content">
-        <EmptyState :tip="i18n.t('app.sl-empty-hint')" @click="sheetExpanded = true" />
+        <EmptyState :tip="emptyTip" @click="sheetExpanded = true" />
       </div>
     </div>
 
@@ -340,45 +378,32 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
       :desktop-rail="false"
       flush
     >
-      <template #peek>
-        <p class="sl-peek">
-          <span v-if="busy || waiting || (drawOnArrival && !loadFailed)" class="sl-peek-status">
-            <IconSparkle :size="16" class="sparkle-busy" aria-hidden="true" />
-            {{ i18n.t(busy ? 'app.sl-generating' : 'app.sl-getting-ready') }}
-          </span>
-          <template v-else>
-            <UpgradeDockLabel>{{ i18n.t('app.sl-roster') }}</UpgradeDockLabel>
-            <span class="sl-peek-name">{{ rosters.active?.name ?? i18n.t('app.all-heroes') }}</span>
-          </template>
-        </p>
-      </template>
-      <template #default>
-        <div v-scroll-chain class="sl-picker">
-          <SlBar
-            v-model:mode="mode"
-            v-model:maps="maps"
-            :pages="offeredPages"
-            :busy
-            :ready
-            :waiting
-            :dirty
-            :new-name="rosters.nextName"
-            :export-file="rosters.active ? undefined : exportShown"
-            @generate="generate"
-            @save-roster="saveRoster"
-          />
-          <RosterEditor
-            :heroes
-            :levels
-            :source-key="rosters.activeId"
-            :armed-confirm
-            :locked
-            hide-mechanics
-            @edit="edit"
-            @settle="rosters.active && report()"
-          />
-        </div>
-      </template>
+      <div v-scroll-chain class="sl-picker">
+        <SlBar
+          v-model:mode="mode"
+          :maps
+          @update:maps="pickMaps"
+          :pages="offeredPages"
+          :busy
+          :ready
+          :waiting
+          :dirty
+          :new-name="rosters.nextName"
+          :export-file="rosters.active ? undefined : exportShown"
+          @generate="generate"
+          @save-roster="saveRoster"
+        />
+        <RosterEditor
+          :heroes
+          :levels
+          :source-key="rosters.activeId"
+          :armed-confirm
+          :locked
+          hide-mechanics
+          @edit="edit"
+          @settle="rosters.active && report()"
+        />
+      </div>
     </BottomSheet>
   </main>
 </template>
@@ -401,48 +426,19 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
   }
 }
 
-.sl-peek,
 .sl-picker {
   --dock-scale: var(--roster-dock-scale);
-}
-
-.sl-picker {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 14px 16px 16px;
 }
 
-.sl-peek {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 100%;
-  margin: 0;
-  padding: 0 12px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-.sl-peek-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.sl-peek-status svg {
-  color: var(--color-primary);
-}
-
-.sl-peek-name {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 @media (max-width: 768px) {
+  .sl-outdated {
+    display: none;
+  }
+
   main {
     padding-bottom: calc(var(--page-pad-bottom) + var(--bottom-sheet-clearance));
   }

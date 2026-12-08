@@ -1,7 +1,8 @@
 <script setup lang="ts">
-/* A guide tool's heading: its title with the BETA chip, and the line beside
-   it, with the link to the note on its data. A Supreme League page's line
-   names the records it reads; the shop calculator's holds its links alone. */
+/* A guide tool's heading: its title, with the BETA chip on a tool still in
+   beta, and the line beside it, with the link to the note on its data. A
+   Supreme League page's line names the records it reads; the shop
+   calculator's holds its links alone. */
 
 import SlBeta from './SlBeta.vue'
 import { SL_RULES_PATH } from '@/lib/guide'
@@ -14,11 +15,13 @@ import { useI18nStore } from '@/stores/i18n'
 // guide: a page that explains the tool, linked after the note.
 const {
   title,
+  beta = false,
   records = null,
   rules = false,
   guide,
 } = defineProps<{
   title: string
+  beta?: boolean
   records?: { season: number; date: string } | null
   rules?: boolean
   helpLabel?: string
@@ -33,7 +36,7 @@ const i18n = useI18nStore()
 
 <template>
   <header class="sl-head">
-    <h1 class="reading-title">{{ title }}<SlBeta /></h1>
+    <h1 class="reading-title">{{ title }}<SlBeta v-if="beta" /></h1>
     <p v-if="records || aboutLabel">
       <template v-if="records">
         {{ i18n.t('app.sl-records', { season: records.season, date: records.date }) }}

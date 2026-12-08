@@ -164,16 +164,17 @@ const oneBoard = computed(() => shown.teams.length === 1)
 }
 
 .sl-maps {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
+  --sl-per-row: 5;
+  --sl-gap: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sl-gap);
   padding: 24px 16px;
 }
 
-@container (min-width: 1171px) {
-  .sl-maps > :first-child:nth-last-child(3) {
-    grid-column-start: 2;
-  }
+.sl-maps > * {
+  flex: 0 0 calc((100% + var(--sl-gap)) / var(--sl-per-row) - var(--sl-gap));
 }
 
 @container (max-width: 1360px) {
@@ -185,13 +186,7 @@ const oneBoard = computed(() => shown.teams.length === 1)
 
 @container (max-width: 1170px) {
   .sl-maps {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  .sl-maps > * {
-    grid-column: span 2;
-  }
-  .sl-maps > :nth-child(3n + 1):nth-last-child(2) {
-    grid-column: 2 / span 2;
+    --sl-per-row: 3;
   }
 }
 
@@ -200,13 +195,11 @@ const oneBoard = computed(() => shown.teams.length === 1)
     --pt: 40px;
     --pt-gap: 15px;
     --sl-aside-offset: 0;
-    grid-template-columns: minmax(0, 420px);
-    justify-content: center;
+    --sl-per-row: 1;
     row-gap: 32px;
   }
-  .sl-maps > *,
-  .sl-maps > :nth-child(3n + 1):nth-last-child(2) {
-    grid-column: auto;
+  .sl-maps > * {
+    max-width: 420px;
   }
 }
 

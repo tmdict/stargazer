@@ -11,6 +11,7 @@ import { loadCharacters, loadPhantimals } from '@/lib/dataLoader'
 import { tilesLayout } from '@/lib/mapLookup'
 import { configTiles, deploymentTiles, MAPS, presetLayout, type MapLayout } from '@/lib/maps'
 import { PlacementBoard } from '@/lib/placement/board'
+import { isStrikeGoal } from '@/lib/placement/goals'
 import { PLACEMENT_LOOKUPS } from '@/lib/placement/lookups'
 import { ruleUnit } from '@/lib/placement/reach'
 import { PlacementScorer } from '@/lib/placement/score'
@@ -185,14 +186,15 @@ describe('a file behind the current maps', () => {
   }
   const onCurrent = slBoards(behind, current)
   const keyOf = (source: number | null) => (source === null ? null : behind.maps[source]!.key)
+  // The boards whose maps the file holds: after a rotation the shipped file
+  // itself lacks the maps new to the list.
+  const held = current.map((key, i) => i < 3 && data.maps.some((m) => m.key === key))
 
   it('stands every board on a current map, and gives a new map the rows of every map', () => {
     expect(onCurrent.map((board) => board.layout.key)).toEqual(current)
-    expect(onCurrent.map((board) => keyOf(board.source))).toEqual([
-      ...current.slice(0, 3),
-      null,
-      null,
-    ])
+    expect(onCurrent.map((board) => keyOf(board.source))).toEqual(
+      current.map((key, i) => (held[i] ? key : null)),
+    )
   })
 
   it('leaves the 5v5 and 3v3 types on map 1, which the file still holds', () => {
@@ -209,7 +211,7 @@ describe('a file behind the current maps', () => {
     const draws = boardDraws(behind, chosen, onCurrent)
     const formations = draws.map((draw) => shownFormation(draw, false))
     expect(draws.map((draw) => !!draw.played)).toEqual(
-      chosen.teams.map((team, i) => i < 3 && !!recordedUnits(behind, team)),
+      chosen.teams.map((team, i) => held[i]! && !!recordedUnits(behind, team)),
     )
     const state = decodeTeamData(slTeamData(behind, chosen, picks, onCurrent, formations))!
     expect(
@@ -219,9 +221,9 @@ describe('a file behind the current maps', () => {
       ),
     ).toBe('sl')
     const saved = (i: number) => [...(state.boards[i]!.c ?? [])].sort(byTile)
-    const held = [0, 1, 2].filter((i) => draws[i]!.played)
-    expect(held.map(saved)).toEqual(
-      held.map((i) =>
+    const played = current.flatMap((_, i) => (draws[i]!.played ? [i] : []))
+    expect(played.map(saved)).toEqual(
+      played.map((i) =>
         draws[i]!.played!.units.filter(([, id]) => !inPhantimalBand(id))
           .map(([tile, id]) => [tile, id, Team.ALLY])
           .sort(byTile),
@@ -322,14 +324,22 @@ describe("the engine's formations", () => {
     })
   })
 
-  it('read no recorded placement', () => {
+  // A strike goal reads every formation recorded on the map as the enemy's,
+  // so a team holding one stands apart without them.
+  it('read no recorded placement but through a strike goal', () => {
     const unplaced = <T extends { placements: unknown[] }>(teams: T[]) =>
       teams.map((team) => ({ ...team, placements: [] }))
     const without: SlData = {
       ...data,
       maps: data.maps.map((m) => ({ ...m, teams: unplaced(m.teams) })),
     }
-    expect(engineOf(without)).toEqual(suggested)
+    const strikes = set.teams.map((team) =>
+      team.heroes.some((hero) =>
+        PLACEMENT_LOOKUPS.rulesOf(hero).some(({ goal }) => isStrikeGoal(goal)),
+      ),
+    )
+    const others = <T>(formations: T[]) => formations.filter((_, i) => !strikes[i])
+    expect(others(engineOf(without))).toEqual(others(suggested))
   })
 })
 

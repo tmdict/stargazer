@@ -12,6 +12,7 @@ import {
   ruleCards,
   ruleLists,
   type ListGroup,
+  type ListUse,
   type RuleCard,
   type RuleList,
   type RuleUnit,
@@ -196,7 +197,12 @@ export function useRulesNames() {
 
   const cardUse = (card: RuleCard): { label: string; text: string } | null => {
     if (!card.use) return null
-    const label = card.use === 'avoid' ? 'keep-away' : card.use === 'every' ? 'counts' : 'goes-to'
+    const labels: Partial<Record<ListUse, string>> = {
+      avoid: 'keep-away',
+      every: 'counts',
+      strike: 'lands-on',
+    }
+    const label = labels[card.use] ?? 'goes-to'
     return { label: t(`rules-row-${label}`), text: t(`rules-use-${card.use}`) }
   }
 

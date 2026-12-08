@@ -97,6 +97,9 @@ export function decodeTeamData(encoded: string): MultiGridState | null {
     ) {
       delete parsed.season
     }
+    // Buff tiles travel in links alone: a team's boards take theirs from the
+    // mode's map list.
+    for (const board of parsed.boards) delete board.b
     return parsed
   } catch {
     return null

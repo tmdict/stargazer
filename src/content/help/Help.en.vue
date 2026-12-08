@@ -351,6 +351,7 @@ const SKILL = {
           <b>Fill</b> paints every tile with the chosen type. <b>Clear</b> puts the arena back the
           way it was. Both remove all heroes.
         </li>
+        <li>A buff brush puts a buff on an ally or enemy tile, and <b>No Buff</b> takes it off.</li>
         <li>A shared link keeps your edited map.</li>
       </ul>
     </div>
@@ -782,8 +783,8 @@ const SKILL = {
       <li>
         <IconChevronRight :size="18" />
         <span>
-          In the Arena, the <b>Map</b> buttons above the hero list load the Supreme League and Guild
-          Duel maps, with their buff tiles.
+          In the Arena, the <b>Map</b> buttons above the hero list load the Supreme League, Guild
+          Duel and Treasure Rush maps, with their buff tiles.
         </span>
       </li>
       <li>

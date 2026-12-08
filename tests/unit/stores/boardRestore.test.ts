@@ -235,6 +235,24 @@ describe('boardRestore.restoreFromEncodedState', () => {
     expect(snapshotTiles(restored.grid)).toEqual(snapshotTiles(source.grid))
   })
 
+  it("restores the board's buffs, dropping one off the deployment tiles", () => {
+    const source = createStores()
+    const encoded = encodeGridStateToUrl(
+      serializeGridState(source.grid.getAllTiles, null, null, {}, undefined, [
+        { id: 'battle-fervor', tiles: [1, 20] },
+        { id: 'swift-shadow', tiles: [45] },
+      ]),
+    )
+
+    const restored = createStores()
+    expect(restored.boardRestore.restoreFromEncodedState(encoded).success).toBe(true)
+
+    expect(useGrids().active!.buffs).toEqual([
+      { id: 'battle-fervor', tiles: [1] },
+      { id: 'swift-shadow', tiles: [45] },
+    ])
+  })
+
   it('round-trips phantimals through their local-id mapping', () => {
     const source = createStores()
     expect(source.character.placeCharacterOnHex(1, ALLY_A, Team.ALLY)).toBe(true)

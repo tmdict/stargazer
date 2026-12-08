@@ -24,9 +24,9 @@
     {
       "team": "ally",
       "goal": { "target": "damage" },
-      "tile": "around",
+      "tile": "around-mirrored",
       "weight": "aim",
-      "note": "Reinier swaps a teammate next to him over to the enemy's side, where it heals from the enemy it swapped with and gains ATK. Any of them can be the one he sends, so everyone next to him should be among the team's top damage dealers, never a support."
+      "note": "Reinier swaps a teammate next to him with the enemy on the tile mirroring that teammate's. The teammate gains ATK and heals from the damage that enemy takes, while the enemy loses ATK and takes more damage. He can swap only a teammate whose tile an enemy tile mirrors, and any of those can be the one, so each of them should be among the team's top damage dealers."
     },
     {
       "team": "enemy",

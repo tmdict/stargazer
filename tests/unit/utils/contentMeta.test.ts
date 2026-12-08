@@ -12,8 +12,6 @@ import { mountInPage, unmountAll } from '../fixtures/mount'
 describe('setupGuideContentMeta', () => {
   afterEach(unmountAll)
 
-  // Mounts a component that sets the page's head and returns a reader of the
-  // title and canonical link written into the document.
   const mount = (locale: Ref<AppLocale>, page: GuidePage) => {
     mountInPage(
       {

@@ -2,8 +2,8 @@
   "sl": [
     { "map": "arena1" },
     { "map": "preset-sr11", "buffs": [{ "id": "swift-shadow", "tiles": [28, 18] }] },
-    { "map": "arena3", "buffs": [{ "id": "swift-shadow", "tiles": [21, 25] }] },
-    { "map": "preset-sr2", "buffs": [{ "id": "battle-fervor", "tiles": [21, 25] }] },
+    { "map": "preset-sr9", "buffs": [{ "id": "battle-fervor", "tiles": [4, 42] }] },
+    { "map": "preset-sr7" },
     { "map": "preset-sr3", "buffs": [{ "id": "battle-fervor", "tiles": [14, 32] }] }
   ],
   "gd": [
@@ -13,6 +13,15 @@
       "map": "preset-sr8",
       "buffs": [
         { "id": "battle-fervor", "tiles": [3, 43] },
+        { "id": "swift-shadow", "tiles": [17, 29] }
+      ]
+    }
+  ],
+  "tr": [
+    {
+      "map": "preset-sr13",
+      "buffs": [
+        { "id": "battle-fervor", "tiles": [1, 45] },
         { "id": "swift-shadow", "tiles": [17, 29] }
       ]
     }

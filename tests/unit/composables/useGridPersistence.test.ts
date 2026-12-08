@@ -2,7 +2,12 @@ import { nextTick, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { useTeamsPersistence, type ActiveSlot } from '@/composables/useGridPersistence'
+import {
+  useArenaPersistence,
+  useTeamsPersistence,
+  type ActiveSlot,
+} from '@/composables/useGridPersistence'
+import { decodeGridStateFromUrl } from '@/lib/teams/codec'
 import type { TeamModeKey } from '@/lib/teams/modes'
 import { Team } from '@/lib/types/team'
 import { useCharacterStore } from '@/stores/character'
@@ -98,5 +103,37 @@ describe('useTeamsPersistence', () => {
     character.placeCharacterOnHex(3, 13, Team.ALLY)
     await nextTick()
     expect(readEnvelope('1v1').data).not.toBe(withUnit)
+  })
+})
+
+describe('useArenaPersistence', () => {
+  beforeEach(() => {
+    vi.stubEnv('SSR', false)
+    ;({ storage } = stubLocalStorage())
+    setActivePinia(createPinia())
+  })
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  })
+
+  // A mode map's buffs come back from its list, so a rotation that takes the
+  // map off the list leaves no old buffs on the saved board.
+  it("saves the board's own buffs, and none while a mode map gives the board its buffs", () => {
+    const grids = useGrids()
+    const ctx = grids.active!
+    grids.moveToMap(ctx, 'preset-sr8')
+    grids.arenaPick = { mode: 'gd', map: 'preset-sr8' }
+    const persistence = useArenaPersistence(FLAGS)
+    const saved = () => decodeGridStateFromUrl(storage.get('stargazer.arena')!)!
+    persistence.startAutosave()
+    expect(ctx.buffTiles).toEqual([3, 43, 17, 29])
+    expect(saved().b).toBeUndefined()
+
+    grids.arenaPick = null
+    ctx.setBuffs([{ id: 'swift-shadow', tiles: [3] }])
+    persistence.flush()
+    expect(saved().b).toEqual([[3, 2]])
   })
 })

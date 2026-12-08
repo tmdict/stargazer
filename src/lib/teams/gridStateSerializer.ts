@@ -10,7 +10,9 @@ import { inSynergyBand } from '@/lib/characters/synergy'
 import { decomposeUnitId } from '@/lib/characters/unitBand'
 import { COMPANION_ID_OFFSET, PHANTIMAL_ID_OFFSET } from '@/lib/characters/unitIds'
 import { type GridTile } from '@/lib/grid'
+import type { TileBuff } from '@/lib/mapModeLists'
 import { CURRENT_SEASON } from '@/lib/seasonal'
+import { buffKeyByWireId, buffWireIdByKey } from '@/lib/teams/wire'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
 
@@ -23,6 +25,7 @@ export interface GridState {
   y?: number[][] // synergy-band units, hero plus its companions: [hexId, localUnitId, team] (locals reuse c's id space: hero = base id, companion = N*10000+base)
   u?: number[][] // hero upgrade attrs (lib/characters/attributes): [team, characterId, attrId, value], sorted, non-default only
   d?: number // display flags: bit-packed (wrap, showSkills, showPerspective, inverted, teamView)
+  b?: number[][] // buff tiles: [hexId, buffId], in tile order (the Arena board alone; binary codec only)
 }
 
 /* What a unit row's id (the second field of a c, s or y row) names. The three
@@ -53,12 +56,35 @@ export interface DisplayFlags {
   wrap?: boolean
 }
 
+/* A board's buffs as `b` rows and back. A buff without a wire id, or a row
+ * whose id names no buff, is left out, and a tile's first row is its buff. */
+const buffRows = (buffs: readonly TileBuff[]): number[][] =>
+  buffs
+    .flatMap(({ id, tiles }) => {
+      const buffId = buffWireIdByKey(id)
+      return buffId === undefined ? [] : tiles.map((hexId) => [hexId, buffId])
+    })
+    .sort((one, other) => one[0]! - other[0]!)
+
+export const buffsFromRows = (rows: readonly number[][]): TileBuff[] => {
+  const tilesById = new Map<string, number[]>()
+  const buffed = new Set<number>()
+  for (const [hexId, buffId] of rows) {
+    const id = buffId === undefined ? undefined : buffKeyByWireId(buffId)
+    if (hexId === undefined || id === undefined || buffed.has(hexId)) continue
+    buffed.add(hexId)
+    tilesById.set(id, [...(tilesById.get(id) ?? []), hexId])
+  }
+  return [...tilesById].map(([id, tiles]) => ({ id, tiles }))
+}
+
 export function serializeGridState(
   allTiles: readonly GridTile[],
   allyArtifact: number | null,
   enemyArtifact: number | null,
   displayFlags: DisplayFlags,
   getAttrs?: (team: Team, characterId: number) => AttrRecord,
+  buffs?: readonly TileBuff[],
 ): ArenaState
 export function serializeGridState(
   allTiles: readonly GridTile[],
@@ -73,6 +99,7 @@ export function serializeGridState(
   enemyArtifact: number | null,
   displayFlags?: DisplayFlags,
   getAttrs?: (team: Team, characterId: number) => AttrRecord,
+  buffs: readonly TileBuff[] = [],
 ): GridState {
   const state: GridState = {}
 
@@ -160,6 +187,11 @@ export function serializeGridState(
     state.d = packDisplayFlags(displayFlags)
   }
 
+  const b = buffRows(buffs)
+  if (b.length > 0) {
+    state.b = b
+  }
+
   return state
 }
 
@@ -190,7 +222,8 @@ export type BoardState = GridState & { m?: string }
  * two together. The unit-bearing sections are also read directly by
  * lib/teams/preview.ts (thumbnails) and lib/teams/sideLoad.ts (the one-sided
  * rule), so a new unit section must be handled there as well. `d` is
- * deliberately absent: it is viewer state, not content. */
+ * deliberately absent: it is viewer state, not content. So is `b`: a saved
+ * team's boards take their buffs from their mode's map list. */
 export const BOARD_CONTENT_KEYS = ['t', 'c', 's', 'y', 'u', 'a', 'm'] as const
 
 /* Multi-board state (Teams page): one BoardState per board, the active board,

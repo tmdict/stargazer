@@ -5,9 +5,7 @@ import { useSlEngine } from '@/composables/useSlEngine'
 import { loadSlData } from '@/lib/pvp/data/codec'
 import { withheldHeroes } from '@/lib/pvp/data/sides'
 import type { SlData, SlSeason } from '@/lib/pvp/data/types'
-import { slBoards } from '@/lib/pvp/generator/setType'
 import { isRetiredSeason } from '@/lib/seasonal'
-import { TEAM_VARIANTS } from '@/lib/teams/modes'
 import type { LockedHeroes } from '@/lib/types/character'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
@@ -16,8 +14,6 @@ import { reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
 interface SlHeading {
   season: number
   date: string
-  // A Supreme League map has no recorded teams yet.
-  newMaps: boolean
   retired: boolean
   seasons: SlSeason[]
 }
@@ -63,7 +59,6 @@ export function useSlFile() {
     heading.value = {
       season: data.season,
       date: data.exportedAt,
-      newMaps: slBoards(data, TEAM_VARIANTS.sl.maps).some((board) => board.source === null),
       retired: isRetiredSeason(data.season),
       seasons: data.seasons,
     }

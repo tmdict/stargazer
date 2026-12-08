@@ -40,7 +40,6 @@ import { HONOR_DUEL_IN_PACK } from '@/lib/hd/pack'
 import { SITE_TITLE } from '@/lib/site'
 import { encodeGridStateToUrl } from '@/lib/teams/codec'
 import { serializeGridState } from '@/lib/teams/gridStateSerializer'
-import { State } from '@/lib/types/state'
 import { useArtifactStore } from '@/stores/artifact'
 import { useBoardRestore } from '@/stores/boardRestore'
 import { useDuelBoard } from '@/stores/duelBoard'
@@ -48,7 +47,6 @@ import { useGameDataStore } from '@/stores/gameData'
 import { useGridStore } from '@/stores/grid'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
-import { useMapEditorStore } from '@/stores/mapEditor'
 import { isNarrowBreakpoint } from '@/utils/breakpoints'
 import { getDuelLinkFromUrl, getEncodedStateFromUrl } from '@/utils/linkState'
 
@@ -71,7 +69,6 @@ const gameDataStore = useGameDataStore()
 const i18nStore = useI18nStore()
 const boardRestore = useBoardRestore()
 const artifactStore = useArtifactStore()
-const mapEditorStore = useMapEditorStore()
 const { success, error } = useToast()
 const router = useRouter()
 const route = useRoute()
@@ -163,8 +160,6 @@ useBoardFit(boardPanel)
 
 const { prefs: gridInfoPrefs } = useGridInfoPrefs()
 
-const selectedMapEditorState = ref<State>(State.DEFAULT)
-
 // Opt-in tile painting, off by default: a Map-tab click then places a character like
 // the other tabs, and only turning this on makes clicks paint the selected tile. The
 // editor lives only in the Map tab, so painting is gated on both.
@@ -174,13 +169,13 @@ const mapEditorActive = computed(() => activeTab.value === 'mapEditor' && editor
 // Tile painting is incompatible with team view; force it off when the editor
 // turns on (not on Map-tab entry, so placing characters there keeps it). Grid
 // info is suppressed view-level through `info` instead, never written back to
-// the pref.
+// the pref; the buff tiles' marks stay, since the editor paints them.
 watch(mapEditorActive, (active) => {
   if (active) gridStore.teamView = false
 })
 
 const info = computed(() => {
-  if (mapEditorActive.value) return GRID_INFO_NONE
+  if (mapEditorActive.value) return { ...GRID_INFO_NONE, buffTiles: true }
   const view = deriveGridInfoView(gridInfoPrefs)
   return duelShown.value ? duelGridInfoView(view) : view
 })
@@ -322,6 +317,7 @@ const handleCopyLink = () => {
       artifactStore.enemyArtifactId,
       toFlags(),
       activeContext.value.getAttrs,
+      activeContext.value.buffs,
     ),
   )
   return shareLink(encodedState)
@@ -330,18 +326,6 @@ const handleCopyLink = () => {
 const handleCopyImage = () => copyToClipboard()
 
 const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
-
-const handleMapEditorStateSelected = (state: State) => {
-  selectedMapEditorState.value = state
-}
-
-const handleApplyAllTiles = (state: State) => {
-  mapEditorStore.resetAllHexesToState(state)
-}
-
-const handleResetMap = () => {
-  mapEditorStore.resetToCurrentMap()
-}
 </script>
 
 <template>
@@ -356,7 +340,6 @@ const handleResetMap = () => {
             :show-debug
             :show-skills
             :is-map-editor-mode="mapEditorActive"
-            :selected-map-editor-state
             :tap-mode="isNarrowBreakpoint(currentBreakpoint)"
           />
           <template v-if="info.heroCard">
@@ -401,13 +384,7 @@ const handleResetMap = () => {
               <HonorDuelTab :active="active === 'honorDuel'" />
             </template>
             <template #mapEditor>
-              <MapEditor
-                v-model:enabled="editorEnabled"
-                @state-selected="handleMapEditorStateSelected"
-                @apply-all-tiles="handleApplyAllTiles"
-                @reset-map="handleResetMap"
-                @arena-selected="handleMapChange"
-              />
+              <MapEditor v-model:enabled="editorEnabled" @arena-selected="handleMapChange" />
             </template>
             <template #rosters>
               <RosterPanel />

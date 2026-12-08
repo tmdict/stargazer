@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* The Arena board's map as a strip of buttons, `SL1` to `GD3`: a pick moves
+/* The Arena board's map as a strip of buttons, `SL1` to `TR1`: a pick moves
    the board onto that map with the buffs it has on that list. Windows wide
    enough for the tab row's menu (ArenaMapMenu) show that instead. */
 

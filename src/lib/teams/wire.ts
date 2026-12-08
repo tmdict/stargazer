@@ -1,5 +1,5 @@
 /* Wire-id registry for the binary link codec: small numeric ids for the
- * string-keyed modes and maps, so links carry integers instead of text.
+ * string-keyed modes, maps and buffs, so links carry integers instead of text.
  *
  * A mode is a board count (variants live in the boards' map ids): the Arena's
  * single board is id 0, and a team mode's id is its board count. A map's id is
@@ -11,7 +11,9 @@
  * The codec imports this file, so it stays free of dataLoader and Vue: map ids
  * come from maps.ts, which loads only the arena JSON, and board counts are
  * duplicated from TEAM_MODES rather than imported, with the registry contract
- * tests checking them against the real TEAM_MODES data.
+ * tests checking them against the real TEAM_MODES data. A buff's id stays
+ * with it for good, and the same tests check the table against the buffs'
+ * text files.
  */
 
 import { MAPS } from '../maps'
@@ -49,3 +51,15 @@ export const wireModeByKey = (key: string): WireMode | undefined => MODE_BY_KEY.
 export const mapKeyByWireId = (wireId: number): string | undefined => MAP_KEY_BY_ID.get(wireId)
 
 export const mapWireIdByKey = (key: string): number | undefined => MAPS[key]?.id
+
+// 0 is never a buff's id.
+const BUFF_WIRE_IDS: Readonly<Record<string, number>> = {
+  'battle-fervor': 1,
+  'swift-shadow': 2,
+}
+
+const BUFF_KEY_BY_ID = new Map(Object.entries(BUFF_WIRE_IDS).map(([key, id]) => [id, key]))
+
+export const buffKeyByWireId = (wireId: number): string | undefined => BUFF_KEY_BY_ID.get(wireId)
+
+export const buffWireIdByKey = (key: string): number | undefined => BUFF_WIRE_IDS[key]

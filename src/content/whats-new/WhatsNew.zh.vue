@@ -108,8 +108,7 @@ const editionDate = whatsNewEditionDate('zh')
     <section class="whats-new-entry">
       <h2>新网址</h2>
       <p>
-        Stargazer 已搬到 <b>{{ SITE_HOST }}</b
-        >。旧网址的链接仍然可以打开，会自动来到这里。
+        Stargazer 已搬到 <b>{{ SITE_HOST }}</b>。旧网址的链接仍然可以打开，会自动来到这里。
       </p>
     </section>
   </article>

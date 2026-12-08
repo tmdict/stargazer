@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, watch } from 'vue'
 
 import {
   SHEET_EXPANDED_FRACTION,
@@ -84,21 +84,6 @@ const onBackdropClick = () => {
   emit('dismiss')
 }
 
-// The peek slot covers the top of the content while the sheet rests closed. It
-// shows only once the sheet has come to rest, so a sheet on the move shows its
-// content and never both: at rest part of the slot sits below the screen.
-const peek = useTemplateRef<HTMLElement>('peek')
-const atPeek = ref(true)
-watch(peek, (el, _, onCleanup) => {
-  if (!el) return
-  const observer = new IntersectionObserver(
-    ([entry]) => (atPeek.value = !!entry && entry.intersectionRatio < 1),
-    { threshold: 1 },
-  )
-  observer.observe(el)
-  onCleanup(() => observer.disconnect())
-})
-
 // Imperative open for "tap the empty content to reveal the panel": a no-op on
 // desktop, where the panel column is always visible (there's no sheet).
 const expand = () => {
@@ -145,7 +130,6 @@ const onSheetClickCapture = (e: MouseEvent) => {
   >
     <div
       class="sheet-handle-area"
-      :class="{ 'has-peek': !!$slots.peek }"
       @touchstart.passive="onTouchStart"
       @touchmove.passive="onTouchMove"
       @touchend="onTouchEnd"
@@ -153,9 +137,6 @@ const onSheetClickCapture = (e: MouseEvent) => {
       @mousedown="onMouseDown"
     >
       <span class="sheet-handle" />
-      <div v-if="$slots.peek" ref="peek" class="sheet-peek" :class="{ shown: atPeek }">
-        <slot name="peek" />
-      </div>
     </div>
     <!-- Hosts the overscroll-to-collapse listeners; transparent to layout. -->
     <div
@@ -214,7 +195,6 @@ const onSheetClickCapture = (e: MouseEvent) => {
     bottom: 0;
     height: var(--sheet-expanded);
     padding: 0;
-    --sheet-handle-height: 28px;
     --tabview-side-border: 0;
     --tabview-radius: 0;
     border-radius: var(--radius-large) var(--radius-large) 0 0;
@@ -237,29 +217,9 @@ const onSheetClickCapture = (e: MouseEvent) => {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: var(--sheet-handle-height);
+    height: 28px;
     touch-action: none;
     cursor: grab;
-  }
-  .sheet-handle-area.has-peek {
-    position: relative;
-    z-index: 1;
-  }
-  .sheet-peek {
-    position: absolute;
-    inset-inline: 0;
-    /* 1px into the handle area and 2px past the closed sheet's bottom edge, so
-       it covers the content even when the sheet sits on a fraction of a pixel,
-       and so the observer can tell the sheet is resting closed. */
-    top: calc(100% - 1px);
-    height: calc(var(--sheet-peek) - var(--sheet-handle-height) + 3px);
-    background: var(--color-bg-primary);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .sheet-peek.shown {
-    opacity: 1;
-    pointer-events: auto;
   }
   .sheet-handle {
     width: 40px;

@@ -92,7 +92,6 @@ export function useWwwGames() {
     target.value ??= firstOpen(games.value.length - 1)
   }
 
-  // The games after it move up one.
   const removeGame = (index: number): void => {
     if (games.value.length <= 1) return
     games.value.splice(index, 1)

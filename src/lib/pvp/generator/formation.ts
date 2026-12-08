@@ -29,6 +29,7 @@ import { artifactSurvives, isRetiredSeason } from '@/lib/seasonal'
 import type { SlData, SlUnit } from '../data/types'
 import { summonedPhantimal } from './fit'
 import type { SlBoard } from './setType'
+import { strikesOf } from './strikes'
 import { homeMap, recordedPlacement, recordedUnits } from './team'
 import type { SlChoice, SlChoiceTeam } from './types'
 
@@ -79,7 +80,11 @@ export const placementDataFor = (
   choice: Pick<SlChoiceTeam, 'source' | 'team'>,
 ): PlacementData => {
   const from = source ?? homeMap(data, choice)
-  return { ...data.placement, pickRates: { [layout.key]: data.maps[from]!.pickRates } }
+  return {
+    ...data.placement,
+    pickRates: { [layout.key]: data.maps[from]!.pickRates },
+    strikes: strikesOf(data),
+  }
 }
 
 // Units kept on their tiles, by unit id.
@@ -246,7 +251,11 @@ export function sideExplanation(
     return null
   }
   const positions = board.units.map((unit) => held.get(unit)!)
-  return explainPlacement(team, layout, { ...data.placement, pickRates: {} }, PLACEMENT_LOOKUPS, {
-    positions,
-  })
+  return explainPlacement(
+    team,
+    layout,
+    { ...data.placement, pickRates: {}, strikes: strikesOf(data) },
+    PLACEMENT_LOOKUPS,
+    { positions },
+  )
 }

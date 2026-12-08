@@ -32,8 +32,7 @@ const segments = computed(() =>
         <span
           v-if="'token' in segment"
           :class="segment.key ? 'skill-keyword' : 'skill-highlight'"
-          >{{ segment.label }}</span
-        ><template v-else>{{ segment.label }}</template>
+          >{{ segment.label }}</span><template v-else>{{ segment.label }}</template>
       </template>
     </div>
   </div>

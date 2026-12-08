@@ -10,7 +10,7 @@ import { COMPANION_ID_OFFSET } from '@/lib/characters/unitIds'
 import type { Grid } from '@/lib/grid'
 import { MODE_BOARDS, modeBuffs } from '@/lib/mapModeLists'
 import { unitSkillKey } from '@/lib/skills/skill'
-import { TEAM_VARIANTS } from '@/lib/teams/modes'
+import { TEAM_VARIANTS, variantMaps } from '@/lib/teams/modes'
 import type { SideLoadBoard } from '@/lib/teams/sideLoad'
 import type { BoardLineup, TeamImportPlan } from '@/lib/teams/teamImport'
 import { Team } from '@/lib/types/team'
@@ -166,6 +166,15 @@ describe('useGrids board buffs', () => {
     // Board 1 on board 2's map: the set reads as custom maps.
     grids.moveToMap(grids.contexts[0]!, TEAM_VARIANTS.sl.maps[1]!)
     expect(grids.contexts.every((ctx) => ctx.buffs.length === 0)).toBe(true)
+  })
+
+  it('gives every board the buffs of a type that lists one map for all its boards', () => {
+    const grids = useGrids()
+    const maps = variantMaps('2v2', 'tr')
+    grids.setGridCount(maps.length, maps)
+    const buffs = modeBuffs('tr', maps[0]!)
+    expect(buffs.length).toBeGreaterThan(0)
+    expect(grids.contexts.map((ctx) => ctx.buffs)).toEqual([buffs, buffs])
   })
 
   it("gives the Arena's board a pick's buffs only while it stays on the map picked", () => {

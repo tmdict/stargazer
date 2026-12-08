@@ -1,5 +1,5 @@
 /* The Arena's map pick, kept on the device under `stargazer.arena.variant` as
- * the mode of the slot picked, `sl` or `gd`. The Arena's saved board and its
+ * the mode of the slot picked, such as `sl`. The Arena's saved board and its
  * links carry no map key, so the pick is kept apart from them and a link opens
  * as a plain map. The board carries the mode's buffs while it stays on the map
  * picked (useGrids' buffMode). */
@@ -14,7 +14,7 @@ import { readStorage, removeStorage, writeStorage } from '@/utils/storage'
 const PICK_KEY = 'stargazer.arena.variant'
 
 export interface ArenaMapSlot {
-  // `SL1` to `GD3`. One map can be on two lists (SL1 and GD1 are both arena1),
+  // `SL1` to `TR1`. One map can be on two lists (SL1 and GD1 are both arena1),
   // so a slot is known by its key.
   key: string
   mode: ModeListKey
