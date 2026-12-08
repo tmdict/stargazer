@@ -18,6 +18,13 @@ import { gridStyles } from './Evie.data'
           <GridSnippet :grid-style="gridStyles.enemyTarget1" layout="inline" />
           <GridSnippet :grid-style="gridStyles.enemyTarget2" layout="inline" />
         </div>
+        <p>
+          이 타일들 다음에는 이브가 대칭 타일에서 가까운 순서대로 남은 적군의 정보를 순차적으로
+          수집합니다. 거리가 같으면 타일 번호가 가장 작은 타일의 적군을 먼저 대상으로 삼습니다.
+        </p>
+        <p>
+          적군 진영 이브는 타일 번호가 가장 큰 타일의 적군을 먼저 대상으로 삼습니다 (180° 회전).
+        </p>
       </SkillSnippet>
     </template>
     <template #skill3>

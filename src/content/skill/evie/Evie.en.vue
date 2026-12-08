@@ -18,6 +18,14 @@ import { gridStyles } from './Evie.data'
           <GridSnippet :grid-style="gridStyles.enemyTarget1" layout="inline" />
           <GridSnippet :grid-style="gridStyles.enemyTarget2" layout="inline" />
         </div>
+        <p>
+          After these tiles, Evie investigates the remaining enemies one at a time, nearest first,
+          counting tiles from her symmetrical tile. Between enemies at the same distance, the one on
+          the lowest hex ID is targeted first.
+        </p>
+        <p>
+          When on enemy team, the enemy on the highest hex ID is targeted first (180° rotation).
+        </p>
       </SkillSnippet>
     </template>
     <template #skill3>
