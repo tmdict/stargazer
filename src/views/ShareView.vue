@@ -95,7 +95,7 @@ watch(currentBreakpoint, applyMultiSize)
 
 const hasValidGrid = ref(false)
 const showSkills = ref(false)
-const wrapBoards = ref(false) // Two rows of boards vs one row
+const wrapBoards = ref(false)
 
 // Grid-info visibility is the viewer's own shared pref, not the link's.
 const { prefs: gridInfoPrefs } = useGridInfoPrefs()

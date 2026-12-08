@@ -61,7 +61,6 @@ const { sourceName, dirty, pendingName } = defineProps<{
 // restore sets them); GridControls writes them and every board reads them.
 const showPerspective = defineModel<boolean>('showPerspective', { required: true })
 const showSkills = defineModel<boolean>('showSkills', { required: true })
-// Two-row "wrap" boards layout vs one row.
 const wrap = defineModel<boolean>('wrap', { required: true })
 
 const emit = defineEmits<{

@@ -1,9 +1,9 @@
 /* Contract tests for the wire-id registry. The mode table duplicates board
  * counts by hand (the file must stay a pure leaf), so these tests pin the ids
  * in use (a team mode's id is its board count) and keep the table complete
- * against the real TEAM_MODES data it mirrors. Map ids are the
- * arena files' own; here they only have to fit the wire field. The mode table
- * grows only for a new board count: an in-game mode on an existing count is a
+ * against the real TEAM_MODES data it mirrors. Map ids are the arena files'
+ * own; here they only have to fit the wire field. The mode table grows only
+ * for a new board count: an in-game mode on an existing count is a
  * TEAM_VARIANTS row and has no wire presence. */
 
 import { describe, expect, it } from 'vitest'
