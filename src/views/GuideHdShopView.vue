@@ -157,6 +157,7 @@ watch(
     <div class="sl-top page-text">
       <SlHead
         :title="i18n.t('app.shop-title')"
+        beta
         :help-label="i18n.t('app.shop-how-to')"
         :about-label="i18n.t('app.shop-see-odds')"
         :guide="{ to: HD_SHOP_PROBABILITY_PATH, label: i18n.t('app.shop-probability-link') }"

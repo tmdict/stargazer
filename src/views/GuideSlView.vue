@@ -27,8 +27,6 @@ import SlResult, { type SlShown, type SlShownTeam } from '@/components/guide/sl/
 import RosterEditor from '@/components/RosterEditor.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import IconSparkle from '@/components/ui/IconSparkle.vue'
-import UpgradeDockLabel from '@/components/ui/UpgradeDockLabel.vue'
 import { useSlFile } from '@/components/guide/sl/useSlFile'
 import { useSlRoster } from '@/components/guide/sl/useSlRoster'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
@@ -94,9 +92,7 @@ const { show } = useToast()
 
 const aboutOpen = ref(false)
 // The phone sheet holding the roster: open over the empty page, closed by
-// Generate so the boards show and by a failed load so its note shows. Closed,
-// its bar stands in for Generate's label while the data loads or a set is
-// worked out.
+// Generate so the boards show and by a failed load so its note shows.
 const sheetExpanded = ref(false)
 watch(loadFailed, (failed) => {
   if (failed) sheetExpanded.value = false
@@ -279,13 +275,33 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
   drawOnArrival.value = false
   void generate()
 })
+
+// On phones Generate's label is in the sheet, which is closed during a run and
+// while a set drawn on arrival loads, so the empty page says what the label
+// would. `waiting` leaves out the page's own read of the data file, which a
+// set drawn on arrival also waits for.
+const emptyTip = computed(() =>
+  i18n.t(
+    busy.value
+      ? 'app.sl-generating'
+      : waiting.value || drawOnArrival.value
+        ? 'app.sl-getting-ready'
+        : 'app.sl-empty-hint',
+  ),
+)
 </script>
 
 <template>
   <main class="tool-page sl-page">
     <!-- On the page background, which is dark in both looks. -->
     <div class="sl-top page-text" data-theme="dark">
-      <SlHead :title="i18n.t('app.sl-title')" :records="heading" rules @about="aboutOpen = true" />
+      <SlHead
+        :title="i18n.t('app.sl-title')"
+        beta
+        :records="heading"
+        rules
+        @about="aboutOpen = true"
+      />
       <p v-if="heading?.retired" class="sl-line sl-note">
         {{ i18n.t('app.sl-previous-season') }}
       </p>
@@ -315,19 +331,17 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
         :open-armed
         @open="open"
       />
-      <p v-else-if="noSet" class="sl-line page-text">
+      <p v-else-if="noSet" class="sl-line page-text" :class="{ 'sl-outdated': busy }">
         {{ noSet === 1 ? i18n.t('app.sl-no-team') : i18n.t('app.sl-no-set', { count: noSet }) }}
       </p>
     </div>
 
     <!-- Phones only: on wider screens the roster sits on the page, so an empty
-         page needs no hint. -->
-    <div
-      v-if="mounted && !shown && !noSet && !busy && !loadFailed && !drawOnArrival"
-      class="sl-empty page-panel"
-    >
+         page needs no hint. During a run it also stands in for the last run's
+         line, which phones hide until the new result. -->
+    <div v-if="mounted && !shown && (busy || (!noSet && !loadFailed))" class="sl-empty page-panel">
       <div class="content">
-        <EmptyState :tip="i18n.t('app.sl-empty-hint')" @click="sheetExpanded = true" />
+        <EmptyState :tip="emptyTip" @click="sheetExpanded = true" />
       </div>
     </div>
 
@@ -340,45 +354,31 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
       :desktop-rail="false"
       flush
     >
-      <template #peek>
-        <p class="sl-peek">
-          <span v-if="busy || waiting || (drawOnArrival && !loadFailed)" class="sl-peek-status">
-            <IconSparkle :size="16" class="sparkle-busy" aria-hidden="true" />
-            {{ i18n.t(busy ? 'app.sl-generating' : 'app.sl-getting-ready') }}
-          </span>
-          <template v-else>
-            <UpgradeDockLabel>{{ i18n.t('app.sl-roster') }}</UpgradeDockLabel>
-            <span class="sl-peek-name">{{ rosters.active?.name ?? i18n.t('app.all-heroes') }}</span>
-          </template>
-        </p>
-      </template>
-      <template #default>
-        <div v-scroll-chain class="sl-picker">
-          <SlBar
-            v-model:mode="mode"
-            v-model:maps="maps"
-            :pages="offeredPages"
-            :busy
-            :ready
-            :waiting
-            :dirty
-            :new-name="rosters.nextName"
-            :export-file="rosters.active ? undefined : exportShown"
-            @generate="generate"
-            @save-roster="saveRoster"
-          />
-          <RosterEditor
-            :heroes
-            :levels
-            :source-key="rosters.activeId"
-            :armed-confirm
-            :locked
-            hide-mechanics
-            @edit="edit"
-            @settle="rosters.active && report()"
-          />
-        </div>
-      </template>
+      <div v-scroll-chain class="sl-picker">
+        <SlBar
+          v-model:mode="mode"
+          v-model:maps="maps"
+          :pages="offeredPages"
+          :busy
+          :ready
+          :waiting
+          :dirty
+          :new-name="rosters.nextName"
+          :export-file="rosters.active ? undefined : exportShown"
+          @generate="generate"
+          @save-roster="saveRoster"
+        />
+        <RosterEditor
+          :heroes
+          :levels
+          :source-key="rosters.activeId"
+          :armed-confirm
+          :locked
+          hide-mechanics
+          @edit="edit"
+          @settle="rosters.active && report()"
+        />
+      </div>
     </BottomSheet>
   </main>
 </template>
@@ -401,48 +401,19 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
   }
 }
 
-.sl-peek,
 .sl-picker {
   --dock-scale: var(--roster-dock-scale);
-}
-
-.sl-picker {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 14px 16px 16px;
 }
 
-.sl-peek {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 100%;
-  margin: 0;
-  padding: 0 12px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-.sl-peek-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.sl-peek-status svg {
-  color: var(--color-primary);
-}
-
-.sl-peek-name {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 @media (max-width: 768px) {
+  .sl-outdated {
+    display: none;
+  }
+
   main {
     padding-bottom: calc(var(--page-pad-bottom) + var(--bottom-sheet-clearance));
   }
