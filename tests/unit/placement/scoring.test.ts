@@ -8,6 +8,7 @@ import { effectPoints, placeTeam } from '@/lib/placement/engine'
 import { PLACEMENT_LOOKUPS } from '@/lib/placement/lookups'
 import { PlacementScorer } from '@/lib/placement/score'
 import type { PlacementData, PlacementTeam } from '@/lib/placement/types'
+import { State } from '@/lib/types/state'
 
 const ALNA = 100
 const SYLPHIRA = 116
@@ -115,7 +116,25 @@ describe('placement scoring', () => {
   // further back: they are the fifth and sixth of its ten ally tiles.
   it('falls back on a tile whose mirror tile is an enemy tile before one further back whose is not', () => {
     expect(metOf(scoredAt({ [ANEVA]: 8 }, DATA, WALLED_MAP), ANEVA)).toBeCloseTo(13 / 18)
-    expect(metOf(scoredAt({ [ANEVA]: 6 }, DATA, WALLED_MAP), ANEVA)).toBeCloseTo(5 / 18)
+    expect(metOf(scoredAt({ [ANEVA]: 6 }, DATA, WALLED_MAP), ANEVA)).toBeCloseTo(25 / 99)
+    // Guards the tie between the frontmost tile that mirrors an enemy tile and
+    // the rearmost that mirrors none: with enemy tile 44 moved to tile 31,
+    // tile 17 at the front mirrors an enemy tile and tile 1 at the back none.
+    const moved = {
+      ...WALLED_MAP,
+      key: 'edited:moved',
+      config: {
+        ...WALLED_MAP.config,
+        grid: WALLED_MAP.config.grid.map((group) =>
+          group.type === State.AVAILABLE_ENEMY
+            ? { ...group, hex: group.hex.map((hexId) => (hexId === 44 ? 31 : hexId)) }
+            : group,
+        ),
+      },
+    }
+    expect(metOf(scoredAt({ [ANEVA]: 17 }, DATA, moved), ANEVA)).toBeGreaterThan(
+      metOf(scoredAt({ [ANEVA]: 1 }, DATA, moved), ANEVA)!,
+    )
   })
 
   // Ravion's Objectives go to the two rearmost allies, the lowest tile numbers.
@@ -183,7 +202,7 @@ describe('placement scoring', () => {
   })
 
   // Guards the bug where Reinier stood on tile 8 of this map for a damage
-  // dealer next to him he could never send. Tiles 3, 6 and 11 round tile 8
+  // dealer next to him he could never swap. Tiles 3, 6 and 11 round tile 8
   // mirror walls or open ground; round tile 6, tiles 1, 4 and 8 mirror enemy
   // tiles and tile 3 a wall.
   it("counts for Reinier's swap only the teammates on tiles an enemy tile mirrors", () => {

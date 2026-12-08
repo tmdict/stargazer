@@ -4,7 +4,7 @@
 // only the aim, and the lists and weights it names are valued outside it. An
 // effect Stargazer draws no skill for, such as a charm's, names its tile
 // instead, as does one the battle aims, such as Reinier's swap, which takes any
-// teammate next to him.
+// teammate next to him whose tile an enemy tile mirrors.
 export type RuleTeam = 'ally' | 'enemy'
 
 // Where an effect that names its tile acts: on the unit behind or in front of
