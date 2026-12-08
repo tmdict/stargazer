@@ -22,7 +22,7 @@ const FIELDS = new Set(['team', 'goal', 'tile', 'distance', 'from', 'weight', 'h
 const LIST_GOALS = new Set(['target', 'avoid', 'include', 'strike'])
 const COUNT_GOALS = new Set(['atMost', 'exactly'])
 const MOST_KINDS = new Set(['walls', 'allies'])
-const TILE_WORDS = new Set(['behind', 'front', 'around', 'row', 'mirror-around'])
+const TILE_WORDS = new Set(['behind', 'front', 'around', 'row', 'mirror-around', 'around-mirrored'])
 
 const inHalf = (goal: unknown): boolean => goal === 'back' || goal === 'front'
 

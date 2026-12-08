@@ -40,6 +40,8 @@ const ILLUSION = PHRAESTO + COMPANION_ID_OFFSET
 
 // arena2's ally tiles by diagonal row, back to front: 1 2 | 3 4 5 | 6 7 | 8 10 | 13.
 const MAP = presetLayout('arena2')!
+// Some of its ally tiles mirror a wall or open ground in place of an enemy tile.
+const WALLED_MAP = presetLayout('preset-sr13')!
 
 const DATA: PlacementData = {
   lists: {
@@ -102,10 +104,18 @@ describe('placement scoring', () => {
   // its mirror tile is enemy tile 40.
   it('falls back on the far end of the side and on a tile facing an enemy buff tile', () => {
     expect(metOf(scoredAt({ [ANEVA]: 1 }), ANEVA)).toBe(1)
-    expect(metOf(scoredAt({ [ANEVA]: 7 }), ANEVA)).toBeCloseTo(1 / 3)
+    expect(metOf(scoredAt({ [ANEVA]: 7 }), ANEVA)).toBeCloseTo(2 / 3)
     expect(metOf(scoredAt({ [ANEVA]: 13 }), ANEVA)).toBe(0)
     const buffed = { ...MAP, buffTiles: [6, 40] }
     expect(metOf(scoredAt({ [ANEVA]: 7 }, DATA, buffed), ANEVA)).toBe(1)
+  })
+
+  // Guards the bug where Aneva stood on tile 6 of this map, which mirrors a
+  // wall, ahead of tile 8, which mirrors enemy tile 36, only because tile 6 is
+  // further back: they are the fifth and sixth of its ten ally tiles.
+  it('falls back on a tile whose mirror tile is an enemy tile before one further back whose is not', () => {
+    expect(metOf(scoredAt({ [ANEVA]: 8 }, DATA, WALLED_MAP), ANEVA)).toBeCloseTo(13 / 18)
+    expect(metOf(scoredAt({ [ANEVA]: 6 }, DATA, WALLED_MAP), ANEVA)).toBeCloseTo(5 / 18)
   })
 
   // Ravion's Objectives go to the two rearmost allies, the lowest tile numbers.
@@ -170,6 +180,20 @@ describe('placement scoring', () => {
       metOf(scoredAt({ [ORION]: tile, [SYLPHIRA]: tile === 1 ? 13 : 1, [ALNA]: 6 }, data), REINIER)
     expect(safeAt(1)).toBeCloseTo(0.7)
     expect(safeAt(13)).toBe(1)
+  })
+
+  // Guards the bug where Reinier stood on tile 8 of this map for a damage
+  // dealer next to him he could never send. Tiles 3, 6 and 11 round tile 8
+  // mirror walls or open ground; round tile 6, tiles 1, 4 and 8 mirror enemy
+  // tiles and tile 3 a wall.
+  it("counts for Reinier's swap only the teammates on tiles an enemy tile mirrors", () => {
+    expect(metOf(scoredAt({ [REINIER]: 8, [ORION]: 6 }, DATA, WALLED_MAP), REINIER)).toBe(0)
+    expect(
+      metOf(scoredAt({ [REINIER]: 6, [ORION]: 8, [ALNA]: 3 }, DATA, WALLED_MAP), REINIER),
+    ).toBe(1)
+    expect(
+      metOf(scoredAt({ [REINIER]: 6, [ORION]: 8, [ALNA]: 4 }, DATA, WALLED_MAP), REINIER),
+    ).toBe(0.5)
   })
 
   // Elijah on tile 1 and Lailah on 10 have tiles 4 and 7 between them. The

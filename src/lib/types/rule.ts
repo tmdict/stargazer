@@ -8,9 +8,10 @@
 export type RuleTeam = 'ally' | 'enemy'
 
 // Where an effect that names its tile acts: on the unit behind or in front of
-// its holder, on the tiles around it, on the other tiles of its row, or on the
-// tiles mirroring its own side's tiles around it.
-type RuleTile = 'behind' | 'front' | 'around' | 'row' | 'mirror-around'
+// its holder, on the tiles around it, on the other tiles of its row, on the
+// tiles mirroring its own side's tiles around it, or on those of its own side's
+// tiles around it that a tile of the other side mirrors.
+type RuleTile = 'behind' | 'front' | 'around' | 'row' | 'mirror-around' | 'around-mirrored'
 
 // The holder in the back half of the ally tiles, or in the front half, as a
 // lean measures them. Either reads no effect, so it needs no skill.

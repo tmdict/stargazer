@@ -482,21 +482,25 @@ export class PlacementScorer {
 
   // A strike goal's tiles: each tile's share of the formations recorded on the
   // map against the best tile's. A map with none takes a default for a skill
-  // that lands across the board from its holder: the enemy's strongest heroes
-  // are taken to stand on its buff tiles and at the far end of its side, so a
-  // tile facing an enemy buff tile is as good as the rearmost, and the others
-  // fall off toward the middle of the map.
+  // that lands across the board from its holder. A tile whose mirror tile is
+  // an enemy tile aims the skill at whoever stands there, so it earns the
+  // upper half of the goal, and a tile mirroring a wall or open ground the
+  // lower half. Within each half the enemy's strongest heroes are taken to
+  // stand on its buff tiles and at the far end of its side, so a tile facing
+  // an enemy buff tile is as good as the rearmost, and the others fall off
+  // toward the middle of the map.
   private strikeTiles(unit: number, list: string): ReadonlyMap<number, number> | undefined {
     const { grid, layout, tiles } = this.board
     const recorded = this.data.strikes?.(layout.key, unit, list)
-    const facesBuff = (hexId: number): boolean => {
-      const facing = getSymmetricalHexId(grid, hexId)
-      return (
-        facing !== undefined && this.enemyTiles.has(facing) && layout.buffTiles.includes(facing)
-      )
+    const byDefault = (hexId: number): number => {
+      const mirror = getSymmetricalHexId(grid, hexId)
+      const facing = mirror !== undefined && this.enemyTiles.has(mirror)
+      if (facing && layout.buffTiles.includes(mirror)) return 1
+      const rear = (1 - this.depth.get(hexId)!) / 2
+      return facing ? 0.5 + rear : rear
     }
     const share = (hexId: number): number =>
-      recorded ? (recorded.get(hexId) ?? 0) : facesBuff(hexId) ? 1 : 1 - this.depth.get(hexId)!
+      recorded ? (recorded.get(hexId) ?? 0) : byDefault(hexId)
     const best = Math.max(...tiles.map(share))
     return best > 0 ? new Map(tiles.map((hexId) => [hexId, share(hexId) / best])) : undefined
   }
