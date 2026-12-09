@@ -52,6 +52,7 @@ const hold = () =>
   holdTeamImport(
     () => '5v5',
     () => null,
+    () => TEAM_VARIANTS.sl.maps,
   )
 
 beforeEach(() => setActivePinia(createPinia()))
@@ -252,11 +253,8 @@ describe('replay tile picks', () => {
     })
   })
 
-  it("starts a frame's picks over when it moves to another Supreme League board", () => {
-    const api = holdTeamImport(
-      () => '5v5',
-      () => 'sl',
-    )
+  it("starts a frame's picks over when it moves to a board on another map", () => {
+    const api = hold()
     const reading: ReplayReading = {
       ...shot().reading!,
       size: { width: 1400, height: 1940 },
@@ -270,10 +268,11 @@ describe('replay tile picks', () => {
     expect(api.shots.value[0]!.tilePicks).toEqual({})
   })
 
-  it('moves a board off the Supreme League list to the map chosen for its frame', () => {
+  it("puts a frame's board on the map chosen for the frame, else on the map the board is on", () => {
     const api = holdTeamImport(
-      () => '3v3',
-      () => 'gd',
+      () => '1v1',
+      () => null,
+      () => ['preset-sr5'],
     )
     const reading: ReplayReading = {
       ...shot().reading!,
@@ -282,14 +281,9 @@ describe('replay tile picks', () => {
       placement: { scale: 1, x: 0, y: 0, score: 0.8 },
     }
     api.shots.value = [shot(), { ...shot(), id: 'frame', kind: 'replay', reading }]
-    api.setMap('sample', 1)
-    api.setMap('frame', 1)
-    expect(api.plan.value.boards[1]!.map).toBeNull()
-    api.setFrameMap('frame', 3)
-    api.setTilePick('frame', 1, 1, 5)
-    const board = api.plan.value.boards[1]!
-    expect(board.map).toBe(TEAM_VARIANTS.sl.maps[3])
-    expect(board.sides[1]!.mains[0]).toMatchObject({ unitId: 5, hexId: 1 })
+    expect(api.plan.value.boards[0]!.map).toBe('preset-sr5')
+    api.setFrameMap('frame', 'preset-sr13')
+    expect(api.plan.value.boards[0]!.map).toBe('preset-sr13')
   })
 
   it('leaves out a frame the arena was not found in', () => {

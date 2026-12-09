@@ -2,32 +2,26 @@
 /* The dropped screenshots as cards (ImportShotCard), each with the map it
    fills (read from the strip, or from a formation shot's slot circles), who
    won it (read from the Ally tab; for a formation shot, the team it shows
-   instead, read from its board; a replay frame has neither, and shows its
-   own map when its board does not name it), and the reading's state. Two
+   instead, read from its board; for a replay frame, the map preset it shows
+   instead, its board's until another is chosen), and the reading's state. Two
    cards on one map both turn red; the modal blocks Save as New on it. */
 
-import { computed } from 'vue'
-
 import ImportShotCard from '@/components/import/ImportShotCard.vue'
+import DropdownSelect, { type DropdownItem } from '@/components/ui/DropdownSelect.vue'
 import { unreadStatus, type ShotStatusView } from '@/components/import/shotStatus'
-import {
-  shotFrameMapIndex,
-  shotMapIndex,
-  shotWinner,
-  type FrameMaps,
-  type ImportShot,
-} from '@/composables/useTeamImport'
+import { shotMapIndex, shotWinner, type ImportShot } from '@/composables/useTeamImport'
 import { isFormationReading } from '@/lib/import/screens/formation/types'
+import { getMapNames, MAPS } from '@/lib/maps'
 import { SIDES } from '@/lib/teams/teamImport'
 import { Team, teamLabelKey } from '@/lib/types/team'
 import { useI18nStore } from '@/stores/i18n'
+import { mapDisplayName } from '@/utils/nameFormatting'
 
 const {
   shots,
   mapCount,
   formation = false,
-  replay = false,
-  frameMaps = null,
+  frameMap,
   reviewCount,
   placeCount,
   notice,
@@ -36,11 +30,8 @@ const {
   mapCount: number
   // Formation shots: the team shown instead of the winner, read-only.
   formation?: boolean
-  // Replay frames: no winner.
-  replay?: boolean
-  // Replay frames whose board does not name their map: what each chooses its
-  // own among.
-  frameMaps?: FrameMaps | null
+  // Replay frames: the map each shows instead of the winner.
+  frameMap?: (shot: ImportShot) => string | null
   // What a card still asks about.
   reviewCount: (shot: ImportShot) => number
   // Units still without a tile, shown once nothing is left to review, since a
@@ -54,7 +45,7 @@ const selectedId = defineModel<string | null>('selectedId', { required: true })
 
 const emit = defineEmits<{
   setMap: [id: string, mapIndex: number | null]
-  setFrameMap: [id: string, mapIndex: number | null]
+  setFrameMap: [id: string, map: string]
   setWinner: [id: string, winner: Team | null]
   remove: [id: string]
 }>()
@@ -63,9 +54,21 @@ const i18n = useI18nStore()
 
 const mapIndexOf = (shot: ImportShot): number | null => shotMapIndex(shot, mapCount)
 
-const frameMapLabel = computed(() =>
-  frameMaps ? i18n.t('app.import-frame-map', { mode: i18n.t(frameMaps.labelKey) }) : '',
-)
+const MAP_NAMES = getMapNames()
+
+const mapLabel = (key: string | null): string => {
+  const name = key === null ? undefined : MAPS[key]?.name
+  return key !== null && name !== undefined
+    ? mapDisplayName(i18n.t, key, name)
+    : i18n.t('app.import-choose-map')
+}
+
+const mapItems = (selected: string | null): DropdownItem[] =>
+  MAP_NAMES.map(({ key, name }) => ({
+    key,
+    label: mapDisplayName(i18n.t, key, name),
+    selected: key === selected,
+  }))
 
 const shownTeam = (shot: ImportShot): Team | null =>
   shot.reading && isFormationReading(shot.reading) ? shot.reading.side : null
@@ -95,12 +98,12 @@ const status = (shot: ImportShot): ShotStatusView => {
   // A formation shot without cards still places its units.
   if (!formation && reading?.warnings.some((w) => w.kind === 'no-panel'))
     return { text: i18n.t('app.import-no-panel'), tone: 'error' }
-  // A frame's strip counts its arena's maps, not the match's.
-  const found = replay ? null : (reading?.mapCount ?? null)
+  // A frame's strip counts the maps of the match it was taken from, which
+  // may be imported one map at a time.
+  const found = frameMap ? null : (reading?.mapCount ?? null)
   if (found !== null && found !== mapCount)
     return { text: i18n.t('app.import-mode-mismatch', { count: found }), tone: 'error' }
-  if (mapIndexOf(shot) === null || (frameMaps && shotFrameMapIndex(shot) === null))
-    return { text: i18n.t('app.import-choose-map'), tone: 'warn' }
+  if (mapIndexOf(shot) === null) return { text: i18n.t('app.import-choose-map'), tone: 'warn' }
   const unused = notice?.(shot)
   if (unused) return { text: unused, tone: 'warn' }
   const review = reviewCount(shot)
@@ -163,25 +166,19 @@ const status = (shot: ImportShot): ShotStatusView => {
           </button>
         </div>
       </div>
-      <div v-else-if="frameMaps" class="shot-row">
-        <span class="shot-label">{{ frameMapLabel }}</span>
-        <div class="seg" role="group" :aria-label="frameMapLabel">
-          <button
-            v-for="i in frameMaps.count"
-            :key="i"
-            type="button"
-            class="seg-btn"
-            :class="{ on: shotFrameMapIndex(shot) === i - 1 }"
-            :aria-pressed="shotFrameMapIndex(shot) === i - 1"
-            @click.stop="
-              emit('setFrameMap', shot.id, shotFrameMapIndex(shot) === i - 1 ? null : i - 1)
-            "
-          >
-            {{ i }}
-          </button>
-        </div>
+      <div v-else-if="frameMap" class="shot-row" @click.stop>
+        <span class="shot-label">{{ i18n.t('app.import-frame-map') }}</span>
+        <DropdownSelect
+          class="frame-map"
+          variant="dark"
+          floating
+          click-only
+          :label="mapLabel(frameMap(shot))"
+          :items="mapItems(frameMap(shot))"
+          @select="emit('setFrameMap', shot.id, $event)"
+        />
       </div>
-      <div v-else-if="!replay" class="shot-row">
+      <div v-else class="shot-row">
         <span class="shot-label">{{ i18n.t('app.import-winner') }}</span>
         <div class="seg" role="group" :aria-label="i18n.t('app.import-winner')">
           <button
@@ -211,6 +208,10 @@ const status = (shot: ImportShot): ShotStatusView => {
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+
+.frame-map {
+  --dropdown-trigger-width: 100%;
 }
 
 .shot-label {

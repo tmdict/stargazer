@@ -72,7 +72,7 @@ const {
   learnedCount,
   plan,
   mapCount,
-  frameMaps,
+  frameMap,
   matchImport,
   sidesSwapped,
   noResult,
@@ -104,6 +104,7 @@ const {
 } = useTeamImport(
   () => activeMode,
   () => variant,
+  () => grids.contexts.map((ctx) => ctx.currentMap),
 )
 
 const selectedId = ref<string | null>(null)
@@ -391,8 +392,7 @@ const handleForgetLearned = (): void => {
           v-model:selected-id="selectedId"
           :shots="replayShots"
           :map-count
-          replay
-          :frame-maps
+          :frame-map
           :review-count
           :place-count
           :notice="noResultNotice"

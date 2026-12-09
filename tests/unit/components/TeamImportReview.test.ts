@@ -66,6 +66,7 @@ const mountFormation = async (withPortrait = true, state: 'sure' | 'review' = 's
   const api = holdTeamImport(
     () => '5v5',
     () => null,
+    () => [],
   )
   api.shots.value = [readyShot('shot', 'formation', reading)]
   mountInPage(

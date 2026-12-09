@@ -53,6 +53,7 @@ const mountReplay = async (
   const api = holdTeamImport(
     () => '5v5',
     () => 'sl',
+    () => [],
   )
   api.shots.value = [readyShot('frame', 'replay', reading)]
   mountInPage(
