@@ -1,5 +1,5 @@
 {
-  "en": "The Supreme League teams that did best in recorded AFK Journey games, for the heroes and upgrade levels you pick.",
-  "zh": "根据你选择的英雄与强化等级，从已记录的剑与远征启程巅峰联赛对局中找出表现最好的阵容。",
-  "ko": "고른 영웅과 강화 수준으로, 기록된 AFK: 새로운 여정 최강자 리그 전투에서 성적이 가장 좋았던 조합을 찾습니다."
+  "en": "Generate AFK Journey PvP teams for any mode and map, from the heroes and upgrade levels you pick, based on top-performing teams from real recorded games.",
+  "zh": "根据你选择的英雄与强化等级，为任意模式与地图生成剑与远征启程PvP阵容，参考已记录的真实对局中表现最好的阵容。",
+  "ko": "고른 영웅과 강화 수준으로 모든 모드와 맵에 맞는 AFK: 새로운 여정 PvP 조합을 생성합니다. 실제로 기록된 전투에서 성적이 가장 좋았던 조합을 바탕으로 합니다."
 }

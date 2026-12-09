@@ -105,9 +105,12 @@ function extractContentDescription(html: string): string | null {
   if (!text) return null
   if (text.length <= 150) return text
 
-  // Cut at the last word boundary before 150 chars; spaceless text (e.g. zh) cuts at 150
+  // Cut at the last word boundary before 150 chars. Text written without spaces
+  // between words (zh, ja) has at most a stray space after a label or a
+  // sentence, which would leave almost nothing, so a space in the first half
+  // is no boundary and the text cuts at 150.
   const cut = text.lastIndexOf(' ', 150)
-  return text.slice(0, cut > 0 ? cut : 150) + ' ...'
+  return text.slice(0, cut >= 75 ? cut : 150) + ' ...'
 }
 
 // The lazy locale chunk is imported by the route guard only after the app
