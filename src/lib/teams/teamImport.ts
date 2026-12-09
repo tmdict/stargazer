@@ -21,6 +21,7 @@ import {
 } from '@/lib/import/review'
 import type { FormationReading } from '@/lib/import/screens/formation/types'
 import type { ScreenshotReading } from '@/lib/import/screens/match/types'
+import { deploymentTiles, MAPS } from '@/lib/maps'
 import {
   assignedPortraits,
   assignUnits,
@@ -68,8 +69,6 @@ export interface FormationAssignment {
 export interface ReplayAssignment {
   // 0-based board this replay frame shows; null while unmapped.
   mapIndex: number | null
-  // The map the frame shows; null while unmapped.
-  map: string | null
   // By board side, the unit picked as starting on each tile, by hex id.
   picks: Partial<Record<Team, Readonly<Record<number, number>>>>
 }
@@ -86,8 +85,8 @@ export interface BoardLineup {
   // Sides whose phantimal is the one a screenshot shows or a review picks (or
   // none); another side gets the phantimal its lineup qualifies for.
   formations: Team[]
-  // The map the board's formation shots or replay frame show; null to keep
-  // the board's own.
+  // The map chosen for the board in review, else the one its formation shots
+  // show; null to keep the board's own.
   map: string | null
 }
 
@@ -106,8 +105,8 @@ export type PlanIssue =
   | { kind: 'duplicate-formation'; team: Team; mapIndex: number }
   // A board's formation shots show different maps.
   | { kind: 'map-conflict'; mapIndex: number }
-  // A formation shot's tiles are no map of the mode's. The board takes the map
-  // of its other formation shot when that one has a map, else keeps its own.
+  // A formation shot's tiles are no map's. The board takes the map of its
+  // other formation shot when that one has a map, else keeps its own.
   | { kind: 'unknown-map'; mapIndex: number; keepsMap: boolean }
   // Heroes of the lineup that no portrait or pick on a formation shot or
   // replay frame places, which take random free tiles.
@@ -249,12 +248,12 @@ function suggestRecordName(names: RecordNames, results: readonly (Team | null)[]
   return `${players} (${leftMaps.join(',')} ${op} ${rightMaps.join(',')})`
 }
 
-// The maps a board of the mode can stand on, the ones its lists put at that
-// board first: what a formation shot's tiles are matched against.
+// The maps a formation shot's tiles are matched against: the ones the mode's
+// lists put at that board first, then the lists' others, then every other map.
 const mapCandidates = (mode: TeamModeKey, mapIndex: number): string[] => {
   const lists = [...variantsForMode(mode).map((v) => v.maps), TEAM_MODES[mode].defaultMaps]
   const here = lists.flatMap((maps) => (maps[mapIndex] === undefined ? [] : [maps[mapIndex]!]))
-  return [...new Set([...here, ...lists.flat()])]
+  return [...new Set([...here, ...lists.flat(), ...Object.keys(MAPS)])]
 }
 
 // A side's heroes from one column of a reading, in card order: each cell's
@@ -311,6 +310,8 @@ export interface PlanInputs {
   swapSides: boolean
   formations: readonly FormationAssignment[]
   replays: readonly ReplayAssignment[]
+  // The map chosen in review for a board, by board index.
+  boardMaps: Readonly<Record<number, string>>
   // Whether result screenshots make this a match, counting unread ones.
   matchImport: boolean
   // Whether heroes qualify for a phantimal, the board's faction rule.
@@ -333,7 +334,7 @@ export function buildTeamImportPlan(
   shots: readonly ShotAssignment[],
   mode: TeamModeKey,
   names: RecordNames,
-  { swapSides, formations, replays, matchImport, phantimalFits }: PlanInputs,
+  { swapSides, formations, replays, boardMaps, matchImport, phantimalFits }: PlanInputs,
 ): TeamImportPlan {
   const { boardCount } = TEAM_MODES[mode]
   const boards: (BoardLineup | null)[] = Array.from({ length: boardCount }, () => null)
@@ -353,6 +354,14 @@ export function buildTeamImportPlan(
         !inPhantimalBand(unitId) ||
         phantimalFits(phantimalOwnerId(unitId), heroIds),
     )
+  // On a map chosen in review, a unit seen on a tile the map does not give
+  // its side has no tile: the board would put it on a random one.
+  const onBoard = (seen: readonly PlacedUnit[], mapIndex: number, side: Team): PlacedUnit[] => {
+    const chosen = boardMaps[mapIndex]
+    if (chosen === undefined) return [...seen]
+    const tiles = deploymentTiles(chosen, side)
+    return seen.filter((unit) => tiles.has(unit.hexId))
+  }
   // A formation shot without a board has nothing to place and says so on its card.
   const placeable = formations.filter((f) => f.reading.side !== null)
   const unmapped =
@@ -435,7 +444,11 @@ export function buildTeamImportPlan(
           ([hexId, unitId]) => ({ unitId, hexId: Number(hexId) }),
         )
         const heroIds = (lineup ?? []).map((h) => h.characterId)
-        const placed = formationSide(fielded(seen, heroIds), lineup ?? [], artifact)
+        const placed = formationSide(
+          fielded(onBoard(seen, mapIndex, side), heroIds),
+          lineup ?? [],
+          artifact,
+        )
         const missing = placed.mains.filter((unit) => unit.hexId === undefined).length
         if (missing > 0) issues.push({ kind: 'unplaced', team: side, mapIndex, count: missing })
         // A phantimal left unpicked comes from the lineup, as without a replay.
@@ -472,7 +485,10 @@ export function buildTeamImportPlan(
       const seen = assignedPortraits(reading.units, assignments)
       const short = heroes.some(({ characterId }) => !seen.some((u) => u.unitId === characterId))
       const placed = formationSide(
-        fielded([...seen, ...placedPicks(formation.picks[side] ?? {}, seen)], heroIds),
+        fielded(
+          onBoard([...seen, ...placedPicks(formation.picks[side] ?? {}, seen)], mapIndex, side),
+          heroIds,
+        ),
         heroes,
         artifact,
       )
@@ -495,14 +511,18 @@ export function buildTeamImportPlan(
       identifyMap(formation.reading, mapCandidates(mode, mapIndex)),
     )
     const maps = new Set(found.filter((map) => map !== null))
-    if (found.includes(null)) {
-      issues.push({ kind: 'unknown-map', mapIndex, keepsMap: maps.size === 0 })
+    const chosen = boardMaps[mapIndex]
+    // A map chosen in review settles what the formation shots leave open.
+    if (chosen === undefined) {
+      if (found.includes(null)) {
+        issues.push({ kind: 'unknown-map', mapIndex, keepsMap: maps.size === 0 })
+      }
+      if (maps.size > 1) issues.push({ kind: 'map-conflict', mapIndex })
     }
-    if (maps.size > 1) issues.push({ kind: 'map-conflict', mapIndex })
     boards[mapIndex] = {
       sides,
       formations: shownSides,
-      map: maps.size > 1 ? null : ([...maps][0] ?? replay?.map ?? null),
+      map: chosen ?? (maps.size === 1 ? [...maps][0]! : null),
     }
   }
   if (empty > 0) issues.push({ kind: 'empty', count: empty })

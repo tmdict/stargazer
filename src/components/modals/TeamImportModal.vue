@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /* The screenshot import, from either of two starts. A match: drop its result
-   screenshots, map each one to a board, add its formation screenshots (or, in
-   Supreme League when they couldn't be saved, replay frames) to put the
-   heroes on their tiles, review what was read, name the record, pick the
-   board sides, and save it as a new team. Or formation screenshots alone,
-   each one team with the levels it shows, which closes the result drop until
-   they are removed. State and everything worked out from the plan live in
-   useTeamImport, and closing the modal clears it, so each opening is a new
-   import. The modal only renders and emits the finished plan upward. */
+   screenshots, map each one to a board, add its formation screenshots (or,
+   when they couldn't be saved, replay frames) to put the heroes on their
+   tiles, review what was read, name the record, pick the board sides, and
+   save it as a new team. Or formation screenshots alone, each one team with
+   the levels it shows, which closes the result drop until they are removed.
+   State and everything worked out from the plan live in useTeamImport, and
+   closing the modal clears it, so each opening is a new import. The modal
+   only renders and emits the finished plan upward. */
 
 import { computed, reactive, ref, watch } from 'vue'
 
@@ -72,7 +72,6 @@ const {
   learnedCount,
   plan,
   mapCount,
-  frameMap,
   matchImport,
   sidesSwapped,
   noResult,
@@ -88,7 +87,7 @@ const {
   removeShot,
   clearImport,
   setMap,
-  setFrameMap,
+  setBoardMap,
   setWinner,
   setHero,
   setLevel,
@@ -104,7 +103,6 @@ const {
 } = useTeamImport(
   () => activeMode,
   () => variant,
-  () => grids.contexts.map((ctx) => ctx.currentMap),
 )
 
 const selectedId = ref<string | null>(null)
@@ -164,7 +162,7 @@ watch(
   },
 )
 
-const handleAdd = async (files: File[], kind: ShotKind | 'sort' = 'result'): Promise<void> => {
+const handleAdd = async (files: File[], kind: ShotKind | 'paste' = 'result'): Promise<void> => {
   const batch = reactive({ ids: [] as string[], before: selectedId.value })
   const { added, refused, skipped, closed } = await addFiles(files, kind, (id) => {
     if (batch.ids.length === 0) toOpen.value = batch
@@ -174,14 +172,13 @@ const handleAdd = async (files: File[], kind: ShotKind | 'sort' = 'result'): Pro
   else if (refused.matchup) error(i18n.t('app.import-matchup-shots'))
   else if (refused.result) error(i18n.t('app.import-results-closed'))
   else if (refused.formation) error(i18n.t('app.import-formations-closed'))
+  else if (refused.replay) error(i18n.t('app.import-replay-closed'))
   else if (added === 0 && skipped === 0 && !closed) error(i18n.t('app.no-valid-images'))
 }
 
-// A paste lands in no drop area, so each pasted screenshot goes to the
-// section of the kind it shows.
 usePasteImages(
   () => show,
-  (files) => void handleAdd(files, 'sort'),
+  (files) => void handleAdd(files, 'paste'),
 )
 
 const nameInvalid = computed(
@@ -334,9 +331,11 @@ const handleForgetLearned = (): void => {
           v-model:selected-id="selectedId"
           :shots="resultShots"
           :map-count
+          :board-map
           :review-count
           :place-count
           @set-map="setMap"
+          @set-board-map="setBoardMap"
           @set-winner="setWinner"
           @remove="removeShot"
         />
@@ -365,15 +364,17 @@ const handleForgetLearned = (): void => {
           :shots="formationShots"
           :map-count
           formation
+          :board-map
           :review-count
           :place-count
           :notice="noResultNotice"
           @set-map="setMap"
+          @set-board-map="setBoardMap"
           @remove="removeShot"
         />
       </section>
 
-      <section v-if="replayOpen || replayShots.length" class="drop-section">
+      <section v-if="replayOpen" class="drop-section">
         <div class="drop-head">
           <span class="section-title">
             {{ i18n.t('app.import-replay') }}
@@ -381,23 +382,19 @@ const handleForgetLearned = (): void => {
           </span>
           <span class="note">{{ i18n.t('app.import-replay-tip') }}</span>
         </div>
-        <ImageDropZone
-          dark
-          compact
-          :disabled="!replayOpen"
-          @add="(files) => handleAdd(files, 'replay')"
-        />
+        <ImageDropZone dark compact @add="(files) => handleAdd(files, 'replay')" />
         <TeamImportShotList
           v-if="replayShots.length"
           v-model:selected-id="selectedId"
           :shots="replayShots"
           :map-count
-          :frame-map
+          replay
+          :board-map
           :review-count
           :place-count
           :notice="noResultNotice"
           @set-map="setMap"
-          @set-frame-map="setFrameMap"
+          @set-board-map="setBoardMap"
           @remove="removeShot"
         />
       </section>

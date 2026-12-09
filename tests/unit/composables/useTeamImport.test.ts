@@ -52,7 +52,6 @@ const hold = () =>
   holdTeamImport(
     () => '5v5',
     () => null,
-    () => TEAM_VARIANTS.sl.maps,
   )
 
 beforeEach(() => setActivePinia(createPinia()))
@@ -253,7 +252,7 @@ describe('replay tile picks', () => {
     })
   })
 
-  it("starts a frame's picks over when it moves to a board on another map", () => {
+  it("starts a frame's picks over when it moves to another board", () => {
     const api = hold()
     const reading: ReplayReading = {
       ...shot().reading!,
@@ -268,22 +267,25 @@ describe('replay tile picks', () => {
     expect(api.shots.value[0]!.tilePicks).toEqual({})
   })
 
-  it("puts a frame's board on the map chosen for the frame, else on the map the board is on", () => {
+  it("puts a board on the map chosen on any of its cards, and starts its frame's picks over", () => {
     const api = holdTeamImport(
       () => '1v1',
-      () => null,
-      () => ['preset-sr5'],
+      () => 'default',
     )
     const reading: ReplayReading = {
       ...shot().reading!,
-      mapIndex: null,
       size: { width: 1400, height: 1940 },
       placement: { scale: 1, x: 0, y: 0, score: 0.8 },
     }
     api.shots.value = [shot(), { ...shot(), id: 'frame', kind: 'replay', reading }]
-    expect(api.plan.value.boards[0]!.map).toBe('preset-sr5')
-    api.setFrameMap('frame', 'preset-sr13')
+    const [result, frame] = api.shots.value
+    expect(api.boardMap(frame!)).toBe('arena1')
+    api.setTilePick('frame', 1, 1, 5)
+    api.setBoardMap('sample', 'preset-sr13')
     expect(api.plan.value.boards[0]!.map).toBe('preset-sr13')
+    expect(api.boardMap(result!)).toBe('preset-sr13')
+    expect(api.boardMap(frame!)).toBe('preset-sr13')
+    expect(frame!.tilePicks).toEqual({})
   })
 
   it('leaves out a frame the arena was not found in', () => {
@@ -313,6 +315,15 @@ describe('clearing an import', () => {
     expect(api.names.right).toBe('')
   })
 
+  it('forgets the maps chosen for the boards', () => {
+    const api = hold()
+    api.shots.value = [shot()]
+    api.setBoardMap('sample', 'preset-sr13')
+    api.clearImport()
+    api.shots.value = [shot()]
+    expect(api.boardMap(api.shots.value[0]!)).toBe(TEAM_VARIANTS.sl.maps[3])
+  })
+
   it('stops every worker', async () => {
     stubImportBrowser()
     const api = hold()
@@ -324,7 +335,7 @@ describe('clearing an import', () => {
 })
 
 describe('adding screenshots', () => {
-  it("refuses a roster screenshot however it came, and reads a drop as its area's kind", async () => {
+  it('refuses a roster screenshot however it came', async () => {
     stubImportBrowser()
     const api = hold()
     FakeWorker.sortAs = 'roster'
@@ -332,31 +343,51 @@ describe('adding screenshots', () => {
       added: 0,
       refused: { roster: 1 },
     })
-    expect(await api.addFiles([file('pasted.png')], 'sort')).toMatchObject({
+    expect(await api.addFiles([file('pasted.png')], 'paste')).toMatchObject({
       added: 0,
       refused: { roster: 1 },
     })
+  })
+
+  // A replay frame dropped on the formations was read as a formation shot,
+  // found no board, and closed the results and the replay frames with it.
+  it('puts a screenshot the sorter can tell in its own section, whichever drop it came by', async () => {
+    stubImportBrowser()
+    const api = hold()
+    FakeWorker.sortAs = 'replay'
+    await api.addFiles([file('frame.png')], 'formation')
+    FakeWorker.sortAs = 'result'
+    await api.addFiles([file('result.png')], 'replay')
+    FakeWorker.sortAs = null
+    await api.addFiles([file('untold.png')], 'result')
+    expect(api.shots.value.map((s) => s.kind)).toEqual(['replay', 'result', 'result'])
+  })
+
+  // One drop of a match's formation shots and results turned every result away
+  // when a formation shot came first in it.
+  it('takes the results added together with formation shots, whichever comes first', async () => {
+    stubImportBrowser()
+    const api = hold()
     FakeWorker.sortAs = 'formation'
-    expect(await api.addFiles([file('result.png')], 'result')).toMatchObject({
-      added: 1,
-      refused: {},
+    await api.addFiles([file('formation.png'), file('result.png')], 'result', () => {
+      FakeWorker.sortAs = 'result'
     })
-    expect(api.shots.value.map((s) => s.kind)).toEqual(['result'])
+    expect(api.shots.value.map((s) => s.kind)).toEqual(['formation', 'result'])
   })
 
   it('puts a paste the sorter cannot place with the results, or with formations imported alone', async () => {
     stubImportBrowser()
     const api = hold()
-    await api.addFiles([file('first.png')], 'sort')
+    await api.addFiles([file('first.png')], 'paste')
     expect(api.shots.value.map((s) => s.kind)).toEqual(['result'])
     api.removeShot(api.shots.value[0]!.id)
 
     FakeWorker.sortAs = 'formation'
-    await api.addFiles([file('formation.png')], 'sort')
+    await api.addFiles([file('formation.png')], 'paste')
     FakeWorker.sortAs = null
-    await api.addFiles([file('unplaced.png')], 'sort')
+    await api.addFiles([file('unplaced.png')], 'paste')
     FakeWorker.sortAs = 'result'
-    expect(await api.addFiles([file('result.png')], 'sort')).toMatchObject({
+    expect(await api.addFiles([file('result.png')], 'paste')).toMatchObject({
       added: 0,
       refused: { result: 1 },
     })

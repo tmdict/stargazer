@@ -10,6 +10,11 @@ import { mapDisplayName } from '@/utils/nameFormatting'
 const i18n = useI18nStore()
 const gridStore = useGridStore()
 
+defineProps<{
+  // The map marked as chosen; the active board's when the owner names none.
+  selected?: string
+}>()
+
 const emit = defineEmits<{
   arenaSelected: [mapKey: string]
 }>()
@@ -37,7 +42,7 @@ const handleArenaClick = (mapKey: string) => {
         v-for="arena in arenas"
         :key="arena.key"
         class="arena-thumbnail"
-        :class="{ active: gridStore.currentMap === arena.key }"
+        :class="{ active: (selected ?? gridStore.currentMap) === arena.key }"
         @click="handleArenaClick(arena.key)"
       >
         <BoardThumbnail
@@ -86,8 +91,8 @@ const handleArenaClick = (mapKey: string) => {
 }
 
 .arena-svg {
-  width: 170px;
-  height: 170px;
+  width: var(--arena-thumbnail-size, 170px);
+  height: var(--arena-thumbnail-size, 170px);
 }
 
 .arena-name {
@@ -101,7 +106,8 @@ const handleArenaClick = (mapKey: string) => {
 
 @media (max-width: 768px) {
   .arena-thumbnail {
-    width: calc(50% - 0.25rem);
+    --columns: var(--arena-thumbnail-columns, 2);
+    width: calc((100% - (var(--columns) - 1) * 0.5rem) / var(--columns));
   }
 
   .arena-svg {

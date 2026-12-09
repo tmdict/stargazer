@@ -144,8 +144,8 @@ const pointedUnit = computed(() => {
 
 // ---------- units the screenshot misses ----------
 
-// The board side the shot fills, its deployment tiles on the map its lit
-// tiles name, and the tiles a portrait stands on.
+// The board side the shot fills, its deployment tiles on its board's map, and
+// the tiles a portrait stands on.
 const shotTiles = computed(() => {
   const placed = units.placed
   const reading = shot.reading

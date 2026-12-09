@@ -65,7 +65,6 @@ const mountImport = async () => {
   const api = holdTeamImport(
     () => '3v3',
     () => null,
-    () => [],
   )
   api.shots.value = [reactive(sample())]
   Object.assign(api.names, { prefix: '', left: '', right: '' })

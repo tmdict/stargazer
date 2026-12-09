@@ -79,7 +79,6 @@ export function useImportShotList<K extends ImportKind, S extends ListShot & { k
   // a replay frame, so that one is turned away too.
   const addFiles = (files: File[]): Promise<IntakeResult> =>
     engine.addFiles(files, {
-      replay: () => true,
       place: (sorted) => (sorted && sorted !== kind ? { refused: sorted } : { kind }),
       add: (file) => {
         const shot = make(file)

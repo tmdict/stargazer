@@ -98,19 +98,23 @@ Every reference picture, the paragon frames included, is built into the site fro
 
 A match starts from its result screenshots, which give both lineups with each hero's paragon and refinement, both artifacts, which map of the match each shows and who won it. Formation screenshots or replay frames then add where each unit stands, never both in one match. Formation screenshots can also be imported on their own, each filling its side from its own card row.
 
+A screenshot goes to the section the sorter places it in, whichever drop area it was added to. One the sorter cannot tell is read as the kind of the area it was dropped on. A paste the sorter cannot tell is read as a result, or as a formation screenshot while those are imported alone.
+
+Each board stands on a map preset. It starts on the map a new team of the live boards' type starts on. It takes the map its formation screenshots show when they agree on one. Any card of the board can set another (`boardMaps`), from a menu that draws every map as the Maps tab does. A chosen map is never overruled, and it settles a board whose formation screenshots show no map or two different ones. The choice belongs to the board, not to a screenshot, so it lasts until the import closes. A unit seen on a tile the chosen map does not give its side counts as having no tile.
+
 ### Sides
 
 The game's Ally tab is always the viewing player, whichever side of the board they fought from, while formation screenshots and replay frames show each team on the half it fought from. Those halves are the board's sides. Swap sides (`swapSides`) therefore puts every result screenshot's Ally column on the enemy side of its board, and changes only which column's lineup a formation screenshot or replay frame takes, never its half or its tiles. It is one choice per match, since a player keeps one side for every map.
 
 ### Formation screenshots
 
-The formation panel draws every hero at the screenshotting player's own upgrades, never at the match's. So a match's upgrades come only from its result screenshots, and its formation screenshots' cards are not used. `fitBoard` finds the board through the same camera the perspective view draws (`PERSPECTIVE`, [Grid](./GRID.md)), so a fit is only a scale and a centre. The lit tiles tell which team the screenshot shows, and the map is the one whose deployment tiles for that side are exactly the lit tiles.
+The formation panel draws every hero at the screenshotting player's own upgrades, never at the match's. So a match's upgrades come only from its result screenshots, and its formation screenshots' cards are not used. `fitBoard` finds the board through the same camera the perspective view draws (`PERSPECTIVE`, [Grid](./GRID.md)), so a fit is only a scale and a centre. The lit tiles tell which team the screenshot shows, and the map is the one whose deployment tiles for that side are exactly the lit tiles, tried among the mode's maps first and then every other map.
 
 Each portrait is taken for one of the units the side can field, best matches first. Units a screenshot does not show are placed by hand on its board, as on a replay frame (`useTilePlacing`).
 
 ### Replay frames
 
-An account that cannot save a match's formations can place its heroes from paused replay frames instead, on a team of any mode the import takes. The heroes and upgrades still come from the result screenshots, and the user places each unit on the frame's tiles. A frame fills one board and shows one map preset: the map that board is on when the import opens, until the frame's card names another, which the board then moves to. A frame's map strip only suggests its board, since a match can be imported one map at a time. Every Supreme League map is fought in one arena under one fixed camera, so a frame differs from the reference frame only by a scale and a shift, found by matching the arena against the data pack's picture of it. The measurements hold only while Supreme League maps are fought in that arena under that camera.
+An account that cannot save a match's formations can place its heroes from paused replay frames instead, on a team of any mode the import takes. The heroes and upgrades still come from the result screenshots, and the user places each unit on the frame's tiles, which are those of its board's map. A frame's map strip only suggests its board, since a match can be imported one map at a time. A frame can be added before its map's result, and places nothing until that result is there. Its picks are tiles of its board's map, so a choice that puts the board on another map starts them over. Every Supreme League map is fought in one arena under one fixed camera, so a frame differs from the reference frame only by a scale and a shift, found by matching the arena against the data pack's picture of it. The measurements hold only while Supreme League maps are fought in that arena under that camera.
 
 ### Record names and save
 

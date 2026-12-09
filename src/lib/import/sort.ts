@@ -18,11 +18,11 @@ export const SORT_WIDTH = WORK_MAX
 
 /* A roster screen when the roster's grid shows; a matchup list when a game's
  * pair of team bars shows; a formation panel when a whole board fits it; a
- * result screen when its tabs show; a replay frame when the replay step takes
- * one (`arena` given) and the arena matches; null when none is found. `image`
- * is at most SORT_WIDTH wide. The roster's test goes first: it leaves a match
- * screen at once, for want of the roster's cream ground. The bars are measured
- * in shares of the shot's width, so their test takes the same copy. */
+ * result screen when its tabs show; a replay frame when the arena matches
+ * (`arena` is null when its picture failed to load); null when none is found.
+ * `image` is at most SORT_WIDTH wide. The roster's test goes first: it leaves
+ * a match screen at once, for want of the roster's cream ground. The bars are
+ * measured in shares of the shot's width, so their test takes the same copy. */
 export const sortScreenshot = (image: RgbaImage, arena: ArenaRef | null): ImportKind | null => {
   if (isRosterScreen(image)) return 'roster'
   if (isMatchupScreen(image)) return 'matchup'

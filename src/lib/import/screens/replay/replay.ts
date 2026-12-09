@@ -175,7 +175,7 @@ export function placeReplay(shot: RgbaImage, arena: ArenaRef): ReplayPlacement {
   return best
 }
 
-// Whether a screenshot is a replay frame of this arena, for sorting a paste.
+// Whether a screenshot is a replay frame of this arena, for sorting it.
 export const isReplayFrame = (shot: RgbaImage, arena: ArenaRef): boolean =>
   placeReplay(shot, arena).score >= PLACEMENT_FLOOR
 
