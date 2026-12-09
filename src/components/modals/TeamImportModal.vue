@@ -72,6 +72,7 @@ const {
   learnedCount,
   plan,
   mapCount,
+  frameMaps,
   matchImport,
   sidesSwapped,
   noResult,
@@ -87,6 +88,7 @@ const {
   removeShot,
   clearImport,
   setMap,
+  setFrameMap,
   setWinner,
   setHero,
   setLevel,
@@ -390,10 +392,12 @@ const handleForgetLearned = (): void => {
           :shots="replayShots"
           :map-count
           replay
+          :frame-maps
           :review-count
           :place-count
           :notice="noResultNotice"
           @set-map="setMap"
+          @set-frame-map="setFrameMap"
           @remove="removeShot"
         />
       </section>

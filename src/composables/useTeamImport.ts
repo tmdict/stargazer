@@ -44,7 +44,13 @@ import {
   withTilePick,
   type UnitAssignment,
 } from '@/lib/teams/formationImport'
-import { newTeamMaps, TEAM_MODES, type TeamModeKey, type VariantMatch } from '@/lib/teams/modes'
+import {
+  newTeamMaps,
+  TEAM_MODES,
+  TEAM_VARIANTS,
+  type TeamModeKey,
+  type VariantMatch,
+} from '@/lib/teams/modes'
 import type { SideLoadBoard } from '@/lib/teams/sideLoad'
 import {
   artifactState,
@@ -81,8 +87,13 @@ export interface ImportShot {
   reading: ScreenshotReading | null
   overrides: Record<string, CellOverride>
   artifactOverrides: Partial<Record<Team, number | null>>
-  // The board and winner chosen in review; absent until chosen.
-  resultOverrides: { mapIndex?: number | null; winner?: Team | null }
+  // The board and winner chosen in review, and the map chosen for a replay
+  // frame; absent until chosen.
+  resultOverrides: {
+    mapIndex?: number | null
+    winner?: Team | null
+    frameMapIndex?: number | null
+  }
   // Data URLs of each card as located, keyed like overrides.
   cards: Record<string, string>
   artifactCards: Partial<Record<Team, string>>
@@ -103,6 +114,25 @@ export const shotMapIndex = (shot: ImportShot, boardCount: number): number | nul
   const mapIndex =
     chosen !== undefined ? chosen : boardCount === 1 ? 0 : (shot.reading?.mapIndex ?? null)
   return mapIndex !== null && mapIndex < boardCount ? mapIndex : null
+}
+
+/* Replay frames are matched against the Supreme League's arena, so a frame
+ * shows one of that list's maps, which its strip counts in the list's order. */
+const REPLAY_LIST = 'sl'
+const REPLAY_MAPS = TEAM_VARIANTS[REPLAY_LIST].maps
+
+// The map a replay frame shows among its arena's: the reviewer's choice, else
+// the strip's.
+export const shotFrameMapIndex = (shot: ImportShot): number | null => {
+  const chosen = shot.resultOverrides.frameMapIndex
+  const map = chosen !== undefined ? chosen : (shot.reading?.mapIndex ?? null)
+  return map !== null && map < REPLAY_MAPS.length ? map : null
+}
+
+// The maps a replay frame's card chooses among, and their list's label.
+export interface FrameMaps {
+  count: number
+  labelKey: string
 }
 
 export const shotWinner = (shot: ImportShot): Team | null =>
@@ -222,8 +252,7 @@ const session: ShotSession = {
 }
 
 /* `variant`: the live boards' type. It names the maps a new team starts on,
- * and replay frames are read for Supreme League alone, the one fought in the
- * arena they are matched against. */
+ * and whether a replay frame's board names the frame's map. */
 export function useTeamImport(
   mode: () => TeamModeKey,
   variant: () => VariantMatch,
@@ -236,6 +265,9 @@ export function useTeamImport(
   learnedCount: ComputedRef<number>
   plan: ComputedRef<TeamImportPlan>
   mapCount: ComputedRef<number>
+  // What a replay frame's card chooses its map among; null while the frame's
+  // board names its map.
+  frameMaps: ComputedRef<FrameMaps | null>
   // Result shots make the import a match, whose formation shots only place its
   // heroes; formation shots dropped first are imported alone.
   matchImport: ComputedRef<boolean>
@@ -271,6 +303,7 @@ export function useTeamImport(
   removeShot: (id: string) => void
   clearImport: () => void
   setMap: (id: string, mapIndex: number | null) => void
+  setFrameMap: (id: string, mapIndex: number | null) => void
   setWinner: (id: string, winner: Team | null) => void
   setHero: (id: string, team: Team, row: number, characterId: number | null) => void
   setLevel: (
@@ -301,6 +334,22 @@ export function useTeamImport(
 
   const boardCount = (): number => TEAM_MODES[mode()].boardCount
 
+  const mapIndexOf = (shot: ImportShot): number | null => shotMapIndex(shot, boardCount())
+
+  /* A team on the replay arena's own list fights each of its maps on the
+   * board of that number, so there a frame's board names its map. On any
+   * other team the frame's map is its own, and its board moves to it. */
+  const frameMaps = computed((): FrameMaps | null =>
+    variant() === REPLAY_LIST
+      ? null
+      : { count: REPLAY_MAPS.length, labelKey: TEAM_VARIANTS[REPLAY_LIST].labelKey },
+  )
+
+  const frameMap = (shot: ImportShot): string | null => {
+    const map = frameMaps.value ? shotFrameMapIndex(shot) : mapIndexOf(shot)
+    return map === null ? null : (REPLAY_MAPS[map] ?? null)
+  }
+
   // Formation shots dropped before any result shot are imported alone, and
   // no result shot joins them until they are removed: a formation panel shows
   // the player's own upgrades, never a match's.
@@ -315,7 +364,6 @@ export function useTeamImport(
   // formation shot places them, and close the formation drop until removed.
   const replayOpen = computed(
     () =>
-      variant() === 'sl' &&
       shots.value.some((s) => s.kind === 'result') &&
       !shots.value.some((s) => s.kind === 'formation'),
   )
@@ -376,15 +424,25 @@ export function useTeamImport(
     shots.value = shots.value.filter((s) => s.id !== id)
   }
 
-  const setMap = (id: string, mapIndex: number | null): void => {
+  // A frame's picks are tiles of its map, so a choice that gives it another
+  // map starts them over.
+  const chooseMap = (id: string, set: (shot: ImportShot) => void): void => {
     const shot = findShot(id)
     if (!shot) return
-    const before = shotMapIndex(shot, boardCount())
-    shot.resultOverrides.mapIndex = mapIndex
-    // A frame's picks are tiles of its old board's map, so another board
-    // starts them over.
-    if (shot.kind === 'replay' && shotMapIndex(shot, boardCount()) !== before) shot.tilePicks = {}
+    const before = frameMap(shot)
+    set(shot)
+    if (shot.kind === 'replay' && frameMap(shot) !== before) shot.tilePicks = {}
   }
+
+  const setMap = (id: string, mapIndex: number | null): void =>
+    chooseMap(id, (shot) => {
+      shot.resultOverrides.mapIndex = mapIndex
+    })
+
+  const setFrameMap = (id: string, mapIndex: number | null): void =>
+    chooseMap(id, (shot) => {
+      shot.resultOverrides.frameMapIndex = mapIndex
+    })
 
   const setWinner = (id: string, winner: Team | null): void => {
     const shot = findShot(id)
@@ -451,7 +509,7 @@ export function useTeamImport(
       )
       .map((s) => ({
         reading: s.reading,
-        mapIndex: shotMapIndex(s, boardCount()),
+        mapIndex: mapIndexOf(s),
         winner: shotWinner(s),
         overrides: s.overrides,
         artifactOverrides: s.artifactOverrides,
@@ -460,7 +518,7 @@ export function useTeamImport(
   const formationAssignments = computed((): FormationAssignment[] =>
     formationShots.value.map((s) => ({
       reading: s.reading,
-      mapIndex: shotMapIndex(s, boardCount()),
+      mapIndex: mapIndexOf(s),
       overrides: s.overrides,
       artifactOverrides: s.artifactOverrides,
       unitOverrides: s.unitOverrides,
@@ -506,7 +564,7 @@ export function useTeamImport(
           isReplayReading(s.reading) &&
           s.reading.placement !== null,
       )
-      .map((s) => ({ mapIndex: shotMapIndex(s, boardCount()), picks: s.tilePicks }))
+      .map((s) => ({ mapIndex: mapIndexOf(s), map: frameMap(s), picks: s.tilePicks }))
     return buildTeamImportPlan(resultAssignments.value, mode(), names, {
       swapSides: swapSides.value,
       formations: formationAssignments.value,
@@ -518,16 +576,16 @@ export function useTeamImport(
 
   // ---- Each shot against the plan ----
 
-  const mapIndexOf = (shot: ImportShot): number | null => shotMapIndex(shot, boardCount())
-
   const noResult = (shot: ImportShot): boolean => {
     if (!matchImport.value) return false
     const mapIndex = mapIndexOf(shot)
     return !shots.value.some((s) => s.kind === 'result' && mapIndexOf(s) === mapIndex)
   }
 
-  // The map its formation shots name, else the new team's for that board.
+  // A replay frame's own map; else the map the board's formation shots name,
+  // else the new team's for that board.
   const boardMap = (shot: ImportShot): string | null => {
+    if (shot.kind === 'replay') return frameMap(shot)
     const mapIndex = mapIndexOf(shot)
     return mapIndex === null
       ? null
@@ -624,6 +682,7 @@ export function useTeamImport(
     learnedCount: engine.learnedCount,
     plan,
     mapCount: computed(boardCount),
+    frameMaps,
     matchImport,
     sidesSwapped,
     noResult,
@@ -642,6 +701,7 @@ export function useTeamImport(
     removeShot,
     clearImport,
     setMap,
+    setFrameMap,
     setWinner,
     setHero,
     setLevel,

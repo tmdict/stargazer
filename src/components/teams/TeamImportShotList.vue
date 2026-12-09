@@ -2,13 +2,21 @@
 /* The dropped screenshots as cards (ImportShotCard), each with the map it
    fills (read from the strip, or from a formation shot's slot circles), who
    won it (read from the Ally tab; for a formation shot, the team it shows
-   instead, read from its board; a replay frame has neither), and the
-   reading's state. Two cards on one map both turn red; the modal blocks Save
-   as New on it. */
+   instead, read from its board; a replay frame has neither, and shows its
+   own map when its board does not name it), and the reading's state. Two
+   cards on one map both turn red; the modal blocks Save as New on it. */
+
+import { computed } from 'vue'
 
 import ImportShotCard from '@/components/import/ImportShotCard.vue'
 import { unreadStatus, type ShotStatusView } from '@/components/import/shotStatus'
-import { shotMapIndex, shotWinner, type ImportShot } from '@/composables/useTeamImport'
+import {
+  shotFrameMapIndex,
+  shotMapIndex,
+  shotWinner,
+  type FrameMaps,
+  type ImportShot,
+} from '@/composables/useTeamImport'
 import { isFormationReading } from '@/lib/import/screens/formation/types'
 import { SIDES } from '@/lib/teams/teamImport'
 import { Team, teamLabelKey } from '@/lib/types/team'
@@ -19,6 +27,7 @@ const {
   mapCount,
   formation = false,
   replay = false,
+  frameMaps = null,
   reviewCount,
   placeCount,
   notice,
@@ -29,6 +38,9 @@ const {
   formation?: boolean
   // Replay frames: no winner.
   replay?: boolean
+  // Replay frames whose board does not name their map: what each chooses its
+  // own among.
+  frameMaps?: FrameMaps | null
   // What a card still asks about.
   reviewCount: (shot: ImportShot) => number
   // Units still without a tile, shown once nothing is left to review, since a
@@ -42,6 +54,7 @@ const selectedId = defineModel<string | null>('selectedId', { required: true })
 
 const emit = defineEmits<{
   setMap: [id: string, mapIndex: number | null]
+  setFrameMap: [id: string, mapIndex: number | null]
   setWinner: [id: string, winner: Team | null]
   remove: [id: string]
 }>()
@@ -49,6 +62,10 @@ const emit = defineEmits<{
 const i18n = useI18nStore()
 
 const mapIndexOf = (shot: ImportShot): number | null => shotMapIndex(shot, mapCount)
+
+const frameMapLabel = computed(() =>
+  frameMaps ? i18n.t('app.import-frame-map', { mode: i18n.t(frameMaps.labelKey) }) : '',
+)
 
 const shownTeam = (shot: ImportShot): Team | null =>
   shot.reading && isFormationReading(shot.reading) ? shot.reading.side : null
@@ -78,10 +95,12 @@ const status = (shot: ImportShot): ShotStatusView => {
   // A formation shot without cards still places its units.
   if (!formation && reading?.warnings.some((w) => w.kind === 'no-panel'))
     return { text: i18n.t('app.import-no-panel'), tone: 'error' }
-  const found = reading?.mapCount ?? null
+  // A frame's strip counts its arena's maps, not the match's.
+  const found = replay ? null : (reading?.mapCount ?? null)
   if (found !== null && found !== mapCount)
     return { text: i18n.t('app.import-mode-mismatch', { count: found }), tone: 'error' }
-  if (mapIndexOf(shot) === null) return { text: i18n.t('app.import-choose-map'), tone: 'warn' }
+  if (mapIndexOf(shot) === null || (frameMaps && shotFrameMapIndex(shot) === null))
+    return { text: i18n.t('app.import-choose-map'), tone: 'warn' }
   const unused = notice?.(shot)
   if (unused) return { text: unused, tone: 'warn' }
   const review = reviewCount(shot)
@@ -141,6 +160,24 @@ const status = (shot: ImportShot): ShotStatusView => {
             disabled
           >
             {{ i18n.t(teamLabelKey(team)) }}
+          </button>
+        </div>
+      </div>
+      <div v-else-if="frameMaps" class="shot-row">
+        <span class="shot-label">{{ frameMapLabel }}</span>
+        <div class="seg" role="group" :aria-label="frameMapLabel">
+          <button
+            v-for="i in frameMaps.count"
+            :key="i"
+            type="button"
+            class="seg-btn"
+            :class="{ on: shotFrameMapIndex(shot) === i - 1 }"
+            :aria-pressed="shotFrameMapIndex(shot) === i - 1"
+            @click.stop="
+              emit('setFrameMap', shot.id, shotFrameMapIndex(shot) === i - 1 ? null : i - 1)
+            "
+          >
+            {{ i }}
           </button>
         </div>
       </div>

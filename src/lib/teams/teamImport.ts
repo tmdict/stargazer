@@ -68,6 +68,8 @@ export interface FormationAssignment {
 export interface ReplayAssignment {
   // 0-based board this replay frame shows; null while unmapped.
   mapIndex: number | null
+  // The map the frame shows; null while unmapped.
+  map: string | null
   // By board side, the unit picked as starting on each tile, by hex id.
   picks: Partial<Record<Team, Readonly<Record<number, number>>>>
 }
@@ -84,7 +86,8 @@ export interface BoardLineup {
   // Sides whose phantimal is the one a screenshot shows or a review picks (or
   // none); another side gets the phantimal its lineup qualifies for.
   formations: Team[]
-  // The map the board's formation shots show; null to keep the board's own.
+  // The map the board's formation shots or replay frame show; null to keep
+  // the board's own.
   map: string | null
 }
 
@@ -499,7 +502,7 @@ export function buildTeamImportPlan(
     boards[mapIndex] = {
       sides,
       formations: shownSides,
-      map: maps.size === 1 ? [...maps][0]! : null,
+      map: maps.size > 1 ? null : ([...maps][0] ?? replay?.map ?? null),
     }
   }
   if (empty > 0) issues.push({ kind: 'empty', count: empty })

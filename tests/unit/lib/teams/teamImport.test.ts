@@ -552,7 +552,9 @@ describe('buildTeamImportPlan with formation shots', () => {
 describe('buildTeamImportPlan with replay frames', () => {
   it("places each column's heroes on the tiles picked for them, the rest on random tiles", () => {
     const plan = planOf([shot(0, reading([7, 9], [8]))], '5v5', NAMES, {
-      replays: [{ mapIndex: 0, picks: { [Team.ALLY]: { 1: 7 }, [Team.ENEMY]: { 40: 8 } } }],
+      replays: [
+        { mapIndex: 0, map: null, picks: { [Team.ALLY]: { 1: 7 }, [Team.ENEMY]: { 40: 8 } } },
+      ],
     })
     const board = plan.boards[0]!
     expect(board.sides[Team.ALLY]!.mains).toEqual([
@@ -573,7 +575,9 @@ describe('buildTeamImportPlan with replay frames', () => {
     // the Enemy column's 8 there, made before the swap, places nothing.
     const plan = planOf([shot(0, reading([7], [8]))], '5v5', NAMES, {
       swapSides: true,
-      replays: [{ mapIndex: 0, picks: { [Team.ENEMY]: { 45: 7, 43: phantimal, 44: 8 } } }],
+      replays: [
+        { mapIndex: 0, map: null, picks: { [Team.ENEMY]: { 45: 7, 43: phantimal, 44: 8 } } },
+      ],
     })
     const { sides } = plan.boards[0]!
     expect(sides[Team.ENEMY]!.mains).toEqual([
@@ -590,7 +594,7 @@ describe('buildTeamImportPlan with replay frames', () => {
     const wedge = toPhantimalId(5)
     const wedgePower = COMPANION_ID_OFFSET + wedge
     const plan = planOf([shot(0, reading([7], [8]))], '5v5', NAMES, {
-      replays: [{ mapIndex: 0, picks: { [Team.ALLY]: { 1: 7, 5: wedgePower } } }],
+      replays: [{ mapIndex: 0, map: null, picks: { [Team.ALLY]: { 1: 7, 5: wedgePower } } }],
     })
     const ally = plan.boards[0]!.sides[Team.ALLY]!
     expect(ally.phantimal).toEqual({ unitId: wedge, hexId: undefined })
@@ -604,6 +608,7 @@ describe('buildTeamImportPlan with replay frames', () => {
       replays: [
         {
           mapIndex: 0,
+          map: null,
           picks: { [Team.ALLY]: { 1: 7, 5: wedge }, [Team.ENEMY]: { 40: 8, 41: wedge } },
         },
       ],
@@ -613,12 +618,19 @@ describe('buildTeamImportPlan with replay frames', () => {
     expect(plan.boards[0]!.sides[Team.ENEMY]!.phantimal).toBeNull()
   })
 
+  it('puts a board on the map its replay frame shows', () => {
+    const plan = planOf([shot(0, reading([7], [8]))], '1v1', NAMES, {
+      replays: [{ mapIndex: 0, map: 'preset-sr7', picks: {} }],
+    })
+    expect(plan.boards[0]!.map).toBe('preset-sr7')
+  })
+
   it('blocks two replay frames of one board and leaves out one whose map has no result', () => {
     const plan = planOf([shot(0, reading([7], [8]))], '5v5', NAMES, {
       replays: [
-        { mapIndex: 0, picks: {} },
-        { mapIndex: 0, picks: {} },
-        { mapIndex: 1, picks: {} },
+        { mapIndex: 0, map: null, picks: {} },
+        { mapIndex: 0, map: null, picks: {} },
+        { mapIndex: 1, map: null, picks: {} },
       ],
     })
     const duplicate: PlanIssue = { kind: 'duplicate-replay', mapIndex: 0 }

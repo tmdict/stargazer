@@ -9,6 +9,7 @@ import { DESCRIPTOR_LENGTH } from '@/lib/import/card/heroes'
 import { readLearnedIcons } from '@/lib/import/learned'
 import type { FormationReading } from '@/lib/import/screens/formation/types'
 import type { ReplayReading } from '@/lib/import/screens/replay/types'
+import { TEAM_VARIANTS } from '@/lib/teams/modes'
 import { FakeWorker, file, stubImportBrowser } from '../fixtures/importBrowser'
 import { stubLocalStorage } from '../fixtures/storage'
 import { holdTeamImport, leaveTeamImport, readyShot } from '../fixtures/teamImport'
@@ -251,8 +252,11 @@ describe('replay tile picks', () => {
     })
   })
 
-  it("starts a frame's picks over when it moves to another board", () => {
-    const api = hold()
+  it("starts a frame's picks over when it moves to another Supreme League board", () => {
+    const api = holdTeamImport(
+      () => '5v5',
+      () => 'sl',
+    )
     const reading: ReplayReading = {
       ...shot().reading!,
       size: { width: 1400, height: 1940 },
@@ -264,6 +268,28 @@ describe('replay tile picks', () => {
     expect(api.shots.value[0]!.tilePicks).toEqual({ 1: { 1: 7 } })
     api.setMap('sample', 2)
     expect(api.shots.value[0]!.tilePicks).toEqual({})
+  })
+
+  it('moves a board off the Supreme League list to the map chosen for its frame', () => {
+    const api = holdTeamImport(
+      () => '3v3',
+      () => 'gd',
+    )
+    const reading: ReplayReading = {
+      ...shot().reading!,
+      mapIndex: null,
+      size: { width: 1400, height: 1940 },
+      placement: { scale: 1, x: 0, y: 0, score: 0.8 },
+    }
+    api.shots.value = [shot(), { ...shot(), id: 'frame', kind: 'replay', reading }]
+    api.setMap('sample', 1)
+    api.setMap('frame', 1)
+    expect(api.plan.value.boards[1]!.map).toBeNull()
+    api.setFrameMap('frame', 3)
+    api.setTilePick('frame', 1, 1, 5)
+    const board = api.plan.value.boards[1]!
+    expect(board.map).toBe(TEAM_VARIANTS.sl.maps[3])
+    expect(board.sides[1]!.mains[0]).toMatchObject({ unitId: 5, hexId: 1 })
   })
 
   it('leaves out a frame the arena was not found in', () => {
