@@ -2,6 +2,7 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './Nara.data'
 </script>
 
@@ -9,7 +10,8 @@ import { gridStyles } from './Nara.data'
   <SkillSnippets>
     <template #skill2>
       <SkillSnippet title-key="guide-targeting">
-        <p>奈拉首先检查她的对称格子（网格的镜像位置）。如果那里有对手，则选择为目标。</p>
+        <p>奈拉首先检查她的对称格子。如果那里有对手，则选择为目标。</p>
+        <RuleSymmetricalTile />
         <p>如果对称格子是空的，奈拉会以顺时针螺旋模式搜索离该位置最近的对手：</p>
         <ul>
           <li><strong>第1环：</strong>紧邻的6个格子</li>

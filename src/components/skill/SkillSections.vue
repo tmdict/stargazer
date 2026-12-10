@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, inject, provide, ref, type Component } from 'vue'
+import { computed, inject, provide, ref, watch } from 'vue'
 
 import SkillCharmSection from './SkillCharmSection.vue'
 import SkillKeywordTooltip from './SkillKeywordTooltip.vue'
 import SkillSection from './SkillSection.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
-import { useSnippetAnchors } from '@/composables/useSnippetAnchors'
 import { getCharmForHero, loadCharacters } from '@/lib/dataLoader'
 import { ownEnergy } from '@/lib/mechanics'
 import {
@@ -18,14 +17,14 @@ import {
   usablePicks,
   type TagChip,
 } from '@/lib/tags'
-import { isAppLocale, type AppLocale, type SkillLocale } from '@/lib/types/i18n'
+import type { AppLocale, SkillLocale } from '@/lib/types/i18n'
 import { SLOT_ORDER, type TagPick, type TagPin } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
+import { isChunkLoadError, reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
 import { ContentInModalKey, setupSkillContentMeta } from '@/utils/contentMeta'
-import { defineLazyComponent } from '@/utils/lazyComponent'
-import { formatToCamelCase } from '@/utils/nameFormatting'
 import { appLabel, headingFor, heroDisplayName, tagPickLabel } from '@/utils/skillLabels'
 import { getSkillLanguage, getSkillNumbers } from '@/utils/skillLocale'
+import { getSkillNotes, loadSkillNotes, skillNoteLocale } from '@/utils/skillNotes'
 import { loadTagVocabulary } from '@/utils/tagData'
 import { SkillLangKey } from './snippetKeys'
 
@@ -126,33 +125,29 @@ const charm = computed(() => {
   }
 })
 
-const anchors = useSnippetAnchors()
-
 // Delegation root for the glossary-keyword tooltips: the [data-kw] spans sit
 // in SkillSection's v-html output, so the host listens on the article.
 const rootEl = ref<HTMLElement | null>(null)
 
-// Optional per-hero snippet at src/content/skill/<slug>/<HeroName>.<lang>.vue.
-// Deep-dive essays exist only in the app locales: the text locale wins when
-// it is one, otherwise the chrome locale's essay renders under the foreign
-// text (same fallback rule as the rest of the chrome).
-const snippetModules = import.meta.glob<{ default: Component }>('@/content/skill/*/*.vue')
-const snippetPath = (l: AppLocale) =>
-  `/src/content/skill/${props.slug}/${formatToCamelCase(props.slug)}.${l}.vue`
-const snippetLocale = computed<AppLocale | null>(() => {
-  const candidates: AppLocale[] = []
-  if (isAppLocale(props.lang)) candidates.push(props.lang)
-  if (!candidates.includes(appLang.value)) candidates.push(appLang.value)
-  if (!candidates.includes('en')) candidates.push('en')
-  return candidates.find((l) => snippetPath(l) in snippetModules) ?? null
-})
-const snippetComp = computed(() => {
-  const l = snippetLocale.value
-  if (!l) return null
-  const loader = snippetModules[snippetPath(l)]
-  if (!loader) return null
-  return defineLazyComponent(async () => (await loader()).default)
-})
+// A hero's notes exist only in the app locales, so they can be in another
+// language than the skill text. The skill route's guard warms them before the
+// page renders; the modal, and a chrome locale switched on an open page, fetch
+// them here and they show when they arrive.
+const snippetLocale = computed(() => skillNoteLocale(props.slug, props.lang, appLang.value))
+const snippetComp = computed(() =>
+  snippetLocale.value ? getSkillNotes(props.slug, snippetLocale.value) : null,
+)
+watch(
+  snippetLocale,
+  (locale) => {
+    if (!locale || snippetComp.value) return
+    loadSkillNotes(props.slug, locale).catch((error: unknown) => {
+      const { pathname, search, hash } = window.location
+      if (isChunkLoadError(error)) reloadOntoCurrentBuild(pathname + search + hash)
+    })
+  },
+  { immediate: true },
+)
 
 // Snippets resolve their strings from app locales, so they receive the locale
 // of the essay actually rendered.
@@ -208,14 +203,9 @@ provide(
         :refinements="section.refinements"
         :highlight-levels="section.highlightLevels"
       />
-      <div
-        :ref="
-          (el) => {
-            anchors[section.slotKey].value = el as HTMLElement | null
-          }
-        "
-        class="skill-snippet-anchor"
-      />
+      <div class="skill-snippet-anchor">
+        <component :is="snippetComp" v-if="snippetComp" :only="section.slotKey" />
+      </div>
     </template>
 
     <!-- id anchors the search overlay's deep links (#charm). -->
@@ -230,8 +220,6 @@ provide(
       :shared-label="appLabel('charm-shared', appLang)"
       :shared-names="charm.sharedNames"
     />
-
-    <component :is="snippetComp" v-if="snippetComp" />
 
     <SkillKeywordTooltip :lang :glossary="language.glossary" :container="rootEl" />
   </article>

@@ -236,7 +236,7 @@ Descriptions are extracted at build time from the first article's first two skil
 
 ### Commentary snippets
 
-Optional commentary lives at `src/content/skill/<slug>/<HeroNameCamelCase>.<lang>.vue`, with one file per app locale. The text locale wins when it is an app locale, then chrome, then English. `SkillSnippets` teleports named slots into `useSnippetAnchors` refs, which exist only after mount, keeping commentary out of pre-rendered descriptions. Without anchors it renders inline in slot order.
+Optional commentary lives at `src/content/skill/<slug>/<HeroNameCamelCase>.<lang>.vue`, with one file per app locale. The text locale wins when it is an app locale, then chrome, then English. A file's root is `SkillSnippets` and its named slots are the hero's skill slots. `SkillSections` renders the file under each skill section with that section's slot named in `only`, so a note sits in the pre-rendered page beside the skill it explains. The skill route's guard warms the file with the text (`src/utils/skillNotes.ts`); the popup fetches it when it opens. The build writes a page's description from the skill text alone, so commentary stays out of it.
 
 ### Search
 

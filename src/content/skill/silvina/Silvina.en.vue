@@ -2,6 +2,7 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './Silvina.data'
 </script>
 
@@ -10,9 +11,10 @@ import { gridStyles } from './Silvina.data'
     <template #skill2>
       <SkillSnippet title-key="guide-targeting">
         <p>
-          Silvina first checks her symmetrical tile (the mirror position across the grid's center).
-          If an opponent is there, they become the target.
+          Silvina first checks her symmetrical tile. If an opponent is there, they become the
+          target.
         </p>
+        <RuleSymmetricalTile />
         <p>
           If the symmetrical tile is empty, Silvina searches for the nearest opponent in a clockwise
           spiral expanding from that tile's position:

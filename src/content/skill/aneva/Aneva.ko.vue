@@ -2,6 +2,7 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './Aneva.data'
 </script>
 
@@ -10,10 +11,10 @@ import { gridStyles } from './Aneva.data'
     <template #skill2>
       <SkillSnippet title-key="guide-targeting">
         <p>
-          사슬 가시는 최초 시전 시 아네바의 대칭 타일(맵 중심을 기준으로 반대편에 있는 타일)에 가장
-          가까운 상대를 대상으로 합니다. 전투 시작 시 소환하는 처형대도 같은 방식으로 대상을
-          고릅니다.
+          사슬 가시는 최초 시전 시 아네바의 대칭 타일에 가장 가까운 상대를 대상으로 합니다. 전투
+          시작 시 소환하는 처형대도 같은 방식으로 대상을 고릅니다.
         </p>
+        <RuleSymmetricalTile />
         <p>
           대칭 타일이 비어 있으면, 그 타일에서 고리를 하나씩 넓혀 가며 가장 가까운 상대를 찾습니다:
         </p>

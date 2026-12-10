@@ -2,8 +2,8 @@
  * build's hashed chunks, so the tab's next lazy import fails (the SPA rewrite
  * answers the miss with index.html). Each dynamic import recovers where it is
  * made: route chunks in the router's error handler, components through
- * defineLazyComponent, skill locales in the router's warm-up guard; the image
- * export toasts instead. So there is no vite:preloadError backstop: it would
+ * defineLazyComponent, skill locales in the router's warm-up guard, a hero's
+ * notes in the skill reader; the image export toasts instead. So there is no vite:preloadError backstop: it would
  * fire first, and preventing its rethrow starves the router's handler of the
  * destination. */
 

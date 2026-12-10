@@ -2,6 +2,7 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './Aneva.data'
 </script>
 
@@ -10,10 +11,10 @@ import { gridStyles } from './Aneva.data'
     <template #skill2>
       <SkillSnippet title-key="guide-targeting">
         <p>
-          On its first cast, Rending Hook goes to the opponent closest to Aneva's symmetrical tile
-          (the mirror position across the grid's center). The guillotine she summons when a battle
-          starts picks its target the same way.
+          On its first cast, Rending Hook goes to the opponent closest to Aneva's symmetrical tile.
+          The guillotine she summons when a battle starts picks its target the same way.
         </p>
+        <RuleSymmetricalTile />
         <p>
           If the symmetrical tile is empty, Aneva takes the nearest opponent, ring by ring outward
           from that tile:

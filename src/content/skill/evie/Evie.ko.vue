@@ -2,6 +2,7 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './Evie.data'
 </script>
 
@@ -10,10 +11,10 @@ import { gridStyles } from './Evie.data'
     <template #ultimate>
       <SkillSnippet title-key="guide-targeting">
         <p>
-          전투가 시작되면 이브는 자신의 대칭 타일(맵 중심을 기준으로 반대편에 있는 타일)을 대상으로
-          삼습니다. 조사 범위는 대칭 타일과 그 주변 6칸입니다. 대칭 타일이 장애물로 막혀 있어도
-          이브는 조사를 진행합니다.
+          전투가 시작되면 이브는 자신의 대칭 타일을 대상으로 삼습니다. 조사 범위는 대칭 타일과 그
+          주변 6칸입니다. 대칭 타일이 장애물로 막혀 있어도 이브는 조사를 진행합니다.
         </p>
+        <RuleSymmetricalTile />
         <div style="text-align: center">
           <GridSnippet :grid-style="gridStyles.enemyTarget1" layout="inline" />
           <GridSnippet :grid-style="gridStyles.enemyTarget2" layout="inline" />

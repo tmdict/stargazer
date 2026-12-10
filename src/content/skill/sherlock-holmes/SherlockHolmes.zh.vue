@@ -2,6 +2,7 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './SherlockHolmes.data'
 </script>
 
@@ -10,8 +11,9 @@ import { gridStyles } from './SherlockHolmes.data'
     <template #ultimate>
       <SkillSnippet title-key="guide-targeting">
         <p>
-          战斗开始前，福尔摩斯会在他的对称格子（穿过棋盘中心的镜像位置）召唤“投影”。推演范围为他的对称格子及其周围的6个格子。
+          战斗开始前，福尔摩斯会在他的对称格子召唤“投影”。推演范围为他的对称格子及其周围的6个格子。
         </p>
+        <RuleSymmetricalTile />
         <div style="text-align: center">
           <GridSnippet :grid-style="gridStyles.fullArea" layout="inline" />
           <GridSnippet :grid-style="gridStyles.edgeArea" layout="inline" />

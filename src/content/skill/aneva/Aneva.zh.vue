@@ -2,6 +2,7 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './Aneva.data'
 </script>
 
@@ -10,8 +11,9 @@ import { gridStyles } from './Aneva.data'
     <template #skill2>
       <SkillSnippet title-key="guide-targeting">
         <p>
-          “链刺破军”首次释放时，会选择最接近恩妮瑞尔对称格子（网格的镜像位置）的对手。战斗开始时召唤的“处刑台”也按同样的方式选择目标。
+          “链刺破军”首次释放时，会选择最接近恩妮瑞尔对称格子的对手。战斗开始时召唤的“处刑台”也按同样的方式选择目标。
         </p>
+        <RuleSymmetricalTile />
         <p>如果对称格子是空的，恩妮瑞尔会从该位置一环一环向外寻找最近的对手：</p>
         <ul>
           <li><strong>第1环：</strong>紧邻的6个格子</li>

@@ -53,8 +53,6 @@ const renderedRefinements = computed(() =>
 <template>
   <section class="skill-section">
     <SkillSectionHeader :heading :slot-tags />
-    <!-- The build leaves this line out of the page description by its
-         `skill-meta` class (extractContentDescription in vite.config.ts). -->
     <p v-if="meta.length" class="skill-meta reading-meta">
       <span v-for="item in meta" :key="item.before"
         >{{ item.before
@@ -70,6 +68,8 @@ const renderedRefinements = computed(() =>
         >{{ item.after }}</span
       >
     </p>
+    <!-- The build writes the page description from the `skill-level-desc`
+         paragraphs (extractContentDescription in vite.config.ts). -->
     <div class="skill-levels">
       <div
         v-for="row in rendered"

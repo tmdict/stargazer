@@ -1,34 +1,23 @@
 <script setup lang="ts">
-import { computed, inject, useSlots } from 'vue'
+import { computed, useSlots } from 'vue'
 
 import { SLOT_ORDER, type SlotKey } from '@/lib/types/skill'
-import { SkillSnippetAnchorsKey } from './snippetKeys'
 
-// Root of a per-hero snippet file. With skill-section anchors injected (the
-// hero skill page and the skill modal) each named slot teleports into its
-// matching section. Without anchors the slots render inline, in skill order.
+// Root of a per-hero snippet file, whose named slots are the hero's skill
+// slots. The skill reader renders the file once under each skill section and
+// names that section's slot in `only`, which reaches this root as a
+// fallthrough attribute of the file. Without it every slot renders, in skill
+// order.
+
+defineProps<{ only?: SlotKey }>()
 
 const slots = useSlots()
-const anchors = inject(SkillSnippetAnchorsKey, null)
 
-const present = computed(() =>
-  Object.keys(slots).filter((k): k is SlotKey => (SLOT_ORDER as readonly string[]).includes(k)),
-)
-
-const ordered = computed(() =>
-  [...present.value].sort((a, b) => SLOT_ORDER.indexOf(a) - SLOT_ORDER.indexOf(b)),
-)
+const ordered = computed(() => SLOT_ORDER.filter((key) => key in slots))
 </script>
 
 <template>
-  <template v-if="anchors">
-    <template v-for="key in present" :key>
-      <!-- Skip when the anchor is missing (section filtered out / not in kit). -->
-      <Teleport v-if="anchors[key].value" :to="anchors[key].value">
-        <slot :name="key" />
-      </Teleport>
-    </template>
-  </template>
+  <slot v-if="only" :name="only" />
   <template v-else>
     <slot v-for="key in ordered" :key :name="key" />
   </template>
