@@ -27,7 +27,6 @@ import { gridStyles } from './Silvina.data'
           Ally (targeting opponent) walks clockwise from top-right, while Enemy (targeting opponent)
           walks counter-clockwise from bottom-left (180° rotation).
         </p>
-        <p>(Credit: rkkñ for documenting Silvina's targeting mechanics)</p>
       </SkillSnippet>
     </template>
   </SkillSnippets>

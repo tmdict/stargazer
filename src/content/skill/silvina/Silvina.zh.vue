@@ -20,7 +20,6 @@ import { gridStyles } from './Silvina.data'
         <p>
           友方（瞄准对手）从右上角顺时针行走，而敌方（瞄准对手）从左下角逆时针行走（180°旋转）。
         </p>
-        <p>（感谢rkkñ提供西尔维娜的机制信息）</p>
       </SkillSnippet>
     </template>
   </SkillSnippets>

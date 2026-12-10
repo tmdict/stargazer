@@ -8,5 +8,13 @@
   "energy": [400],
   "range": 7,
   "season": 8,
-  "tags": {}
+  "tags": {
+    "debuff": [{ "skill3": 1, "mods": ["eryndor", "single"] }],
+    "dot": [{ "skill2": 1, "mods": ["shadewing"] }],
+    "haste": [
+      { "ultimate": 1, "mods": ["single"] },
+      { "ex": 1, "mods": ["aoe"] }
+    ],
+    "special-target": [{ "ultimate": 1 }]
+  }
 }

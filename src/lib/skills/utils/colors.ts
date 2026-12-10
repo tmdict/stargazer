@@ -12,7 +12,7 @@ export const SKILL_COLORS = {
   amber: 'var(--skill-amber)', // aliceth, dunlingr (spellbind), sherlock-holmes, taichi-agumon
   gold: 'var(--skill-gold)', // natsu, phantimal (spirit marks)
   green: 'var(--skill-green)', // bonnie, callan, daimon, isabella, nara, niru, shadewing, silvina
-  teal: 'var(--skill-teal)', // faramor, ravion, thador
+  teal: 'var(--skill-teal)', // faramor, ravion, tephesia, thador
   blue: 'var(--skill-blue)', // cassadee, evie, himmel, hugin, thane
   sky: 'var(--skill-sky)', // elijah-lailah, estrilda
   steel: 'var(--skill-steel)', // alna

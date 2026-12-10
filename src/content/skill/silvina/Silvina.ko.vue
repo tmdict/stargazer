@@ -27,7 +27,6 @@ import { gridStyles } from './Silvina.data'
           아군 진영(상대를 노릴 때)은 오른쪽 위에서 시계 방향으로 돌고, 적군 진영(상대를 노릴 때)은
           왼쪽 아래에서 반시계 방향으로 돕니다 (180° 회전).
         </p>
-        <p>(실비나의 타겟팅 메커니즘을 정리해 주신 rkkñ 님께 감사드립니다)</p>
       </SkillSnippet>
     </template>
   </SkillSnippets>
