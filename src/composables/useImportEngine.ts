@@ -83,8 +83,6 @@ export interface ShotSession {
 export type Placement<K extends ImportKind> = { kind: K } | { refused: ImportKind }
 
 export interface Intake<K extends ImportKind, S extends EngineShot> {
-  // Whether the sorter may tell a replay frame, asked for each file.
-  replay: () => boolean
   place: (sorted: ImportKind | null) => Placement<K>
   // The import's shot for a file it reads, added to its list.
   add: (file: File, kind: K) => S
@@ -491,9 +489,8 @@ const startSorter = async (): Promise<Worker> => {
 }
 
 /* Which import and kind a screenshot shows; null when it cannot be told, and
-   the caller's default stands. A replay frame is only told when `replay`
-   allows one. */
-const sortShot = async (bitmap: ImageBitmap, replay: boolean): Promise<ImportKind | null> => {
+   the caller's default stands. */
+const sortShot = async (bitmap: ImageBitmap): Promise<ImportKind | null> => {
   const image = drawUpToWidth(bitmap, SORT_WIDTH)
   const started = (sorter ??= startSorter())
   const target = await started
@@ -502,7 +499,7 @@ const sortShot = async (bitmap: ImageBitmap, replay: boolean): Promise<ImportKin
   const id = `sort-${nextSortId++}`
   return new Promise((resolve) => {
     sorting.set(id, resolve)
-    const message: ImportRequest = { type: 'sort', id, image, replay }
+    const message: ImportRequest = { type: 'sort', id, image }
     target.postMessage(message, [image.data.buffer])
   })
 }
@@ -716,7 +713,7 @@ export function useImportEngine(session: ShotSession): ImportEngine {
    * when the import closes. */
   const addNow = async <K extends ImportKind, S extends EngineShot>(
     files: File[],
-    { replay, place, add }: Intake<K, S>,
+    { place, add }: Intake<K, S>,
     mine: number,
   ): Promise<IntakeResult> => {
     const open = (): boolean => mine === opening
@@ -750,7 +747,7 @@ export function useImportEngine(session: ShotSession): ImportEngine {
         const bitmap = await decodeFile(file)
         try {
           if (!open()) break
-          const sorted = bitmap && (await sortShot(bitmap, replay()).catch(() => null))
+          const sorted = bitmap && (await sortShot(bitmap).catch(() => null))
           if (!open()) break
           const placed = place(sorted)
           settle()

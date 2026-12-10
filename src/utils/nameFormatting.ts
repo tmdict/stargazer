@@ -17,6 +17,10 @@ export function localizedDisplayName(
   return translated !== key ? translated : formatDisplayName(name)
 }
 
+// A map's name as the map lists show it: `Arena I`, `Preset SR13`.
+export const mapDisplayName = (t: (key: string) => string, key: string, name: string): string =>
+  `${t(key.startsWith('preset') ? 'app.preset' : 'app.arena')} ${name}`
+
 // A word's first character, whole: an index into the string would split a
 // character outside the basic plane.
 export const initialOf = (word: string): string => [...word][0] ?? ''

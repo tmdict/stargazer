@@ -267,9 +267,8 @@ const SKILL = {
           </li>
           <li>
             <span>
-              For a Supreme League match whose formations weren't saved, add one paused replay
-              screenshot per map instead, then set the tile each unit started on. This works on a
-              computer only.
+              If the formations weren't saved, add one paused replay screenshot per map instead (on
+              a computer) and set each unit's starting tile.
             </span>
           </li>
           <li>

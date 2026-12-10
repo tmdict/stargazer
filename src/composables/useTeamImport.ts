@@ -160,6 +160,9 @@ const unplaced = ({ order, picks }: PlacingSide): number => {
 const shots = ref<ImportShot[]>([])
 const defaultNames = (): RecordNames => ({ prefix: `S${CURRENT_SEASON}`, left: '', right: '' })
 const names = reactive<RecordNames>(defaultNames())
+// The map chosen in review for a board, by board index. A board without one
+// stands on the map its formation shots show, else on the new team's.
+const boardMaps = ref<Record<number, string>>({})
 // Swap sides: whether every result screenshot's columns land on the opposite
 // board sides. One choice per match (see buildTeamImportPlan), and not a
 // reader correction.
@@ -221,9 +224,7 @@ const session: ShotSession = {
   },
 }
 
-/* `variant`: the live boards' type. It names the maps a new team starts on,
- * and replay frames are read for Supreme League alone, the one fought in the
- * arena they are matched against. */
+// `variant`: the live boards' type, which names the maps a new team starts on.
 export function useTeamImport(
   mode: () => TeamModeKey,
   variant: () => VariantMatch,
@@ -241,8 +242,8 @@ export function useTeamImport(
   matchImport: ComputedRef<boolean>
   // Whether the result columns land on the opposite board sides.
   sidesSwapped: ComputedRef<boolean>
-  // In a match import, a formation shot or replay frame of a map with no
-  // result shot places nothing.
+  // A replay frame of a map with no result shot places nothing, and neither
+  // does a formation shot in a match import.
   noResult: (shot: ImportShot) => boolean
   // The map a shot's board stands on; null while it has no board.
   boardMap: (shot: ImportShot) => string | null
@@ -257,11 +258,12 @@ export function useTeamImport(
   reviewCount: (shot: ImportShot) => number
   // A shot's units still without a tile.
   placeCount: (shot: ImportShot) => number
-  // Files of no stated kind ('sort': a paste) go to the section of the kind
-  // they show. `onAdd` hears each shot added, before it is read.
+  // `kind`: the drop the files were added to, or 'paste' for none: what a
+  // file the sorter cannot tell is read as. `onAdd` hears each shot added,
+  // before it is read.
   addFiles: (
     files: File[],
-    kind: ShotKind | 'sort',
+    kind: ShotKind | 'paste',
     onAdd?: (id: string) => void,
   ) => Promise<IntakeResult>
   progress: ImportEngine['progress']
@@ -271,6 +273,8 @@ export function useTeamImport(
   removeShot: (id: string) => void
   clearImport: () => void
   setMap: (id: string, mapIndex: number | null) => void
+  // The map of a shot's board, for every shot of that board.
+  setBoardMap: (id: string, map: string) => void
   setWinner: (id: string, winner: Team | null) => void
   setHero: (id: string, team: Team, row: number, characterId: number | null) => void
   setLevel: (
@@ -294,12 +298,15 @@ export function useTeamImport(
     engine.release()
     for (const shot of shots.value) URL.revokeObjectURL(shot.thumb)
     shots.value = []
+    boardMaps.value = {}
     swapSides.value = false
     restoreNames()
   }
   if (getCurrentScope()) onScopeDispose(clearImport)
 
   const boardCount = (): number => TEAM_MODES[mode()].boardCount
+
+  const mapIndexOf = (shot: ImportShot): number | null => shotMapIndex(shot, boardCount())
 
   // Formation shots dropped before any result shot are imported alone, and
   // no result shot joins them until they are removed: a formation panel shows
@@ -311,35 +318,32 @@ export function useTeamImport(
   )
 
   // Replay frames place a match's heroes when its formations could not be
-  // saved: they are offered once result shots name the lineups and while no
-  // formation shot places them, and close the formation drop until removed.
-  const replayOpen = computed(
-    () =>
-      variant() === 'sl' &&
-      shots.value.some((s) => s.kind === 'result') &&
-      !shots.value.some((s) => s.kind === 'formation'),
-  )
+  // saved: they are offered while no formation shot places them, and close
+  // the formation drop until removed.
+  const replayOpen = computed(() => !shots.value.some((s) => s.kind === 'formation'))
   const formationsClosed = computed(() => shots.value.some((s) => s.kind === 'replay'))
 
   // Shots refused because their drop is closed, or because they are roster or
   // matchup screenshots, are counted by kind, so the caller can say why they
-  // were not added. A dropped file is read as the kind of its drop unless the
-  // sorter finds a roster or matchup screen; a paste goes where the sorter
-  // places it, and one it cannot place to the results, or to the formations
-  // while those are imported alone.
+  // were not added. A screenshot goes where the sorter places it, whichever
+  // drop it was added to. One it cannot place is read as the kind of its drop,
+  // and a paste as a result, or as a formation while those are imported alone.
   const addFiles = (
     files: File[],
-    kind: ShotKind | 'sort',
+    kind: ShotKind | 'paste',
     onAdd?: (id: string) => void,
-  ): Promise<IntakeResult> =>
-    engine.addFiles(files, {
-      replay: () => kind === 'sort' && replayOpen.value,
+  ): Promise<IntakeResult> => {
+    // Whether formation shots were imported alone before these files: one of
+    // their own formation shots must not turn away the results added with it.
+    let alone: boolean | null = null
+    return engine.addFiles(files, {
       place: (sorted): Placement<ShotKind> => {
         if (sorted === 'roster' || sorted === 'matchup') return { refused: sorted }
-        const shotKind =
-          kind === 'sort' ? (sorted ?? (resultsClosed.value ? 'formation' : 'result')) : kind
+        alone ??= resultsClosed.value
+        const untold = kind === 'paste' ? (alone ? 'formation' : 'result') : kind
+        const shotKind = sorted ?? untold
         const closed =
-          (shotKind === 'result' && resultsClosed.value) ||
+          (shotKind === 'result' && alone) ||
           (shotKind === 'formation' && formationsClosed.value) ||
           (shotKind === 'replay' && !replayOpen.value)
         return closed ? { refused: shotKind } : { kind: shotKind }
@@ -368,22 +372,13 @@ export function useTeamImport(
         return shot
       },
     })
+  }
 
   const removeShot = (id: string): void => {
     const shot = findShot(id)
     if (shot) URL.revokeObjectURL(shot.thumb)
     engine.dropShot(id)
     shots.value = shots.value.filter((s) => s.id !== id)
-  }
-
-  const setMap = (id: string, mapIndex: number | null): void => {
-    const shot = findShot(id)
-    if (!shot) return
-    const before = shotMapIndex(shot, boardCount())
-    shot.resultOverrides.mapIndex = mapIndex
-    // A frame's picks are tiles of its old board's map, so another board
-    // starts them over.
-    if (shot.kind === 'replay' && shotMapIndex(shot, boardCount()) !== before) shot.tilePicks = {}
   }
 
   const setWinner = (id: string, winner: Team | null): void => {
@@ -451,7 +446,7 @@ export function useTeamImport(
       )
       .map((s) => ({
         reading: s.reading,
-        mapIndex: shotMapIndex(s, boardCount()),
+        mapIndex: mapIndexOf(s),
         winner: shotWinner(s),
         overrides: s.overrides,
         artifactOverrides: s.artifactOverrides,
@@ -460,7 +455,7 @@ export function useTeamImport(
   const formationAssignments = computed((): FormationAssignment[] =>
     formationShots.value.map((s) => ({
       reading: s.reading,
-      mapIndex: shotMapIndex(s, boardCount()),
+      mapIndex: mapIndexOf(s),
       overrides: s.overrides,
       artifactOverrides: s.artifactOverrides,
       unitOverrides: s.unitOverrides,
@@ -506,11 +501,12 @@ export function useTeamImport(
           isReplayReading(s.reading) &&
           s.reading.placement !== null,
       )
-      .map((s) => ({ mapIndex: shotMapIndex(s, boardCount()), picks: s.tilePicks }))
+      .map((s) => ({ mapIndex: mapIndexOf(s), picks: s.tilePicks }))
     return buildTeamImportPlan(resultAssignments.value, mode(), names, {
       swapSides: swapSides.value,
       formations: formationAssignments.value,
       replays,
+      boardMaps: boardMaps.value,
       matchImport: matchImport.value,
       phantimalFits,
     })
@@ -518,20 +514,51 @@ export function useTeamImport(
 
   // ---- Each shot against the plan ----
 
-  const mapIndexOf = (shot: ImportShot): number | null => shotMapIndex(shot, boardCount())
-
   const noResult = (shot: ImportShot): boolean => {
-    if (!matchImport.value) return false
+    // Formation shots with no result at all are imported alone.
+    if (!matchImport.value) return shot.kind === 'replay'
     const mapIndex = mapIndexOf(shot)
     return !shots.value.some((s) => s.kind === 'result' && mapIndexOf(s) === mapIndex)
   }
 
-  // The map its formation shots name, else the new team's for that board.
+  // The map chosen for the board, else the one its formation shots name, else
+  // the new team's for that board.
   const boardMap = (shot: ImportShot): string | null => {
     const mapIndex = mapIndexOf(shot)
     return mapIndex === null
       ? null
-      : (plan.value.boards[mapIndex]?.map ?? newTeamMaps(mode(), variant())[mapIndex] ?? null)
+      : (boardMaps.value[mapIndex] ??
+          plan.value.boards[mapIndex]?.map ??
+          newTeamMaps(mode(), variant())[mapIndex] ??
+          null)
+  }
+
+  // A frame's picks are tiles of its board's map, so a choice that puts the
+  // frame on another map starts them over.
+  const remap = (choose: () => void): void => {
+    const frames = shots.value.filter((s) => s.kind === 'replay')
+    const before = frames.map(boardMap)
+    choose()
+    frames.forEach((frame, i) => {
+      if (boardMap(frame) !== before[i]) frame.tilePicks = {}
+    })
+  }
+
+  const setMap = (id: string, mapIndex: number | null): void => {
+    const shot = findShot(id)
+    if (!shot) return
+    remap(() => {
+      shot.resultOverrides.mapIndex = mapIndex
+    })
+  }
+
+  const setBoardMap = (id: string, map: string): void => {
+    const shot = findShot(id)
+    const mapIndex = shot ? mapIndexOf(shot) : null
+    if (mapIndex === null) return
+    remap(() => {
+      boardMaps.value = { ...boardMaps.value, [mapIndex]: map }
+    })
   }
 
   const boardHeroes = (mapIndex: number | null, side: Team | null): number[] =>
@@ -642,6 +669,7 @@ export function useTeamImport(
     removeShot,
     clearImport,
     setMap,
+    setBoardMap,
     setWinner,
     setHero,
     setLevel,

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 /* The dropped screenshots as cards (ImportShotCard), each with the map it
-   fills (read from the strip, or from a formation shot's slot circles), who
+   fills (read from the strip, or from a formation shot's slot circles), the
+   map preset its board stands on, which any card of the board can change, who
    won it (read from the Ally tab; for a formation shot, the team it shows
    instead, read from its board; a replay frame has neither), and the
    reading's state. Two cards on one map both turn red; the modal blocks Save
    as New on it. */
 
 import ImportShotCard from '@/components/import/ImportShotCard.vue'
+import TeamImportMapPicker from '@/components/teams/TeamImportMapPicker.vue'
 import { unreadStatus, type ShotStatusView } from '@/components/import/shotStatus'
 import { shotMapIndex, shotWinner, type ImportShot } from '@/composables/useTeamImport'
 import { isFormationReading } from '@/lib/import/screens/formation/types'
@@ -19,6 +21,7 @@ const {
   mapCount,
   formation = false,
   replay = false,
+  boardMap,
   reviewCount,
   placeCount,
   notice,
@@ -29,6 +32,8 @@ const {
   formation?: boolean
   // Replay frames: no winner.
   replay?: boolean
+  // The map preset a card's board stands on; null while the card has no board.
+  boardMap: (shot: ImportShot) => string | null
   // What a card still asks about.
   reviewCount: (shot: ImportShot) => number
   // Units still without a tile, shown once nothing is left to review, since a
@@ -42,6 +47,7 @@ const selectedId = defineModel<string | null>('selectedId', { required: true })
 
 const emit = defineEmits<{
   setMap: [id: string, mapIndex: number | null]
+  setBoardMap: [id: string, map: string]
   setWinner: [id: string, winner: Team | null]
   remove: [id: string]
 }>()
@@ -78,7 +84,9 @@ const status = (shot: ImportShot): ShotStatusView => {
   // A formation shot without cards still places its units.
   if (!formation && reading?.warnings.some((w) => w.kind === 'no-panel'))
     return { text: i18n.t('app.import-no-panel'), tone: 'error' }
-  const found = reading?.mapCount ?? null
+  // A frame's strip counts the maps of the match it was taken from, which
+  // may be imported one map at a time.
+  const found = replay ? null : (reading?.mapCount ?? null)
   if (found !== null && found !== mapCount)
     return { text: i18n.t('app.import-mode-mismatch', { count: found }), tone: 'error' }
   if (mapIndexOf(shot) === null) return { text: i18n.t('app.import-choose-map'), tone: 'warn' }
@@ -123,6 +131,13 @@ const status = (shot: ImportShot): ShotStatusView => {
             {{ i }}
           </button>
         </div>
+      </div>
+      <div v-if="boardMap(shot)" class="shot-row" @click.stop>
+        <span class="shot-label">{{ i18n.t('app.import-board-map') }}</span>
+        <TeamImportMapPicker
+          :map="boardMap(shot)!"
+          @select="emit('setBoardMap', shot.id, $event)"
+        />
       </div>
       <div v-if="formation" class="shot-row">
         <span class="shot-label">{{ i18n.t('app.import-team') }}</span>

@@ -42,7 +42,7 @@ export function compareFaction(a: string, b: string): number {
 
 type SortableCharacter = Pick<CharacterType, 'faction' | 'placeholder' | 'id'>
 
-// The one hero order: every hero list sorts with it, so their orders match.
+// The hero pickers' one order: every picker sorts with it, so their orders match.
 export function compareCharacters(a: SortableCharacter, b: SortableCharacter): number {
   return (
     compareFaction(a.faction, b.faction) ||

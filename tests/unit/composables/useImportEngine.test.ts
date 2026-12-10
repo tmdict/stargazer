@@ -47,7 +47,6 @@ const openImport = (kinds: readonly ImportKind[] = ['result', 'formation', 'repl
     place: Intake<ImportKind, EngineShot>['place'] = (sorted) => ({ kind: sorted ?? kinds[0]! }),
   ) =>
     engine.addFiles(files, {
-      replay: () => false,
       place,
       add: (added, kind) => {
         const shot: EngineShot = {

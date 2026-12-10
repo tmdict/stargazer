@@ -56,7 +56,7 @@ export type ImportRequest =
   | { type: 'read'; id: string; image: RgbaImage; kind: ImportKind }
   // Sorting needs only the arena, so a second worker answers while this one reads.
   | { type: 'arena'; image: RgbaImage }
-  | { type: 'sort'; id: string; image: RgbaImage; replay: boolean }
+  | { type: 'sort'; id: string; image: RgbaImage }
 
 export type ImportResponse =
   | { type: 'ready'; part: ReferencePart }
@@ -144,7 +144,7 @@ scope.addEventListener('message', (event) => {
     msg.type === 'heroes' || msg.type === 'match' ? msg.type : undefined
   try {
     if (msg.type === 'sort') {
-      const kind = sortScreenshot(msg.image, msg.replay ? arena : null)
+      const kind = sortScreenshot(msg.image, arena)
       scope.postMessage({ type: 'sorted', id: msg.id, kind })
       return
     }

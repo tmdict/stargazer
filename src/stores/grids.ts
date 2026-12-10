@@ -795,8 +795,8 @@ export const useGrids = defineStore('grids', () => {
 
   /* Stamp match-import lineups (lib/teams/teamImport) onto the boards of a new
    * team (the page starts one first, so nothing from the previous team is kept
-   * or checked against). A board first moves to the map its formation shots
-   * show (moveToMap). Each side places as a loaded team does (placeSide):
+   * or checked against). A board first moves to the map the plan names for it
+   * (moveToMap). Each side places as a loaded team does (placeSide):
    * heroes with their upgrade records on the tiles the plan gives them, else
    * on random free ones. A side in `board.formations` re-seeds its phantimal
    * baseline once placed, so it keeps the phantimal its screenshot showed or

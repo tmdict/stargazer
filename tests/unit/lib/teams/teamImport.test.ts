@@ -34,6 +34,7 @@ const planOf = (
     swapSides: false,
     formations: [],
     replays: [],
+    boardMaps: {},
     matchImport: shots.length > 0,
     phantimalFits: () => true,
     ...inputs,
@@ -306,6 +307,7 @@ describe('buildTeamImportPlan with formation shots', () => {
   const TURRET = COMPANION_ID_OFFSET + ZANIE
   const ARENA1_ALLY = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 16]
   const ARENA1_ENEMY = [30, 33, 34, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45]
+  const SR11_ENEMY = [18, 22, 25, 29, 38, 40, 42, 43, 45]
 
   const unit = (hexId: number, characterId: number): UnitReading => ({
     hexId,
@@ -519,7 +521,7 @@ describe('buildTeamImportPlan with formation shots', () => {
   })
 
   describe('a formation shot of no map', () => {
-    // One lit tile too many, so the tiles fit no map of the mode's.
+    // One lit tile too many, so the tiles fit no map.
     const unmatched = (formation: FormationAssignment): FormationAssignment => ({
       ...formation,
       reading: { ...formation.reading, tiles: [...formation.reading.tiles, 20] },
@@ -535,6 +537,45 @@ describe('buildTeamImportPlan with formation shots', () => {
       const plan = planOf([shot(0, reading([7], [8]))], '5v5', NAMES, { formations })
       expect(plan.boards[0]!.map).toBeNull()
       expect(mapIssues(plan)).toEqual([{ kind: 'unknown-map', mapIndex: 0, keepsMap: true }])
+    })
+
+    it('puts the board on a map chosen for it, which settles shots of two different maps', () => {
+      const enemy = formationShot(Team.ENEMY, [unit(40, 8)])
+      const formations = [
+        formationShot(Team.ALLY, [unit(1, 7)]),
+        { ...enemy, reading: { ...enemy.reading, tiles: SR11_ENEMY } },
+      ]
+      const shots = [shot(0, reading([7], [8]))]
+      expect(mapIssues(planOf(shots, '5v5', NAMES, { formations }))).toEqual([
+        { kind: 'map-conflict', mapIndex: 0 },
+      ])
+      const plan = planOf(shots, '5v5', NAMES, { formations, boardMaps: { 0: 'preset-sr11' } })
+      expect(plan.boards[0]!.map).toBe('preset-sr11')
+      expect(mapIssues(plan)).toEqual([])
+    })
+
+    it('leaves a unit seen off the chosen map to a random tile, and says so', () => {
+      // Tile 9 is an ally tile of Arena I, which the shot shows, and not of Arena II.
+      const formations = [formationShot(Team.ALLY, [unit(9, 7)])]
+      const plan = planOf([shot(0, reading([7], [8]))], '5v5', NAMES, {
+        formations,
+        boardMaps: { 0: 'arena2' },
+      })
+      expect(plan.boards[0]!.sides[Team.ALLY]!.mains[0]!.hexId).toBeUndefined()
+      expect(plan.issues).toContainEqual({
+        kind: 'unplaced',
+        team: Team.ALLY,
+        mapIndex: 0,
+        count: 1,
+      })
+    })
+
+    it("names a map outside the mode's lists from its tiles", () => {
+      const enemy = formationShot(Team.ENEMY, [unit(40, 8)])
+      const formations = [{ ...enemy, reading: { ...enemy.reading, tiles: SR11_ENEMY } }]
+      const plan = planOf([shot(0, reading([7], [8]))], '1v1', NAMES, { formations })
+      expect(plan.boards[0]!.map).toBe('preset-sr11')
+      expect(mapIssues(plan)).toEqual([])
     })
 
     it("warns that the board takes the other shot's map", () => {

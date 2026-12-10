@@ -89,17 +89,16 @@ const GUIDE_META: Record<GuidePage, Record<AppLocale, { title: string; descripti
     en: {
       title: 'Guide',
       description:
-        'AFK Journey arena guide: season PvP reports, a PvP team generator, Who Would Win? match predictions, heroes grouped by skill mechanic, and Paragon and EX Refinement stat tables.',
+        "AFK Journey guides and tools, from PvP teams and match-ups to how the game's mechanics work.",
     },
     zh: {
       title: '攻略',
-      description:
-        '剑与远征启程竞技场攻略：赛季 PvP 报告、PvP阵容生成器、“谁会赢？”对局预测、按技能机制分组的英雄，以及冠阶与精炼属性表。',
+      description: '剑与远征启程攻略与工具：从PvP阵容与对阵，到游戏机制如何运作。',
     },
     ko: {
       title: '가이드',
       description:
-        "AFK: 새로운 여정 아레나 가이드. 시즌 PvP 리포트, PvP 조합 생성기, '누가 이길까?' 승부 예측, 스킬 메커니즘별 영웅, 파라곤 및 전용 장비 제련 속성표를 제공합니다.",
+        'AFK: 새로운 여정 가이드와 도구 모음입니다. PvP 조합과 맞대결부터 게임 메커니즘이 작동하는 방식까지 다룹니다.',
     },
   },
   upgrades: {
@@ -184,15 +183,16 @@ const HELP_META: Record<AppLocale, { title: string; description: string }> = {
   en: {
     title: 'Help',
     description:
-      'How to use Stargazer: placing heroes, reading skills, sharing boards, rosters, and saving teams.',
+      'Getting started with Stargazer: building, saving and sharing AFK Journey teams, and how each tool works.',
   },
   zh: {
     title: '帮助',
-    description: 'Stargazer 使用说明：放置英雄、查看技能、分享棋盘、英雄池与保存阵容。',
+    description: 'Stargazer 入门：搭配、保存与分享剑与远征启程阵容，以及各个工具的使用方法。',
   },
   ko: {
     title: '도움말',
-    description: 'Stargazer 사용법: 영웅 배치, 스킬 확인, 보드 공유, 로스터, 진형 저장.',
+    description:
+      'Stargazer 시작 안내입니다. AFK: 새로운 여정 진형을 만들고, 저장하고, 공유하는 방법과 각 도구의 사용법을 설명합니다.',
   },
 }
 

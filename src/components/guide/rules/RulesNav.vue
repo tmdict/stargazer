@@ -68,17 +68,19 @@ const shown = (id: string, label: string): boolean =>
   matches.value.units.has(id) ||
   label.toLowerCase().includes(matches.value.searched)
 
-const groups = computed(() =>
-  GROUPS.map(({ kind, label }) => {
+const groups = computed(() => {
+  const collator = new Intl.Collator(lang.value)
+  return GROUPS.map(({ kind, label }) => {
     const units = RULE_UNITS.filter((unit) => unit.kind === kind)
+    if (kind === 'hero') units.sort((a, b) => collator.compare(unitName(a), unitName(b)))
     return {
       kind,
       label: label(),
       count: units.length,
       units: units.filter((u) => shown(u.id, '')),
     }
-  }).filter((group) => group.units.length),
-)
+  }).filter((group) => group.units.length)
+})
 const shared = computed(() =>
   SHARED_VIEWS.map((id) => ({ id, label: t(`rules-${id}`) })).filter(({ id, label }) =>
     shown(id, label),
