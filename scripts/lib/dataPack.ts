@@ -400,14 +400,17 @@ export function packProblems(
     }
   }
 
-  for (const [kind, file] of [
-    ['equipment', 'equipment.json'],
-    ['artifact', 'artifacts.json'],
+  // An artifact the game has switched off sits in `inactive` folders, beside
+  // the active ones' files here and in the pack.
+  for (const [kind, folder, file] of [
+    ['equipment', 'equipment', 'equipment.json'],
+    ['artifact', 'artifact', 'artifacts.json'],
+    ['inactive artifact', 'artifact/inactive', 'inactive/artifacts.json'],
   ] as const) {
     const path = join(pack, 'text/hd/en', file)
     const text = existsSync(path) ? readJson<Record<string, unknown>>(path) : {}
-    const bare = jsonNames(join(root, 'src/data/hd', kind)).filter(
-      (name) => !(name in text) || !existsSync(join(pack, 'images/hd', kind, `${name}.png`)),
+    const bare = jsonNames(join(root, 'src/data/hd', folder)).filter(
+      (name) => !(name in text) || !existsSync(join(pack, 'images/hd', folder, `${name}.png`)),
     )
     if (bare.length > 0) {
       notes.push(`${bare.length} Honor Duel ${kind} entries have no picture or text in the pack`)

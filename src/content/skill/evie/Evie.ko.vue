@@ -2,6 +2,8 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleOpeningBuffs from '@/content/rule/OpeningBuffs.ko.vue'
+import RuleOpeningOrder from '@/content/rule/OpeningOrder.ko.vue'
 import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './Evie.data'
 </script>
@@ -27,6 +29,19 @@ import { gridStyles } from './Evie.data'
           적군 진영 이브는 타일 번호가 가장 큰 타일의 적군을 먼저 대상으로 삼습니다 (180° 회전).
         </p>
       </SkillSnippet>
+      <SkillSnippet title-key="interaction">
+        <p>
+          이브의 순간이동과 세인의 시작 순간이동은 양 진영의 행동 순서대로 이루어집니다. 이브의
+          진영이 먼저 행동하면 이브가 먼저 순간이동하고, 적군 세인은 이브의 새 위치 주변에
+          도착합니다. 세인의 진영이 먼저 행동하면 세인은 이브가 순간이동하기 전에 이브의 시작 위치
+          주변에 도착합니다.
+        </p>
+        <p>
+          사리에는 이브가 순간이동하기 전에 임무 수행의 대상 아군을 정하므로, 이브도 대상이 될 수
+          있습니다. 이브의 시작 위치에 유의하세요.
+        </p>
+        <RuleOpeningOrder />
+      </SkillSnippet>
     </template>
     <template #skill3>
       <SkillSnippet title-key="guide-targeting">
@@ -44,6 +59,15 @@ import { gridStyles } from './Evie.data'
           입힌 아군에게로 옮겨 갑니다.
         </p>
         <GridSnippet :grid-style="gridStyles.allyTarget" />
+      </SkillSnippet>
+      <SkillSnippet title-key="interaction">
+        <p>
+          깃펜의 공격력 증가는 이브의 첫 행동 시 즉시 적용됩니다. 따라서 전투 시작 시 버프에
+          반응하는 아군 스킬에도 반영됩니다. 실벤의 서임식이 그 예이며, 이브가 해당 아군보다 먼저
+          행동해야 합니다.
+        </p>
+        <RuleOpeningBuffs />
+        <RuleOpeningOrder />
       </SkillSnippet>
     </template>
   </SkillSnippets>

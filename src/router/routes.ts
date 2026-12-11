@@ -8,6 +8,7 @@ import type {
 import { installPopupLinkGuard } from '@/composables/usePopupLink'
 import {
   guidePath,
+  HD_INTERACTIONS_PATH,
   HD_SHOP_PATH,
   HD_SHOP_PROBABILITY_PATH,
   SL_GENERATOR_PATH,
@@ -182,6 +183,11 @@ export const routes: RouteRecordRaw[] = [
     path: HD_SHOP_PROBABILITY_PATH,
     name: 'guide-hd-shop-probability',
     component: () => import('@/views/GuideHdShopProbabilityView.vue'),
+  },
+  {
+    path: HD_INTERACTIONS_PATH,
+    name: 'guide-hd-interactions',
+    component: () => import('@/views/GuideHdInteractionsView.vue'),
   },
   // Help exists per app locale: its content is hand-written in those.
   ...APP_LOCALES.map((locale) => ({

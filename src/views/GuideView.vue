@@ -14,7 +14,12 @@ import GuideUpgradesIndex from '@/components/guide/GuideUpgradesIndex.vue'
 import SlGuideEntry from '@/components/guide/sl/SlGuideEntry.vue'
 import WwwGuideEntry from '@/components/guide/www/WwwGuideEntry.vue'
 import { PVP_SEASONS } from '@/content/pvp/seasons'
-import { guidePath, HD_SHOP_PATH, HD_SHOP_PROBABILITY_PATH } from '@/lib/guide'
+import {
+  guidePath,
+  HD_INTERACTIONS_PATH,
+  HD_SHOP_PATH,
+  HD_SHOP_PROBABILITY_PATH,
+} from '@/lib/guide'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { setupGuideContentMeta } from '@/utils/contentMeta'
@@ -31,6 +36,11 @@ const DUEL_PAGES: readonly GuideIndexRow[] = [
     to: HD_SHOP_PROBABILITY_PATH,
     title: 'shop-probability-title-short',
     blurb: 'guide-hd-shop-probability-blurb',
+  },
+  {
+    to: HD_INTERACTIONS_PATH,
+    title: 'duel-interactions-title-short',
+    blurb: 'guide-hd-interactions-blurb',
   },
 ]
 

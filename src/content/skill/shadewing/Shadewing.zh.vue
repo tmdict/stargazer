@@ -12,5 +12,12 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
         </p>
       </SkillSnippet>
     </template>
+    <template #awakening>
+      <SkillSnippet title-key="interaction">
+        <p>
+          只有成功扣除面前格队友的生命值时，翼才会获得攻击力加成、生命汲取和护盾。若该队友闪避了这次扣除，或当时无法损失生命值，翼将一无所获，例如战斗开始时的斯克嘉莉德、达米安或五月。面前格是西尔维娜时，翼仍可获得增益。
+        </p>
+      </SkillSnippet>
+    </template>
   </SkillSnippets>
 </template>

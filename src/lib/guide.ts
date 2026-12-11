@@ -30,5 +30,9 @@ export const WWW_PATH = '/guide/pvp/www'
 export const HD_SHOP_PATH = '/guide/hd/shop'
 export const HD_SHOP_PROBABILITY_PATH = '/guide/hd/shop/probability'
 
+// How heroes' skills behave in Honor Duel, a part for each hero
+// (GuideHdInteractionsView). A skill page links to its hero's part.
+export const HD_INTERACTIONS_PATH = '/guide/hd/interactions'
+
 export const TOTO_SITE_URL = 'https://honorduel.afkj.workers.dev/'
 export const TOTO_DISCORD_URL = 'https://discord.gg/nj6g2Gdfj'

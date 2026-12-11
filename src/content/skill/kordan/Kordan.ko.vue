@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleOpeningInvincibility from '@/content/rule/OpeningInvincibility.ko.vue'
+import RuleOpeningOrder from '@/content/rule/OpeningOrder.ko.vue'
 </script>
 
 <template>
@@ -18,6 +20,15 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
           따라서 적의 대미지 메아리를 상대할 때는 아군 영웅이 전장 안에서 싸우도록 배치하는 것이
           좋습니다.
         </p>
+      </SkillSnippet>
+      <SkillSnippet title-key="guide-targeting">
+        <p>
+          투혼의 검은 에너지가 가득 찬 상태로 시작하므로, 1칸 이내에 적이 있으면 고르단은 첫 행동에
+          이를 시전합니다. 모든 유닛이 행동하기 전에 이미 선택 불가 상태인 영웅은 지정되지 않습니다.
+          자신의 첫 행동 시 무적이 되는 영웅은 고르단이 먼저 행동하면 지정될 수 있습니다.
+        </p>
+        <RuleOpeningInvincibility />
+        <RuleOpeningOrder />
       </SkillSnippet>
     </template>
   </SkillSnippets>

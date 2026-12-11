@@ -15,5 +15,12 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
         <p>要触发“神光庇佑”3级的效果，来自两名不同友军的增益必须同时存在。</p>
       </SkillSnippet>
     </template>
+    <template #ultimate>
+      <SkillSnippet title-key="interaction">
+        <p>
+          战斗开始时，若珀尔修斯面前格有敌人，即使能量足以立刻释放终极技能，他也会先进行一次普通攻击。战斗开始时被召唤到该格的单位（例如佩吉的士兵）也算在内。
+        </p>
+      </SkillSnippet>
+    </template>
   </SkillSnippets>
 </template>

@@ -57,6 +57,10 @@ const resolvedBody = computed(() => {
   margin: 0 0 var(--spacing-xs);
   padding: 0;
   border-bottom: none;
+}
+
+.skill-snippet-title,
+.skill-snippet-body :deep(.skill-snippet-label) {
   font-size: var(--reading-small-size);
   font-weight: 600;
   color: var(--color-accent);

@@ -20,5 +20,15 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
         </p>
       </SkillSnippet>
     </template>
+    <template #ultimate>
+      <SkillSnippet title-key="interaction">
+        <p>
+          When an enemy stands on the tile right in front of Perseus as a battle starts, he makes
+          one normal attack before his ultimate, even with the Energy to cast at once. This includes
+          a unit summoned onto that tile at the start of the battle, such as one of Peggy's
+          soldiers.
+        </p>
+      </SkillSnippet>
+    </template>
   </SkillSnippets>
 </template>

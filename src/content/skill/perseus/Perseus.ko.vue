@@ -20,5 +20,14 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
         </p>
       </SkillSnippet>
     </template>
+    <template #ultimate>
+      <SkillSnippet title-key="interaction">
+        <p>
+          전투 시작 시 페르세우스 앞 타일에 적이 있으면, 궁극기를 바로 쓸 수 있는 에너지가 있어도
+          먼저 일반 공격을 한 번 합니다. 전투 시작 시 그 타일에 소환된 유닛(예: 페기의 병사)도
+          여기에 포함됩니다.
+        </p>
+      </SkillSnippet>
+    </template>
   </SkillSnippets>
 </template>

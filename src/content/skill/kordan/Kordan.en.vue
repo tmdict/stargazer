@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleOpeningInvincibility from '@/content/rule/OpeningInvincibility.en.vue'
+import RuleOpeningOrder from '@/content/rule/OpeningOrder.en.vue'
 </script>
 
 <template>
@@ -19,6 +21,16 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
           So against an enemy's damage artifact, position your team so that your heroes fight inside
           the circle.
         </p>
+      </SkillSnippet>
+      <SkillSnippet title-key="guide-targeting">
+        <p>
+          Dominance Ring starts with full Energy, so Kordan casts it with his first action when an
+          enemy is within 1 tile. A hero who is untargetable before any unit acts is never picked. A
+          hero who becomes invincible with their own first action can still be picked if Kordan acts
+          first.
+        </p>
+        <RuleOpeningInvincibility />
+        <RuleOpeningOrder />
       </SkillSnippet>
     </template>
   </SkillSnippets>

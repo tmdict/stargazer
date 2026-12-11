@@ -2,6 +2,8 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleOpeningBuffs from '@/content/rule/OpeningBuffs.zh.vue'
+import RuleOpeningOrder from '@/content/rule/OpeningOrder.zh.vue'
 import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './Evie.data'
 </script>
@@ -23,6 +25,15 @@ import { gridStyles } from './Evie.data'
         </p>
         <p>敌方伊芙则优先选择格子ID最大的敌人（180°旋转）。</p>
       </SkillSnippet>
+      <SkillSnippet title-key="interaction">
+        <p>
+          伊芙的瞬移与瑟恩开场的闪现按双方的行动顺序进行。若伊芙一方先行动，她会先瞬移，敌方瑟恩则落在她的新位置附近；若瑟恩一方先行动，他会在伊芙瞬移之前落在她的起始位置附近。
+        </p>
+        <p>
+          沙利叶在伊芙瞬移之前就已选定“奉命行事”的友军，因此伊芙也可能被选中，布阵时需注意她的起始位置。
+        </p>
+        <RuleOpeningOrder />
+      </SkillSnippet>
     </template>
     <template #skill3>
       <SkillSnippet title-key="guide-targeting">
@@ -34,6 +45,13 @@ import { gridStyles } from './Evie.data'
         </ul>
         <p>瞄准箭头仅显示初始目标，随着战斗进行，羽毛笔之后会转移到累计输出最高的友军身上。</p>
         <GridSnippet :grid-style="gridStyles.allyTarget" />
+      </SkillSnippet>
+      <SkillSnippet title-key="interaction">
+        <p>
+          羽毛笔的攻击力加成在伊芙首次行动时立即生效。因此它可以触发友军在战斗开始时对增益作出反应的技能，例如休的“授勋仪式”，前提是伊芙先于该友军行动。
+        </p>
+        <RuleOpeningBuffs />
+        <RuleOpeningOrder />
       </SkillSnippet>
     </template>
   </SkillSnippets>

@@ -13,5 +13,15 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
         </p>
       </SkillSnippet>
     </template>
+    <template #awakening>
+      <SkillSnippet title-key="interaction">
+        <p>
+          윙은 앞 타일 아군의 HP를 실제로 차감했을 때에만 공격력 보너스, 생명 흡수, 실드를
+          획득합니다. 해당 아군이 이를 회피하거나 그 순간 HP를 잃을 수 없는 상태라면 아무것도 얻지
+          못합니다. 전투 시작 시의 스칼리타, 다미안, 메이가 그 예입니다. 앞 타일이 실비나라면 버프를
+          그대로 얻습니다.
+        </p>
+      </SkillSnippet>
+    </template>
   </SkillSnippets>
 </template>

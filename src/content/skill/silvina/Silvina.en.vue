@@ -30,6 +30,17 @@ import { gridStyles } from './Silvina.data'
           walks counter-clockwise from bottom-left (180° rotation).
         </p>
       </SkillSnippet>
+      <SkillSnippet title-key="interaction">
+        <p>
+          The target is fixed before Silvina jumps. If that enemy can no longer be targeted when she
+          lands, she strikes the nearest enemy she can target from her landing tile instead, and the
+          damage and the stun follow the enemy she strikes.
+        </p>
+        <p>
+          An enemy who is only invincible is not replaced. Whether the damage and the stun then
+          apply is checked separately, after the target is chosen.
+        </p>
+      </SkillSnippet>
     </template>
   </SkillSnippets>
 </template>

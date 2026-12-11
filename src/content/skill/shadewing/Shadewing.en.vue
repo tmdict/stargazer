@@ -14,5 +14,15 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
         </p>
       </SkillSnippet>
     </template>
+    <template #awakening>
+      <SkillSnippet title-key="interaction">
+        <p>
+          Shadewing gains the ATK bonus, the Life Drain and the shield only if the drain takes HP
+          from the ally in front of him. An ally who dodges it, or who cannot lose HP at that
+          moment, gives him nothing, for example Scarlita, Damian or Lily May at the start of a
+          battle. Silvina in front still gives him the buffs.
+        </p>
+      </SkillSnippet>
+    </template>
   </SkillSnippets>
 </template>

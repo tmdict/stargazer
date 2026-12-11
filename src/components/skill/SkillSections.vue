@@ -2,10 +2,12 @@
 import { computed, inject, provide, ref, watch } from 'vue'
 
 import SkillCharmSection from './SkillCharmSection.vue'
+import SkillDuelLink from './SkillDuelLink.vue'
 import SkillKeywordTooltip from './SkillKeywordTooltip.vue'
 import SkillSection from './SkillSection.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { getCharmForHero, loadCharacters } from '@/lib/dataLoader'
+import { hasDuelPart } from '@/lib/hd/interactions'
 import { ownEnergy } from '@/lib/mechanics'
 import {
   chipActive,
@@ -205,6 +207,7 @@ provide(
       />
       <div class="skill-snippet-anchor">
         <component :is="snippetComp" v-if="snippetComp" :only="section.slotKey" />
+        <SkillDuelLink v-if="hasDuelPart(slug, section.slotKey)" :slug />
       </div>
     </template>
 

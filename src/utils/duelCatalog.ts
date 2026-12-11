@@ -1,8 +1,13 @@
 // Honor Duel's equipment and artifacts: the data files, display names and
 // pictures, and the data pack's text, the creatures' skills with it, one lazy
 // chunk per language. Only the Honor Duel tab, the mode's popups, an Honor Duel
-// board and the shop calculator page import this module, so none of it loads
-// until one of them is opened.
+// board, the shop calculator page and the interactions page import this module,
+// so none of it loads until one of them is opened.
+//
+// An artifact the game has switched off for the mode sits in a folder named
+// `inactive` beside the active ones, here and in the pack. Its name, picture
+// and text read like an active one's, and only the guides name it: the lists
+// and the board offer the active ones.
 
 import type {
   DuelArtifact,
@@ -36,6 +41,13 @@ export const duelArtifacts: readonly DuelArtifact[] = byId(
   }),
 )
 
+export const duelInactiveArtifacts: readonly DuelArtifact[] = byId(
+  import.meta.glob<DuelArtifact>('@/data/hd/artifact/inactive/*.json', {
+    eager: true,
+    import: 'default',
+  }),
+)
+
 const equipmentById = new Map(duelEquipment.map((item) => [item.id, item]))
 const artifactById = new Map(duelArtifacts.map((item) => [item.id, item]))
 
@@ -51,12 +63,20 @@ const names = {
       import: 'default',
     }),
   ),
-  artifact: byStem(
-    import.meta.glob<LocaleData>('@/locales/hd/artifact/*.json', {
-      eager: true,
-      import: 'default',
-    }),
-  ),
+  artifact: {
+    ...byStem(
+      import.meta.glob<LocaleData>('@/locales/hd/artifact/*.json', {
+        eager: true,
+        import: 'default',
+      }),
+    ),
+    ...byStem(
+      import.meta.glob<LocaleData>('@/locales/hd/artifact/inactive/*.json', {
+        eager: true,
+        import: 'default',
+      }),
+    ),
+  },
 }
 
 // The icons are cut-outs of differing shapes, so each is fitted inside a
@@ -69,13 +89,22 @@ const images = {
       import: 'default',
     }),
   ),
-  artifact: byStem(
-    import.meta.glob<string>('@/pack/images/hd/artifact/*.png', {
-      query: { format: 'webp', quality: 80, w: 128, h: 128, fit: 'inside' },
-      eager: true,
-      import: 'default',
-    }),
-  ),
+  artifact: {
+    ...byStem(
+      import.meta.glob<string>('@/pack/images/hd/artifact/*.png', {
+        query: { format: 'webp', quality: 80, w: 128, h: 128, fit: 'inside' },
+        eager: true,
+        import: 'default',
+      }),
+    ),
+    ...byStem(
+      import.meta.glob<string>('@/pack/images/hd/artifact/inactive/*.png', {
+        query: { format: 'webp', quality: 80, w: 128, h: 128, fit: 'inside' },
+        eager: true,
+        import: 'default',
+      }),
+    ),
+  },
 }
 
 export const duelItemName = ({ kind, item }: HonorDuelItem, locale: AppLocale): string =>
@@ -112,6 +141,10 @@ const textChunks = {
   artifacts: import.meta.glob<Record<string, DuelArtifactText>>('@/pack/text/hd/*/artifacts.json', {
     import: 'default',
   }),
+  inactiveArtifacts: import.meta.glob<Record<string, DuelArtifactText>>(
+    '@/pack/text/hd/*/inactive/artifacts.json',
+    { import: 'default' },
+  ),
   creatures: import.meta.glob<Record<string, DuelCreatureText>>('@/pack/text/hd/*/creatures.json', {
     import: 'default',
   }),
@@ -129,11 +162,15 @@ export function loadHonorDuelText(lang: SkillLocale): Promise<HonorDuelText | nu
   const folder = `/src/pack/text/hd/${lang}`
   const equipment = textChunks.equipment[`${folder}/equipment.json`]
   const artifacts = textChunks.artifacts[`${folder}/artifacts.json`]
+  const inactive = textChunks.inactiveArtifacts[`${folder}/inactive/artifacts.json`]
   const creatures = textChunks.creatures[`${folder}/creatures.json`]
   if (!equipment || !artifacts) return Promise.resolve(null)
-  const promise = Promise.all([equipment(), artifacts(), creatures?.() ?? {}]).then(
-    ([e, a, c]) => ({ equipment: e, artifacts: a, creatures: c }),
-  )
+  const promise = Promise.all([
+    equipment(),
+    artifacts(),
+    inactive?.() ?? {},
+    creatures?.() ?? {},
+  ]).then(([e, a, i, c]) => ({ equipment: e, artifacts: { ...a, ...i }, creatures: c }))
   // A failed load is dropped so the next call asks again.
   promise.catch(() => textPromises.delete(lang))
   textPromises.set(lang, promise)

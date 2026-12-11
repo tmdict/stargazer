@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleOpeningBuffs from '@/content/rule/OpeningBuffs.ko.vue'
 import RuleOpeningInvincibility from '@/content/rule/OpeningInvincibility.ko.vue'
+import RuleOpeningOrder from '@/content/rule/OpeningOrder.ko.vue'
 </script>
 
 <template>
@@ -15,6 +17,17 @@ import RuleOpeningInvincibility from '@/content/rule/OpeningInvincibility.ko.vue
           못합니다.
         </p>
         <RuleOpeningInvincibility />
+      </SkillSnippet>
+    </template>
+    <template #skill3>
+      <SkillSnippet title-key="interaction">
+        <p>
+          바람의 결계의 급속은 비영구 속성 버프이며, 카짐의 첫 행동 시 즉시 적용됩니다. 따라서 전투
+          시작 시 이런 버프에 반응하는 아군 스킬에도 반영됩니다. 실벤의 서임식이 그 예이며, 카짐이
+          해당 아군보다 먼저 행동해야 합니다.
+        </p>
+        <RuleOpeningBuffs />
+        <RuleOpeningOrder />
       </SkillSnippet>
     </template>
   </SkillSnippets>

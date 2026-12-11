@@ -11,6 +11,7 @@ import { packModule } from './scripts/packModule.ts'
 import {
   GUIDE_PAGES,
   guidePath,
+  HD_INTERACTIONS_PATH,
   HD_SHOP_PATH,
   HD_SHOP_PROBABILITY_PATH,
   SL_GENERATOR_PATH,
@@ -52,6 +53,7 @@ function getSSGRoutes(): string[] {
     WWW_PATH,
     HD_SHOP_PATH,
     HD_SHOP_PROBABILITY_PATH,
+    HD_INTERACTIONS_PATH,
   ]
 
   // Help exists only in the app locales.

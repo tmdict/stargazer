@@ -4,12 +4,16 @@
 
 import { computed } from 'vue'
 
-import { HIGHLIGHT_RE, splitHighlightToken } from '@/utils/textHighlight'
+import { HIGHLIGHT_RE, splitHighlightToken, STAT_TAG_RE, statLabel } from '@/utils/textHighlight'
 
 const { source } = defineProps<{ source: string }>()
 
+const plain = computed(() =>
+  source.replace(STAT_TAG_RE, (_match, tag: string) => ` ${statLabel(tag)}`),
+)
+
 const runs = computed(() =>
-  source.split(HIGHLIGHT_RE).map((part, index) => ({
+  plain.value.split(HIGHLIGHT_RE).map((part, index) => ({
     value: index % 2 === 1 ? splitHighlightToken(part).label : part,
     marked: index % 2 === 1,
   })),

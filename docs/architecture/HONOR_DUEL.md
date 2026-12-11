@@ -1,6 +1,6 @@
 # Honor Duel
 
-Honor Duel is a game mode with rules of its own: a player builds a team from a shop over several rounds, and a team can field the same hero more than once. Stargazer has three parts for it. The Arena page's Honor Duel tab lists the mode's units, equipment and artifacts and shows an Honor Duel board while it is open, and `/guide/hd/shop` is a calculator for the shop.
+Honor Duel is a game mode with rules of its own: a player builds a team from a shop over several rounds, and a team can field the same hero more than once. Stargazer has four parts for it. The Arena page's Honor Duel tab lists the mode's units, equipment and artifacts and shows an Honor Duel board while it is open, `/guide/hd/shop` is a calculator for the shop, and `/guide/hd/interactions` says how heroes' skills behave in the mode.
 
 Three things make it hard:
 
@@ -48,9 +48,37 @@ This repo holds what the code needs to list an entry, and the data pack holds th
 
 An entry's `id` is Stargazer's own number, counted from 1 in the game's listing order. A creature's is counted from 7000 instead, inside the hero ids, because a board holds a creature where it holds a hero ([Grid](./GRID.md#unit-ids)). Board links carry these ids, so an existing file's id never changes, and a new entry takes the next number after the highest in use.
 
+### Inactive artifacts
+
+The game switches an artifact off for the mode and can switch it on again. One that is off sits in a folder named `inactive` beside the active ones, in this repo and in the pack, with files of the same shape:
+
+| Active                                | Inactive                                       | Holds                                       |
+| ------------------------------------- | ---------------------------------------------- | ------------------------------------------- |
+| `src/data/hd/artifact/<name>.json`    | `src/data/hd/artifact/inactive/<name>.json`    | `id` and `name`                             |
+| `src/locales/hd/artifact/<name>.json` | `src/locales/hd/artifact/inactive/<name>.json` | the name in `en`, `zh` and `ko`             |
+| pack `images/hd/artifact/<name>.png`  | pack `images/hd/artifact/inactive/<name>.png`  | the picture                                 |
+| pack `text/hd/<lang>/artifacts.json`  | pack `text/hd/<lang>/inactive/artifacts.json`  | an entry for each name: `name` and `levels` |
+
+`src/data/hd/artifact/inactive/essail-tome.json` and the pack's `text/hd/en/inactive/artifacts.json`:
+
+```json
+{ "id": 37, "name": "essail-tome" }
+```
+
+```json
+{
+  "essail-tome": {
+    "name": "Essail Tome",
+    "levels": ["The effect at level 1.", "The effect at level 2.", "The effect at level 3."]
+  }
+}
+```
+
+An artifact is in one of the two places, and it keeps its `id` when it moves, so ids are unique across both. `duelCatalog` reads the names, pictures and text of both alike and lists the inactive ones apart (`duelInactiveArtifacts`). The tab's list and the board's picker offer the active ones, a board link that names an inactive one shows no artifact, and the interactions page names either.
+
 ## Loading
 
-`src/utils/duelCatalog.ts` holds every glob of the equipment and the artifacts: their data files, names, pictures and text, and the creatures' skill text with it. Only the tab's lists, the mode's popups, an Honor Duel board and the shop page import it, each on first use, so a visit that opens none of them downloads none of it. A tab strip keeps every pane mounted, so `HonorDuelTab` mounts a list only once its tab is first shown.
+`src/utils/duelCatalog.ts` holds every glob of the equipment and the artifacts: their data files, names, pictures and text, and the creatures' skill text with it. Only the tab's lists, the mode's popups, an Honor Duel board, the shop page and the interactions page import it, each on first use, so a visit that opens none of them downloads none of it. A tab strip keeps every pane mounted, so `HonorDuelTab` mounts a list only once its tab is first shown.
 
 The board's rules need none of the catalog. They read only the Trial list, the map list and the shop's facts (`src/lib/hd/`), a few small files that load with the Arena page. The board asks for the catalog when it first draws a piece of equipment (`useDuelItems`).
 
@@ -148,6 +176,12 @@ The page stores nothing. What a player enters lasts for the visit, and the table
 - Copies of different heroes are never added together. The goals that span heroes exist only when every wanted hero needs one copy.
 - The probability guide at `/guide/hd/shop/probability` works its numbers out from the shop's rules and the measured table (`useShopFigures`). The few that take a full calculation are typed in, in one list in that file, and hold only for the measured table and the whole hero pool.
 - Vitest has no worker thread. The engine's tests call `calculateShop` directly, and the worker itself is exercised in a browser.
+
+## The interactions page
+
+`/guide/hd/interactions` is one page with a part for each hero. A part is written per language in `src/content/hd/hero/<slug>/<HeroNameCamelCase>.<lang>.vue`: a `DuelSkillPart` for each skill it covers, with items named by `DuelItemName` and heroes by `GuideHeroName`, so their names and pictures follow the site's data.
+
+`DUEL_HERO_PARTS` (`src/lib/hd/interactions.ts`) lists each hero's covered skills. The page draws its parts from the list, and a skill page shows a link to the hero's part under each listed skill (`SkillDuelLink`). A skill page reads only the list, so it loads none of the parts' text.
 
 ## Related documentation
 

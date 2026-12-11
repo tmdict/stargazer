@@ -2,6 +2,8 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleOpeningBuffs from '@/content/rule/OpeningBuffs.en.vue'
+import RuleOpeningOrder from '@/content/rule/OpeningOrder.en.vue'
 import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './Evie.data'
 </script>
@@ -29,6 +31,18 @@ import { gridStyles } from './Evie.data'
           When on enemy team, the enemy on the highest hex ID is targeted first (180° rotation).
         </p>
       </SkillSnippet>
+      <SkillSnippet title-key="interaction">
+        <p>
+          Evie's teleport and Thane's opening blink happen in the order the two teams act. If Evie's
+          team acts first, she teleports first and an enemy Thane lands around her new position. If
+          Thane's team acts first, he lands around her starting position before she teleports.
+        </p>
+        <p>
+          Ravion chooses the allies for Designated Duty before Evie teleports, so she can be one of
+          them. Mind where she starts.
+        </p>
+        <RuleOpeningOrder />
+      </SkillSnippet>
     </template>
     <template #skill3>
       <SkillSnippet title-key="guide-targeting">
@@ -46,6 +60,15 @@ import { gridStyles } from './Evie.data'
           the ally with the highest cumulative damage dealt.
         </p>
         <GridSnippet :grid-style="gridStyles.allyTarget" />
+      </SkillSnippet>
+      <SkillSnippet title-key="interaction">
+        <p>
+          The quill's ATK bonus takes effect with Evie's first action. So it counts for an ally's
+          skill that reacts to buffs at the start of a battle, for example Silven's Oath of Fealty,
+          as long as Evie acts before that ally.
+        </p>
+        <RuleOpeningBuffs />
+        <RuleOpeningOrder />
       </SkillSnippet>
     </template>
   </SkillSnippets>

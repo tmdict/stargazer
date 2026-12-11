@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import { DUEL_HERO_PARTS } from '@/lib/hd/interactions'
 import { APP_LOCALES } from '@/lib/types/i18n'
 import { formatToCamelCase } from '@/utils/nameFormatting'
 
@@ -12,6 +13,8 @@ import { formatToCamelCase } from '@/utils/nameFormatting'
  *     lose a `{placeholder}` in one language
  *  3. a hero note could exist in some app locales only, and its page would
  *     silently show another language's
+ *  4. a hero's Honor Duel part could lack a language, or cover a skill the
+ *     list of parts does not name, whose skill page would then show no link
  *
  * Key resolution mirrors localeLoader: app/character/artifact/game keys are flat
  * filenames (subfolders are organizational).
@@ -107,6 +110,21 @@ describe('locale files', () => {
       const files = readdirSync(join(dir, slug))
       for (const locale of APP_LOCALES) {
         expect(files, `${slug} (${locale})`).toContain(`${formatToCamelCase(slug)}.${locale}.vue`)
+      }
+    }
+  })
+
+  it('every Honor Duel hero part exists in each app locale and covers its listed skills', () => {
+    const dir = 'src/content/hd/hero'
+    expect(readdirSync(dir).sort()).toEqual(Object.keys(DUEL_HERO_PARTS).sort())
+    for (const [slug, slots] of Object.entries(DUEL_HERO_PARTS)) {
+      for (const locale of APP_LOCALES) {
+        const file = join(dir, slug, `${formatToCamelCase(slug)}.${locale}.vue`)
+        const covered = [...readFileSync(file, 'utf-8').matchAll(/slot-key="([a-z0-9]+)"/g)]
+        expect(
+          covered.map((m) => m[1]),
+          `${slug} (${locale})`,
+        ).toEqual([...slots])
       }
     }
   })

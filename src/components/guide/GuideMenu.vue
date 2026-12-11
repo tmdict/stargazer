@@ -10,6 +10,7 @@ import DropdownSelect, { type DropdownItem } from '@/components/ui/DropdownSelec
 import { PVP_SEASONS } from '@/content/pvp/seasons'
 import {
   guidePath,
+  HD_INTERACTIONS_PATH,
   HD_SHOP_PATH,
   HD_SHOP_PROBABILITY_PATH,
   SL_GENERATOR_PATH,
@@ -53,6 +54,11 @@ const items = computed<DropdownItem[]>(() => [
       'guide-hd-shop-probability',
       i18n.t('app.shop-probability-title-short'),
       HD_SHOP_PROBABILITY_PATH,
+    ),
+    page(
+      'guide-hd-interactions',
+      i18n.t('app.duel-interactions-title-short'),
+      HD_INTERACTIONS_PATH,
     ),
   ]),
   ...section(i18n.t('app.general'), [

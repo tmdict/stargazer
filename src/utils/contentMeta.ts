@@ -3,6 +3,7 @@ import { useHead } from '@unhead/vue'
 
 import {
   guidePath,
+  HD_INTERACTIONS_PATH,
   HD_SHOP_PATH,
   HD_SHOP_PROBABILITY_PATH,
   SL_GENERATOR_PATH,
@@ -281,3 +282,6 @@ export const setupShopContentMeta = (locale: Ref<AppLocale>): void =>
 
 export const setupShopProbabilityContentMeta = (locale: Ref<AppLocale>): void =>
   setupTextMeta(locale, 'shop-probability', HD_SHOP_PROBABILITY_PATH)
+
+export const setupDuelInteractionsContentMeta = (locale: Ref<AppLocale>): void =>
+  setupTextMeta(locale, 'duel-interactions', HD_INTERACTIONS_PATH)

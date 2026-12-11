@@ -30,6 +30,17 @@ import { gridStyles } from './Silvina.data'
           왼쪽 아래에서 반시계 방향으로 돕니다 (180° 회전).
         </p>
       </SkillSnippet>
+      <SkillSnippet title-key="interaction">
+        <p>
+          실비나는 순간이동하기 전에 목표를 정합니다. 도착했을 때 그 적이 선택 불가 상태라면, 도착
+          타일에서 가장 가까운 선택 가능한 적을 대신 공격하며, 대미지와 스턴은 실제로 공격한 적에게
+          적용됩니다.
+        </p>
+        <p>
+          무적 상태일 뿐인 적은 목표가 바뀌지 않습니다. 대미지와 스턴의 적용 여부는 목표를 정한 뒤
+          따로 판정합니다.
+        </p>
+      </SkillSnippet>
     </template>
   </SkillSnippets>
 </template>
