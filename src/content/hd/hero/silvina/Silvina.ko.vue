@@ -21,7 +21,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       <li>
         <GuideHeroName slug="eironn" />의 폭풍의 포효, <DuelItemName name="lethal-elixir" /> 효과를
         받는 <GuideHeroName slug="smokey-meerky" />, 또는
-        <DuelItemName name="hymn-of-sacrifice" /> 1레벨의 스턴으로 공격을 끊을 수 있습니다.
+        <DuelItemName name="hymn-of-sacrifice" /> 2레벨의 스턴으로 공격을 끊을 수 있습니다.
       </li>
     </ul>
   </DuelSkillPart>

@@ -150,6 +150,8 @@ watch(
   (locale) => {
     if (!locale || snippetComp.value) return
     loadSkillNotes(props.slug, locale).catch((error: unknown) => {
+      // The pre-render has no page to reload: the failure itself is the report.
+      if (import.meta.env.SSR) throw error
       const { pathname, search, hash } = window.location
       if (isChunkLoadError(error)) reloadOntoCurrentBuild(pathname + search + hash)
     })
@@ -211,7 +213,7 @@ provide(
         :refinements="section.refinements"
         :highlight-levels="section.highlightLevels"
       />
-      <div class="skill-snippet-anchor">
+      <div>
         <component :is="snippetComp" v-if="snippetComp" :only="section.slotKey" />
         <SkillDuelLink
           v-if="hasDuelPart(slug, section.slotKey)"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import { gridStyles } from './Aliceth.data'
@@ -30,10 +31,10 @@ import { gridStyles } from './Aliceth.data'
           </li>
           <li>And so on...</li>
         </ul>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.rowScan1" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.rowScan2" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.rowScan1" />
+          <GridSnippet :grid-style="gridStyles.rowScan2" />
+        </GridSnippetRow>
         <p>
           Another way to visualize this: Aliceth scans from the tiles adjacent to her, expanding
           outward from the highest hex ID to the lowest ID, targeting the first teammate character

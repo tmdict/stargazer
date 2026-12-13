@@ -11,8 +11,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       <DuelItemName name="proud-greaves" />, <DuelItemName name="lethal-elixir" />,
       <DuelItemName name="bloodlust-cleaver" />, <DuelItemName name="dead-tide-sail" />, and
       <GuideHeroName slug="galahad" /> made steadfast by an artifact.
-      <DuelItemName name="peers-call" /> and <DuelItemName name="bygone-cloak" /> make her choose
-      another enemy when their protection is active before she checks.
+      <DuelItemName name="peers-call" /> and <DuelItemName name="bygone-cloak" /> make a Nara on the
+      defending side choose another enemy. A Nara on the attacking side does not switch, since the
+      whole attacking team acts before the defending team.
     </p>
     <p>
       <GuideHeroName slug="pang" /> under <DuelItemName name="verdant-shoot" /> still has his own

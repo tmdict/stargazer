@@ -18,7 +18,7 @@ import RuleOpeningOrder from '@/content/rule/OpeningOrder.ko.vue'
       </SkillSnippet>
     </template>
     <template #ex>
-      <SkillSnippet title-key="interaction">
+      <SkillSnippet title-key="interaction-detail" collapsed>
         <p>
           메이는 두 가지 방식으로 진화합니다. HP 바와 에너지 바 아래의 경험치 바는 일반 공격과
           스킬을 사용할 때마다 차오르며, 가득 차면 진화합니다. 단비가 있으면 아군이 일시적인 속성

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleOpeningBuffs from '@/content/rule/OpeningBuffs.zh.vue'
@@ -16,21 +17,21 @@ import { gridStyles } from './Evie.data'
           战斗开始时，伊芙会瞄准她的对称格子。目标格子为她的对称格子及其周围的6个格子。即使对称格子被阻挡，伊芙仍会进行侦查。
         </p>
         <RuleSymmetricalTile />
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.enemyTarget1" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.enemyTarget2" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.enemyTarget1" />
+          <GridSnippet :grid-style="gridStyles.enemyTarget2" />
+        </GridSnippetRow>
         <p>
           这些格子之后，伊芙会按距离对称格子从近到远的顺序，依次收集其余敌人的情报。距离相同时，优先选择格子ID最小的敌人。
         </p>
         <p>敌方伊芙则优先选择格子ID最大的敌人（180°旋转）。</p>
         <p>
-          下面两张图分别标出了位于9号格的伊芙和位于37号格的敌方伊芙的顺序。标为1的格子会被同时收集情报，棋盘外的数字表示场外的位置。
+          下面两张图分别标出了己方伊芙和敌方伊芙的顺序。标为1的格子会被同时收集情报，棋盘外的数字表示场外的位置。
         </p>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.orderAlly" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.orderEnemy" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.orderAlly" />
+          <GridSnippet :grid-style="gridStyles.orderEnemy" />
+        </GridSnippetRow>
       </SkillSnippet>
       <SkillSnippet title-key="interaction">
         <p>

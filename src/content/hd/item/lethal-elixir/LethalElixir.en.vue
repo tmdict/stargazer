@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import GuideHeroName from '@/components/guide/GuideHeroName.vue'
 import DuelItemName from '@/components/hd/DuelItemName.vue'
 import { gridStyles } from './LethalElixir.data'
@@ -18,20 +19,19 @@ import { gridStyles } from './LethalElixir.data'
     battle.
   </p>
   <p>
-    The boards show an example formation on each of Maps I to V, in that order, with two for Map
-    III. Each keeps a core hero such as <GuideHeroName slug="silvina" /> away from the rest of the
-    team, so that the stun does not reach her: the rest of the team is in purple, the tiles for the
-    core hero are in blue, and a tile of your side where the enemy
-    <GuideHeroName slug="smokey-meerky" /> can land is in gold.
+    The boards show an example formation on each map. Each keeps a core hero such as
+    <GuideHeroName slug="silvina" /> away from the rest of the team, so that the stun does not reach
+    her: the rest of the team is in purple, the tiles for the core hero are in blue, and a tile of
+    your side where the enemy <GuideHeroName slug="smokey-meerky" /> can land is in gold.
   </p>
-  <div style="text-align: center">
-    <GridSnippet :grid-style="gridStyles.mapI" layout="inline" />
-    <GridSnippet :grid-style="gridStyles.mapII" layout="inline" />
-    <GridSnippet :grid-style="gridStyles.mapIIIFront" layout="inline" />
-    <GridSnippet :grid-style="gridStyles.mapIIIBack" layout="inline" />
-    <GridSnippet :grid-style="gridStyles.mapIV" layout="inline" />
-    <GridSnippet :grid-style="gridStyles.mapV" layout="inline" />
-  </div>
+  <GridSnippetRow>
+    <GridSnippet :grid-style="gridStyles.mapI" caption="Map I" />
+    <GridSnippet :grid-style="gridStyles.mapII" caption="Map II" />
+    <GridSnippet :grid-style="gridStyles.mapIIIFront" caption="Map III" />
+    <GridSnippet :grid-style="gridStyles.mapIIIBack" caption="Map III" />
+    <GridSnippet :grid-style="gridStyles.mapIV" caption="Map IV" />
+    <GridSnippet :grid-style="gridStyles.mapV" caption="Map V" />
+  </GridSnippetRow>
   <p>
     If you field a hero who vanishes when the battle starts, such as
     <GuideHeroName slug="lily-may" />, <GuideHeroName slug="damian" /> or

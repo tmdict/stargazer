@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleOpeningOrder from '@/content/rule/OpeningOrder.en.vue'
@@ -23,7 +24,7 @@ import { gridStyles } from './Peggy.data'
         </p>
         <GridSnippet :grid-style="gridStyles.order" />
       </SkillSnippet>
-      <SkillSnippet title-key="interaction">
+      <SkillSnippet title-key="interaction-detail" collapsed>
         <p>
           Peggy summons the guards with her first action. A skill that picks its target after that
           can pick a guard, for example Lily May's Rainstorm Ballet, Nazrik's Prey, Bonnie's Aging
@@ -47,32 +48,22 @@ import { gridStyles } from './Peggy.data'
           A guard appears next to an enemy Kordan in the placements below. Each board shows one of
           them, with the guards numbered in the order they appear.
         </p>
-        <p>Map I: Peggy on tile 16 against tile 30.</p>
-        <GridSnippet :grid-style="gridStyles.kordanMap1" />
-        <p>Map III: Peggy on tile 16 against tile 30.</p>
-        <GridSnippet :grid-style="gridStyles.kordanMap3" />
-        <p>Map IV: Peggy on tile 24 or 28 against tile 38, or on tile 8 against tile 18 or 22.</p>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.kordanMap4Tile24" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.kordanMap4Tile28" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.kordanMap4Tile8Near" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.kordanMap4Tile8Far" layout="inline" />
-        </div>
-        <p>
-          Map V: Peggy on tile 21 against tile 35, on tile 16 against tile 30, or on tile 18 against
-          tile 32.
-        </p>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.kordanMap5Tile21" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.kordanMap5Tile16" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.kordanMap5Tile18" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.kordanMap1" caption="Map I" />
+          <GridSnippet :grid-style="gridStyles.kordanMap3" caption="Map III" />
+          <GridSnippet :grid-style="gridStyles.kordanMap4Tile24" caption="Map IV" />
+          <GridSnippet :grid-style="gridStyles.kordanMap4Tile28" caption="Map IV" />
+          <GridSnippet :grid-style="gridStyles.kordanMap4Tile8Near" caption="Map IV" />
+          <GridSnippet :grid-style="gridStyles.kordanMap4Tile8Far" caption="Map IV" />
+          <GridSnippet :grid-style="gridStyles.kordanMap5Tile21" caption="Map V" />
+          <GridSnippet :grid-style="gridStyles.kordanMap5Tile16" caption="Map V" />
+          <GridSnippet :grid-style="gridStyles.kordanMap5Tile18" caption="Map V" />
+        </GridSnippetRow>
         <p>On Maps II, IV and V a guard can appear right in front of an enemy Perseus.</p>
         <p>
-          An ally on one of Peggy's front tiles sends a guard to the side. On Map IV, with Peggy on
-          tile 24 and an ally on tile 28, the second guard appears on tile 27. The enemy frontline
-          on tiles 18, 22 and 25 (purple) goes for the guards, away from allies placed on tiles 21,
-          4 and 1 (blue).
+          An ally on one of Peggy's front tiles sends a guard to the side. On Map IV, as on the
+          board below, the enemy frontline (purple) goes for the guards, away from allies placed on
+          the blue tiles.
         </p>
         <GridSnippet :grid-style="gridStyles.sideMap4" />
         <p>
@@ -84,10 +75,10 @@ import { gridStyles } from './Peggy.data'
           knockdown can still reach allies behind the wall, so send a hero who advances with the
           guards, or keep only one ally near Peggy.
         </p>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.wallMap2" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.wallMap2OneFree" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.wallMap2" />
+          <GridSnippet :grid-style="gridStyles.wallMap2OneFree" />
+        </GridSnippetRow>
         <RuleOpeningOrder />
       </SkillSnippet>
     </template>

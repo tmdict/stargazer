@@ -71,6 +71,12 @@ export const gridStyles = {
       peggy: 24,
       rowan: 28,
     },
+    arrows: [
+      { from: 22, to: 27 },
+      { from: 25, to: 27 },
+      { from: 18, to: 27 },
+      { from: 18, to: 4, crossed: true },
+    ],
   },
   wallMap2: {
     map: 'arena2',

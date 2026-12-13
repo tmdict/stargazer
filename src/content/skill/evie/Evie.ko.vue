@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleOpeningBuffs from '@/content/rule/OpeningBuffs.ko.vue'
@@ -17,10 +18,10 @@ import { gridStyles } from './Evie.data'
           주변 6칸입니다. 대칭 타일이 장애물로 막혀 있어도 이브는 조사를 진행합니다.
         </p>
         <RuleSymmetricalTile />
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.enemyTarget1" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.enemyTarget2" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.enemyTarget1" />
+          <GridSnippet :grid-style="gridStyles.enemyTarget2" />
+        </GridSnippetRow>
         <p>
           이 타일들 다음에는 이브가 대칭 타일에서 가까운 순서대로 남은 적군의 정보를 순차적으로
           수집합니다. 거리가 같으면 타일 번호가 가장 작은 타일의 적군을 먼저 대상으로 삼습니다.
@@ -29,13 +30,13 @@ import { gridStyles } from './Evie.data'
           적군 진영 이브는 타일 번호가 가장 큰 타일의 적군을 먼저 대상으로 삼습니다 (180° 회전).
         </p>
         <p>
-          아래 두 그림은 9번 타일의 이브와 37번 타일의 적군 진영 이브의 순서를 숫자로 보여 줍니다.
-          1로 표시된 타일은 한꺼번에 조사하며, 판 밖의 숫자는 전장 밖의 위치입니다.
+          아래 두 그림은 아군 진영 이브와 적군 진영 이브의 순서를 숫자로 보여 줍니다. 1로 표시된
+          타일은 한꺼번에 조사하며, 판 밖의 숫자는 전장 밖의 위치입니다.
         </p>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.orderAlly" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.orderEnemy" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.orderAlly" />
+          <GridSnippet :grid-style="gridStyles.orderEnemy" />
+        </GridSnippetRow>
       </SkillSnippet>
       <SkillSnippet title-key="interaction">
         <p>

@@ -141,7 +141,7 @@ const openHash = async (): Promise<void> => {
   if (!isView(id)) document.getElementById(id)?.scrollIntoView()
 }
 const showView = async (key: View): Promise<void> => {
-  await router.replace({ hash: `#${key}` })
+  await router.replace({ query: route.query, hash: `#${key}` })
   await show(key)
   // A reader far down one list would otherwise land as far down the next.
   // Only a chip does this: Back to a view keeps the place the reader left.

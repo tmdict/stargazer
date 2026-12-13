@@ -12,11 +12,9 @@ import SkillRule from '@/components/skill/SkillRule.vue'
     </p>
     <p>
       <strong>일반 공격 사거리</strong>는 속성으로 취급됩니다.
-      <GuideHeroName slug="aliceth" /> 영웅이 주는 증가 효과는
-      <GuideHeroName slug="indris" /> 영웅이 없앨 수 있습니다. 이 증가 효과로 예를 들어
-      <GuideHeroName slug="mirael" /> 영웅의 사거리는 3칸에서 5칸으로 늘어납니다.
-      <GuideHeroName slug="rolan" /> 영웅이 주는 속성 감소 면역은
-      <GuideHeroName slug="alna" /> 영웅의 감소 효과를 막습니다.
+      <GuideHeroName slug="aliceth" /> 영웅이 주는 사거리 증가 효과는
+      <GuideHeroName slug="indris" /> 영웅이 없앨 수 있습니다. <GuideHeroName slug="rolan" /> 영웅이
+      주는 속성 감소 면역은 <GuideHeroName slug="alna" /> 영웅의 감소 효과를 막습니다.
     </p>
     <p>
       <strong>피격 에너지 회복</strong>은 속성으로 취급됩니다.

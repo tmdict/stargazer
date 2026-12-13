@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleOpeningOrder from '@/content/rule/OpeningOrder.en.vue'
@@ -17,6 +18,8 @@ import { gridStyles } from './Thane.data'
           side, so they swap for Thane on the enemy team (180° rotation).
         </p>
         <GridSnippet :grid-style="gridStyles.main" />
+      </SkillSnippet>
+      <SkillSnippet title-key="guide-targeting-detail" collapsed>
         <p>
           The opponents are fixed when the battle starts, from where the enemy heroes stand then. A
           column with no enemy hero is skipped. An opponent who moves or becomes untargetable stays
@@ -30,10 +33,12 @@ import { gridStyles } from './Thane.data'
           order for a Thane on each side. If every tile around the opponent is taken, he lands on
           the nearest one anyway.
         </p>
-        <GridSnippet :grid-style="gridStyles.landing" />
-        <GridSnippet :grid-style="gridStyles.landingEnemy" />
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.landing" />
+          <GridSnippet :grid-style="gridStyles.landingEnemy" />
+        </GridSnippetRow>
       </SkillSnippet>
-      <SkillSnippet title-key="interaction">
+      <SkillSnippet title-key="interaction-detail" collapsed>
         <p>
           While a duel lasts, his opponent cannot start a skill that opens a battle, for example
           Silvina's First Strike or Nara's Phantom Chains. The skill is cast once the duel ends, not

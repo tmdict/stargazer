@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import { gridStyles } from './Aliceth.data'
@@ -29,10 +30,10 @@ import { gridStyles } from './Aliceth.data'
           </li>
           <li>이후에도 같은 방식으로 이어집니다.</li>
         </ul>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.rowScan1" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.rowScan2" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.rowScan1" />
+          <GridSnippet :grid-style="gridStyles.rowScan2" />
+        </GridSnippetRow>
         <p>
           다르게 표현하면, 알렉시스는 인접한 타일부터 바깥쪽으로 넓혀 가며 타일 번호가 큰 타일에서
           작은 타일 순으로 살펴보고, 처음 발견한 같은 팀 영웅을 대상으로 삼습니다.

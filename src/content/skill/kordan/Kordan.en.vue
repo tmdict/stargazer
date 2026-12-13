@@ -32,7 +32,7 @@ import { gridStyles } from './Kordan.data'
           first.
         </p>
         <p>
-          On Map V the two sides' tiles touch: tile 18 faces tile 25, and tile 21 faces tile 28. A
+          On Map V the two sides' tiles touch in two places, the gold tiles on the board below. A
           Kordan placed on one of them next to an enemy casts Dominance Ring as the battle starts.
         </p>
         <GridSnippet :grid-style="gridStyles.mapV" />

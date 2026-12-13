@@ -25,7 +25,7 @@ import { gridStyles } from './Kordan.data'
         </p>
         <p>
           在地图 V
-          上，双方的格子相邻：18号格对着25号格，21号格对着28号格。站在其中一格并与敌人相邻的戈丹会在战斗开始时立即释放“巨剑斗魂”。
+          上，双方的格子有两处相邻，即下图中的金色格子。站在其中一格并与敌人相邻的戈丹会在战斗开始时立即释放“巨剑斗魂”。
         </p>
         <GridSnippet :grid-style="gridStyles.mapV" />
         <RuleOpeningInvincibility />

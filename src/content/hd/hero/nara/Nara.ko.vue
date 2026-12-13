@@ -11,8 +11,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       <DuelItemName name="proud-greaves" />, <DuelItemName name="lethal-elixir" />,
       <DuelItemName name="bloodlust-cleaver" />, <DuelItemName name="dead-tide-sail" />, 그리고
       아티팩트로 안정 상태가 된 <GuideHeroName slug="galahad" />.
-      <DuelItemName name="peers-call" />, <DuelItemName name="bygone-cloak" /> 보호 효과가 나라의
-      확인 전에 적용되어 있으면 나라는 다른 적을 선택합니다.
+      <DuelItemName name="peers-call" />, <DuelItemName name="bygone-cloak" /> 보호 효과는 수비 측
+      나라만 다른 적을 선택하게 합니다. 공격 측이 모두 행동한 뒤에 수비 측이 행동하므로, 공격 측
+      나라는 대상을 바꾸지 않습니다.
     </p>
     <p>
       <DuelItemName name="verdant-shoot" /> 효과를 받는 <GuideHeroName slug="pang" /> 역시 나라가

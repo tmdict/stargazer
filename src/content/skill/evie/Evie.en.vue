@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleOpeningBuffs from '@/content/rule/OpeningBuffs.en.vue'
@@ -18,10 +19,10 @@ import { gridStyles } from './Evie.data'
           symmetrical tile is blocked.
         </p>
         <RuleSymmetricalTile />
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.enemyTarget1" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.enemyTarget2" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.enemyTarget1" />
+          <GridSnippet :grid-style="gridStyles.enemyTarget2" />
+        </GridSnippetRow>
         <p>
           After these tiles, Evie investigates the remaining enemies one at a time, nearest first,
           counting tiles from her symmetrical tile. Between enemies at the same distance, the one on
@@ -31,14 +32,14 @@ import { gridStyles } from './Evie.data'
           When on enemy team, the enemy on the highest hex ID is targeted first (180° rotation).
         </p>
         <p>
-          The boards below number the order for an Evie on tile 9 and, on the enemy team, for an
-          Evie on tile 37. The tiles marked 1 are investigated at once, and the numbers outside the
-          board are places outside the battlefield.
+          The boards below number the order for an Evie on your team and for an Evie on the enemy
+          team. The tiles marked 1 are investigated at once, and the numbers outside the board are
+          places outside the battlefield.
         </p>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.orderAlly" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.orderEnemy" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.orderAlly" />
+          <GridSnippet :grid-style="gridStyles.orderEnemy" />
+        </GridSnippetRow>
       </SkillSnippet>
       <SkillSnippet title-key="interaction">
         <p>

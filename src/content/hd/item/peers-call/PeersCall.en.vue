@@ -21,7 +21,9 @@ import DuelItemName from '@/components/hd/DuelItemName.vue'
     Protecting that hero in these ways protects the summoned one too.
   </p>
   <p>
-    <GuideHeroName slug="nara" /> chooses whom to pull after equipment takes effect, so she passes
-    over a carrier and pulls another hero.
+    <GuideHeroName slug="nara" /> on the defending side chooses whom to pull after the attacking
+    team's equipment has taken effect, so she passes over a carrier and pulls another hero. On the
+    attacking side she does not switch targets, since the whole attacking team acts before the
+    defending team.
   </p>
 </template>

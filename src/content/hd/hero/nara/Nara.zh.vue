@@ -13,9 +13,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
         name="bloodlust-cleaver"
       />、<DuelItemName name="dead-tide-sail" />，以及因灵器而进入稳定状态的<GuideHeroName
         slug="galahad"
-      />。若<DuelItemName name="peers-call" />和<DuelItemName
+      />。<DuelItemName name="peers-call" />和<DuelItemName
         name="bygone-cloak"
-      />的保护在她确认目标之前已经生效，她会改选其他敌人。
+      />只会让处于防守方的奈拉改选其他敌人。处于进攻方的奈拉不会改选，因为进攻方全员都先于防守方行动。
     </p>
     <p>
       奈拉选择目标时，受<DuelItemName name="verdant-shoot" />影响的<GuideHeroName

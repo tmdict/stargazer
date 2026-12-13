@@ -15,9 +15,7 @@ import SkillRule from '@/components/skill/SkillRule.vue'
     <p>
       <strong>普通攻击距离</strong>算作属性。<GuideHeroName
         slug="aliceth"
-      />提供的提升（例如让<GuideHeroName
-        slug="mirael"
-      />的攻击距离从3格变为5格）可以被<GuideHeroName slug="indris" />消除；<GuideHeroName
+      />提供的攻击距离提升可以被<GuideHeroName slug="indris" />消除；<GuideHeroName
         slug="rolan"
       />提供的属性降低免疫则能挡住<GuideHeroName slug="alna" />造成的降低。
     </p>

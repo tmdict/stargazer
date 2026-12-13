@@ -18,7 +18,7 @@ import RuleOpeningOrder from '@/content/rule/OpeningOrder.zh.vue'
       </SkillSnippet>
     </template>
     <template #ex>
-      <SkillSnippet title-key="interaction">
+      <SkillSnippet title-key="interaction-detail" collapsed>
         <p>
           五月有两种成长方式。她生命条和能量条下方的经验条会随每次普通攻击和技能积累，积满时获得一次成长。拥有“啜饮甘霖”后，每当一名友军给予她临时的属性增益，她也会立即成长，每名友军限一次。每次成长会让她接下来的4次攻击附带真实伤害；“啜饮甘霖”达到3级后，还会让下一次“疾雨之舞”在原有的6次攻击之外再多攻击2次。
         </p>

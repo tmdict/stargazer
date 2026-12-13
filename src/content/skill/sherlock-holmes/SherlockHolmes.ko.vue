@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
@@ -15,10 +16,10 @@ import { gridStyles } from './SherlockHolmes.data'
           그 주변 6칸입니다.
         </p>
         <RuleSymmetricalTile />
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.fullArea" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.edgeArea" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.fullArea" />
+          <GridSnippet :grid-style="gridStyles.edgeArea" />
+        </GridSnippetRow>
       </SkillSnippet>
       <SkillSnippet title-key="summon">
         <p>셜록 홈즈가 전투 시작 전에 소환하는 투영은 소환물로 취급됩니다.</p>

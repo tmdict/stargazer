@@ -24,7 +24,7 @@ import { gridStyles } from './Perseus.data'
         </p>
         <p>
           在地图 V
-          上，双方的格子相邻：18号格对着25号格，21号格对着28号格。站在其中一格的珀尔修斯正前方可以放置敌人。
+          上，双方的格子有两处相邻，即下图中的金色格子。站在其中一格的珀尔修斯正前方可以放置敌人。
         </p>
         <GridSnippet :grid-style="gridStyles.mapV" />
       </SkillSnippet>

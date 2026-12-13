@@ -20,7 +20,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       <li>
         Interrupt the strike with <GuideHeroName slug="eironn" />'s Howling Hurricane,
         <GuideHeroName slug="smokey-meerky" /> under <DuelItemName name="lethal-elixir" />, or the
-        level 1 stun of <DuelItemName name="hymn-of-sacrifice" />.
+        level 2 stun of <DuelItemName name="hymn-of-sacrifice" />.
       </li>
     </ul>
   </DuelSkillPart>

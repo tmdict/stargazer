@@ -25,7 +25,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
           name="lethal-elixir"
         />的<GuideHeroName slug="smokey-meerky" />，或<DuelItemName
           name="hymn-of-sacrifice"
-        />1级的眩晕打断这一击。
+        />2级的眩晕打断这一击。
       </li>
     </ul>
   </DuelSkillPart>

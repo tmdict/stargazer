@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleOpeningOrder from '@/content/rule/OpeningOrder.ko.vue'
@@ -23,7 +24,7 @@ import { gridStyles } from './Peggy.data'
         </p>
         <GridSnippet :grid-style="gridStyles.order" />
       </SkillSnippet>
-      <SkillSnippet title-key="interaction">
+      <SkillSnippet title-key="interaction-detail" collapsed>
         <p>
           페기는 첫 행동 시 근위대원을 소환합니다. 그 이후에 목표를 정하는 스킬은 근위대원을 목표로
           삼을 수 있습니다. 메이의 스톰 댄스, 나페이의 사냥 대상, 보니의 쇠약, 네리온의 전투 시작
@@ -47,32 +48,21 @@ import { gridStyles } from './Peggy.data'
           다음 배치에서는 근위대원이 적군 고르단과 인접하게 됩니다. 그림마다 배치 하나를 보여 주며,
           숫자는 근위대원이 나타나는 순서입니다.
         </p>
-        <p>맵 I: 페기 16번 타일, 상대 30번 타일.</p>
-        <GridSnippet :grid-style="gridStyles.kordanMap1" />
-        <p>맵 III: 페기 16번 타일, 상대 30번 타일.</p>
-        <GridSnippet :grid-style="gridStyles.kordanMap3" />
-        <p>
-          맵 IV: 페기 24번 또는 28번 타일, 상대 38번 타일. 또는 페기 8번 타일, 상대 18번 또는 22번
-          타일.
-        </p>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.kordanMap4Tile24" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.kordanMap4Tile28" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.kordanMap4Tile8Near" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.kordanMap4Tile8Far" layout="inline" />
-        </div>
-        <p>맵 V: 페기 21번 타일과 상대 35번 타일, 16번 타일과 30번 타일, 18번 타일과 32번 타일.</p>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.kordanMap5Tile21" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.kordanMap5Tile16" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.kordanMap5Tile18" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.kordanMap1" caption="맵 I" />
+          <GridSnippet :grid-style="gridStyles.kordanMap3" caption="맵 III" />
+          <GridSnippet :grid-style="gridStyles.kordanMap4Tile24" caption="맵 IV" />
+          <GridSnippet :grid-style="gridStyles.kordanMap4Tile28" caption="맵 IV" />
+          <GridSnippet :grid-style="gridStyles.kordanMap4Tile8Near" caption="맵 IV" />
+          <GridSnippet :grid-style="gridStyles.kordanMap4Tile8Far" caption="맵 IV" />
+          <GridSnippet :grid-style="gridStyles.kordanMap5Tile21" caption="맵 V" />
+          <GridSnippet :grid-style="gridStyles.kordanMap5Tile16" caption="맵 V" />
+          <GridSnippet :grid-style="gridStyles.kordanMap5Tile18" caption="맵 V" />
+        </GridSnippetRow>
         <p>맵 II, IV, V에서는 근위대원이 적군 페르세우스의 바로 앞에 나타날 수 있습니다.</p>
         <p>
-          페기의 앞쪽 타일에 아군이 있으면 근위대원은 옆으로 나타납니다. 맵 IV에서 페기가 24번 타일,
-          아군이 28번 타일에 있으면 두 번째 근위대원은 27번 타일에 나타납니다. 18번, 22번, 25번
-          타일의 적 전열(보라색)은 근위대원을 공격하러 가므로, 21번, 4번, 1번 타일의
-          아군(파란색)에게서 멀어집니다.
+          페기의 앞쪽 타일에 아군이 있으면 근위대원은 옆으로 나타납니다. 아래 그림처럼 맵 IV에서 적
+          전열(보라색)은 근위대원을 공격하러 가므로, 파란색 타일에 배치한 아군에게서 멀어집니다.
         </p>
         <GridSnippet :grid-style="gridStyles.sideMap4" />
         <p>
@@ -84,10 +74,10 @@ import { gridStyles } from './Peggy.data'
           닿을 수 있으므로, 근위대원과 함께 전진할 영웅을 두거나 페기 근처에 아군을 1명만 남기는
           것이 좋습니다.
         </p>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.wallMap2" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.wallMap2OneFree" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.wallMap2" />
+          <GridSnippet :grid-style="gridStyles.wallMap2OneFree" />
+        </GridSnippetRow>
         <RuleOpeningOrder />
       </SkillSnippet>
     </template>

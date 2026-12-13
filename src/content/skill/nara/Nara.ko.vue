@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleOpeningInvincibility from '@/content/rule/OpeningInvincibility.ko.vue'
+import RuleOpeningOrder from '@/content/rule/OpeningOrder.ko.vue'
 import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
 import { gridStyles } from './Nara.data'
 </script>
@@ -30,12 +33,17 @@ import { gridStyles } from './Nara.data'
           왼쪽 아래에서 반시계 방향으로 돕니다 (180° 회전).
         </p>
       </SkillSnippet>
-      <SkillSnippet title-key="interaction">
+      <SkillSnippet title-key="interaction-detail" collapsed>
         <p>
           나라가 목표를 확인할 때 무적, 제어 면역 또는 안정 상태인 적은 건너뛰고, 끌어당길 수 있는
           다음 적을 선택합니다. 전투 시작 시 제어 면역 상태인 판, 사리에의 임무 카드를 가진 영웅이
           그 예입니다. 나라가 목표를 정한 뒤에 보호 효과가 적용되면 끌어당기기는 취소되며, 다른
           적에게 넘어가지 않습니다.
+        </p>
+        <p>
+          전투 시작 시의 제어 면역 상태는 나라가 수비 측일 때에만 그 적을 건너뛰게 합니다. 공격 측이
+          모두 행동한 뒤에 수비 측이 행동하기 때문입니다. 공격 측 나라도 모든 유닛이 행동하기 전에
+          이미 보호받는 영웅은 건너뜁니다. 카짐, 조르아, 다미안이 그 예입니다.
         </p>
         <p>
           나라가 제어 효과를 받으면 끌어당기기가 취소됩니다. 페르세우스의 궁극기나 실비나의
@@ -51,17 +59,18 @@ import { gridStyles } from './Nara.data'
         </p>
         <p>
           끌어당기기가 실패한 뒤 장애물이나 움직일 수 없는 아군이 길을 막고 있으면, 나라는 4초의
-          쿨타임이 끝난 뒤 다시 시도할 수 있습니다. 아래 그림은 맵 I부터 맵 V까지 순서대로 나열한
-          예시이며, 맵 III은 두 가지입니다.
+          쿨타임이 끝난 뒤 다시 시도할 수 있습니다. 아래 그림은 각 맵의 예시입니다.
         </p>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.blockMap1" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.blockMap2" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.blockMap3Front" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.blockMap3Back" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.blockMap4" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.blockMap5" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.blockMap1" caption="맵 I" />
+          <GridSnippet :grid-style="gridStyles.blockMap2" caption="맵 II" />
+          <GridSnippet :grid-style="gridStyles.blockMap3Front" caption="맵 III" />
+          <GridSnippet :grid-style="gridStyles.blockMap3Back" caption="맵 III" />
+          <GridSnippet :grid-style="gridStyles.blockMap4" caption="맵 IV" />
+          <GridSnippet :grid-style="gridStyles.blockMap5" caption="맵 V" />
+        </GridSnippetRow>
+        <RuleOpeningInvincibility />
+        <RuleOpeningOrder />
       </SkillSnippet>
     </template>
   </SkillSnippets>

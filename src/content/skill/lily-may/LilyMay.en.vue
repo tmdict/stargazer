@@ -26,7 +26,7 @@ import RuleOpeningOrder from '@/content/rule/OpeningOrder.en.vue'
       </SkillSnippet>
     </template>
     <template #ex>
-      <SkillSnippet title-key="interaction">
+      <SkillSnippet title-key="interaction-detail" collapsed>
         <p>
           Lily May grows in two ways. The bar under her HP and Energy bars fills with each normal
           attack and skill, and she grows when it is full. With Rainfall Bliss she also grows at

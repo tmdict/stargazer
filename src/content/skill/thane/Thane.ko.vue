@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleOpeningOrder from '@/content/rule/OpeningOrder.ko.vue'
@@ -17,6 +18,8 @@ import { gridStyles } from './Thane.data'
           하므로, 적군 진영의 세인은 좌우가 반대입니다 (180° 회전).
         </p>
         <GridSnippet :grid-style="gridStyles.main" />
+      </SkillSnippet>
+      <SkillSnippet title-key="guide-targeting-detail" collapsed>
         <p>
           대결 상대는 전투가 시작될 때 적군 영웅의 위치를 기준으로 정해집니다. 적군 영웅이 없는 열은
           건너뜁니다. 상대가 이동하거나 타겟팅 불가 상태가 되어도 계속 세인의 대결 상대이며, 다른
@@ -29,10 +32,12 @@ import { gridStyles } from './Thane.data'
           아래 두 그림의 숫자는 진영별 순서를 보여 줍니다. 상대 주변 타일이 모두 차 있어도 그중 가장
           가까운 타일에 착지합니다.
         </p>
-        <GridSnippet :grid-style="gridStyles.landing" />
-        <GridSnippet :grid-style="gridStyles.landingEnemy" />
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.landing" />
+          <GridSnippet :grid-style="gridStyles.landingEnemy" />
+        </GridSnippetRow>
       </SkillSnippet>
-      <SkillSnippet title-key="interaction">
+      <SkillSnippet title-key="interaction-detail" collapsed>
         <p>
           대결이 진행되는 동안 상대는 전투 시작 스킬을 시전할 수 없습니다. 실비나의 선제공격이나
           나라의 망령의 사슬이 그 예입니다. 이 스킬은 사라지지 않고 대결이 끝난 뒤 시전됩니다.

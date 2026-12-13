@@ -7,9 +7,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 <template>
   <DuelSkillPart hero="lily-may" slot-key="ex" name="단비">
     <p>
-      장비 효과는 영웅들의 첫 행동 이후에 적용되고, 아티팩트 효과는 장비 효과 다음에 적용됩니다. 둘
-      다 메이의 전투 시작 스톰 댄스보다 먼저 적용되므로, 그 일시적인 버프로 스톰 댄스를 강화할 수
-      있습니다. 뒤 타일의 아군이 착용한
+      장비 효과는 첫 행동 순서대로 적용되고, 아티팩트 효과는 첫 행동 이후에 적용됩니다. 둘 다 메이의
+      전투 시작 스톰 댄스보다 먼저 적용되므로, 그 일시적인 버프로 스톰 댄스를 강화할 수 있습니다. 뒤
+      타일의 아군이 착용한
       <DuelItemName name="voice-of-sacrifice" /> 장비와 앞 타일의 아군이 착용한
       <DuelItemName name="pioneers-choice" /> 장비는 모두 제때 적용됩니다. 주변 아군이 착용한
       <DuelItemName name="messenger-boots" /> 장비의 급속도 메이를 진화시키며,

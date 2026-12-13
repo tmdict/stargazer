@@ -31,7 +31,7 @@ import { gridStyles } from './Perseus.data'
           soldiers.
         </p>
         <p>
-          On Map V the two sides' tiles touch: tile 18 faces tile 25, and tile 21 faces tile 28. An
+          On Map V the two sides' tiles touch in two places, the gold tiles on the board below. An
           enemy can stand right in front of a Perseus placed on one of them.
         </p>
         <GridSnippet :grid-style="gridStyles.mapV" />

@@ -20,6 +20,7 @@ export const gridStyles = {
       thane: 4,
       rowan: 37,
     },
+    arrows: [{ from: 4, to: 37 }],
   },
   landingEnemy: {
     numericLabel: { 9: 1, 13: 2, 4: 3, 10: 4, 5: 5, 2: 6 },
@@ -29,5 +30,6 @@ export const gridStyles = {
       thane: 42,
       rowan: 7,
     },
+    arrows: [{ from: 42, to: 7 }],
   },
 }

@@ -99,6 +99,12 @@ export const ARTIFACT_RADIUS = 26
 // points at the tile's center with a pointer this tall, in screen pixels.
 export const STANDING_POINTER_HEIGHT = 8
 
+interface ArrowCurve {
+  start: Point
+  control: Point
+  end: Point
+}
+
 interface ArrowOptions {
   invertCurve?: boolean
   curveScale?: number
@@ -241,6 +247,48 @@ export class Layout {
       startCenter.y += this.standingLift(characterRadius) - this.standingLift(startRadius)
     }
 
+    const sameHex = startCenter.x === endCenter.x && startCenter.y === endCenter.y
+    if (!sameHex && arc && this.squash < 1) {
+      return this.arcPath(startCenter, endCenter, startRadius, characterRadius, curveScale)
+    }
+
+    const { start, control, end } = this.curvePoints(
+      startCenter,
+      endCenter,
+      characterRadius,
+      startRadius,
+      invertCurve,
+      curveScale,
+    )
+    return `M ${this.upright(start)} Q ${this.upright(control)} ${this.upright(end)}`
+  }
+
+  // The same curve on a flat board as its three points: the start, the control
+  // point it bends toward, and the end.
+  getArrowCurve(
+    startHex: Hex,
+    endHex: Hex,
+    characterRadius: number = 0,
+    { invertCurve = false, curveScale = 1, startRadius = characterRadius }: ArrowOptions = {},
+  ): ArrowCurve {
+    return this.curvePoints(
+      this.hexToPixel(startHex),
+      this.hexToPixel(endHex),
+      characterRadius,
+      startRadius,
+      invertCurve,
+      curveScale,
+    )
+  }
+
+  private curvePoints(
+    startCenter: Point,
+    endCenter: Point,
+    characterRadius: number,
+    startRadius: number,
+    invertCurve: boolean,
+    curveScale: number,
+  ): ArrowCurve {
     const dx = endCenter.x - startCenter.x
     const dy = endCenter.y - startCenter.y
     const length = Math.sqrt(dx * dx + dy * dy)
@@ -248,14 +296,11 @@ export class Layout {
     // Same hex: draw a small self-loop.
     if (length === 0) {
       const offset = characterRadius || 10
-      const top = { x: startCenter.x, y: startCenter.y - offset }
-      const side = { x: startCenter.x + offset, y: startCenter.y }
-      const bottom = { x: startCenter.x, y: startCenter.y + offset }
-      return `M ${this.upright(top)} Q ${this.upright(side)} ${this.upright(bottom)}`
-    }
-
-    if (arc && this.squash < 1) {
-      return this.arcPath(startCenter, endCenter, startRadius, characterRadius, curveScale)
+      return {
+        start: { x: startCenter.x, y: startCenter.y - offset },
+        control: { x: startCenter.x + offset, y: startCenter.y },
+        end: { x: startCenter.x, y: startCenter.y + offset },
+      }
     }
 
     const dirX = dx / length
@@ -308,7 +353,7 @@ export class Layout {
     const controlX = midX + normX * curvature
     const controlY = midY + normY * curvature
 
-    return `M ${this.upright(start)} Q ${this.upright({ x: controlX, y: controlY })} ${this.upright(end)}`
+    return { start, control: { x: controlX, y: controlY }, end }
   }
 
   // In perspective an arrow is an arc in the air from portrait center to portrait

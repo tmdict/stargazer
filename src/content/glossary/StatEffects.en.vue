@@ -12,8 +12,7 @@ import SkillRule from '@/components/skill/SkillRule.vue'
     </p>
     <p>
       <strong>Normal attack range</strong> counts. <GuideHeroName slug="indris" /> can remove the
-      increase from <GuideHeroName slug="aliceth" />, which takes
-      <GuideHeroName slug="mirael" /> from 3 tiles to 5, and the immunity to stat reductions from
+      range increase from <GuideHeroName slug="aliceth" />, and the immunity to stat reductions from
       <GuideHeroName slug="rolan" /> blocks the reduction from <GuideHeroName slug="alna" />.
     </p>
     <p>

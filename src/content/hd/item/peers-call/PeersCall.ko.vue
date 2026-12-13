@@ -21,7 +21,8 @@ import DuelItemName from '@/components/hd/DuelItemName.vue'
     영웅도 함께 보호됩니다.
   </p>
   <p>
-    <GuideHeroName slug="nara" /> 영웅은 장비 효과가 적용된 뒤에 끌어당길 대상을 정하므로, 착용자를
-    건너뛰고 다른 영웅을 끌어당깁니다.
+    수비 측 <GuideHeroName slug="nara" /> 영웅은 공격 측의 장비 효과가 적용된 뒤에 끌어당길 대상을
+    정하므로, 착용자를 건너뛰고 다른 영웅을 끌어당깁니다. 공격 측일 때에는 공격 측이 모두 행동한
+    뒤에 수비 측이 행동하므로 대상을 바꾸지 않습니다.
   </p>
 </template>

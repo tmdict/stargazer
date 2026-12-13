@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import { gridStyles } from './Saida.data'
@@ -18,10 +19,10 @@ import { gridStyles } from './Saida.data'
           <li><strong>第2环：</strong>距离为2的12个格子，顺序相同。</li>
           <li>以此类推...</li>
         </ul>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.order" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.example" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.order" />
+          <GridSnippet :grid-style="gridStyles.example" />
+        </GridSnippetRow>
         <p>当悉达处于敌方阵营时，同一排的顺序会翻转，从较高ID的格子到较低ID的格子（180°旋转）。</p>
       </SkillSnippet>
     </template>

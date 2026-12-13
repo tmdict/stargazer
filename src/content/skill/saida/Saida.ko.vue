@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import { gridStyles } from './Saida.data'
@@ -21,10 +22,10 @@ import { gridStyles } from './Saida.data'
           <li><strong>2번 고리:</strong> 거리 2의 12칸. 같은 순서로 확인합니다.</li>
           <li>이후에도 같은 방식으로 이어집니다.</li>
         </ul>
-        <div style="text-align: center">
-          <GridSnippet :grid-style="gridStyles.order" layout="inline" />
-          <GridSnippet :grid-style="gridStyles.example" layout="inline" />
-        </div>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.order" />
+          <GridSnippet :grid-style="gridStyles.example" />
+        </GridSnippetRow>
         <p>
           시타가 적군 진영에 있으면 같은 행의 순서가 반대로 바뀌어, 타일 번호가 큰 쪽부터 확인합니다
           (180° 회전).

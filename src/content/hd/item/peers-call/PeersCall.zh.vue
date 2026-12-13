@@ -22,8 +22,8 @@ import DuelItemName from '@/components/hd/DuelItemName.vue'
     />召唤的英雄算作与被抽取属性的英雄相邻。用上述方式保护那名英雄，也就保护了被召唤的英雄。
   </p>
   <p>
-    <GuideHeroName
+    处于防守方的<GuideHeroName
       slug="nara"
-    />在装备效果生效之后才选择钩取目标，因此她会跳过装备者，钩取其他英雄。
+    />在进攻方的装备效果生效之后才选择钩取目标，因此她会跳过装备者，钩取其他英雄。处于进攻方时她不会改选目标，因为进攻方全员都先于防守方行动。
   </p>
 </template>

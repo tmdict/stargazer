@@ -5,7 +5,8 @@ import IconChevronRight from '@/components/ui/IconChevronRight.vue'
 
 // A closed part that shows as its name and opens in place: a rule several
 // heroes share, placed inside a hero's note, or a Glossary term's longer
-// explanation. The text stays in the page while closed.
+// explanation. The text stays in the page while closed, hidden in the way a
+// browser's find-in-page can still reach: a match opens the part.
 
 defineProps<{ name: string }>()
 
@@ -18,15 +19,20 @@ const open = ref(false)
       <IconChevronRight class="skill-rule-mark" :size="12" aria-hidden="true" />
       <span class="skill-rule-name">{{ name }}</span>
     </button>
-    <div v-show="open" class="skill-rule-body"><slot /></div>
+    <!-- The hidden box keeps its own margins and borders on screen, so it is a
+         bare wrapper round the styled body. -->
+    <div :hidden.attr="open ? undefined : 'until-found'" @beforematch="open = true">
+      <div class="skill-rule-body"><slot /></div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .skill-rule-toggle {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
   margin: -1px 0 0;
   padding: 9px var(--spacing-md) 9px 0;
   border: 0;
@@ -38,6 +44,10 @@ const open = ref(false)
   text-align: left;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+.skill-rule:not(.open) + .skill-rule .skill-rule-toggle {
+  padding-top: 0;
 }
 
 .skill-rule-toggle:focus-visible {
@@ -56,7 +66,7 @@ const open = ref(false)
   transition: transform 0.15s ease;
 }
 
-.open .skill-rule-mark {
+.skill-rule.open .skill-rule-mark {
   transform: rotate(90deg);
 }
 
