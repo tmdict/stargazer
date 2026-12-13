@@ -2,10 +2,12 @@
 import { computed } from 'vue'
 
 import BaseModal from './BaseModal.vue'
+import SkillDuelLink from '@/components/skill/SkillDuelLink.vue'
 import SkillSection from '@/components/skill/SkillSection.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalDuelText } from '@/composables/useDuelText'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
+import { duelItemPart } from '@/lib/hd/interactions'
 import type { HonorDuelItem } from '@/lib/types/honorDuel'
 import { useI18nStore } from '@/stores/i18n'
 import { duelItemName, equipmentTierLabel } from '@/utils/duelCatalog'
@@ -55,10 +57,12 @@ const levels = computed(() => {
 })
 
 const settled = computed(() => failed.value || loaded.value !== null)
+
+const part = computed(() => duelItemPart(props.item.item.name))
 </script>
 
 <template>
-  <BaseModal :show :label="title" :locale-override="selected" @close="emit('close')">
+  <BaseModal :show :label="title" :locale-override="selected" close-on-link @close="emit('close')">
     <template #header-buttons>
       <SkillLocaleMenu mode="select" :current="selected" @select="apply" />
     </template>
@@ -74,6 +78,7 @@ const settled = computed(() => failed.value || loaded.value !== null)
         <p v-else class="details-pending" :lang="i18n.currentLocale">
           {{ i18n.t(failed ? 'app.skill-load-failed' : 'app.skill-details-pending') }}
         </p>
+        <SkillDuelLink v-if="part" :part :name="duelItemName(item, i18n.currentLocale)" />
       </template>
     </template>
   </BaseModal>

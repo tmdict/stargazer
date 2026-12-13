@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import GuideHeroName from '@/components/guide/GuideHeroName.vue'
 import DuelItemName from '@/components/hd/DuelItemName.vue'
 import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 </script>
@@ -7,9 +6,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 <template>
   <DuelSkillPart hero="galahad" slot-key="awakening" name="각성의 힘">
     <p>
-      명예의 결투에서는 아군 아티팩트가 주는 버프가 멀린이 시전한 버프로 취급되므로 갈라하드가 안정
-      상태에 들어갑니다. 안정 상태에서는 강제로 이동되지 않으며, 예를 들어
-      <GuideHeroName slug="nara" />의 망령의 사슬에 끌려가지 않습니다.
+      아군 아티팩트가 주는 버프는 멀린이 시전한 버프로 취급되므로 갈라하드가 안정 상태에 들어갑니다.
     </p>
     <p>다음 아티팩트가 갈라하드를 안정 상태로 만듭니다:</p>
     <ul class="duel-items">

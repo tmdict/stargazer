@@ -1,16 +1,11 @@
 <script setup lang="ts">
-import GuideHeroName from '@/components/guide/GuideHeroName.vue'
 import DuelItemName from '@/components/hd/DuelItemName.vue'
 import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 </script>
 
 <template>
   <DuelSkillPart hero="galahad" slot-key="awakening" name="觉醒之力">
-    <p>
-      在荣誉对决中，己方灵器施加的增益视为梅林施加的增益，因此会让加拉哈德进入稳定状态。处于稳定状态时她不会被强制移动，例如不会被<GuideHeroName
-        slug="nara"
-      />的“铁索勾魂”拉走。
-    </p>
+    <p>己方灵器施加的增益视为梅林施加的增益，因此会让加拉哈德进入稳定状态。</p>
     <p>以下灵器会让她进入稳定状态：</p>
     <ul class="duel-items">
       <li>

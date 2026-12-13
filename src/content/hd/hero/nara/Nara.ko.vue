@@ -7,17 +7,12 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 <template>
   <DuelSkillPart hero="nara" slot-key="skill2" name="망령의 사슬">
     <p>
-      명예의 결투에서는 공격 측이 먼저 첫 행동을 합니다. 따라서 공격 측 나라가 목표를 정할 때는 아직
-      적용되지 않은 보호 효과가, 수비 측 나라가 목표를 정할 때는 이미 적용되어 있을 수 있습니다.
-    </p>
-    <p>
-      그 시점에 따라 다음 효과가 영웅을 끌어당기기로부터 보호합니다:
-      <GuideHeroName slug="ravion" /> 임무 카드, <DuelItemName name="proud-greaves" />,
-      <DuelItemName name="lethal-elixir" />, <DuelItemName name="bloodlust-cleaver" />,
-      <DuelItemName name="dead-tide-sail" />, 그리고 아티팩트로 안정 상태가 된
-      <GuideHeroName slug="galahad" />. <DuelItemName name="peers-call" />,
-      <DuelItemName name="bygone-cloak" /> 보호 효과가 나라의 확인 전에 적용되어 있으면 나라는 다른
-      적을 선택합니다.
+      어느 진영이 먼저 행동하는지에 따라 다음 효과가 영웅을 끌어당기기로부터 보호합니다:
+      <DuelItemName name="proud-greaves" />, <DuelItemName name="lethal-elixir" />,
+      <DuelItemName name="bloodlust-cleaver" />, <DuelItemName name="dead-tide-sail" />, 그리고
+      아티팩트로 안정 상태가 된 <GuideHeroName slug="galahad" />.
+      <DuelItemName name="peers-call" />, <DuelItemName name="bygone-cloak" /> 보호 효과가 나라의
+      확인 전에 적용되어 있으면 나라는 다른 적을 선택합니다.
     </p>
     <p>
       <DuelItemName name="verdant-shoot" /> 효과를 받는 <GuideHeroName slug="pang" /> 역시 나라가
@@ -27,11 +22,12 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
     </p>
     <p>
       <DuelItemName name="lethal-elixir" />, <DuelItemName name="hymn-of-sacrifice" /> 효과도 나라를
-      제어해 끌어당기기를 취소할 수 있습니다.
+      제어해 끌어당기기를 취소할 수 있습니다. 시전할 때 제어 면역 상태인 나라는 두 효과 모두에
+      영향받지 않습니다. 나라의 제어 면역이 아티팩트 효과보다 먼저 적용되기 때문입니다.
     </p>
     <p>
-      명예의 결투에서는 스킬의 챔피언+ 효과가 에픽 등급부터 적용되므로, 에픽부터는 끌어당기기가
-      끌려온 적의 활력과 최대 HP도 감소시킵니다.
+      명예의 결투에서는 각성의 힘 2레벨이 신화 등급부터 적용됩니다. 따라서 신화 등급 나라만 망령의
+      사슬 시전 시 제어 면역 상태가 되고, 끌려온 적의 활력과 최대 HP를 감소시킵니다.
     </p>
   </DuelSkillPart>
 </template>

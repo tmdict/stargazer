@@ -10,13 +10,12 @@ import SkillRule from '@/components/skill/SkillRule.vue'
     </p>
     <ul>
       <li>
-        <strong>Before any unit acts:</strong> Zorya, Damian, Scarlita, Contess and Kazim. They are
-        already protected when enemies take their first actions.
+        <strong>Before any unit acts</strong>, as with Zorya or Damian: the hero is already
+        protected when enemies take their first actions.
       </li>
       <li>
-        <strong>With the hero's own first action:</strong> Shadewing, Evie and Lily May (her first
-        Rainstorm Ballet). Units take their first actions one after another, so an enemy that acts
-        earlier can still reach them.
+        <strong>With the hero's own first action</strong>, as with Shadewing or Evie: an enemy that
+        acts earlier can still reach them.
       </li>
     </ul>
   </SkillRule>

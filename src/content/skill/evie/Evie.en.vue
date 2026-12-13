@@ -30,6 +30,15 @@ import { gridStyles } from './Evie.data'
         <p>
           When on enemy team, the enemy on the highest hex ID is targeted first (180° rotation).
         </p>
+        <p>
+          The boards below number the order for an Evie on tile 9 and, on the enemy team, for an
+          Evie on tile 37. The tiles marked 1 are investigated at once, and the numbers outside the
+          board are places outside the battlefield.
+        </p>
+        <div style="text-align: center">
+          <GridSnippet :grid-style="gridStyles.orderAlly" layout="inline" />
+          <GridSnippet :grid-style="gridStyles.orderEnemy" layout="inline" />
+        </div>
       </SkillSnippet>
       <SkillSnippet title-key="interaction">
         <p>

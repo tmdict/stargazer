@@ -12,6 +12,18 @@ import { gridStyles } from './Galahad.data'
         <p>Galahad's shadow is considered a summon.</p>
       </SkillSnippet>
     </template>
+    <template #skill2>
+      <SkillSnippet title-key="interaction">
+        <p>
+          The HP the immobilized target loses is HP loss, not damage: shields, DEF and damage
+          reduction do not lower it.
+        </p>
+        <p>
+          The immobilize and the HP loss are separate effects. A target who resists the immobilize
+          still loses the HP, for example Tilaya while her shield keeps her unaffected.
+        </p>
+      </SkillSnippet>
+    </template>
     <template #ex>
       <SkillSnippet title-key="guide-targeting">
         <p>
@@ -41,6 +53,14 @@ import { gridStyles } from './Galahad.data'
       </SkillSnippet>
       <SkillSnippet title-key="summon">
         <p>The marked ally's shadow is considered a summon.</p>
+      </SkillSnippet>
+    </template>
+    <template #awakening>
+      <SkillSnippet title-key="interaction">
+        <p>
+          Merlin's buffs include the buffs of the team's artifact. While she is steadfast, Galahad
+          cannot be moved against her will, for example by Nara's Phantom Chains.
+        </p>
       </SkillSnippet>
     </template>
   </SkillSnippets>

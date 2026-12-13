@@ -1,21 +1,24 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 
 import { Grid, type GridTile } from '@/lib/grid'
 import { Hex } from '@/lib/hex'
 import { Layout, POINTY } from '@/lib/layout'
+import { DEFAULT_MAP, MAPS } from '@/lib/maps'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
 import { loadCharacterImages } from '@/utils/imageLoader'
 import { teamTint } from '@/utils/tileStateFormatting'
 
 interface GridStyleConfig {
+  // A key of MAPS, for a board that shows that map's walls and deployment tiles.
+  map?: string
   numericLabel?: Record<number, number>
   highlight?: number[]
   highlight2?: number[]
   highlight3?: number[]
   // Keyed by hero slug; portraits resolve from the shared character-image map.
-  character?: Record<string, number>
+  character?: Record<string, number | number[]>
   // Tiles whose portrait is dimmed (units a skill passes over) and tiles whose
   // border is lit (units it takes).
   dimmed?: number[]
@@ -46,7 +49,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const snippetGrid = computed(() => {
-  return new Grid()
+  return new Grid(undefined, MAPS[props.gridStyle.map ?? ''] ?? DEFAULT_MAP)
 })
 
 const snippetLayout = computed(() => {
@@ -93,8 +96,8 @@ const getHexCenter = (hex: Hex) => {
 const getCharacterForHex = (hexId: number): string | null => {
   if (!props.gridStyle.character) return null
 
-  for (const [character, id] of Object.entries(props.gridStyle.character)) {
-    if (id === hexId) {
+  for (const [character, ids] of Object.entries(props.gridStyle.character)) {
+    if ([ids].flat().includes(hexId)) {
       return character
     }
   }
@@ -160,12 +163,13 @@ const imaginaryHexes = computed(() => {
       )
 
       const center = snippetLayout.value.hexToPixel(imaginaryHex)
-      const points = snippetLayout.value.polygonPoints(imaginaryHex)
+      const corners = snippetLayout.value.polygonCorners(imaginaryHex)
 
       return {
         hex: imaginaryHex,
         center,
-        points,
+        corners,
+        points: snippetLayout.value.polygonPoints(imaginaryHex),
         label: config.label,
         fillColor: config.fillColor || 'rgba(255, 255, 255, 0.05)',
         strokeColor: config.strokeColor || 'rgba(255, 255, 255, 0.4)',
@@ -174,17 +178,45 @@ const imaginaryHexes = computed(() => {
     })
     .filter(Boolean)
 })
+
+// A hex outside the board would be cut off by the drawing's box, so the box
+// grows. It grows equally on opposite sides, so that boards set side by side
+// keep their grids in line.
+const frame = computed(() => {
+  const corners = imaginaryHexes.value.flatMap((hexData) => hexData?.corners ?? [])
+  const padX = Math.ceil(
+    Math.max(0, ...corners.map((corner) => Math.max(-corner.x, corner.x - props.width) + 1)),
+  )
+  const padY = Math.ceil(
+    Math.max(0, ...corners.map((corner) => Math.max(-corner.y, corner.y - props.height) + 1)),
+  )
+  return {
+    x: -padX,
+    y: -padY,
+    width: props.width + 2 * padX,
+    height: props.height + 2 * padY,
+  }
+})
+
+// A portrait takes the first clip shape on the page with the id it names, and
+// a board in a hidden part of the page draws none, so each board's ids are its
+// own.
+const clipId = useId()
 </script>
 
 <template>
   <div :class="['grid-snippet', `layout-${layout}`]">
-    <svg :width :height :viewBox="`0 0 ${width} ${height}`">
+    <svg
+      :width="frame.width"
+      :height="frame.height"
+      :viewBox="`${frame.x} ${frame.y} ${frame.width} ${frame.height}`"
+    >
       <!-- Define clip paths for each hex -->
       <defs>
         <clipPath
           v-for="tile in snippetGrid.getAllTiles()"
           :key="`clip-${tile.hex.getId()}`"
-          :id="`hex-clip-${tile.hex.getId()}`"
+          :id="`${clipId}-hex-${tile.hex.getId()}`"
         >
           <polygon :points="getHexPolygon(tile.hex)" />
         </clipPath>
@@ -207,7 +239,7 @@ const imaginaryHexes = computed(() => {
           width="40"
           height="40"
           preserveAspectRatio="xMidYMid meet"
-          :clip-path="`url(#hex-clip-${tile.hex.getId()})`"
+          :clip-path="`url(#${clipId}-hex-${tile.hex.getId()})`"
           :opacity="gridStyle.dimmed?.includes(tile.hex.getId()) ? 0.35 : undefined"
         />
         <!-- Numeric labels (on top of character) -->

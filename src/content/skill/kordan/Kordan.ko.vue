@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleOpeningInvincibility from '@/content/rule/OpeningInvincibility.ko.vue'
 import RuleOpeningOrder from '@/content/rule/OpeningOrder.ko.vue'
+import { gridStyles } from './Kordan.data'
 </script>
 
 <template>
@@ -27,6 +29,12 @@ import RuleOpeningOrder from '@/content/rule/OpeningOrder.ko.vue'
           이를 시전합니다. 모든 유닛이 행동하기 전에 이미 선택 불가 상태인 영웅은 지정되지 않습니다.
           자신의 첫 행동 시 무적이 되는 영웅은 고르단이 먼저 행동하면 지정될 수 있습니다.
         </p>
+        <p>
+          맵 V에서는 양쪽 진영의 타일이 맞닿아 있습니다. 18번 타일은 25번 타일과, 21번 타일은 28번
+          타일과 마주 봅니다. 그중 한 타일에서 적과 인접한 채로 시작한 고르단은 전투 시작과 동시에
+          투혼의 검을 시전합니다.
+        </p>
+        <GridSnippet :grid-style="gridStyles.mapV" />
         <RuleOpeningInvincibility />
         <RuleOpeningOrder />
       </SkillSnippet>

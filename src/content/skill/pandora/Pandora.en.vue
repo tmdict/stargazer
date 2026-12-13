@@ -30,6 +30,27 @@ import { gridStyles } from './Pandora.data'
         </ul>
         <GridSnippet :grid-style="gridStyles.main" />
       </SkillSnippet>
+      <SkillSnippet title-key="interaction">
+        <p>
+          Pandora takes her ally into the box before most buffs of the start of a battle are given.
+          A buff given as the ally enters, for example Ravion's Objective or Zandrok's Rallying
+          Roar, still reaches them. It starts counting when the ally comes out of the box, so it
+          ends about 2 seconds later than it does for the rest of the team.
+        </p>
+        <p>
+          An enemy's effect put on the ally as they enter starts counting when they come out too,
+          for example the bewitched state from Mehira's Alluring Mirage.
+        </p>
+        <p>
+          The ally in the box is still picked by Nerion's opening drowning, but not by Vala's notice
+          or Bonnie's Aging.
+        </p>
+        <p>
+          Reinier's Dynamic Balance still picks a hero who is in the box, as the ally or as the
+          enemy of the switch, but does not move them. The other hero of the pair is still moved,
+          and the hero in the box comes out where they went in.
+        </p>
+      </SkillSnippet>
     </template>
     <template #ex>
       <SkillSnippet title-key="summon">

@@ -7,17 +7,12 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 <template>
   <DuelSkillPart hero="nara" slot-key="skill2" name="Phantom Chains">
     <p>
-      In Honor Duel the attacking side takes its first actions first. So a protection may not be
-      active yet when an attacking Nara chooses her target, and be active by the time a defending
-      Nara chooses.
-    </p>
-    <p>
-      Depending on that timing, these protect a hero from the pull:
-      <GuideHeroName slug="ravion" />'s Objective, <DuelItemName name="proud-greaves" />,
-      <DuelItemName name="lethal-elixir" />, <DuelItemName name="bloodlust-cleaver" />,
-      <DuelItemName name="dead-tide-sail" />, and <GuideHeroName slug="galahad" /> made steadfast by
-      an artifact. <DuelItemName name="peers-call" /> and <DuelItemName name="bygone-cloak" /> make
-      her choose another enemy when their protection is active before she checks.
+      Depending on which side acts first, these protect a hero from the pull:
+      <DuelItemName name="proud-greaves" />, <DuelItemName name="lethal-elixir" />,
+      <DuelItemName name="bloodlust-cleaver" />, <DuelItemName name="dead-tide-sail" />, and
+      <GuideHeroName slug="galahad" /> made steadfast by an artifact.
+      <DuelItemName name="peers-call" /> and <DuelItemName name="bygone-cloak" /> make her choose
+      another enemy when their protection is active before she checks.
     </p>
     <p>
       <GuideHeroName slug="pang" /> under <DuelItemName name="verdant-shoot" /> still has his own
@@ -27,11 +22,13 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
     </p>
     <p>
       <DuelItemName name="lethal-elixir" /> and <DuelItemName name="hymn-of-sacrifice" /> can also
-      cancel the pull by controlling Nara.
+      cancel the pull by controlling Nara. A Nara who is unaffected as she casts is safe from both:
+      her state begins before artifacts take effect.
     </p>
     <p>
-      In Honor Duel a skill has its Supreme+ effects from Epic tier, so from Epic the pull also
-      lowers the Vitality and the max HP of the enemy it pulls.
+      In Honor Duel the second level of Enhance Force needs Mythic tier. So only a Mythic Nara is
+      unaffected as she casts Phantom Chains, and only her pull lowers the Vitality and the max HP
+      of the enemy it pulls.
     </p>
   </DuelSkillPart>
 </template>

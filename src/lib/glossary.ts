@@ -46,6 +46,7 @@ export const GLOSSARY: Record<GlossaryGroup, readonly string[]> = {
     'team-atk',
     'team-hp',
     'dodge-chance',
+    'stat-effects',
   ],
   status: ['invincible', 'unaffected', 'steadfast', 'battle-fervor'],
   control: [

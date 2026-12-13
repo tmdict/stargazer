@@ -5,7 +5,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 
 <template>
   <DuelSkillPart hero="cyran" slot-key="ex" name="邃黯回响">
-    <p>在荣誉对决中，对梅林的沉默会封印敌方的灵器。封印的效果因灵器而异。</p>
+    <p>对梅林的沉默会封印敌方的灵器。封印的效果因灵器而异。</p>
     <p>以下灵器无法被封印：</p>
     <ul class="duel-items">
       <li>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* A toggle chip with a hero count. `large` is the size of the dropdown pills
+/* A toggle chip with a count. `large` is the size of the dropdown pills
    it sits beside; `dark` is for the guide's panels. With `join` it is one part
    of a pill made of several chips, square on the sides where the pill goes
    on. */

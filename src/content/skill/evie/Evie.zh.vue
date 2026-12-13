@@ -24,6 +24,13 @@ import { gridStyles } from './Evie.data'
           这些格子之后，伊芙会按距离对称格子从近到远的顺序，依次收集其余敌人的情报。距离相同时，优先选择格子ID最小的敌人。
         </p>
         <p>敌方伊芙则优先选择格子ID最大的敌人（180°旋转）。</p>
+        <p>
+          下面两张图分别标出了位于9号格的伊芙和位于37号格的敌方伊芙的顺序。标为1的格子会被同时收集情报，棋盘外的数字表示场外的位置。
+        </p>
+        <div style="text-align: center">
+          <GridSnippet :grid-style="gridStyles.orderAlly" layout="inline" />
+          <GridSnippet :grid-style="gridStyles.orderEnemy" layout="inline" />
+        </div>
       </SkillSnippet>
       <SkillSnippet title-key="interaction">
         <p>

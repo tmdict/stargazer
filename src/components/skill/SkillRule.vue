@@ -3,8 +3,9 @@ import { ref } from 'vue'
 
 import IconChevronRight from '@/components/ui/IconChevronRight.vue'
 
-// A rule several heroes share, placed inside a hero's note. It shows as the
-// rule's name and opens in place. The text stays in the page while closed.
+// A closed part that shows as its name and opens in place: a rule several
+// heroes share, placed inside a hero's note, or a Glossary term's longer
+// explanation. The text stays in the page while closed.
 
 defineProps<{ name: string }>()
 

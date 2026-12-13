@@ -5,10 +5,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 
 <template>
   <DuelSkillPart hero="cyran" slot-key="ex" name="암울한 메아리">
-    <p>
-      명예의 결투에서는 멀린에 대한 침묵이 적군의 아티팩트를 봉인합니다. 봉인의 결과는 아티팩트에
-      따라 다릅니다.
-    </p>
+    <p>멀린에 대한 침묵은 적군의 아티팩트를 봉인합니다. 봉인의 결과는 아티팩트에 따라 다릅니다.</p>
     <p>다음 아티팩트는 봉인할 수 없습니다:</p>
     <ul class="duel-items">
       <li>

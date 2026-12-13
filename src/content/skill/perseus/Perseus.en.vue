@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import { gridStyles } from './Perseus.data'
 </script>
 
 <template>
@@ -28,6 +30,11 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
           a unit summoned onto that tile at the start of the battle, such as one of Peggy's
           soldiers.
         </p>
+        <p>
+          On Map V the two sides' tiles touch: tile 18 faces tile 25, and tile 21 faces tile 28. An
+          enemy can stand right in front of a Perseus placed on one of them.
+        </p>
+        <GridSnippet :grid-style="gridStyles.mapV" />
       </SkillSnippet>
     </template>
   </SkillSnippets>

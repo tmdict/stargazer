@@ -1,7 +1,7 @@
 <script setup lang="ts">
-/* An Honor Duel item named in running text: its small picture and its name in
-   the site's language. Hovering shows its effect, and a click or a tap opens
-   its details. */
+/* An Honor Duel item by name, in running text or as a heading: its picture
+   and its name in the site's language. Hovering shows its effect, and a click
+   or a tap opens its details. */
 
 import { computed } from 'vue'
 
@@ -10,29 +10,18 @@ import HonorDuelTooltip from './HonorDuelTooltip.vue'
 import { useDuelText } from '@/composables/useDuelText'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
 import { useInspect } from '@/composables/useInspect'
-import type { HonorDuelItem } from '@/lib/types/honorDuel'
 import { useI18nStore } from '@/stores/i18n'
-import {
-  duelArtifacts,
-  duelEquipment,
-  duelInactiveArtifacts,
-  duelItemName,
-} from '@/utils/duelCatalog'
+import { duelItemByName, duelItemName } from '@/utils/duelCatalog'
 
 // The item's file name in src/data/hd/: an artifact's, switched off or not, or
 // a piece of equipment's.
-const { name } = defineProps<{ name: string }>()
+const { name, heading = false } = defineProps<{ name: string; heading?: boolean }>()
 
 const i18n = useI18nStore()
 const { inspect } = useInspect()
 const { showTooltip, anchor, onMouseEnter, onMouseLeave } = useHoverTooltip()
 
-const item = computed<HonorDuelItem | null>(() => {
-  const artifact = [...duelArtifacts, ...duelInactiveArtifacts].find((one) => one.name === name)
-  if (artifact) return { kind: 'artifact', item: artifact }
-  const piece = duelEquipment.find((one) => one.name === name)
-  return piece ? { kind: 'equipment', item: piece } : null
-})
+const item = computed(() => duelItemByName(name))
 
 const label = computed(() => (item.value ? duelItemName(item.value, i18n.currentLocale) : name))
 
@@ -55,6 +44,7 @@ const open = (): void => {
   <span
     v-if="item"
     class="duel-item-name inspectable"
+    :class="{ heading }"
     role="button"
     tabindex="0"
     @click="open"
@@ -62,7 +52,7 @@ const open = (): void => {
     @mouseenter="onMouseEnter"
     @mouseleave="onMouseLeave"
   >
-    <DuelItemDisc :item :size="20" />{{ label }}</span
+    <DuelItemDisc :item :size="heading ? 32 : 20" />{{ label }}</span
   >
   <span v-else>{{ label }}</span>
   <HonorDuelTooltip
@@ -75,10 +65,19 @@ const open = (): void => {
 
 <style scoped>
 .duel-item-name {
-  --disc-ring: var(--disc-ring-dark);
   font-weight: 600;
-  white-space: nowrap;
   cursor: pointer;
+}
+
+.duel-item-name:not(.heading) {
+  --disc-ring: var(--disc-ring-dark);
+  white-space: nowrap;
+}
+
+.duel-item-name.heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .duel-item-name:hover,
@@ -86,7 +85,7 @@ const open = (): void => {
   color: var(--color-accent);
 }
 
-.duel-item-name :deep(.disc) {
+.duel-item-name:not(.heading) :deep(.disc) {
   margin-right: 5px;
   vertical-align: -5px;
   box-shadow: 0 0 0 1px var(--disc-ring);

@@ -2,7 +2,7 @@
 /* Guide page for the glossary: every stat and skill keyword with what it
    means, grouped by kind, with a search box and a link to each term. */
 
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, type Component } from 'vue'
 import { useRoute } from 'vue-router'
 
 import GuideSearch from '@/components/guide/GuideSearch.vue'
@@ -12,9 +12,11 @@ import type { SkillGlossary } from '@/lib/types/skill'
 import en from '@/pack/text/skill/en/_glossary.json'
 import ko from '@/pack/text/skill/ko/_glossary.json'
 import zh from '@/pack/text/skill/zh/_glossary.json'
+import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { setupGuideContentMeta } from '@/utils/contentMeta'
 import { glossaryGroups } from '@/utils/glossary'
+import { formatToCamelCase } from '@/utils/nameFormatting'
 import { appLabel } from '@/utils/skillLabels'
 
 import '@/styles/content.css'
@@ -24,11 +26,25 @@ import '@/styles/guide.css'
 // ride the skill text's language chunks; the bundler keeps one copy of each.
 const PACKS: Record<AppLocale, SkillGlossary> = { en, ko, zh }
 
+// A term's longer explanation, written per language (content/glossary) and
+// shown closed under its description.
+const MORE = import.meta.glob<Component>('@/content/glossary/*.vue', {
+  eager: true,
+  import: 'default',
+})
+
+// A longer explanation names heroes with their portraits, which come from the
+// hero data, in the pre-rendered page too.
+useGameDataStore().initializeContentData()
+
 const i18n = useI18nStore()
 const lang = computed(() => i18n.currentLocale)
 setupGuideContentMeta(lang, 'glossary')
 
 const label = (key: string): string => appLabel(key, lang.value)
+
+const more = (key: string): Component | undefined =>
+  MORE[`/src/content/glossary/${formatToCamelCase(key)}.${lang.value}.vue`]
 
 const GROUP_LABEL: Record<GlossaryGroup, string> = {
   stats: 'stats',
@@ -74,7 +90,7 @@ const linked = computed(() => (mounted.value ? route.hash.slice(1) : ''))
       <div class="content">
         <h1>{{ label('glossary') }}</h1>
 
-        <div class="tools">
+        <div class="guide-bar tools">
           <GuideSearch v-model="query" class="find" label="app.find-a-term" />
           <nav class="jump" :aria-label="label('glossary')">
             <a v-for="{ group } in shown" :key="group" :href="`#${group}`">
@@ -104,6 +120,7 @@ const linked = computed(() => (mounted.value ? route.hash.slice(1) : ''))
               <dd>
                 <p v-if="term.description" class="reading-secondary">{{ term.description }}</p>
                 <p v-if="term.note" class="reading-meta">{{ term.note }}</p>
+                <component :is="more(term.key)" v-if="more(term.key)" />
                 <img
                   v-if="term.picture"
                   :src="term.picture"
@@ -123,16 +140,9 @@ const linked = computed(() => (mounted.value ? route.hash.slice(1) : ''))
 
 <style scoped>
 .tools {
-  position: sticky;
-  top: 0;
-  z-index: 5;
   display: flex;
   align-items: center;
   gap: 10px 16px;
-  margin: 18px -12px 4px;
-  padding: 10px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: var(--guide-panel-bg);
 }
 .find {
   flex: 1 1 220px;

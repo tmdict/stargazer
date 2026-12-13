@@ -1,0 +1,12 @@
+{
+  "name": {
+    "en": "Stat Buffs and Debuffs",
+    "zh": "属性增益与属性降低",
+    "ko": "속성 버프와 속성 감소"
+  },
+  "description": {
+    "en": "An effect that raises or lowers one of a unit's stats. Some skills remove or block these effects or react to them, and more counts as a stat than the hero screen lists.",
+    "zh": "提高或降低角色某项属性的效果。部分技能会消除、免疫这类效果，或对其作出反应；被视为属性的范围比英雄信息界面所列的更广。",
+    "ko": "유닛의 속성을 올리거나 내리는 효과. 일부 스킬은 이런 효과를 없애거나 막거나 이에 반응하며, 속성으로 취급되는 범위는 영웅 정보 화면에 표시되는 것보다 넓다."
+  }
+}

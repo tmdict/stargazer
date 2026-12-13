@@ -7,6 +7,16 @@
   border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
+.guide-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 18px -12px 4px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--guide-panel-bg);
+}
+
 .content .guide-blurb {
   margin: 8px 0 0;
   font-size: 13px;

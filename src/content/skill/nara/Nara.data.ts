@@ -33,4 +33,10 @@ export const gridStyles = {
       },
     ],
   },
+  blockMap1: { map: 'arena1', character: { nara: 5, hugin: 10, ludovic: 7, viperian: 4 } },
+  blockMap2: { map: 'arena2', character: { nara: 1, ludovic: 4 } },
+  blockMap3Front: { map: 'arena3', character: { nara: 14, ravion: 21 } },
+  blockMap3Back: { map: 'arena3', character: { nara: 2, viperian: 7, ludovic: 9 } },
+  blockMap4: { map: 'arena4', character: { nara: 3, viperian: 4, ludovic: 6, hugin: 8 } },
+  blockMap5: { map: 'arena5', character: { nara: 5, ludovic: 10, hodgkin: 16, viperian: 8 } },
 }

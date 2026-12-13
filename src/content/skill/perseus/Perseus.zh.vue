@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import { gridStyles } from './Perseus.data'
 </script>
 
 <template>
@@ -20,6 +22,11 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
         <p>
           战斗开始时，若珀尔修斯面前格有敌人，即使能量足以立刻释放终极技能，他也会先进行一次普通攻击。战斗开始时被召唤到该格的单位（例如佩吉的士兵）也算在内。
         </p>
+        <p>
+          在地图 V
+          上，双方的格子相邻：18号格对着25号格，21号格对着28号格。站在其中一格的珀尔修斯正前方可以放置敌人。
+        </p>
+        <GridSnippet :grid-style="gridStyles.mapV" />
       </SkillSnippet>
     </template>
   </SkillSnippets>

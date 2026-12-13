@@ -24,7 +24,13 @@ import { SLOT_ORDER, type TagPick, type TagPin } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { isChunkLoadError, reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
 import { ContentInModalKey, setupSkillContentMeta } from '@/utils/contentMeta'
-import { appLabel, headingFor, heroDisplayName, tagPickLabel } from '@/utils/skillLabels'
+import {
+  appLabel,
+  curatedHeroName,
+  headingFor,
+  heroDisplayName,
+  tagPickLabel,
+} from '@/utils/skillLabels'
 import { getSkillLanguage, getSkillNumbers } from '@/utils/skillLocale'
 import { getSkillNotes, loadSkillNotes, skillNoteLocale } from '@/utils/skillNotes'
 import { loadTagVocabulary } from '@/utils/tagData'
@@ -207,7 +213,11 @@ provide(
       />
       <div class="skill-snippet-anchor">
         <component :is="snippetComp" v-if="snippetComp" :only="section.slotKey" />
-        <SkillDuelLink v-if="hasDuelPart(slug, section.slotKey)" :slug />
+        <SkillDuelLink
+          v-if="hasDuelPart(slug, section.slotKey)"
+          :part="slug"
+          :name="curatedHeroName(slug, appLang)"
+        />
       </div>
     </template>
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-/* The link from a skill to the hero's part of the Honor Duel interactions
-   page: one line in a note of its own, in the site's language, with the
-   mode's name in the look of a note's title. */
+/* The link from a skill or an item's details to its part of the Honor Duel
+   interactions page: one line in a note of its own, in the site's language,
+   with the mode's name in the look of a note's title. */
 
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -10,14 +10,12 @@ import SkillSnippet from './SkillSnippet.vue'
 import IconLink from '@/components/ui/IconLink.vue'
 import { HD_INTERACTIONS_PATH } from '@/lib/guide'
 import { useI18nStore } from '@/stores/i18n'
-import { curatedHeroName } from '@/utils/skillLabels'
 
-const { slug } = defineProps<{ slug: string }>()
+// `part` is the part's id on the page, `name` the hero or item it is about.
+const { part, name } = defineProps<{ part: string; name: string }>()
 
 const i18n = useI18nStore()
-const label = computed(() =>
-  i18n.t('app.duel-hero-link', { hero: curatedHeroName(slug, i18n.currentLocale) }),
-)
+const label = computed(() => i18n.t('app.duel-part-link', { name }))
 </script>
 
 <template>
@@ -25,7 +23,7 @@ const label = computed(() =>
     <RouterLink
       class="skill-duel-link"
       :lang="i18n.currentLocale"
-      :to="{ path: HD_INTERACTIONS_PATH, hash: `#${slug}` }"
+      :to="{ path: HD_INTERACTIONS_PATH, hash: `#${part}` }"
     >
       <span class="skill-snippet-label">{{ i18n.t('app.honor-duel') }}</span>
       <IconLink class="mark" :size="14" aria-hidden="true" />

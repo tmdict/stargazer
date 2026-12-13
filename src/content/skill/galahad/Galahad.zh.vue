@@ -12,6 +12,16 @@ import { gridStyles } from './Galahad.data'
         <p>加拉哈德的残影视为召唤物。</p>
       </SkillSnippet>
     </template>
+    <template #skill2>
+      <SkillSnippet title-key="interaction">
+        <p>
+          被禁锢的目标失去的生命值属于生命流失，而不是伤害，因此护盾、护甲魔抗和伤害减免都无法降低它。
+        </p>
+        <p>
+          禁锢和生命流失是两个独立的效果。即使目标免疫了禁锢，仍会失去生命值，例如护盾存在期间处于霸体状态的缇洛亚。
+        </p>
+      </SkillSnippet>
+    </template>
     <template #ex>
       <SkillSnippet title-key="guide-targeting">
         <p>
@@ -34,6 +44,13 @@ import { gridStyles } from './Galahad.data'
       </SkillSnippet>
       <SkillSnippet title-key="summon">
         <p>被标记的友方英雄的残影视为召唤物。</p>
+      </SkillSnippet>
+    </template>
+    <template #awakening>
+      <SkillSnippet title-key="interaction">
+        <p>
+          队伍灵器施加的增益也属于梅林的增益。处于稳定状态时，加拉哈德不会被强制移动，例如不会被奈拉的“铁索勾魂”拉走。
+        </p>
       </SkillSnippet>
     </template>
   </SkillSnippets>

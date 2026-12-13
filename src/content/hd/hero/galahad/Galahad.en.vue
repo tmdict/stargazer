@@ -1,16 +1,11 @@
 <script setup lang="ts">
-import GuideHeroName from '@/components/guide/GuideHeroName.vue'
 import DuelItemName from '@/components/hd/DuelItemName.vue'
 import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 </script>
 
 <template>
   <DuelSkillPart hero="galahad" slot-key="awakening" name="Enhance Force">
-    <p>
-      In Honor Duel a buff from the side's artifact counts as one of Merlin's buffs, so it makes
-      Galahad steadfast. While she is steadfast she cannot be moved against her will, for example by
-      <GuideHeroName slug="nara" />'s Phantom Chains.
-    </p>
+    <p>A buff from the side's artifact is one of Merlin's buffs, so it makes Galahad steadfast.</p>
     <p>These artifacts make her steadfast:</p>
     <ul class="duel-items">
       <li>

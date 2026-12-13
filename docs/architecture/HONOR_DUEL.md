@@ -1,6 +1,6 @@
 # Honor Duel
 
-Honor Duel is a game mode with rules of its own: a player builds a team from a shop over several rounds, and a team can field the same hero more than once. Stargazer has four parts for it. The Arena page's Honor Duel tab lists the mode's units, equipment and artifacts and shows an Honor Duel board while it is open, `/guide/hd/shop` is a calculator for the shop, and `/guide/hd/interactions` says how heroes' skills behave in the mode.
+Honor Duel is a game mode with rules of its own: a player builds a team from a shop over several rounds, and a team can field the same hero more than once. Stargazer has four parts for it. The Arena page's Honor Duel tab lists the mode's units, equipment and artifacts and shows an Honor Duel board while it is open, `/guide/hd/shop` is a calculator for the shop, and `/guide/hd/interactions` says how heroes' skills, equipment and artifacts behave in the mode.
 
 Three things make it hard:
 
@@ -179,9 +179,11 @@ The page stores nothing. What a player enters lasts for the visit, and the table
 
 ## The interactions page
 
-`/guide/hd/interactions` is one page with a part for each hero. A part is written per language in `src/content/hd/hero/<slug>/<HeroNameCamelCase>.<lang>.vue`: a `DuelSkillPart` for each skill it covers, with items named by `DuelItemName` and heroes by `GuideHeroName`, so their names and pictures follow the site's data.
+`/guide/hd/interactions` is one page. The parts about the mode itself come first (`src/content/hd/general/`), then one of three views: heroes, equipment or artifacts, a part for each. Every part stays in the page whichever view shows, so the pre-rendered page holds all of them, and the view follows the address: a link to a part opens its view, and picking a view puts its name in the address. A part's anchor is its hero's slug, or the name of the item it is filed under. Parts are written per language, with items named by `DuelItemName` and heroes by `GuideHeroName`, so their names and pictures follow the site's data.
 
-`DUEL_HERO_PARTS` (`src/lib/hd/interactions.ts`) lists each hero's covered skills. The page draws its parts from the list, and a skill page shows a link to the hero's part under each listed skill (`SkillDuelLink`). A skill page reads only the list, so it loads none of the parts' text.
+A hero's part is `src/content/hd/hero/<slug>/<HeroNameCamelCase>.<lang>.vue`: a `DuelSkillPart` for each skill it covers. `DUEL_HERO_PARTS` (`src/lib/hd/interactions.ts`) lists each hero's covered skills. The page draws its parts from the list, and a skill page shows a link to the hero's part under each listed skill (`SkillDuelLink`). A skill page reads only the list, so it loads none of the parts' text.
+
+An item's part is `src/content/hd/item/<name>/<NameCamelCase>.<lang>.vue`, and `DUEL_ITEM_PARTS` names each part by the item it is filed under and lists the other items it is about. A part shows with the equipment or the artifacts by the item it is filed under, and the details popup of every item it is about links to it.
 
 ## Related documentation
 

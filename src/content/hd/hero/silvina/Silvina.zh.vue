@@ -21,16 +21,11 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
         />或灵器提供的急速可以逆转先后顺序。
       </li>
       <li>
-        可用神话的<GuideHeroName slug="eironn" />、配合<DuelItemName
+        可用<GuideHeroName slug="eironn" />的“飓风呼啸”、配合<DuelItemName
           name="lethal-elixir"
         />的<GuideHeroName slug="smokey-meerky" />，或<DuelItemName
           name="hymn-of-sacrifice"
-        />1级的眩晕打断这一击。目标附近的<GuideHeroName
-          slug="ludovic"
-        />也可以用“觉醒之力”将她眩晕。
-      </li>
-      <li>
-        用障碍和友军围住目标，可以干扰她的后续攻击。在“先发制人”之后将她推开或弹开，可以阻止她击败目标。
+        />1级的眩晕打断这一击。
       </li>
     </ul>
   </DuelSkillPart>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleOpeningInvincibility from '@/content/rule/OpeningInvincibility.en.vue'
 import RuleOpeningOrder from '@/content/rule/OpeningOrder.en.vue'
+import { gridStyles } from './Kordan.data'
 </script>
 
 <template>
@@ -29,6 +31,11 @@ import RuleOpeningOrder from '@/content/rule/OpeningOrder.en.vue'
           hero who becomes invincible with their own first action can still be picked if Kordan acts
           first.
         </p>
+        <p>
+          On Map V the two sides' tiles touch: tile 18 faces tile 25, and tile 21 faces tile 28. A
+          Kordan placed on one of them next to an enemy casts Dominance Ring as the battle starts.
+        </p>
+        <GridSnippet :grid-style="gridStyles.mapV" />
         <RuleOpeningInvincibility />
         <RuleOpeningOrder />
       </SkillSnippet>

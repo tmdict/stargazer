@@ -6,8 +6,8 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 <template>
   <DuelSkillPart hero="cyran" slot-key="ex" name="Mystic Recollection">
     <p>
-      In Honor Duel the silence on Merlin seals the enemy side's artifact. What the seal does
-      depends on the artifact.
+      The silence on Merlin seals the enemy side's artifact. What the seal does depends on the
+      artifact.
     </p>
     <p>These cannot be sealed:</p>
     <ul class="duel-items">

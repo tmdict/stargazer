@@ -2,6 +2,7 @@
 import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleOpeningOrder from '@/content/rule/OpeningOrder.en.vue'
 import { gridStyles } from './Thane.data'
 </script>
 
@@ -16,6 +17,40 @@ import { gridStyles } from './Thane.data'
           side, so they swap for Thane on the enemy team (180° rotation).
         </p>
         <GridSnippet :grid-style="gridStyles.main" />
+        <p>
+          The opponents are fixed when the battle starts, from where the enemy heroes stand then. A
+          column with no enemy hero is skipped. An opponent who moves or becomes untargetable stays
+          his opponent, and no other hero takes their place.
+        </p>
+        <p>
+          Thane lands on the free tile next to his opponent that is the fewest tiles from where he
+          stands. When several are equally far, he takes the first of them in a fixed order of
+          directions around his opponent. That order stays the same on the battlefield for both
+          teams, so it does not turn with his side. The numbers on the two boards below show the
+          order for a Thane on each side. If every tile around the opponent is taken, he lands on
+          the nearest one anyway.
+        </p>
+        <GridSnippet :grid-style="gridStyles.landing" />
+        <GridSnippet :grid-style="gridStyles.landingEnemy" />
+      </SkillSnippet>
+      <SkillSnippet title-key="interaction">
+        <p>
+          While a duel lasts, his opponent cannot start a skill that opens a battle, for example
+          Silvina's First Strike or Nara's Phantom Chains. The skill is cast once the duel ends, not
+          lost: Satrana's and Bonnie's opening skills come late in the same way. An opponent who is
+          unaffected or invincible is not held back.
+        </p>
+        <p>
+          A skill already being cast when Thane arrives is not stopped. Kordan next to an enemy
+          casts Dominance Ring with his first action, before Thane blinks.
+        </p>
+        <p>
+          Thane's blink and Evie's opening teleport happen in the order the two teams act. If
+          Thane's team acts first, he lands around her starting position, otherwise around her new
+          one. Thane becomes unaffected with his first action, before he blinks, so Nara's Phantom
+          Chains passes him over when he acts before her.
+        </p>
+        <RuleOpeningOrder />
       </SkillSnippet>
     </template>
   </SkillSnippets>

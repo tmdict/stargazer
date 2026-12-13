@@ -12,6 +12,18 @@ import { gridStyles } from './Galahad.data'
         <p>갈라하드의 잔상은 소환물로 취급됩니다.</p>
       </SkillSnippet>
     </template>
+    <template #skill2>
+      <SkillSnippet title-key="interaction">
+        <p>
+          구속된 대상이 잃는 HP는 대미지가 아니라 HP 유실이므로, 보호막, 방어력, 대미지 감소로 줄일
+          수 없습니다.
+        </p>
+        <p>
+          구속과 HP 유실은 서로 별개의 효과입니다. 대상이 구속을 받지 않더라도 HP는 잃습니다.
+          보호막이 유지되는 동안 제어 면역 상태인 틸로아가 그 예입니다.
+        </p>
+      </SkillSnippet>
+    </template>
     <template #ex>
       <SkillSnippet title-key="guide-targeting">
         <p>
@@ -39,6 +51,14 @@ import { gridStyles } from './Galahad.data'
       </SkillSnippet>
       <SkillSnippet title-key="summon">
         <p>표식이 부여된 아군의 잔상은 소환물로 취급됩니다.</p>
+      </SkillSnippet>
+    </template>
+    <template #awakening>
+      <SkillSnippet title-key="interaction">
+        <p>
+          팀 아티팩트가 주는 버프도 멀린의 버프에 포함됩니다. 안정 상태의 갈라하드는 강제로 이동되지
+          않으며, 예를 들어 나라의 망령의 사슬에 끌려가지 않습니다.
+        </p>
       </SkillSnippet>
     </template>
   </SkillSnippets>

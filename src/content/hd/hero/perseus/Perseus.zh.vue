@@ -19,9 +19,5 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
         slug="kordan"
       />为核心的阵容。
     </p>
-    <p>
-      在地图 V 上，若珀尔修斯作为最靠前的英雄站在 12 号或 13
-      号格，对手可以把坦克放在他的正前方，使他在释放终极技能前先进行一次普通攻击。
-    </p>
   </DuelSkillPart>
 </template>

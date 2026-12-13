@@ -18,14 +18,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
         help. <DuelItemName name="mask-of-fury" /> or Haste from an artifact can reverse the order.
       </li>
       <li>
-        Interrupt the strike with <GuideHeroName slug="eironn" /> at Mythic tier,
+        Interrupt the strike with <GuideHeroName slug="eironn" />'s Howling Hurricane,
         <GuideHeroName slug="smokey-meerky" /> under <DuelItemName name="lethal-elixir" />, or the
         level 1 stun of <DuelItemName name="hymn-of-sacrifice" />.
-        <GuideHeroName slug="ludovic" /> near the target can also stun her with his Enhance Force.
-      </li>
-      <li>
-        Surround the target with walls and allies to disrupt her follow-up attacks. A push or a
-        bounce after First Strike can keep her from finishing the target.
       </li>
     </ul>
   </DuelSkillPart>

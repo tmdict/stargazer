@@ -32,25 +32,35 @@ import { gridStyles } from './Nara.data'
       <SkillSnippet title-key="interaction">
         <p>
           An enemy who is invincible, unaffected or steadfast when Nara checks her target is
-          skipped, and she takes the next enemy she can pull. If the protection comes after she has
-          chosen, the pull is cancelled and is not sent at another enemy.
+          skipped, for example Pang, who is unaffected as a battle starts, or a hero who holds
+          Ravion's Objective, and she takes the next enemy she can pull. If the protection comes
+          after she has chosen, the pull is cancelled and is not sent at another enemy.
         </p>
         <p>
-          Control on Nara cancels the pull, for example Perseus's or Kordan's ultimate or Silvina's
-          First Strike. With Enhance Force Lv. 2 Nara is unaffected for 3 seconds when she casts
-          Phantom Chains, so control no longer cancels the pull.
+          Control on Nara cancels the pull, for example Perseus's ultimate or Silvina's First
+          Strike. With Enhance Force Lv. 2 Nara is unaffected for 3 seconds when she casts Phantom
+          Chains, so control no longer cancels the pull.
         </p>
         <p>
-          Other heroes can move the pulled enemy: an ally Kordan's hunting circle can knock it away,
-          an ally Lucca can bring it to his own starting tile, and an ally Cyran's black hole can
-          draw it in. Hugin is pulled and then snaps back to his own position. Sinbad, who moves to
-          the back 6 seconds into a battle, and Bonnie, who turns into black mist every 10 seconds,
-          can avoid the pull.
+          Other heroes can move the pulled enemy. An ally Kordan who casts Dominance Ring on the
+          enemy's path knocks a ranged enemy back, which ends the pull. An ally Lucca can bring the
+          enemy to his own starting tile, and an ally Cyran's black hole can draw it in. Hugin is
+          pulled and then snaps back to his own position. Sinbad, who moves to the back 6 seconds
+          into a battle, and Bonnie, who turns into black mist every 10 seconds, can avoid the pull.
         </p>
         <p>
           When walls or allies who cannot move block her way after a failed pull, Nara can try again
-          once the 4-second cooldown is over.
+          once the 4-second cooldown is over. The boards show an example on each of Maps I to V, in
+          that order, with two for Map III.
         </p>
+        <div style="text-align: center">
+          <GridSnippet :grid-style="gridStyles.blockMap1" layout="inline" />
+          <GridSnippet :grid-style="gridStyles.blockMap2" layout="inline" />
+          <GridSnippet :grid-style="gridStyles.blockMap3Front" layout="inline" />
+          <GridSnippet :grid-style="gridStyles.blockMap3Back" layout="inline" />
+          <GridSnippet :grid-style="gridStyles.blockMap4" layout="inline" />
+          <GridSnippet :grid-style="gridStyles.blockMap5" layout="inline" />
+        </div>
       </SkillSnippet>
     </template>
   </SkillSnippets>

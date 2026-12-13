@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import GridSnippet from '@/components/grid/GridSnippet.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleOpeningInvincibility from '@/content/rule/OpeningInvincibility.zh.vue'
 import RuleOpeningOrder from '@/content/rule/OpeningOrder.zh.vue'
+import { gridStyles } from './Kordan.data'
 </script>
 
 <template>
@@ -21,6 +23,11 @@ import RuleOpeningOrder from '@/content/rule/OpeningOrder.zh.vue'
         <p>
           “巨剑斗魂”开场即拥有满能量，因此只要1格内有敌人，戈丹就会在首次行动时释放。在所有单位行动之前就已无法被选中的英雄不会被选为目标；在自身首次行动时才进入无敌状态的英雄，若戈丹先行动，仍可被选中。
         </p>
+        <p>
+          在地图 V
+          上，双方的格子相邻：18号格对着25号格，21号格对着28号格。站在其中一格并与敌人相邻的戈丹会在战斗开始时立即释放“巨剑斗魂”。
+        </p>
+        <GridSnippet :grid-style="gridStyles.mapV" />
         <RuleOpeningInvincibility />
         <RuleOpeningOrder />
       </SkillSnippet>

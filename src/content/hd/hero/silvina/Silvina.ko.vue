@@ -19,14 +19,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
         뒤집을 수 있습니다.
       </li>
       <li>
-        신화 등급 <GuideHeroName slug="eironn" />, <DuelItemName name="lethal-elixir" /> 효과를 받는
-        <GuideHeroName slug="smokey-meerky" />, 또는
-        <DuelItemName name="hymn-of-sacrifice" /> 1레벨의 스턴으로 공격을 끊을 수 있습니다. 목표
-        근처의 <GuideHeroName slug="ludovic" /> 역시 각성의 힘으로 실비나를 스턴시킬 수 있습니다.
-      </li>
-      <li>
-        목표를 장애물과 아군으로 둘러싸면 후속 공격을 방해할 수 있습니다. 선제공격 직후 실비나를
-        밀어내거나 튕겨 내면 목표를 처치하지 못하게 할 수 있습니다.
+        <GuideHeroName slug="eironn" />의 폭풍의 포효, <DuelItemName name="lethal-elixir" /> 효과를
+        받는 <GuideHeroName slug="smokey-meerky" />, 또는
+        <DuelItemName name="hymn-of-sacrifice" /> 1레벨의 스턴으로 공격을 끊을 수 있습니다.
       </li>
     </ul>
   </DuelSkillPart>

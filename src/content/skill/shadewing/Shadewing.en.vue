@@ -12,6 +12,16 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
           or bleed. Repeated hits do not count as continuous damage just because they happen every
           second.
         </p>
+        <p>
+          The purple bar under an enemy's Energy bar shows their curse value, so it shows whether an
+          effect counts.
+        </p>
+        <p>
+          Effects that count include Shadewing's own Crimson Venom and the wound from Razor Talons,
+          Mirael's Bone Sear, the ignite from Satrana's Ignite Passions, Bonnie's Aging, the HP loss
+          from Aliceth's Aegis Wings, the burn from Gwyneth's Flare Arrow and Ludovic's Lifeweaver's
+          Blooms.
+        </p>
       </SkillSnippet>
     </template>
     <template #awakening>
@@ -22,6 +32,7 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
           moment, gives him nothing, for example Scarlita, Damian or Lily May at the start of a
           battle. Silvina in front still gives him the buffs.
         </p>
+        <p>The Life Drain and ATK icons under Shadewing show whether the skill worked.</p>
       </SkillSnippet>
     </template>
   </SkillSnippets>

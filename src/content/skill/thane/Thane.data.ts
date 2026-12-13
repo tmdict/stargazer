@@ -12,4 +12,22 @@ export const gridStyles = {
       thane: 4,
     },
   },
+  landing: {
+    numericLabel: { 30: 1, 33: 2, 34: 3, 39: 4, 42: 5, 40: 6 },
+    highlight: [30],
+    highlight3: [33, 34, 39, 42, 40],
+    character: {
+      thane: 4,
+      rowan: 37,
+    },
+  },
+  landingEnemy: {
+    numericLabel: { 9: 1, 13: 2, 4: 3, 10: 4, 5: 5, 2: 6 },
+    highlight: [9],
+    highlight3: [13, 4, 10, 5, 2],
+    character: {
+      thane: 42,
+      rowan: 7,
+    },
+  },
 }

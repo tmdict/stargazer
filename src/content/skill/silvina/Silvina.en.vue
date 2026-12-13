@@ -40,6 +40,15 @@ import { gridStyles } from './Silvina.data'
           An enemy who is only invincible is not replaced. Whether the damage and the stun then
           apply is checked separately, after the target is chosen.
         </p>
+        <p>
+          Control that lands on Silvina before she strikes interrupts her First Strike, for example
+          the bewitch from Mehira's Alluring Mirage at the start of a battle, or the stun from
+          Ludovic's Enhance Force when he stands near her target.
+        </p>
+        <p>
+          Walls and allies around the target get in the way of her follow-up attacks, and a push or
+          a bounce right after First Strike can keep her from finishing the target.
+        </p>
       </SkillSnippet>
     </template>
   </SkillSnippets>

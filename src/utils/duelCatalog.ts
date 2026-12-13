@@ -107,6 +107,15 @@ const images = {
   },
 }
 
+/** The item of a file name in src/data/hd/: an artifact, switched off or not,
+ * or a piece of equipment. */
+export const duelItemByName = (name: string): HonorDuelItem | null => {
+  const artifact = [...duelArtifacts, ...duelInactiveArtifacts].find((one) => one.name === name)
+  if (artifact) return { kind: 'artifact', item: artifact }
+  const piece = duelEquipment.find((one) => one.name === name)
+  return piece ? { kind: 'equipment', item: piece } : null
+}
+
 export const duelItemName = ({ kind, item }: HonorDuelItem, locale: AppLocale): string =>
   names[kind][item.name]?.[locale] || formatDisplayName(item.name)
 

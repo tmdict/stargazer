@@ -28,6 +28,14 @@ import { gridStyles } from './Evie.data'
         <p>
           적군 진영 이브는 타일 번호가 가장 큰 타일의 적군을 먼저 대상으로 삼습니다 (180° 회전).
         </p>
+        <p>
+          아래 두 그림은 9번 타일의 이브와 37번 타일의 적군 진영 이브의 순서를 숫자로 보여 줍니다.
+          1로 표시된 타일은 한꺼번에 조사하며, 판 밖의 숫자는 전장 밖의 위치입니다.
+        </p>
+        <div style="text-align: center">
+          <GridSnippet :grid-style="gridStyles.orderAlly" layout="inline" />
+          <GridSnippet :grid-style="gridStyles.orderEnemy" layout="inline" />
+        </div>
       </SkillSnippet>
       <SkillSnippet title-key="interaction">
         <p>
