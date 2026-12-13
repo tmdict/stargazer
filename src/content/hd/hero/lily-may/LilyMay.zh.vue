@@ -7,7 +7,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 <template>
   <DuelSkillPart hero="lily-may" slot-key="ex" name="啜饮甘霖">
     <p>
-      装备和灵器的效果在她开场的“疾雨之舞”之前生效，因此它们的临时增益可以强化这次“疾雨之舞”。身后队友携带的<DuelItemName
+      装备的效果在英雄首次行动之后生效，灵器的效果则在装备之后生效。两者都早于她开场的“疾雨之舞”，因此它们的临时增益可以强化这次“疾雨之舞”。身后队友携带的<DuelItemName
         name="voice-of-sacrifice"
       />和面前队友携带的<DuelItemName name="pioneers-choice" />都能赶上。附近队友携带的<DuelItemName
         name="messenger-boots"

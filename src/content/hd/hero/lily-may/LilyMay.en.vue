@@ -7,8 +7,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
 <template>
   <DuelSkillPart hero="lily-may" slot-key="ex" name="Rainfall Bliss">
     <p>
-      Equipment and artifacts take effect before her opening Rainstorm Ballet, so their temporary
-      buffs can enhance it. <DuelItemName name="voice-of-sacrifice" /> on the ally behind her and
+      Equipment takes effect after the heroes' first actions, and artifacts after equipment. Both
+      come before her opening Rainstorm Ballet, so their temporary buffs can enhance it.
+      <DuelItemName name="voice-of-sacrifice" /> on the ally behind her and
       <DuelItemName name="pioneers-choice" /> on the ally in front of her are both in time. The
       Haste of <DuelItemName name="messenger-boots" /> on a nearby ally makes her grow too, and so
       does the Haste that <DuelItemName name="fortune-touch" /> gives from level 2 for each Trial
