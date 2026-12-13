@@ -36,6 +36,16 @@ export function isAppLocale(value: string): value is AppLocale {
   return (APP_LOCALES as readonly string[]).includes(value)
 }
 
+/** The first of a browser's languages the site is written in, whatever its
+ * region or script; null when it lists none of them. */
+export function appLocaleOf(languages: readonly string[]): AppLocale | null {
+  for (const tag of languages) {
+    const language = tag.toLowerCase().split('-')[0]!
+    if (isAppLocale(language)) return language
+  }
+  return null
+}
+
 export interface SkillLocaleDef {
   /** Lowercase BCP-47 code: skill text folder name, URL prefix, hreflang, html lang. */
   code: SkillLocale

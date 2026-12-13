@@ -5,6 +5,7 @@ import type {
   RouterScrollBehavior,
 } from 'vue-router'
 
+import { installFirstVisitLocale } from '@/composables/useLocaleSwitch'
 import { installPopupLinkGuard } from '@/composables/usePopupLink'
 import {
   guidePath,
@@ -83,6 +84,7 @@ export function installRouterGuards(router: Router): void {
   router.beforeResolve(warmSkillPage)
   installChunkErrorRecovery(router)
   installPopupLinkGuard(router)
+  installFirstVisitLocale(router)
 }
 
 // Back/forward restores the reader's position (providing scrollBehavior at

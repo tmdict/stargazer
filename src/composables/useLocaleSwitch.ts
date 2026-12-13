@@ -1,9 +1,31 @@
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter, type Router } from 'vue-router'
 
 import { skillPath } from '@/lib/skillPath'
-import type { AppLocale } from '@/lib/types/i18n'
+import { isAppLocale, type AppLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
 import { splitLocalePath } from '@/utils/routeLocale'
+
+/**
+ * Gives a visitor with no saved language the `?lang=` link for their browser's
+ * language, which the app then reads as it reads any such link. The first
+ * navigation takes it, before any page is set up: a page that corrects its own
+ * address as it opens starts a navigation of its own, and a later one for the
+ * language would cancel it. Only where `?lang=` is read, on an address with
+ * no app-locale prefix.
+ */
+export function installFirstVisitLocale(router: Router): void {
+  if (import.meta.env.SSR) return
+  let first = true
+  router.beforeEach((to) => {
+    if (!first) return
+    first = false
+    if (splitLocalePath(to.path).locale) return
+    if (typeof to.query.lang === 'string' && isAppLocale(to.query.lang)) return
+    const locale = useI18nStore().firstVisitLocale()
+    if (!locale) return
+    return { path: to.path, query: { ...to.query, lang: locale }, hash: to.hash, replace: true }
+  })
+}
 
 /**
  * Switching the site language while respecting URL authority: on a

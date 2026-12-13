@@ -57,6 +57,8 @@ A page whose prose is its content carries its language in its address: the skill
 
 A skill page's prefix names only its text, so a saved site language frames it as it frames the skill popup, and the prefix stands in for a visitor who has saved none, which is also how the page is pre-rendered. The last row is what returns a visitor to their saved language on leaving a Help page in another one. Saved preferences are read only after mount (`initializeSkillLocale`, `initializeLocale`), so the first render matches the baked HTML before text and link hrefs swap. `?lang=<app locale>` on an unprefixed URL (`?lang=en`, `?lang=zh`, `?lang=ko`) is an external contract: it pins the chrome locale for the recipient and saves it. Picking a language on an unprefixed page writes the same `?lang=` into the address in place (`useLocaleSwitch`), so the address bar is that link and the pick adds no step for Back.
 
+A visitor with nothing saved is given that link: the first navigation of a visit adds `?lang=` for the first of the browser's languages that is an app locale (`installFirstVisitLocale`, `src/composables/useLocaleSwitch.ts`), and the app reads it after mount like any other. This happens only where `?lang=` is read, on an address with no app-locale prefix. An English browser adds nothing, since the pages are pre-rendered in English.
+
 ## Head tags
 
 vite-ssg creates its own unhead instance on the server and the client, and `src/main.ts` creates one from `@unhead/vue/client`. The root `@unhead/vue` range must stay within the range vite-ssg depends on, so npm installs one copy. A second copy would split the app's `useHead` calls from the server head.

@@ -1,7 +1,13 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 
-import { isAppLocale, isSkillLocale, type AppLocale, type SkillLocale } from '@/lib/types/i18n'
+import {
+  appLocaleOf,
+  isAppLocale,
+  isSkillLocale,
+  type AppLocale,
+  type SkillLocale,
+} from '@/lib/types/i18n'
 import { interpolate } from '@/utils/interpolate'
 import { loadAllLocales } from '@/utils/localeLoader'
 import { readStorage, removeStorage, writeStorage } from '@/utils/storage'
@@ -80,6 +86,18 @@ export const useI18nStore = defineStore('i18n', () => {
     if (localeParam && isAppLocale(localeParam)) setLocale(localeParam)
   }
 
+  // The browser's language, for a visitor with nothing saved. Read from storage
+  // itself, since the first navigation asks before initializeLocale has run.
+  // English counts as none: the pages are pre-rendered in English, so there is
+  // nothing to switch. So does a browser with no list, where a throw would
+  // fail that navigation and leave the page empty.
+  const firstVisitLocale = (): AppLocale | null => {
+    if (readStorage(LOCALE_STORAGE_KEY) !== null) return null
+    const languages: readonly string[] | undefined = navigator.languages
+    const locale = appLocaleOf(languages ?? [])
+    return locale === 'en' ? null : locale
+  }
+
   // Sets the site language for an address whose prefix is `locale`. A page
   // written in that language (`pins`) shows in it; elsewhere the saved pick
   // comes first.
@@ -156,6 +174,7 @@ export const useI18nStore = defineStore('i18n', () => {
     effectiveSkillLocale,
     initializeLocale,
     initializeSkillLocale,
+    firstVisitLocale,
     applyAddressLocale,
     pickLocale,
     setSkillLocale,
