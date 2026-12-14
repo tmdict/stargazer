@@ -70,7 +70,7 @@ watch(mechanicFilter, (pick) => {
 </script>
 
 <template>
-  <div v-scroll-chain class="skills-selection panel-min-height panel-fill">
+  <div v-scroll-chain class="skills-selection">
     <PickerSearchRow>
       <SkillSearchTrigger />
     </PickerSearchRow>
@@ -110,8 +110,11 @@ watch(mechanicFilter, (pick) => {
 <style scoped>
 .skills-selection {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--picker-row-gap);
+  min-height: 0;
+  overflow-y: auto;
   /* Contain overscroll so collapsing the sheet doesn't pull/refresh the page. */
   overscroll-behavior: contain;
 }
@@ -139,9 +142,6 @@ watch(mechanicFilter, (pick) => {
 
 @media (max-width: 768px) {
   .skills-selection {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
     padding: 0 0 var(--spacing-lg);
     --filter-inset: var(--spacing-md);
   }

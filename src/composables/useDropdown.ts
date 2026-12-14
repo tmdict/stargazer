@@ -25,13 +25,37 @@ import { useOverlay } from './useOverlay'
 
 const HOVER_CLOSE_GRACE_MS = 150
 
-const openDropdowns = new Set<() => void>()
+interface OpenDropdown {
+  hide: () => void
+  rootRef: Ref<HTMLElement | undefined | null>
+  panelRef?: Ref<HTMLElement | undefined | null>
+}
+
+const openDropdowns = new Set<OpenDropdown>()
 let closeHoverOpened: (() => void) | null = null
 
-/* Closes every open dropdown. For a surface that takes the screen with no
- * click outside them: a popup opened by a long press, a sheet sliding away. */
-export function closeDropdowns(): void {
-  for (const hide of [...openDropdowns]) hide()
+const isOwnedBy = (dropdown: OpenDropdown, owner: Element): boolean =>
+  !!dropdown.rootRef.value && owner.contains(dropdown.rootRef.value)
+
+/* Closes every open dropdown, or with `owner` only those whose root is inside
+ * it. For a surface that leaves with no click outside its dropdowns: a popup
+ * opened by a long press takes the screen, a sheet or drawer slides away. */
+export function closeDropdowns(owner?: Element): void {
+  for (const dropdown of [...openDropdowns]) {
+    if (!owner || isOwnedBy(dropdown, owner)) dropdown.hide()
+  }
+}
+
+/* Whether the target is in an open dropdown whose root is inside `owner`,
+ * counting a panel teleported out of it. */
+export function isInDropdownOf(owner: Element, target: Element): boolean {
+  for (const dropdown of openDropdowns) {
+    if (!isOwnedBy(dropdown, owner)) continue
+    if (dropdown.rootRef.value?.contains(target) || dropdown.panelRef?.value?.contains(target)) {
+      return true
+    }
+  }
+  return false
 }
 
 /* A link row clicked with a modifier key opens in another tab or window, and
@@ -62,16 +86,17 @@ export function useDropdown({
     forget()
     onClose?.()
   }
+  const entry: OpenDropdown = { hide, rootRef, panelRef }
 
   const forget = (): void => {
-    openDropdowns.delete(hide)
+    openDropdowns.delete(entry)
     if (closeHoverOpened === hide) closeHoverOpened = null
   }
 
   const show = (): void => {
     clearTimeout(closeTimer)
     open.value = true
-    openDropdowns.add(hide)
+    openDropdowns.add(entry)
   }
 
   const toggle = (): void => (open.value ? hide() : show())

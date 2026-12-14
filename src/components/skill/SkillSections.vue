@@ -43,6 +43,8 @@ const props = defineProps<{
   lang: SkillLocale
   // Chips to open on: a hero list's tag filter, the Mechanics guide's picks.
   initialChips?: readonly TagPick[]
+  // The skill page on a wide window sets the skills in columns.
+  columns?: boolean
 }>()
 
 setupSkillContentMeta(props.slug, props.lang)
@@ -109,6 +111,32 @@ const sections = computed(() => {
       highlightLevels: highlight,
     }
   }).filter((s): s is NonNullable<typeof s> => s !== null)
+})
+
+// Where a block sits when the page sets the skills in columns, as [half,
+// group]. The halves sit side by side. On the widest windows the four groups
+// take three columns, with the two middle groups in one.
+const COLUMN_PLACE: Record<TagPin, readonly [number, number]> = {
+  ultimate: [0, 0],
+  skill2: [0, 0],
+  skill3: [0, 1],
+  mastery: [1, 0],
+  ex: [1, 1],
+  awakening: [1, 1],
+  charm: [1, 1],
+}
+const [charmHalf, charmGroup] = COLUMN_PLACE.charm
+
+const halves = computed(() => {
+  const placed: (typeof sections.value)[][] = [
+    [[], []],
+    [[], []],
+  ]
+  for (const section of sections.value) {
+    const [half, group] = COLUMN_PLACE[section.slotKey]
+    placed[half][group].push(section)
+  }
+  return placed
 })
 
 // One charm is shared by several heroes, so its text is stored charm-keyed
@@ -200,41 +228,50 @@ provide(
       </div>
     </div>
 
-    <template v-for="section in sections" :key="section.slotKey">
-      <!-- id anchors the search overlay's deep links (#ultimate, #ex, …). -->
-      <SkillSection
-        :id="section.slotKey"
-        :heading="section.heading"
-        :numbers="section.numbers"
-        :initial-energy="section.initialEnergy"
-        :terms="language.terms"
-        :slot-tags="section.slotTags"
-        :levels="section.levels"
-        :refinements="section.refinements"
-        :highlight-levels="section.highlightLevels"
-      />
-      <div>
-        <component :is="snippetComp" v-if="snippetComp" :only="section.slotKey" />
-        <SkillDuelLink
-          v-if="hasDuelPart(slug, section.slotKey)"
-          :part="slug"
-          :name="curatedHeroName(slug, appLang)"
-        />
-      </div>
-    </template>
+    <!-- A block is a skill with its notes. The halves and groups around the
+         blocks only take shape when the page sets the skills in columns. -->
+    <div class="skill-blocks" :class="{ columns, filtered: picks.length > 0 }">
+      <div v-for="(half, h) in halves" :key="h" class="skill-half">
+        <div v-for="(group, g) in half" :key="g" class="skill-group">
+          <div v-for="section in group" :key="section.slotKey" class="skill-block">
+            <!-- id anchors the search overlay's deep links (#ultimate, #ex, …). -->
+            <SkillSection
+              :id="section.slotKey"
+              :heading="section.heading"
+              :numbers="section.numbers"
+              :initial-energy="section.initialEnergy"
+              :terms="language.terms"
+              :slot-tags="section.slotTags"
+              :levels="section.levels"
+              :refinements="section.refinements"
+              :highlight-levels="section.highlightLevels"
+            />
+            <div class="skill-notes">
+              <component :is="snippetComp" v-if="snippetComp" :only="section.slotKey" />
+              <SkillDuelLink
+                v-if="hasDuelPart(slug, section.slotKey)"
+                :part="slug"
+                :name="curatedHeroName(slug, appLang)"
+              />
+            </div>
+          </div>
 
-    <!-- id anchors the search overlay's deep links (#charm). -->
-    <SkillCharmSection
-      v-if="charm"
-      id="charm"
-      :heading="appLabel('charm', appLang)"
-      :slot-tags="charm.slotTags"
-      :tier-names="charm.tierNames"
-      :tiers="charm.tiers"
-      :highlight-tiers="charm.highlightTiers"
-      :shared-label="appLabel('charm-shared', appLang)"
-      :shared-names="charm.sharedNames"
-    />
+          <div v-if="charm && h === charmHalf && g === charmGroup" class="skill-block">
+            <!-- id anchors the search overlay's deep links (#charm). -->
+            <SkillCharmSection
+              id="charm"
+              :heading="appLabel('charm', appLang)"
+              :slot-tags="charm.slotTags"
+              :tier-names="charm.tierNames"
+              :tiers="charm.tiers"
+              :highlight-tiers="charm.highlightTiers"
+              :shared-label="appLabel('charm-shared', appLang)"
+              :shared-names="charm.sharedNames"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
 
     <SkillKeywordTooltip :lang :glossary="language.glossary" :container="rootEl" />
   </article>
@@ -297,5 +334,101 @@ provide(
   background: var(--color-accent-active);
   color: #fff;
   border-color: var(--color-accent-active);
+}
+
+@media (min-width: 1220px) {
+  .skill-blocks.columns {
+    --skill-column-gap: calc(2 * var(--spacing-xl));
+    --skill-column-rule: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--skill-column-gap);
+    align-items: start;
+    margin-bottom: var(--spacing-lg);
+  }
+
+  .columns::before,
+  .columns::after {
+    position: absolute;
+    top: var(--spacing-lg);
+    bottom: 0;
+    left: 50%;
+    border-left: var(--skill-column-rule);
+  }
+
+  .columns::before {
+    content: '';
+  }
+
+  .columns .skill-block {
+    break-inside: avoid;
+    padding-top: var(--spacing-lg);
+  }
+
+  .columns .skill-block > .skill-section,
+  .columns .skill-block > .charm-section {
+    margin: 0;
+  }
+
+  .columns .skill-notes > :deep(:first-child) {
+    margin-top: var(--spacing-lg);
+  }
+
+  .skill-blocks.columns.filtered {
+    display: block;
+    column-count: 2;
+    column-rule: var(--skill-column-rule);
+  }
+
+  .filtered::before,
+  .filtered::after {
+    display: none;
+  }
+
+  .filtered .skill-half,
+  .filtered .skill-group {
+    display: contents;
+  }
+}
+
+@media (min-width: 1900px) {
+  .skill-blocks.columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: max-content max-content 1fr;
+  }
+
+  .columns .skill-half {
+    display: contents;
+  }
+
+  .columns .skill-half:first-child > .skill-group:first-child {
+    grid-area: 1 / 1 / -1 / 2;
+  }
+
+  .columns .skill-half:first-child > .skill-group:last-child {
+    grid-area: 1 / 2 / 2 / 3;
+  }
+
+  .columns .skill-half:last-child > .skill-group:first-child {
+    grid-area: 2 / 2 / 3 / 3;
+  }
+
+  .columns .skill-half:last-child > .skill-group:last-child {
+    grid-area: 1 / 3 / -1 / 4;
+  }
+
+  .columns::before {
+    left: calc(100% / 3 - var(--skill-column-gap) / 6);
+  }
+
+  .columns::after {
+    content: '';
+    left: calc(200% / 3 + var(--skill-column-gap) / 6);
+  }
+
+  .skill-blocks.columns.filtered {
+    column-count: 3;
+  }
 }
 </style>

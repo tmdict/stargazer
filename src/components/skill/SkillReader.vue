@@ -39,7 +39,7 @@ const sectionsKey = computed(() => `${visibleSlug.value}:${props.lang}`)
 <template>
   <div class="page-panel">
     <div class="content">
-      <SkillSections v-if="visibleSlug" :key="sectionsKey" :slug="visibleSlug" :lang />
+      <SkillSections v-if="visibleSlug" :key="sectionsKey" :slug="visibleSlug" :lang columns />
       <EmptyState v-else :tip="i18n.t('app.skill-empty-hint')" @click="emit('emptyClick')">
         <!-- States the fact without naming the globe menu, which isn't on
              screen here. -->
@@ -59,6 +59,7 @@ const sectionsKey = computed(() => `${visibleSlug.value}:${props.lang}`)
   gap: 6px;
   margin: var(--spacing-sm) 0 0;
   font-size: 0.9rem;
+  text-align: left;
   color: rgba(255, 255, 255, 0.4);
 }
 </style>

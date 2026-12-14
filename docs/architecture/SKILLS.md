@@ -127,6 +127,24 @@ The table only draws arrows. An artifact side effect such as a spawned unit or a
 
 The `/skills` browser, skill modal and pre-rendered `/<code>/skill/<slug>` pages share a skill reader. Skill text and hero names follow the text locale (`SKILL_LOCALES`), while chips and app controls follow the chrome locale (`APP_LOCALES`). No skill language ships in the main bundle, but pre-rendered pages must have their text ready for a single render pass.
 
+### Page layout
+
+Above the phone layout (769px and wider), the hero list is a drawer at the right edge of the window. A hero's page gives the reader the whole width and opens the drawer from a tab. The `/skills` index, and an address that names no hero, hold the drawer open, and the empty reader takes the width beside it. At 768px and under the list is the phone's pull-up sheet.
+
+On a window 1220px wide or more, a hero's page sets the skills in two columns, three from 1900px.
+
+Each skill has a fixed column, so a skill sits in the same place for every hero and opening a note never moves another skill. The markup stays in reading order and wraps the skills in two halves of two groups each. Two columns show the halves side by side. Three columns dissolve the halves and place the four groups on a grid, with the two middle groups stacked in the middle column. The outer groups span every row of that grid and its last row is flexible, so a tall outer column lengthens the last row instead of pushing the middle groups apart. CSS multi-column with forced breaks was rejected: Firefox ignores a forced column break and balances the columns, which moves skills from hero to hero. While a tag chip filters the skills, the page does use balanced multi-column, since only the matching skills remain.
+
+The layout is CSS over one markup, with no script choosing the column count, so the pre-rendered page has the same shape as the one the browser rebuilds. The index's held drawer is as tall as the page's content area for the same reason. Only the drawer a tab opens is measured by script, since the room under it changes as the page scrolls and it opens only once the app runs.
+
+The drawer wraps the same hero list component in three elements that only take shape above the phone layout. At 768px and under they are `display: contents`, which leaves the list as the sheet it was.
+
+`useHoverDrawer` holds the drawer's open state. Three of its rules exist for reasons the code does not show:
+
+- Closing slides the tab back, which the browser reports as the pointer entering it when the pointer has not moved, so hover stays off until the pointer moves.
+- A dropdown opened from the drawer counts as part of it even when its panel floats outside, and closing the drawer closes those dropdowns only. The pointer may have left for another menu, which has to stay open.
+- The index's held drawer is the same drawer with nothing able to close it. Hover is still followed while it is held, so a hero picked there with the mouse leaves the drawer open under the pointer.
+
 ### Skill text
 
 Skill text comes from the data pack, one folder per language. `SKILL_LOCALES` is the one list of text languages, and the build stops while the pack lacks one's folder.
