@@ -10,21 +10,18 @@ import DuelTierPill from '@/components/hd/DuelTierPill.vue'
 import DuelTrialToggle from '@/components/hd/DuelTrialToggle.vue'
 import HelpMock from '@/components/help/HelpMock.vue'
 import HelpScene from '@/components/help/HelpScene.vue'
-import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
+import TabListSecondary from '@/components/ui/TabListSecondary.vue'
 import { useHelpLocale } from '@/composables/useHelpLocale'
 import { DUEL_TIERS } from '@/lib/hd/board'
 import { useGameDataStore } from '@/stores/gameData'
-import { appLabel, gameLabel } from '@/utils/skillLabels'
+import { duelLists } from '@/utils/duelLists'
+import { appLabel } from '@/utils/skillLabels'
 import { tierBackdrop } from '@/utils/tierBackdrop'
 
 const lang = useHelpLocale()
 const gameData = useGameDataStore()
 
-const lists = computed(() => [
-  { key: 'units', label: appLabel('units', lang.value), selected: true },
-  { key: 'artifact', label: gameLabel('duel-artifact', lang.value), selected: false },
-  { key: 'equipment', label: gameLabel('equipment', lang.value), selected: false },
-])
+const lists = computed(() => duelLists(lang.value))
 
 // Heroes the shop sells, which the list draws on the lowest tier's fill.
 const LIST = ['valen', 'cecia', 'thoran', 'silvina', 'lily-may']
@@ -42,9 +39,12 @@ const COPIES = [
   <HelpScene>
     <template #from>
       <HelpMock :caption="appLabel('honor-duel', lang)">
-        <div class="help-mock-bar centered">
-          <SegmentedPicker small :segments="lists" />
-        </div>
+        <TabListSecondary
+          class="help-duel-lists"
+          model-value="units"
+          :tabs="lists"
+          :label="appLabel('honor-duel', lang)"
+        />
         <div class="help-duel-list">
           <GuideDisc v-for="slug in LIST" :key="slug" :size="34" :backdrop="tierBackdrop('epic')">
             <img :src="gameData.getCharacterImage(slug)" alt="" />
@@ -75,6 +75,11 @@ const COPIES = [
 </template>
 
 <style scoped>
+.help-duel-lists {
+  margin: 0 calc(-1 * var(--help-mock-pad)) var(--help-mock-pad);
+  border-top: 1px solid var(--color-border-light);
+}
+
 .help-duel-list {
   display: flex;
   flex-wrap: wrap;

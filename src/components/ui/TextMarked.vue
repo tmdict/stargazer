@@ -14,7 +14,7 @@ defineProps<{ pieces: readonly TextPiece[] }>()
 
 <style scoped>
 mark {
-  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  background: var(--color-primary-tint-soft);
   color: var(--color-primary);
   padding: 1px 3px;
   border-radius: 4px;

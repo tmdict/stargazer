@@ -14,8 +14,9 @@ defineProps<{ caption?: string; glass?: boolean }>()
   zoom: 0.8;
   flex: 1;
   min-width: 0;
+  --help-mock-pad: 12px;
   align-self: stretch;
-  padding: 12px;
+  padding: var(--help-mock-pad);
   color: var(--color-text-primary);
 }
 

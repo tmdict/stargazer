@@ -694,7 +694,7 @@ defineExpose({ svgEl, unitEnter, unitLeave })
 }
 
 .grid-event-layer.lifted polygon {
-  fill: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  fill: var(--color-primary-tint-strong);
   stroke: var(--tile-highlight-stroke);
   stroke-width: var(--tile-highlight-stroke-width);
 }

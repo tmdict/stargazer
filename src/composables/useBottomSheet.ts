@@ -165,6 +165,13 @@ export function useBottomSheet(opts: Options) {
   let scrollEl: HTMLElement | null = null
   let anchorY = 0
   let startedAtTop = true
+  let noDragPress = false
+
+  // A bar fixed inside the sheet (a dock of tabs) marks itself with
+  // `data-sheet-no-drag`. It sits outside the scrolling content, so a press
+  // there would otherwise count as an at-top pull and drag the sheet shut.
+  const startsOnNoDrag = (target: EventTarget | null): boolean =>
+    target instanceof Element && target.closest('[data-sheet-no-drag]') !== null
 
   // Nearest scrollable ancestor of the touch target (the element that owns the
   // sheet's content scroll); null when nothing scrolls (short content).
@@ -221,12 +228,18 @@ export function useBottomSheet(opts: Options) {
 
   function onContentTouchStart(e: TouchEvent) {
     if (!narrow.value) return
+    // Judged by the first finger, which every position is read from: a second
+    // finger landing elsewhere must not free a press held on the bar.
+    noDragPress = startsOnNoDrag(e.touches[0]!.target)
+    if (noDragPress) return
     scrollEl = findScrollable(e.target)
     startedAtTop = !scrollEl || scrollEl.scrollTop <= 0
     anchorY = e.touches[0]!.clientY
   }
   function onContentTouchMove(e: TouchEvent) {
-    if (!narrow.value) return
+    if (!narrow.value || noDragPress) return
+    // The first finger changes without a touchstart when an earlier one lifts.
+    if (startsOnNoDrag(e.touches[0]!.target)) return
     if (contentDragStep(e.touches[0]!.clientY)) e.preventDefault()
   }
   function onContentTouchEnd() {
@@ -236,7 +249,7 @@ export function useBottomSheet(opts: Options) {
   }
 
   function onContentMouseDown(e: MouseEvent) {
-    if (!narrow.value) return
+    if (!narrow.value || startsOnNoDrag(e.target)) return
     if (Date.now() - lastTouchEnd < 700) return
     scrollEl = findScrollable(e.target)
     startedAtTop = !scrollEl || scrollEl.scrollTop <= 0

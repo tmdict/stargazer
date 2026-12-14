@@ -1,4 +1,6 @@
 <script lang="ts">
+import type { SecondaryTab } from './TabListSecondary.vue'
+
 // `key` is also the content slot name TabView renders for this tab.
 export interface TabItem {
   key: string
@@ -7,6 +9,8 @@ export interface TabItem {
   // fit the sheet's width, and in a wide-screen strip too narrow for the labels.
   shortLabel?: string
   badge?: number | string
+  // The lists inside this tab, which TabView offers while the tab is open.
+  secondary?: SecondaryTab[]
 }
 </script>
 
@@ -131,7 +135,7 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
   .tab-bar {
     flex-wrap: nowrap;
     align-items: baseline;
-    padding: 0 var(--spacing-md);
+    padding: 0 var(--tab-bar-inset);
     border-bottom: 1px solid var(--color-border-light);
   }
 
@@ -157,9 +161,14 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
   .tab-btn {
     flex: 0 1 auto;
     display: inline-grid;
-    grid-template-columns: minmax(9px, var(--spacing-lg)) auto auto minmax(9px, var(--spacing-lg));
+    --tab-lead: minmax(9px, var(--tab-label-inset));
+    grid-template-columns: var(--tab-lead) auto auto minmax(9px, var(--tab-label-inset));
     border-bottom: 2.5px solid transparent;
     padding: var(--spacing-lg) 0 var(--spacing-md);
+  }
+
+  .tab-btn:first-child {
+    --tab-lead: var(--tab-label-inset);
   }
 
   .tab-btn > span {

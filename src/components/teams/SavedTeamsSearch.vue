@@ -234,7 +234,7 @@ const onKeydown = (event: KeyboardEvent): void => {
   max-width: 100%;
   padding: 1px 3px 1px 2px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  background: var(--color-primary-tint-soft);
   color: var(--color-primary);
   font-size: 0.75rem;
   font-weight: 600;
@@ -277,7 +277,7 @@ const onKeydown = (event: KeyboardEvent): void => {
 
 .pill-remove:hover {
   opacity: 1;
-  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  background: var(--color-primary-tint);
 }
 
 .search-clear {

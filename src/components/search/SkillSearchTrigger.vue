@@ -58,7 +58,7 @@ const onClick = () => {
 .search-trigger:focus-visible {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(54, 149, 142, 0.22);
+  box-shadow: 0 0 0 3px var(--color-primary-tint);
 }
 
 .trigger-icon {

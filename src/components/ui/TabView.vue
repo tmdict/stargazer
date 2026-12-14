@@ -1,7 +1,12 @@
-<script setup lang="ts" generic="T extends string">
-import { useId, useSlots, watchEffect } from 'vue'
+<script
+  setup
+  lang="ts"
+  generic="T extends string, S extends Record<string, string> = Record<string, string>"
+>
+import { computed, useId, useSlots, useTemplateRef, watch, watchEffect } from 'vue'
 
 import TabList, { type TabItem } from './TabList.vue'
+import TabListSecondary from './TabListSecondary.vue'
 
 // Slots are named by tab.key; the default slot is the fallback for unnamed tabs.
 const {
@@ -18,8 +23,57 @@ const {
 
 const active = defineModel<T>({ required: true })
 
+// The open secondary tab of each tab that has them, by tab key. The host types
+// the shape; its keys and values come from the same `tabs` it passes, which is
+// what makes the casts to S sound.
+const openSecondary = defineModel<S>('secondary', { default: () => ({}) as S })
+
+// The open tab's secondary tabs and the one that is open: the one the model
+// names, or the first when it names none or one the tab does not list. A lone
+// one offers no choice, so it shows no strip (as TabList shows none for a lone tab).
+const secondary = computed(() => {
+  const tab = tabs.find((item) => item.key === active.value)
+  const list = tab?.secondary
+  if (!tab || !list?.length) return null
+  const named = openSecondary.value[tab.key]
+  const open = list.some((item) => item.key === named) ? named! : list[0]!.key
+  return { label: tab.label, tabs: list, open, shown: list.length > 1 }
+})
+
+const selectSecondary = (key: string) => {
+  openSecondary.value = { ...openSecondary.value, [active.value]: key } as S
+}
+
+// The host draws its panes from the model, so a fallback to the first is
+// written back to it: the strip and the pane then show the same one.
+watch(
+  secondary,
+  (now) => {
+    if (now && openSecondary.value[active.value] !== now.open) selectSecondary(now.open)
+  },
+  { immediate: true },
+)
+
 // Links each pane to its TabList button (aria-controls / aria-labelledby).
 const uid = useId()
+
+// A secondary tab opens at its top: its switch sits outside the scrolling
+// content, so that content can be scrolled when the tab changes. By layout the
+// box that scrolls is this view's content or the pane's own root, so every box
+// from that root up to the content is reset. A change of main tab keeps the scroll.
+const content = useTemplateRef<HTMLElement>('content')
+watch(
+  () => [active.value, secondary.value?.open] as const,
+  ([tab, open], [tabBefore, openBefore]) => {
+    if (tab !== tabBefore || open === openBefore) return
+    const pane = document.getElementById(`${uid}-panel-${tab}`)
+    for (let el = pane?.firstElementChild ?? pane; el; el = el.parentElement) {
+      el.scrollTop = 0
+      if (el === content.value) break
+    }
+  },
+  { flush: 'post' },
+)
 
 // Eager renders named slots only, so a renamed/typo'd key is a permanently blank
 // pane; non-eager falls back to the default slot by design (a shared pane), so
@@ -37,11 +91,20 @@ if (import.meta.env.DEV) {
 </script>
 
 <template>
-  <div class="tab-view" :class="{ fill }">
+  <div class="tab-view" :class="{ fill, 'has-secondary': secondary?.shown }">
     <TabList v-model="active" :tabs :aria-id="uid">
       <template v-if="$slots.actions" #actions><slot name="actions" /></template>
     </TabList>
-    <div class="tab-content" :class="{ fill }">
+    <TabListSecondary
+      v-if="secondary?.shown"
+      :tabs="secondary.tabs"
+      :label="secondary.label"
+      :panel-id="`${uid}-panel-${active}`"
+      :dock="fill"
+      :model-value="secondary.open"
+      @update:model-value="selectSecondary"
+    />
+    <div ref="content" class="tab-content" :class="{ fill }">
       <template v-if="eager">
         <div
           v-for="tab in tabs"
@@ -98,6 +161,12 @@ if (import.meta.env.DEV) {
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+@media (min-width: 769px) {
+  .tab-view.has-secondary > .tab-content {
+    padding-top: var(--spacing-xl);
+  }
 }
 
 @media (max-width: 768px) {

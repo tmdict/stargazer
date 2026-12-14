@@ -91,7 +91,7 @@ const toggle = (list: 'sell' | 'mythic', hero: string): void =>
 
 .hero.on {
   --disc-ring: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  background: var(--color-primary-tint-soft);
   color: var(--color-text-primary);
   opacity: 1;
 }

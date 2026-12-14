@@ -48,6 +48,7 @@ import { useGridStore } from '@/stores/grid'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { isNarrowBreakpoint } from '@/utils/breakpoints'
+import { duelLists, type DuelList } from '@/utils/duelLists'
 import { getDuelLinkFromUrl, getEncodedStateFromUrl } from '@/utils/linkState'
 
 // The pre-render's head writer escapes a title read from index.html a second
@@ -94,6 +95,9 @@ const getInitialTab = (): string => {
 
 const activeTab = ref(getInitialTab())
 
+// The list on show in each tab that has lists (the tab strip's secondary tabs).
+const openLists = ref<{ honorDuel: DuelList }>({ honorDuel: 'units' })
+
 // Side panel tabs. Debug has no entry point on the page: `?tab=debug` opens it,
 // and its tab is in the strip only while it is open.
 const tabs = computed(() => [
@@ -105,7 +109,15 @@ const tabs = computed(() => [
   { key: 'seasonal', label: i18nStore.t('app.seasonal') },
   { key: 'mapEditor', label: i18nStore.t('app.maps') },
   { key: 'rosters', label: i18nStore.t('app.rosters') },
-  ...(HONOR_DUEL_IN_PACK ? [{ key: 'honorDuel', label: i18nStore.t('app.honor-duel') }] : []),
+  ...(HONOR_DUEL_IN_PACK
+    ? [
+        {
+          key: 'honorDuel',
+          label: i18nStore.t('app.honor-duel'),
+          secondary: duelLists(i18nStore.currentLocale),
+        },
+      ]
+    : []),
   ...(activeTab.value === 'debug' ? [{ key: 'debug', label: i18nStore.t('app.debug') }] : []),
 ])
 
@@ -365,7 +377,14 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
 
         <!-- Side panel (a pull-up bottom sheet over the grid on mobile). -->
         <BottomSheet v-model:expanded="sheetExpanded" flush @dismiss="clearTargets">
-          <TabView :tabs :model-value="activeTab" fill eager @update:model-value="handleTabChange">
+          <TabView
+            v-model:secondary="openLists"
+            :tabs
+            :model-value="activeTab"
+            fill
+            eager
+            @update:model-value="handleTabChange"
+          >
             <template #characters>
               <CharacterSelection :characters="gameDataStore.characters" :is-draggable="true">
                 <template #above-icons>
@@ -381,7 +400,7 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
               />
             </template>
             <template #honorDuel="{ active }">
-              <HonorDuelTab :active="active === 'honorDuel'" />
+              <HonorDuelTab v-model:list="openLists.honorDuel" :active="active === 'honorDuel'" />
             </template>
             <template #mapEditor>
               <MapEditor v-model:enabled="editorEnabled" @arena-selected="handleMapChange" />

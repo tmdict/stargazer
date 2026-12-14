@@ -227,11 +227,11 @@ const handleClear = (): void => {
 }
 
 .board-swap-overlay:hover {
-  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  background: var(--color-primary-tint);
 }
 
 .board-swap-overlay.pending {
-  background: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  background: var(--color-primary-tint);
   border-style: solid;
 }
 

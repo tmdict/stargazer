@@ -78,7 +78,7 @@ An artifact is in one of the two places, and it keeps its `id` when it moves, so
 
 ## Loading
 
-`src/utils/duelCatalog.ts` holds every glob of the equipment and the artifacts: their data files, names, pictures and text, and the creatures' skill text with it. Only the tab's lists, the mode's popups, an Honor Duel board, the shop page and the interactions page import it, each on first use, so a visit that opens none of them downloads none of it. A tab strip keeps every pane mounted, so `HonorDuelTab` mounts a list only once its tab is first shown.
+`src/utils/duelCatalog.ts` holds every glob of the equipment and the artifacts: their data files, names, pictures and text, and the creatures' skill text with it. Only the tab's lists, the mode's popups, an Honor Duel board, the shop page and the interactions page import it, each on first use, so a visit that opens none of them downloads none of it. A tab strip keeps every pane mounted, so `HonorDuelTab` mounts a list only once its tab is first shown. The lists are the tab's secondary tabs on that strip, so the Arena page holds which list is open and `HonorDuelTab` shows the one it is given.
 
 The board's rules need none of the catalog. They read only the Trial list, the map list and the shop's facts (`src/lib/hd/`), a few small files that load with the Arena page. The board asks for the catalog when it first draws a piece of equipment (`useDuelItems`).
 

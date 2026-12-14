@@ -105,7 +105,7 @@ h3 span {
 }
 
 .item[aria-current='true'] {
-  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  background: var(--color-primary-tint-strong);
 }
 
 .name {

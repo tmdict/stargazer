@@ -4,6 +4,9 @@
 
   --color-primary: #36958e;
   --color-primary-hover: #2a7a73;
+  --color-primary-tint-soft: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  --color-primary-tint: color-mix(in srgb, var(--color-primary) 22%, transparent);
+  --color-primary-tint-strong: color-mix(in srgb, var(--color-primary) 30%, transparent);
   --color-danger: #c05b4d;
   --color-danger-hover: #a04936;
   --color-danger-text: var(--color-danger);
@@ -211,6 +214,10 @@
 
   --tab-font-size: 0.85rem;
   --tab-letter-spacing: 0.05em;
+  --tab-bar-inset: var(--spacing-md);
+  --tab-label-inset: var(--spacing-lg);
+  --tab-secondary-active-background: var(--color-primary-tint-soft);
+  --tab-secondary-active-color: var(--color-primary-hover);
 
   --control-font-size: 0.85rem;
   --control-font-weight: 600;
@@ -416,6 +423,9 @@
   --color-bg-reading: #1b2026;
 
   --dropdown-row-hover: var(--color-bg-secondary);
+
+  --tab-secondary-active-background: var(--color-primary-tint-strong);
+  --tab-secondary-active-color: var(--color-text-primary);
 
   --hero-icon-ring: #2d343e;
 
