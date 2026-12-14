@@ -152,6 +152,11 @@ export const frameFamily = ({ level, score, runnerUp }: ParagonReading): FrameFa
   }
 }
 
+/* Whether a roster or matchup card's frame places it well enough to cut the
+ * face from: a card below S+ has its face cut from a guessed box. */
+export const familyTrusted = ({ family, sure }: FrameFamilyReading): boolean =>
+  family === 'paragon' && sure
+
 /* A card's levels as its family has them: P0, R0 by rule below S+, and in doubt
  * whenever the family is. */
 export const withFamily = (cell: HeroReading, frame: FrameFamilyReading): HeroReading => {

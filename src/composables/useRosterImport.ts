@@ -21,6 +21,7 @@ import {
   type ImportShotList,
   type ShotRef,
 } from '@/composables/useImportShotList'
+import { familyTrusted } from '@/lib/import/card/frames'
 import { isRosterReading } from '@/lib/import/kinds'
 import type { CellOverride } from '@/lib/import/review'
 import { ROSTER_MAX_WIDTH } from '@/lib/import/screens/roster/layout'
@@ -128,7 +129,7 @@ export function useRosterImport(): Omit<ImportShotList, 'engine'> & {
       shot.overrides[key] = { ...shot.overrides[key], characterId }
     }
     engine.learnCorrection(
-      found.filter(({ frame }) => frame.family === 'paragon' && frame.sure).map(({ cell }) => cell),
+      found.filter(({ frame }) => familyTrusted(frame)).map(({ cell }) => cell),
       characterId,
     )
   }

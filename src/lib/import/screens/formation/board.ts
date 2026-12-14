@@ -1,19 +1,19 @@
 /* The board of a formation screenshot. The game draws Stargazer's own 45-hex
- * grid under its formation camera, the camera the perspective view reproduces
- * (PERSPECTIVE: squashed, and tilted so near rows draw larger), so with that
- * shape fixed a fit is only a scale and a position. The evidence is the thin
- * light line around the board: an outline sample scores how far it stands
- * above its neighbours, less the same for points just off the line, so UI
- * that lights up everywhere (the card row) scores low. The search runs on a
- * reduced copy: coarse over every board wholly inside the shot, then finer
- * around the best. */
+ * grid under its formation camera (CAMERA: squashed, and tilted so near rows
+ * draw larger), so with that shape fixed a fit is only a scale and a
+ * position. The evidence is the thin light line around the board: an outline
+ * sample scores how far it stands above its neighbours, less the same for
+ * points just off the line, so UI that lights up everywhere (the card row)
+ * scores low. The search runs on a reduced copy: coarse over every board
+ * wholly inside the shot, then finer around the best. */
 
 import type { Hex } from '@/lib/hex'
-import { Layout, PERSPECTIVE, POINTY, type Point } from '@/lib/layout'
+import { Layout, POINTY, type Point } from '@/lib/layout'
 import { FULL_GRID, presetHexes } from '@/lib/types/grid'
 import { cropResize, luma } from '../../core/image'
 import type { RgbaImage } from '../../core/types'
 import {
+  CAMERA,
   FIT_WIDTH,
   LINE_FLOOR,
   LINE_REACH,
@@ -30,11 +30,11 @@ export const BOARD_HEXES: readonly Hex[] = presetHexes(FULL_GRID)
 
 // The board at unit hex radius with the camera's tilt; a fit scales it and
 // squashes it vertically by the camera's compression.
-const UNIT = new Layout(POINTY, { x: 1, y: 1 }, { x: 0, y: 0 }, false, PERSPECTIVE.tilt)
+const UNIT = new Layout(POINTY, { x: 1, y: 1 }, { x: 0, y: 0 }, false, CAMERA.tilt)
 
 const toScreen = (fit: Omit<BoardFit, 'support'>, p: Point): Point => ({
   x: fit.x + fit.scale * p.x,
-  y: fit.y + fit.scale * PERSPECTIVE.compression * p.y,
+  y: fit.y + fit.scale * CAMERA.compression * p.y,
 })
 
 export const hexCentre = (fit: BoardFit, hex: Hex): Point => toScreen(fit, UNIT.hexToPixel(hex))
@@ -55,7 +55,7 @@ interface Samples {
 function outlineSamples(perEdge: number): Samples {
   const edges = new Map<string, [Point, Point] | null>()
   for (const hex of BOARD_HEXES) {
-    const c = UNIT.polygonCorners(hex).map((p) => ({ x: p.x, y: p.y * PERSPECTIVE.compression }))
+    const c = UNIT.polygonCorners(hex).map((p) => ({ x: p.x, y: p.y * CAMERA.compression }))
     for (let k = 0; k < 6; k++) {
       const a = c[k]!
       const b = c[(k + 1) % 6]!

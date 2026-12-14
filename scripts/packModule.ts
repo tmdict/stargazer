@@ -3,7 +3,7 @@
 // or its decoder. The app's own code works it out (`run`, exported by `entry`),
 // through Vite's module runner so the app's imports resolve. The runner
 // (`runnerImport`) is marked experimental in Vite, so a Vite upgrade checks
-// that the Formation engine rules page still draws its lists.
+// that the pages these modules feed still draw them.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { runnerImport, type Plugin, type ResolvedConfig } from 'vite'
@@ -51,7 +51,9 @@ export function packModule({ name, entry, run, without }: PackModule): Plugin {
       )
       // The dev server works the module out again when the code or data it read changes.
       for (const dependency of dependencies) this.addWatchFile(dependency)
-      return `export default ${JSON.stringify(await module[run]!(readFileSync(file)))}`
+      const made = await module[run]!(readFileSync(file))
+      if (made === null) config.logger.warn(`${name}: the data pack gives none, so ${without}`)
+      return `export default ${JSON.stringify(made)}`
     },
   }
 }

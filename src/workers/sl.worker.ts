@@ -7,12 +7,11 @@
  * maps; for the others a press takes the points the page kept from earlier
  * visits (storedFits.ts) and answers with those it measured. */
 
-import { TOP_LEVELS, type AttrRecord } from '@/lib/characters/attributes'
+import type { AttrRecord } from '@/lib/characters/attributes'
 import { loadCharacters } from '@/lib/dataLoader'
 import type { MapLayout } from '@/lib/maps'
 import type { PlacementExplanation } from '@/lib/placement/explain'
 import { loadSlData, loadSlFits } from '@/lib/pvp/data/codec'
-import { withheldHeroes } from '@/lib/pvp/data/sides'
 import type { SlData, SlUnit } from '@/lib/pvp/data/types'
 import { nonSeasonalSet } from '@/lib/pvp/generator/artifacts'
 import { chooseSlSetAsync } from '@/lib/pvp/generator/chooser'
@@ -23,7 +22,7 @@ import {
   sideExplanation,
   type BoardDraw,
 } from '@/lib/pvp/generator/formation'
-import { slPicks } from '@/lib/pvp/generator/picks'
+import { rosterPicks } from '@/lib/pvp/generator/picks'
 import { layoutBoards, type SlBoard } from '@/lib/pvp/generator/setType'
 import type { StoredFits, StoredPoints } from '@/lib/pvp/generator/storedFits'
 import { previewSwap, type SwapPreview, type SwapRequest } from '@/lib/pvp/generator/swapPreview'
@@ -88,8 +87,6 @@ const scope = self as unknown as {
 }
 
 const heroes = loadCharacters().filter((c) => !c.placeholder)
-const factions = new Map(heroes.map((c) => [c.id, c.faction]))
-const withheld = withheldHeroes(heroes)
 
 const file = loadSlData()
 // The development server's code changes under a table made for another, so it
@@ -203,8 +200,7 @@ scope.addEventListener('message', async (event) => {
       const refused = msg.boards.map((board) => loaded.fit.refused(board.layout.key))
       scope.postMessage({ type: 'generated', id: msg.id, set, gained, refused })
     } else if (msg.type === 'fill') {
-      const levels = msg.levels ?? Object.fromEntries(heroes.map((c) => [c.id, TOP_LEVELS]))
-      const picks = slPicks(levels, (id) => factions.get(id), withheld)
+      const picks = rosterPicks(heroes, msg.levels)
       const boards = layoutBoards(data, msg.layouts)
       const { set: chosen, gained } = await press(loaded, picks, boards, msg.fits, msg.nonSeasonal)
       const set = chosen && msg.nonSeasonal ? nonSeasonalSet(data, chosen) : chosen

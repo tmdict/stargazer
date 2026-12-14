@@ -34,6 +34,8 @@ export interface HeroReferences {
   // In FRAME_NAMES order.
   frames: RgbaImage[]
   portraits: PortraitRef[]
+  // The approved face examples, the same list for every reader.
+  curated: LearnedIcon[]
   learned: LearnedIcon[]
 }
 
@@ -75,6 +77,7 @@ const scope = self as unknown as {
 let card: Pick<ReferenceSet, 'frames' | 'heroes'> | null = null
 let match: Pick<ReferenceSet, 'artifacts' | 'units'> | null = null
 let portraits: PortraitRef[] = []
+let curated: LearnedIcon[] = []
 // The board's own pictures as the match part sent them, and the board table
 // built from them and the portraits when a formation shot is first read: most
 // of a second and tens of megabytes, which no other kind needs.
@@ -154,10 +157,11 @@ scope.addEventListener('message', (event) => {
     }
     if (msg.type === 'heroes') {
       portraits = msg.portraits
+      curated = msg.curated
       board = null
       card = {
         frames: prepareFrameRefs(msg.frames),
-        heroes: buildImportHeroTable(portraits, msg.learned),
+        heroes: buildImportHeroTable(portraits, curated, msg.learned),
       }
       learnedSince = null
       scope.postMessage({ type: 'ready', part: 'heroes' })
@@ -184,7 +188,7 @@ scope.addEventListener('message', (event) => {
     if (card && learnedSince) {
       const next = learnedSince
       learnedSince = null
-      card.heroes = buildImportHeroTable(portraits, next)
+      card.heroes = buildImportHeroTable(portraits, curated, next)
     }
     const reading = readers[msg.kind](msg.image)
     scope.postMessage({ type: 'reading', id: msg.id, reading }, transferablesOf(reading))

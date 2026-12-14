@@ -2,7 +2,14 @@
  * but those kept off teams (withheldHeroes), so the generator page and
  * Generate on the Arena and Teams choose from the same heroes. */
 
-import { ATTR_PARAGON, ATTR_REFINEMENT, type AttrRecord } from '@/lib/characters/attributes'
+import {
+  ATTR_PARAGON,
+  ATTR_REFINEMENT,
+  TOP_LEVELS,
+  type AttrRecord,
+} from '@/lib/characters/attributes'
+import { withheldHeroes } from '@/lib/pvp/data/sides'
+import type { CharacterType } from '@/lib/types/character'
 import type { SlPick } from './types'
 
 export const slPicks = (
@@ -24,3 +31,17 @@ export const slPicks = (
           },
         ]
   })
+
+/* The picks of a roster's levels, or of every hero at the top levels where
+ * there is none. */
+export const rosterPicks = (
+  heroes: readonly CharacterType[],
+  levels: Readonly<Record<string, AttrRecord>> | null,
+): SlPick[] => {
+  const factions = new Map(heroes.map((c) => [c.id, c.faction]))
+  return slPicks(
+    levels ?? Object.fromEntries(heroes.map((c) => [c.id, TOP_LEVELS])),
+    (id) => factions.get(id),
+    withheldHeroes(heroes),
+  )
+}

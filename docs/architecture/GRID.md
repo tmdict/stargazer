@@ -123,7 +123,7 @@ Rotating content is separate. `rotatedHexId` (`src/lib/grid.ts`) negates all thr
 
 ## Perspective
 
-The perspective view draws the board the way the game's formation screen does: flattened, and leaning away from the viewer so lower rows are larger. `PERSPECTIVE` (`src/lib/layout.ts`) holds both numbers, and the import's board fit reads formation screenshots through the same camera ([Screenshot Import](./IMPORT.md)). The flag is page state on `useGrids`, beside invert, because every board's layout reads it.
+The perspective view draws the board the way the game's formation screen does: flattened, and leaning away from the viewer so lower rows are larger. `PERSPECTIVE` (`src/lib/layout.ts`) holds both numbers. The import's board fit keeps its own measurements of the game's camera, so a change to this look does not move it ([Screenshot Import](./IMPORT.md)). The flag is page state on `useGrids`, beside invert, because every board's layout reads it.
 
 The two parts are built differently. The squash (`compression`) is a CSS `scaleY` on the board's container, which portraits and the arrow layers undo so they keep their shape. The lean (`tilt`) cannot be a CSS transform, since it is not affine and `getScreenCTM` could not invert it for hit-testing. It lives in the `Layout` like rotation, applied after any rotation, so every surface that draws from the layout follows it and `getScreenCTM` only has to undo the squash.
 

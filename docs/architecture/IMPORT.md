@@ -55,7 +55,7 @@ The hero table cuts every portrait over a grid of crop windows, because the in-g
 
 ## Face examples
 
-Three sources feed the hero table, assembled by `buildImportHeroTable` (`src/lib/import/references.ts`) for the worker and the tests alike. Portraits and outfits give general coverage. A file of approved face examples from the data pack, bundled into the site, covers cards the portraits cannot match. Browser learning adds examples private to that browser. Ranking and confidence do not depend on which source a row came from.
+Three sources feed the hero table, assembled by `buildImportHeroTable` (`src/lib/import/references.ts`) for the worker and the tests alike. Portraits and outfits give general coverage. A file of approved face examples from the data pack, bundled into the site, covers cards the portraits cannot match; the page fetches it once per opening and hands the list to every reader with the hero part. Browser learning adds examples private to that browser. Ranking and confidence do not depend on which source a row came from.
 
 The bundled file and browser storage (`stargazer.import.learned`) share one shape, validated by `readLearnedIcons`:
 
@@ -108,7 +108,7 @@ The game's Ally tab is always the viewing player, whichever side of the board th
 
 ### Formation screenshots
 
-The formation panel draws every hero at the screenshotting player's own upgrades, never at the match's. So a match's upgrades come only from its result screenshots, and its formation screenshots' cards are not used. `fitBoard` finds the board through the same camera the perspective view draws (`PERSPECTIVE`, [Grid](./GRID.md)), so a fit is only a scale and a centre. The lit tiles tell which team the screenshot shows, and the map is the one whose deployment tiles for that side are exactly the lit tiles, tried among the mode's maps first and then every other map.
+The formation panel draws every hero at the screenshotting player's own upgrades, never at the match's. So a match's upgrades come only from its result screenshots, and its formation screenshots' cards are not used. `fitBoard` finds the board through the game's formation camera, whose squash and tilt the reader holds as its own measurements (`CAMERA`), so a fit is only a scale and a centre. The lit tiles tell which team the screenshot shows, and the map is the one whose deployment tiles for that side are exactly the lit tiles, tried among the mode's maps first and then every other map.
 
 Each portrait is taken for one of the units the side can field, best matches first. Units a screenshot does not show are placed by hand on its board, as on a replay frame (`useTilePlacing`).
 

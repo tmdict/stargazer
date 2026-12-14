@@ -64,7 +64,7 @@ export const stubImportBrowser = (): void => {
   )
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => ({ ok: true, blob: async () => new Blob() })),
+    vi.fn(async () => ({ ok: true, blob: async () => new Blob(), json: async () => ({}) })),
   )
 }
 

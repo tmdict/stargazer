@@ -29,6 +29,7 @@ import {
   addLearnedIcon,
   dropLearnedIcon,
   parseLearnedIcons,
+  readLearnedIcons,
   serializeLearnedIcons,
 } from '@/lib/import/learned'
 import { FORMATION_MAX_WIDTH } from '@/lib/import/screens/formation/layout'
@@ -36,6 +37,7 @@ import { MATCHUP_MAX_WIDTH } from '@/lib/import/screens/matchup/layout'
 import { RESULT_MAX_WIDTH } from '@/lib/import/screens/result/layout'
 import { ROSTER_MAX_WIDTH } from '@/lib/import/screens/roster/layout'
 import { SORT_WIDTH } from '@/lib/import/sort'
+import examplesUrl from '@/pack/screenshot-import/hero-icons.json?url'
 import { useGameDataStore } from '@/stores/gameData'
 import { loadImportFrames, loadMatcherPortraits, loadOutfitPortraits } from '@/utils/imageLoader'
 import { readStorage, writeStorage } from '@/utils/storage'
@@ -117,8 +119,8 @@ const partStatus: Record<ReferencePart, Ref<ReferenceStatus>> = {
   heroes: ref('idle'),
   match: ref('idle'),
 }
-// Each part's images once fetched, kept while the import is open so a worker
-// started later gets its own copy (the learned faces travel with the hero part).
+// Each part once fetched, kept while the import is open so a worker started
+// later gets its own copy (the learned faces travel with the hero part).
 const loaded: {
   heroes: Omit<HeroReferences, 'learned'> | null
   match: MatchReferences | null
@@ -270,8 +272,14 @@ const loadCostumes = async (idOf: (slug: string) => number | undefined): Promise
   return (await Promise.all(jobs)).filter((ref): ref is PortraitRef => ref !== null)
 }
 
-// The hero part every import reads with: the frames, the hero portraits and
-// the costumes.
+const fetchExamples = async (): Promise<LearnedIcon[]> => {
+  const response = await fetch(examplesUrl)
+  if (!response.ok) throw new Error(`${examplesUrl}: ${response.status}`)
+  return readLearnedIcons(await response.json())
+}
+
+// The hero part every import reads with: the frames, the hero portraits, the
+// costumes and the approved face examples.
 async function loadHeroPart(): Promise<Omit<HeroReferences, 'learned'>> {
   const gameData = useGameDataStore()
   const portraitLoaders = loadMatcherPortraits()
@@ -280,7 +288,7 @@ async function loadHeroPart(): Promise<Omit<HeroReferences, 'learned'>> {
   )
   const ids = new Map(gameData.characters.map((c) => [c.name, c.id]))
   const frameLoaders = loadImportFrames()
-  const [portraits, costumes, frames] = await Promise.all([
+  const [portraits, costumes, frames, curated] = await Promise.all([
     Promise.all(
       heroes.map(async (hero) => ({
         characterId: hero.id,
@@ -295,8 +303,9 @@ async function loadHeroPart(): Promise<Omit<HeroReferences, 'learned'>> {
         return fetchImage(await load())
       }),
     ),
+    fetchExamples(),
   ])
-  return { frames, portraits: [...portraits, ...costumes] }
+  return { frames, portraits: [...portraits, ...costumes], curated }
 }
 
 // The match part the team import adds: artifact icons, the units a formation
@@ -356,7 +365,13 @@ const postPart = (reader: Reader, part: ReferencePart): void => {
     if (part === 'heroes' && loaded.heroes) {
       const frames = loaded.heroes.frames.map(copyImage)
       const portraits = loaded.heroes.portraits.map((p) => ({ ...p, image: copyImage(p.image) }))
-      const message: ImportRequest = { type: 'heroes', frames, portraits, learned: learned.value }
+      const message: ImportRequest = {
+        type: 'heroes',
+        frames,
+        portraits,
+        curated: loaded.heroes.curated,
+        learned: learned.value,
+      }
       reader.worker.postMessage(message, [
         ...frames.map((f) => f.data.buffer),
         ...portraits.map((p) => p.image.data.buffer),

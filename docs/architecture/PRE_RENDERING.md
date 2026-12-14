@@ -81,7 +81,7 @@ The build fails on a placeholder naming a missing image, a placeholder left unre
 
 Each report comes with a summary, which the guide index shows as it comes: nothing here derives or edits its numbers. `PVP_SEASONS` (`src/content/pvp/seasons.ts`) finds the summaries newest first, so a new season needs no entry in the code.
 
-The Formation engine rules page and the Hero lists page (`virtual:formation-rules`) show parts of the PvP data file worked out once per build by `packModule` (`scripts/packModule.ts`), so they are in the baked HTML and neither page loads the file. The guide index's card for the PvP team generator draws a fixed example set (`src/content/pvp/slPreview.ts`).
+The Formation engine rules page and the Hero lists page (`virtual:formation-rules`) show parts of the PvP data file worked out once per build by `packModule` (`scripts/packModule.ts`), so they are in the baked HTML and neither page loads the file. The guide index's card for the PvP team generator draws an example set made the same way (`virtual:sl-example`): the set the generator page gives for every hero at the top levels in the three-map mode on its default maps, worked out without the fit table.
 
 ## Hosting
 

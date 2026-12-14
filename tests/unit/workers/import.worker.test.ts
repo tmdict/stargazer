@@ -30,6 +30,7 @@ const heroes = (): ImportRequest =>
     type: 'heroes',
     frames: FRAME_NAMES.map(() => createImage(280, 404)),
     portraits: [{ characterId: 1, image: createImage(180, 248) }],
+    curated: [],
     learned: [],
   }) satisfies HeroReferences & { type: 'heroes' }
 

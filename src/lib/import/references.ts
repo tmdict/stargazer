@@ -1,17 +1,14 @@
 /* Runtime reference assembly shared by the worker and the tests.
  * Curated examples stay separate from the browser's disposable learning. */
 
-import heroIcons from '@/pack/screenshot-import/hero-icons.json'
 import { buildHeroTable } from './card/heroes'
 import type { HeroTable, LearnedIcon, PortraitRef } from './card/types'
 import { BOARD_BACKDROP } from './core/image'
-import { readLearnedIcons } from './learned'
-
-const curated = readLearnedIcons(heroIcons)
 
 export function buildImportHeroTable(
   portraits: readonly PortraitRef[],
-  learned: readonly LearnedIcon[] = [],
+  curated: readonly LearnedIcon[],
+  learned: readonly LearnedIcon[],
 ): HeroTable {
   const knownHeroes = new Set(portraits.map((portrait) => portrait.characterId))
   const icons = new Map<string, LearnedIcon>()

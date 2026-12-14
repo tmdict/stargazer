@@ -21,7 +21,7 @@ import {
   type ImportShotList,
   type ShotRef,
 } from '@/composables/useImportShotList'
-import { frameFamily } from '@/lib/import/card/frames'
+import { familyTrusted, frameFamily } from '@/lib/import/card/frames'
 import { isMatchupReading } from '@/lib/import/kinds'
 import type { CellOverride, ReviewedCard } from '@/lib/import/review'
 import { FOOT, MATCHUP_MAX_WIDTH } from '@/lib/import/screens/matchup/layout'
@@ -144,12 +144,7 @@ export function useWwwImport(): Omit<ImportShotList, 'engine'> & {
       shot.overrides[key] = { ...shot.overrides[key], characterId }
     }
     engine.learnCorrection(
-      found
-        .map(({ cell }) => cell)
-        .filter((cell) => {
-          const frame = frameFamily(cell.paragon)
-          return frame.family === 'paragon' && frame.sure
-        }),
+      found.map(({ cell }) => cell).filter((cell) => familyTrusted(frameFamily(cell.paragon))),
       characterId,
     )
   }

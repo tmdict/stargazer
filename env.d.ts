@@ -6,6 +6,12 @@ declare module 'virtual:formation-rules' {
   export default data
 }
 
+/** The example set on the guide index's generator card (scripts/packModule.ts). */
+declare module 'virtual:sl-example' {
+  const data: import('@/lib/pvp/generator/example').SlExample | null
+  export default data
+}
+
 /**
  * Type declarations for vite-imagetools
  * Used for optimized images in content files

@@ -6,6 +6,11 @@ import type { StarRow } from '../../card/stars'
 
 // ---------- the board fit ----------
 
+// The game's formation camera: how much it shortens the board vertically, and
+// its tilt. A screenshot shows the game's camera whatever the app's own boards
+// draw, so these are measured here and not taken from the app's look.
+export const CAMERA = { compression: 0.606, tilt: 0.01 } as const
+
 // A portrait stands on its tile with its pointer's tip at the tile centre, so
 // its ring sits RING_RISE hex radii above that centre on every row, and is
 // RING_RADIUS across: rise 0.75 to 0.91, radius 0.63.

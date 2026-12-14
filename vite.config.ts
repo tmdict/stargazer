@@ -201,6 +201,12 @@ export default defineConfig({
       run: 'formationRulesData',
       without: 'the Formation engine rules page shows no lists, leans or weights',
     }),
+    packModule({
+      name: 'sl-example',
+      entry: 'src/lib/pvp/generator/example.ts',
+      run: 'slExample',
+      without: "the guide index's card for the PvP team generator shows no maps",
+    }),
   ],
   resolve: {
     alias: {
