@@ -5,6 +5,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { normalizePath, type Plugin, type ResolvedConfig } from 'vite'
 
+import { SITE_ORIGIN } from '../src/lib/site.ts'
+
 export function guideReports(): Plugin {
   let config: ResolvedConfig
 
@@ -45,7 +47,8 @@ export function guideReports(): Plugin {
       }
 
       for (const season of seasons) {
-        const fileName = `guide/pvp/${season}/index.html`
+        const address = `guide/pvp/${season}`
+        const fileName = `${address}.html`
         if (
           bundle[fileName] ||
           (config.publicDir && existsSync(join(config.publicDir, fileName)))
@@ -62,7 +65,16 @@ export function guideReports(): Plugin {
           },
         )
         if (html.includes('{{asset:')) this.error(`Unresolved guide image placeholder in ${season}`)
-        this.emitFile({ type: 'asset', fileName, source: html })
+        // A `?lang=` link is served this same file, so the file names the
+        // address without one as the page search engines list.
+        const head = html.indexOf('</head>')
+        if (head < 0) this.error(`Guide report has no head in ${season}`)
+        const canonical = `<link rel="canonical" href="${SITE_ORIGIN}/${address}">\n`
+        this.emitFile({
+          type: 'asset',
+          fileName,
+          source: html.slice(0, head) + canonical + html.slice(head),
+        })
       }
     },
   }

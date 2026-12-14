@@ -12,7 +12,7 @@ export const reportReadsIn = (summary: PvpSeasonSummary, lang: AppLocale): boole
  * has no translation in as English, so the link asks for the site language
  * whatever the season offers; a fragment goes after the query. */
 export const pvpReportHref = (season: number, lang: AppLocale): string =>
-  `/guide/pvp/s${season}/${lang === 'en' ? '' : `?lang=${lang}`}`
+  `/guide/pvp/s${season}${lang === 'en' ? '' : `?lang=${lang}`}`
 
 export const mostPlayedTeams = (summary: PvpSeasonSummary, count: number): PvpTeam[] =>
   [...summary.teams].sort((a, b) => b.games - a.games).slice(0, count)

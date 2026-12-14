@@ -16,10 +16,11 @@ import { imagetools } from 'vite-imagetools'
 import { expect, test } from 'vitest'
 
 import { guideReports } from '../../scripts/guideReports'
+import { SITE_ORIGIN } from '../../src/lib/site'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 
-test('guide templates reuse display assets, preserve content and reject bad input', async () => {
+test('guide templates reuse display assets, name their address, preserve content and reject bad input', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'stargazer-guide-'))
   try {
     for (const path of [
@@ -47,7 +48,7 @@ test('guide templates reuse display assets, preserve content and reject bad inpu
     )
     const templateFile = join(dir, 'src/pack/pvp/s7/index.template.html')
     const template =
-      '<h1>Anonymous report</h1><svg><image href="{{asset:character/evie}}"/><image href="{{asset:artifact/starshard}}"/></svg><script>window.report = 1</script>'
+      '<head><title>Report</title></head><h1>Anonymous report</h1><svg><image href="{{asset:character/evie}}"/><image href="{{asset:artifact/starshard}}"/></svg><script>window.report = 1</script>'
     writeFileSync(templateFile, template)
     const compile = () =>
       build({
@@ -60,14 +61,18 @@ test('guide templates reuse display assets, preserve content and reject bad inpu
         build: { minify: false, rolldownOptions: { input: join(dir, 'main.ts') } },
       })
     await compile()
-    const html = readFileSync(join(dir, 'dist/guide/pvp/s7/index.html'), 'utf8')
-    const urls = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!)
+    const html = readFileSync(join(dir, 'dist/guide/pvp/s7.html'), 'utf8')
+    const urls = [...html.matchAll(/<image href="([^"]+)"/g)].map((m) => m[1]!)
     const portrait = await sharp(join(dir, 'dist', urls[0]!.slice('/test/'.length))).metadata()
     const artifact = await sharp(join(dir, 'dist', urls[1]!.slice('/test/'.length))).metadata()
     expect([portrait.width, portrait.height]).toEqual([100, 135])
     expect([artifact.width, artifact.height]).toEqual([100, 100])
-    expect(html.replace(/href="[^"]+"/g, 'href="image"')).toBe(
-      template.replace(/href="[^"]+"/g, 'href="image"'),
+    const images = (page: string) => page.replace(/<image href="[^"]+"/g, '<image href="image"')
+    expect(images(html)).toBe(
+      images(template).replace(
+        '</head>',
+        `<link rel="canonical" href="${SITE_ORIGIN}/guide/pvp/s7">\n</head>`,
+      ),
     )
     const assets = readdirSync(join(dir, 'dist/assets'))
     expect(assets.filter((file) => file.endsWith('.webp'))).toHaveLength(3)
@@ -82,9 +87,9 @@ test('guide templates reuse display assets, preserve content and reject bad inpu
     writeFileSync(templateFile, template.replace('character/evie', 'portrait/evie'))
     await expect(compile()).rejects.toThrow('Unresolved guide image placeholder in s7')
     writeFileSync(templateFile, template)
-    mkdirSync(join(dir, 'public/guide/pvp/s7'), { recursive: true })
-    writeFileSync(join(dir, 'public/guide/pvp/s7/index.html'), '')
-    await expect(compile()).rejects.toThrow('Guide output already exists: guide/pvp/s7/index.html')
+    mkdirSync(join(dir, 'public/guide/pvp'), { recursive: true })
+    writeFileSync(join(dir, 'public/guide/pvp/s7.html'), '')
+    await expect(compile()).rejects.toThrow('Guide output already exists: guide/pvp/s7.html')
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

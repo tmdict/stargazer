@@ -10,7 +10,7 @@ The hard rule is that the client's first render must equal the baked HTML, or th
   vite-ssg build
   │
   ├──▶ client build ──────────────────────▶ dist/assets/ (hashed chunks)
-  │    guideReports plugin ───────────────▶ dist/guide/pvp/s<N>/
+  │    guideReports plugin ───────────────▶ dist/guide/pvp/s<N>.html
   │
   ├──▶ SSR build, then per route ─────────▶ dist/**/*.html
   │    each getSSGRoutes path is rendered,
@@ -71,13 +71,15 @@ A deploy purges the previous build's hashed chunks, so a stale tab's next lazy r
 
 ## PvP reports
 
-The `guideReports` plugin (`scripts/guideReports.ts`) turns each season's report template from the data pack into `dist/guide/pvp/s<N>/index.html`. A report is a standalone page with its own styles and scripts. It sits outside Vue routing and the route list, and reaches the sitemap only because the sitemap scans the built HTML. The plugin runs only in the client production build, so a report URL does not resolve in the dev server.
+The `guideReports` plugin (`scripts/guideReports.ts`) turns each season's report template from the data pack into `dist/guide/pvp/s<N>.html`, which the host serves at `/guide/pvp/s<N>`. A report is a standalone page with its own styles and scripts. It sits outside Vue routing and the route list, and reaches the sitemap only because the sitemap scans the built HTML. The plugin runs only in the client production build, so a report URL does not resolve in the dev server.
+
+A report shows another language from a `?lang=` link, which the host answers with the same file. The plugin therefore writes a canonical link into each report's head, naming `/guide/pvp/s<N>` on the site's origin, so search engines list that address for every language link. A template without a `</head>` fails the build.
 
 A report carries placeholders in the form `{{asset:<type>/<slug>}}`. `character` and `artifact` resolve to the hashed images the app itself ships, so reports share them instead of embedding copies.
 
 The plugin takes images only from the imports of `src/utils/imageAssets.ts`, which holds the hero list's display variants, so other variants cut from the same PNGs stay out of the reports. That file must import nothing local, because its integration test copies it on its own. Each image module must carry exactly one `__VITE_ASSET__` reference, which the bundler resolves to the final file name. This leans on a Vite internal, which the plugin's integration test exercises.
 
-The build fails on a placeholder naming a missing image, a placeholder left unresolved, or a `guide/pvp/s<N>/index.html` already present in `public/` or the bundle.
+The build fails on a placeholder naming a missing image, a placeholder left unresolved, or a `guide/pvp/s<N>.html` already present in `public/` or the bundle.
 
 Each report comes with a summary, which the guide index shows as it comes: nothing here derives or edits its numbers. `PVP_SEASONS` (`src/content/pvp/seasons.ts`) finds the summaries newest first, so a new season needs no entry in the code.
 
