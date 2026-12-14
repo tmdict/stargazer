@@ -34,6 +34,8 @@ const FRIEREN = 111
 const HIMMEL = 112
 const ISABELLA = 93
 const ANEVA = 133
+const KORIN = 21
+const ZORYA = 107
 const CANDLEFLAME = 7
 const WEDGE_OF_MATTER = toPhantimalId(5)
 const WEDGE_OF_POWER = WEDGE_OF_MATTER + COMPANION_ID_OFFSET
@@ -425,6 +427,12 @@ describe('placement scoring', () => {
     const rest = { [SENEA]: 2, [ROLAN]: 4, [MEHIRA]: 6 }
     expect(walledOff({ [ALNA]: 14, [DIONEL]: 1, ...rest })).toBeCloseTo(5)
     expect(walledOff({ [DIONEL]: 14, [ALNA]: 1, ...rest })).toBeCloseTo(0)
+  })
+
+  it('counts Korin among the melee heroes, and Zorya, also at a range of 2, among the ranged', () => {
+    const melee = PLACEMENT_LOOKUPS.heroesMatching({ range: 'melee' })
+    expect(melee).toContain(KORIN)
+    expect(melee).not.toContain(ZORYA)
   })
 })
 

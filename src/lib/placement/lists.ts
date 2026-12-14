@@ -3,12 +3,16 @@
 
 import type { HeroFilter, ListEntry, PlacementData, PlacementLookups } from './types'
 
+// Korin fights in melee from 2 tiles away.
+export const isMelee = (hero: { name: string; range: number }): boolean =>
+  hero.range === 1 || hero.name === 'korin'
+
 export const matchesFilter = (
-  hero: { class: string; range: number; damage: string },
+  hero: { name: string; class: string; range: number; damage: string },
   { class: classes, range, damage }: HeroFilter,
 ): boolean =>
   (!classes || classes.includes(hero.class)) &&
-  (!range || (range === 'melee') === (hero.range === 1)) &&
+  (!range || (range === 'melee') === isMelee(hero)) &&
   (!damage || hero.damage === damage)
 
 // The entry of a list a hero came in by: named in the list itself, brought in

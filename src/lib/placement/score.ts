@@ -687,7 +687,7 @@ export class PlacementScorer {
 
   private walledIn(): number {
     return this.heroes.filter(
-      (hero) => this.board.lookups.rangeOf(hero) === 1 && this.sealed.has(this.board.tileOf(hero)),
+      (hero) => this.board.lookups.isMelee(hero) && this.sealed.has(this.board.tileOf(hero)),
     ).length
   }
 

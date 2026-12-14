@@ -3,6 +3,7 @@
  * match. A chip's id is its group and value, `class:tank`. */
 
 import { CLASS_ORDER, FACTION_ORDER } from '@/lib/filterOrder'
+import { isMelee } from '@/lib/placement/lists'
 import type { CharacterType } from '@/lib/types/character'
 
 export type ChipGroup = 'range' | 'damage' | 'class' | 'faction'
@@ -15,7 +16,7 @@ export const HERO_CHIPS: Record<ChipGroup, readonly string[]> = {
 }
 
 const valueOf = (hero: CharacterType, group: ChipGroup): string =>
-  group === 'range' ? (hero.range === 1 ? 'melee' : 'ranged') : hero[group]
+  group === 'range' ? (isMelee(hero) ? 'melee' : 'ranged') : hero[group]
 
 export function matchesChips(hero: CharacterType, chosen: ReadonlySet<string>): boolean {
   return (Object.keys(HERO_CHIPS) as ChipGroup[]).every((group) => {

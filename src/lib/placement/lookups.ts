@@ -2,7 +2,7 @@
 
 import { UNIT_LOOKUPS, unitData } from '@/lib/characters/unitData'
 import { getCharmForHero, loadArtifacts, loadCharacters } from '@/lib/dataLoader'
-import { matchesFilter } from './lists'
+import { isMelee, matchesFilter } from './lists'
 import type { PlacementLookups } from './types'
 
 const heroById = new Map(loadCharacters().map((hero) => [hero.id, hero]))
@@ -22,7 +22,10 @@ export const PLACEMENT_LOOKUPS: PlacementLookups = {
     return artifact && { name: artifact.name, rules: artifact.rules ?? [] }
   },
   nameOf: (id) => unitData(id)?.name,
-  rangeOf: (id) => unitData(id)?.range,
+  isMelee: (id) => {
+    const unit = unitData(id)
+    return !!unit && isMelee(unit)
+  },
   heroesMatching: (filter) =>
     heroes.filter((hero) => matchesFilter(hero, filter)).map((hero) => hero.id),
 }

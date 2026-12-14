@@ -46,7 +46,7 @@ export interface PlacementLookups extends SkillLookups {
   artifactOf: (artifactId: number) => { name: string; rules: readonly Rule[] } | undefined
   // The name of a hero's or phantimal's data file, by unit id.
   nameOf: (unitId: number) => string | undefined
-  rangeOf: (unitId: number) => number | undefined
+  isMelee: (unitId: number) => boolean
   heroesMatching: (filter: HeroFilter) => number[]
 }
 

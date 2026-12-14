@@ -6,6 +6,7 @@
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
+import { isMelee } from '@/lib/placement/lists'
 import { useGameDataStore } from '@/stores/gameData'
 import { heroOf, RULE_HEROES } from '../rules/useRules'
 import type { ListRow } from './listLayout'
@@ -134,7 +135,7 @@ const movedTag = computed(() => {
       <span class="hero-name">{{ heroName(hero.name) }}</span>
       <span class="meta">
         <img :src="gameData.getIcon(`class-${hero.class}`)" alt="" />{{ game(hero.class) }} ·
-        {{ t(hero.range === 1 ? 'lists-melee' : 'lists-ranged') }} ·
+        {{ t(isMelee(hero) ? 'lists-melee' : 'lists-ranged') }} ·
         <img :src="gameData.getIcon(`damage-${hero.damage}`)" alt="" />{{ game(hero.damage) }}
       </span>
     </div>
