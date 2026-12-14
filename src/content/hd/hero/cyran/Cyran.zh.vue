@@ -92,7 +92,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
         <DuelItemName name="abyssal-whispers" />
       </li>
     </ul>
-    <p>其他灵器均可被封印，封印结束后正常生效。</p>
+    <p>其他灵器可以被封印，封印结束后正常生效。</p>
     <p class="reading-secondary">
       曾出现所有耀光友军在封印结束前不久被击败后，<DuelItemName
         name="relic-shard"
