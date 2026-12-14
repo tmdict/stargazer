@@ -22,7 +22,6 @@ import { gridStyles } from './Hugin.data'
           2번 타일에 두면 다미안이 장치 위에 서게 됩니다.
         </p>
         <GridSnippet :grid-style="gridStyles.offField" />
-        <p>해당 아군이 팀 대미지에서 차지하는 비중이 낮다면 공격력 증가의 가치는 크지 않습니다.</p>
       </SkillSnippet>
     </template>
   </SkillSnippets>

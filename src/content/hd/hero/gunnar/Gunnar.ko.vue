@@ -11,9 +11,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       아티팩트의 효과입니다.
     </p>
     <p>
-      <DuelItemName name="viridian-reach" /> 효과는 군나르의 노트에서 사거리가 짧은 아군에 대해
-      설명한 내용의 예외입니다. 효과를 받은 영웅은 이동할 수 없으므로, 근거리 영웅도 다가가지 않고
-      제자리에서 일반 공격을 합니다.
+      <DuelItemName name="viridian-reach" /> 효과는 군나르의 노트에서 근접 영웅에 대해 설명한 내용의
+      예외입니다. 효과를 받은 영웅은 이동할 수 없으므로, 근접 영웅도 다가가지 않고 제자리에서 일반
+      공격을 합니다.
     </p>
   </DuelSkillPart>
 </template>

@@ -20,9 +20,10 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       때에만 반영됩니다.
     </p>
     <p>
-      아티팩트 효과는 첫 행동 이후에 적용되므로, 어느 쪽의 아티팩트도 전투 시작 시의 익사 표식을
-      막지 못합니다. <DuelItemName name="hymn-of-sacrifice" />,
-      <DuelItemName name="bone-scroll" /> 등이 그 예입니다.
+      아티팩트 효과는 첫 행동 이후에 적용되므로, 어느 쪽의 아티팩트도 대체로 전투 시작 시의 익사
+      표식을 막지 못합니다. <DuelItemName name="hymn-of-sacrifice" /> 효과가 그 예입니다.
+      <DuelItemName name="bone-scroll" /> 효과는 예외입니다. 일반적인 아티팩트보다 먼저 적용되어
+      트라이브 부족 대상을 구할 수 있습니다.
     </p>
   </DuelSkillPart>
 </template>

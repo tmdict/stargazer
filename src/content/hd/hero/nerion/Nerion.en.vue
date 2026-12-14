@@ -21,9 +21,10 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       its carrier acts before him.
     </p>
     <p>
-      Artifacts take effect after the first actions, so neither side's artifact stops the opening
-      drowning, for example <DuelItemName name="hymn-of-sacrifice" /> or
-      <DuelItemName name="bone-scroll" />.
+      Artifacts take effect after the first actions, so an artifact on either side usually does not
+      stop the opening drowning, for example <DuelItemName name="hymn-of-sacrifice" />.
+      <DuelItemName name="bone-scroll" /> is an exception: it takes effect earlier than artifacts
+      usually do and can save a Mauler target.
     </p>
   </DuelSkillPart>
 </template>

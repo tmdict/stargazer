@@ -22,11 +22,17 @@ import { gridStyles } from './Thane.data'
           切磋对象在战斗开始时根据敌方英雄当时的位置确定。没有敌方英雄的列会被跳过。切磋对象即使移动或进入不可被选中状态，仍然是瑟恩的切磋对象，其他英雄不会顶替。
         </p>
         <p>
-          瑟恩会落在切磋对象身边、距离自己当前位置格数最少的空格上。若有多个空格距离相同，他会按一个固定的方向顺序在对象周围选取第一个。这个顺序在战场上对双方都相同，不会随他所在的一方而旋转。下面两张图中的数字分别标出了他在两方时的顺序。若对象周围的格子都被占据，他仍会落在其中最近的一格。
+          瑟恩会落在切磋对象身边、距离自己当前位置格数最少的空格上。若有多个空格距离相同，他会按一个固定的方向顺序在对象周围选取第一个。这个顺序在战场上对双方都相同，不会随他所在的一方而旋转。因此，对象在他左侧时的顺序，也不是对象在他右侧时顺序的镜像。下面前三张图是友方的瑟恩，后三张图是敌方的瑟恩。若对象周围的格子都被占据，他仍会落在其中最近的一格。
         </p>
         <GridSnippetRow>
-          <GridSnippet :grid-style="gridStyles.landing" />
-          <GridSnippet :grid-style="gridStyles.landingEnemy" />
+          <GridSnippet :grid-style="gridStyles.landingOwn" caption="自身所在列" />
+          <GridSnippet :grid-style="gridStyles.landingLeft" caption="左列" />
+          <GridSnippet :grid-style="gridStyles.landingRight" caption="右列" />
+        </GridSnippetRow>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.landingEnemyOwn" caption="自身所在列" />
+          <GridSnippet :grid-style="gridStyles.landingEnemyLeft" caption="左列" />
+          <GridSnippet :grid-style="gridStyles.landingEnemyRight" caption="右列" />
         </GridSnippetRow>
       </SkillSnippet>
       <SkillSnippet title-key="interaction-detail" collapsed>

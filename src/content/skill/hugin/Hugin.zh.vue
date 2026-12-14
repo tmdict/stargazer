@@ -19,7 +19,6 @@ import { gridStyles } from './Hugin.data'
           辛巴达在场外的位置位于1号格的正后方，达米安则位于2号格的正后方（下图中的1和2，其前方的格子上各有一名呼金）。把呼金放在1号格，装置上的友军就是辛巴达；放在2号格，则是达米安。
         </p>
         <GridSnippet :grid-style="gridStyles.offField" />
-        <p>若该友军的输出在队伍中占比不高，攻击力加成的价值有限。</p>
       </SkillSnippet>
     </template>
   </SkillSnippets>

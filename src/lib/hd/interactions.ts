@@ -30,7 +30,6 @@ export const hasDuelPart = (slug: string, slot: SlotKey): boolean =>
 // equipment or the artifacts by the item it is filed under, and the details of
 // every item it is about link to it.
 export const DUEL_ITEM_PARTS: Readonly<Record<string, readonly string[]>> = {
-  'astra-shine': [],
   'bone-scroll': [],
   'breeze-rider': [],
   'celestial-call': ['abyssal-whispers'],
@@ -48,7 +47,6 @@ export const DUEL_ITEM_PARTS: Readonly<Record<string, readonly string[]>> = {
   'peers-call': [],
   'pure-nectar': [],
   'reclusive-sage': [],
-  'sacred-wings': [],
   'verdant-shoot': [],
   'viridian-reach': ['companionship'],
 }

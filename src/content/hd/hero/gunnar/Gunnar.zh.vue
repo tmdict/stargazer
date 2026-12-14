@@ -13,7 +13,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
     <p>
       <DuelItemName
         name="viridian-reach"
-      />是勒图姆注释中关于攻击距离较短的友军的说明的例外：获得其效果的英雄无法移动，因此即使是近战英雄也会在原地进行普通攻击，而不会先靠近目标。
+      />是勒图姆注释中关于近战英雄的说明的例外：获得其效果的英雄无法移动，因此即使是近战英雄也会在原地进行普通攻击，而不会先靠近目标。
     </p>
   </DuelSkillPart>
 </template>

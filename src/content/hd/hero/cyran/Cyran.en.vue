@@ -35,6 +35,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       <li>
         <DuelItemName name="velvet-decay" />
       </li>
+      <li>
+        <DuelItemName name="bone-scroll" />
+      </li>
     </ul>
     <p>
       These are sealed, and when the seal ends their conditions are checked again against the heroes
@@ -101,8 +104,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
     <p class="reading-secondary">
       <DuelItemName name="relic-shard" /> has taken effect after the seal ended even when every
       Lightbearer ally had been defeated shortly before, so a missing message or animation does not
-      prove that an effect failed. An older exception,
-      <DuelItemName name="bone-scroll" /> activating during the seal, appears to be gone.
+      prove that an effect failed.
     </p>
   </DuelSkillPart>
 </template>

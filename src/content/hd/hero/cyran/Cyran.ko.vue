@@ -32,6 +32,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       <li>
         <DuelItemName name="velvet-decay" />
       </li>
+      <li>
+        <DuelItemName name="bone-scroll" />
+      </li>
     </ul>
     <p>
       다음 아티팩트는 봉인할 수 있으며, 봉인이 풀리면 그 시점에 살아 있는 영웅을 기준으로 조건을
@@ -98,8 +101,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
     <p class="reading-secondary">
       <DuelItemName name="relic-shard" /> 효과는 봉인 종료 직전에 모든 레오프론 아군이 처치된
       경우에도 봉인이 풀린 뒤 발동한 적이 있습니다. 따라서 발동 메시지나 시전 모션이 없다는 것만으로
-      효과가 적용되지 않았다고 볼 수 없습니다. 이전 버전에서 봉인 중에
-      <DuelItemName name="bone-scroll" /> 효과가 발동하던 예외는 사라진 것으로 보입니다.
+      효과가 적용되지 않았다고 볼 수 없습니다.
     </p>
   </DuelSkillPart>
 </template>

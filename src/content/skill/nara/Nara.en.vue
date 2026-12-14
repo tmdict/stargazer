@@ -35,9 +35,10 @@ import { gridStyles } from './Nara.data'
       <SkillSnippet title-key="interaction-detail" collapsed>
         <p>
           An enemy who is invincible, unaffected or steadfast when Nara checks her target is
-          skipped, for example Pang, who is unaffected as a battle starts, or a hero who holds
-          Ravion's Objective, and she takes the next enemy she can pull. If the protection comes
-          after she has chosen, the pull is cancelled and is not sent at another enemy.
+          skipped, for example Pang, who is unaffected as a battle starts, and she takes the next
+          enemy she can pull. A hero who takes Ravion's Objective is not skipped, because it makes
+          them unaffected only a moment into the battle, after she has chosen. If the protection
+          comes after she has chosen, the pull is cancelled and is not sent at another enemy.
         </p>
         <p>
           An opening unaffected state makes her skip an enemy only when Nara is on the defending
@@ -52,10 +53,10 @@ import { gridStyles } from './Nara.data'
         </p>
         <p>
           Other heroes can move the pulled enemy. An ally Kordan who casts Dominance Ring on the
-          enemy's path knocks a ranged enemy back, which ends the pull. An ally Lucca can bring the
-          enemy to his own starting tile, and an ally Cyran's black hole can draw it in. Hugin is
-          pulled and then snaps back to his own position. Sinbad, who moves to the back 6 seconds
-          into a battle, and Bonnie, who turns into black mist every 10 seconds, can avoid the pull.
+          enemy's path knocks a ranged enemy back in the middle of the pull, which ends it. An ally
+          Lucca can bring the enemy to his own starting tile, and an ally Cyran's black hole can
+          draw it in after the pull. An enemy who moves with a skill of their own, such as Hugin,
+          Sinbad or Bonnie, is pulled first and moves away afterwards.
         </p>
         <p>
           When walls or allies who cannot move block her way after a failed pull, Nara can try again

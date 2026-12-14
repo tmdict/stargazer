@@ -4,11 +4,9 @@ import GuideHeroName from '@/components/guide/GuideHeroName.vue'
 
 <template>
   <p>
-    它对终极技能的限制同样适用于开场终极技能。拥有“飓风呼啸”的<GuideHeroName
+    它对终极技能的限制同样适用于开场终极技能，例如<GuideHeroName
       slug="eironn"
-    />和拥有“灵魂之身”的<GuideHeroName
-      slug="niru"
-    />过去仍能在它生效时释放开场终极技能，现在已经不行。
+    />凭“飓风呼啸”、<GuideHeroName slug="niru" />凭“灵魂之身”在开场释放的终极技能。
   </p>
   <p>
     面对拥有“邃黯回响”的<GuideHeroName

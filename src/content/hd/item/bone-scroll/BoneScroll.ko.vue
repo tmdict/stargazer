@@ -19,4 +19,9 @@ import DuelItemName from '@/components/hd/DuelItemName.vue'
     <DuelItemName name="survivor" /> 장비를 착용한 <GuideHeroName slug="brutus" /> 영웅의 발동
     순서는 불굴, <DuelItemName name="survivor" />, 그리고 이 아티팩트입니다.
   </p>
+  <p>
+    이 아티팩트는 일반적인 아티팩트보다 먼저 적용되므로, <GuideHeroName slug="nerion" /> 영웅이 전투
+    시작 시 거는 익사 표식의 마지막 일격을 막을 수 있습니다. <GuideHeroName slug="cyran" /> 영웅의
+    봉인으로도 막을 수 없습니다.
+  </p>
 </template>

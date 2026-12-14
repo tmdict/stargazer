@@ -24,9 +24,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       />），只有装备者先于他行动时才会计入。
     </p>
     <p>
-      灵器效果在首次行动之后才生效，因此双方的灵器都无法阻止开场的“溺水”，例如<DuelItemName
+      灵器效果在首次行动之后才生效，因此双方的灵器通常都无法阻止开场的“溺水”，例如<DuelItemName
         name="hymn-of-sacrifice"
-      />或<DuelItemName name="bone-scroll" />。
+      />。<DuelItemName name="bone-scroll" />是例外：它比一般灵器更早生效，可以救下蛮血部落的目标。
     </p>
   </DuelSkillPart>
 </template>

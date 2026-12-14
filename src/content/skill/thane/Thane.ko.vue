@@ -29,12 +29,19 @@ import { gridStyles } from './Thane.data'
           세인은 상대와 인접한 빈 타일 중 자신이 서 있는 위치에서 칸 수가 가장 적은 타일에
           착지합니다. 거리가 같은 타일이 여럿이면 상대 주변의 정해진 방향 순서에서 가장 앞선 타일을
           고릅니다. 이 순서는 전장에서 양쪽 팀 모두 같으며, 세인의 진영에 따라 회전하지 않습니다.
-          아래 두 그림의 숫자는 진영별 순서를 보여 줍니다. 상대 주변 타일이 모두 차 있어도 그중 가장
-          가까운 타일에 착지합니다.
+          그래서 상대가 왼쪽에 있을 때의 순서는 오른쪽에 있을 때 순서의 거울상이 아닙니다. 아래
+          그림에서 앞의 세 개는 아군 진영의 세인, 뒤의 세 개는 적군 진영의 세인입니다. 상대 주변
+          타일이 모두 차 있어도 그중 가장 가까운 타일에 착지합니다.
         </p>
         <GridSnippetRow>
-          <GridSnippet :grid-style="gridStyles.landing" />
-          <GridSnippet :grid-style="gridStyles.landingEnemy" />
+          <GridSnippet :grid-style="gridStyles.landingOwn" caption="자신이 위치한 열" />
+          <GridSnippet :grid-style="gridStyles.landingLeft" caption="왼쪽 열" />
+          <GridSnippet :grid-style="gridStyles.landingRight" caption="오른쪽 열" />
+        </GridSnippetRow>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.landingEnemyOwn" caption="자신이 위치한 열" />
+          <GridSnippet :grid-style="gridStyles.landingEnemyLeft" caption="왼쪽 열" />
+          <GridSnippet :grid-style="gridStyles.landingEnemyRight" caption="오른쪽 열" />
         </GridSnippetRow>
       </SkillSnippet>
       <SkillSnippet title-key="interaction-detail" collapsed>

@@ -19,4 +19,9 @@ import DuelItemName from '@/components/hd/DuelItemName.vue'
     <GuideHeroName slug="brutus" /> with <DuelItemName name="survivor" /> the order is Indomitable,
     <DuelItemName name="survivor" />, then the scroll.
   </p>
+  <p>
+    The scroll takes effect earlier than artifacts usually do, so it can block the fatal blow of the
+    opening drowning from <GuideHeroName slug="nerion" />. The seal of
+    <GuideHeroName slug="cyran" /> does not stop it.
+  </p>
 </template>

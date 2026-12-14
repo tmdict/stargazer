@@ -11,9 +11,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       equipment or the artifact.
     </p>
     <p>
-      <DuelItemName name="viridian-reach" /> is the exception to what Gunnar's note says about an
-      ally with a short range: its holder cannot move, so even a melee hero attacks from where they
-      stand without walking closer.
+      <DuelItemName name="viridian-reach" /> is the exception to what Gunnar's note says about a
+      melee hero: its holder cannot move, so even a melee hero attacks from where they stand without
+      walking closer.
     </p>
   </DuelSkillPart>
 </template>

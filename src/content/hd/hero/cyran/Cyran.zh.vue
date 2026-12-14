@@ -32,6 +32,9 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
       <li>
         <DuelItemName name="velvet-decay" />
       </li>
+      <li>
+        <DuelItemName name="bone-scroll" />
+      </li>
     </ul>
     <p>以下灵器可以被封印，封印结束后会根据当时存活的英雄重新判定其条件：</p>
     <ul class="duel-items">
@@ -93,9 +96,7 @@ import DuelSkillPart from '@/components/hd/DuelSkillPart.vue'
     <p class="reading-secondary">
       曾出现所有耀光友军在封印结束前不久被击败后，<DuelItemName
         name="relic-shard"
-      />仍在封印结束后生效的情况，因此没有出现提示信息或施放动画并不能说明效果未生效。早期版本中<DuelItemName
-        name="bone-scroll"
-      />可在封印期间发动的例外似乎已不存在。
+      />仍在封印结束后生效的情况，因此没有出现提示信息或施放动画并不能说明效果未生效。
     </p>
   </DuelSkillPart>
 </template>

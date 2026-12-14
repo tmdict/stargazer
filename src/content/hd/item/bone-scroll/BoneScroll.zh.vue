@@ -21,4 +21,9 @@ import DuelItemName from '@/components/hd/DuelItemName.vue'
       name="survivor"
     />，然后是这件灵器。
   </p>
+  <p>
+    这件灵器比一般灵器更早生效，因此可以抵挡<GuideHeroName
+      slug="nerion"
+    />开场“溺水”的最后一击。<GuideHeroName slug="cyran" />的封印也无法阻止它。
+  </p>
 </template>

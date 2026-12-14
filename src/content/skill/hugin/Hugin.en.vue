@@ -22,7 +22,6 @@ import { gridStyles } from './Hugin.data'
           has Sinbad on his sigil, and a Hugin on tile 2 has Damian.
         </p>
         <GridSnippet :grid-style="gridStyles.offField" />
-        <p>The ATK bonus is worth little on an ally who deals little of the team's damage.</p>
       </SkillSnippet>
     </template>
   </SkillSnippets>

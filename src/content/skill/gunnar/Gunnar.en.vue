@@ -17,9 +17,9 @@ import SkillSnippets from '@/components/skill/SkillSnippets.vue'
           defeated, the Doomfield and both bonuses end at once.
         </p>
         <p>
-          The Doomfield does not check the ally's own range. An ally with a normal attack range of 1
-          or 2, for example Perseus or Korin, loses the bonuses because they still walk into their
-          own range before attacking, which takes them off the tile.
+          The Doomfield does not check the ally's own range. A melee hero still walks into their own
+          range before attacking, so they leave the tile and lose the bonuses, for example Perseus
+          (range 1) or Korin (range 2).
         </p>
       </SkillSnippet>
     </template>

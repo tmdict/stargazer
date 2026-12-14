@@ -29,13 +29,20 @@ import { gridStyles } from './Thane.data'
           Thane lands on the free tile next to his opponent that is the fewest tiles from where he
           stands. When several are equally far, he takes the first of them in a fixed order of
           directions around his opponent. That order stays the same on the battlefield for both
-          teams, so it does not turn with his side. The numbers on the two boards below show the
-          order for a Thane on each side. If every tile around the opponent is taken, he lands on
-          the nearest one anyway.
+          teams, so it does not turn with his side. It is also why the order for an opponent on his
+          left is not the mirror image of the one on his right. The first three boards below are for
+          a Thane on the ally team, the last three for one on the enemy team. If every tile around
+          the opponent is taken, he lands on the nearest one anyway.
         </p>
         <GridSnippetRow>
-          <GridSnippet :grid-style="gridStyles.landing" />
-          <GridSnippet :grid-style="gridStyles.landingEnemy" />
+          <GridSnippet :grid-style="gridStyles.landingOwn" caption="His own column" />
+          <GridSnippet :grid-style="gridStyles.landingLeft" caption="Column to his left" />
+          <GridSnippet :grid-style="gridStyles.landingRight" caption="Column to his right" />
+        </GridSnippetRow>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.landingEnemyOwn" caption="His own column" />
+          <GridSnippet :grid-style="gridStyles.landingEnemyLeft" caption="Column to his left" />
+          <GridSnippet :grid-style="gridStyles.landingEnemyRight" caption="Column to his right" />
         </GridSnippetRow>
       </SkillSnippet>
       <SkillSnippet title-key="interaction-detail" collapsed>
