@@ -3,9 +3,9 @@ import { computed } from 'vue'
 import { useHead } from '@unhead/vue'
 
 import SkillsBrowser from '@/components/skill/SkillsBrowser.vue'
-import { SITE_ORIGIN } from '@/lib/site'
 import type { SkillLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
+import { SKILLS_INDEX_HEAD } from '@/utils/contentMeta'
 
 // The /skills index and every hero's page are this one view, so moving between
 // them keeps the hero list, and its phone sheet glides instead of being
@@ -24,17 +24,7 @@ const lang = computed(
 )
 
 // A hero's page writes its own head from its content (setupSkillContentMeta).
-useHead(
-  computed(() =>
-    slug.value === null
-      ? {
-          title: 'Skills | Stargazer',
-          meta: [{ property: 'og:url', content: `${SITE_ORIGIN}/skills` }],
-          link: [{ rel: 'canonical', href: `${SITE_ORIGIN}/skills` }],
-        }
-      : {},
-  ),
-)
+useHead(computed(() => (slug.value === null ? SKILLS_INDEX_HEAD : {})))
 </script>
 
 <template>

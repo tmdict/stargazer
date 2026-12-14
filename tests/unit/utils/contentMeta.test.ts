@@ -37,14 +37,14 @@ describe('setupGuideContentMeta', () => {
     const resolved = mount(locale, 'index')
 
     expect(await resolved()).toEqual({
-      title: 'Guide | Stargazer',
+      title: 'Guide | AFK Journey | Stargazer',
       canonical: `${SITE_ORIGIN}/guide`,
     })
 
     locale.value = 'zh'
     await nextTick()
     expect(await resolved()).toEqual({
-      title: '攻略 | Stargazer',
+      title: '攻略 | 剑与远征启程 | Stargazer',
       canonical: `${SITE_ORIGIN}/guide`,
     })
   })

@@ -32,6 +32,7 @@ import { useGridStore } from '@/stores/grid'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { isNarrowBreakpoint } from '@/utils/breakpoints'
+import { tabTitle } from '@/utils/contentMeta'
 import { getDuelLinkFromRoute, getEncodedStateFromRoute } from '@/utils/linkState'
 import { teamsBoardSize } from '@/utils/teamsBoardSize'
 
@@ -75,7 +76,7 @@ const activeContext = computed(() => grids.active!)
 
 // Set canonical link for share page
 useHead({
-  title: 'Share | Stargazer',
+  title: tabTitle('Share'),
   meta: [{ property: 'og:url', content: `${SITE_ORIGIN}/share` }],
   link: [{ rel: 'canonical', href: `${SITE_ORIGIN}/share` }],
 })

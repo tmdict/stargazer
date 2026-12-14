@@ -27,6 +27,43 @@ export const ContentInModalKey: InjectionKey<boolean> = Symbol('ContentInModal')
 const ORIGIN = SITE_ORIGIN
 const BASE_KEYWORDS = ['AFK Journey', 'AFKJ', '剑与远征启程', '剑与远征', 'AFK: 새로운 여정']
 
+// A tab title leads with the page's own name, which is all a narrow tab shows,
+// then names the game with the part of the site the page sits in, then the site.
+export const tabTitle = (name: string, section?: string): string =>
+  [name, section, 'Stargazer'].filter(Boolean).join(' | ')
+
+type Section = 'game' | 'guide' | 'pvp' | 'duel'
+
+const SECTIONS: Record<Section, Record<AppLocale, string>> = {
+  game: { en: 'AFK Journey', zh: '剑与远征启程', ko: 'AFK: 새로운 여정' },
+  guide: { en: 'AFK Journey Guide', zh: '剑与远征启程攻略', ko: 'AFK: 새로운 여정 가이드' },
+  pvp: { en: 'AFK Journey PvP', zh: '剑与远征启程PvP', ko: 'AFK: 새로운 여정 PvP' },
+  duel: {
+    en: 'AFK Journey Honor Duel',
+    zh: '剑与远征启程荣誉对决',
+    ko: 'AFK: 새로운 여정 명예의 결투',
+  },
+}
+
+const SKILLS_SECTION: Record<SkillLocale, string> = {
+  en: 'AFK Journey Skills',
+  zh: '剑与远征启程技能',
+  'zh-tw': '劍與遠征啟程技能',
+  ko: 'AFK: 새로운 여정 스킬',
+  ja: 'AFK：ジャーニー スキル',
+  fr: 'Compétences AFK Journey',
+  de: 'AFK Journey Fertigkeiten',
+  es: 'Habilidades de AFK Journey',
+  pt: 'Habilidades de AFK Journey',
+  it: 'Abilità di AFK Journey',
+  ru: 'Умения AFK Journey',
+  th: 'สกิล AFK Journey',
+  vi: 'Kỹ năng AFK Journey',
+  id: 'Skill AFK Journey',
+  tr: 'AFK Journey Yetenekleri',
+  pl: 'Zdolności AFK Journey',
+}
+
 /**
  * Sets up meta tags for skill pages, deriving title/keywords and a per-hero
  * og:image from hero data. Runs on both SSG and the client so switching heroes
@@ -59,7 +96,7 @@ export function setupSkillContentMeta(name: string, locale: SkillLocale): void {
   const keywords = [...BASE_KEYWORDS, ...APP_LOCALES.map((l) => nameLocale?.[l]), heroName]
 
   useHead({
-    title: `${heroName} | Stargazer`,
+    title: tabTitle(heroName, SKILLS_SECTION[locale]),
     meta: [
       { name: 'keywords', content: [...new Set(keywords.filter(Boolean))].join(', ') },
       { property: 'og:title', content: heroName },
@@ -85,7 +122,14 @@ export function setupSkillContentMeta(name: string, locale: SkillLocale): void {
   })
 }
 
-const GUIDE_META: Record<GuidePage, Record<AppLocale, { title: string; description: string }>> = {
+interface PageMeta {
+  title: string
+  description: string
+  /** The page's name in a tab title, where its section says part of `title`. */
+  tab?: string
+}
+
+const GUIDE_META: Record<GuidePage, Record<AppLocale, PageMeta>> = {
   index: {
     en: {
       title: 'Guide',
@@ -118,69 +162,70 @@ const GUIDE_META: Record<GuidePage, Record<AppLocale, { title: string; descripti
     en: {
       title: 'Mechanics',
       description:
-        'AFK Journey heroes grouped by skill mechanic, with the skill text behind each tag.',
+        'AFK Journey heroes grouped by skill mechanic. See which heroes have each one and the skills that give it.',
     },
-    zh: { title: '机制', description: '按技能机制分组的剑与远征启程英雄，附相关技能文本。' },
+    zh: {
+      title: '机制',
+      description: '按技能机制分组的剑与远征启程英雄，查看每种机制有哪些英雄，以及对应的技能。',
+    },
     ko: {
       title: '메커니즘',
       description:
-        'AFK: 새로운 여정 영웅을 스킬 메커니즘별로 모았습니다. 태그별 관련 스킬 설명도 함께 확인할 수 있습니다.',
+        'AFK: 새로운 여정 영웅을 스킬 메커니즘별로 모았습니다. 메커니즘마다 해당하는 영웅과 그 스킬을 확인할 수 있습니다.',
     },
   },
   factions: {
     en: {
       title: 'Faction Bonus',
       description:
-        'AFK Journey Faction Bonus and Tactics: the ATK and HP a team gains from heroes of one faction, and the 15% damage change between factions that counter each other.',
+        'How Faction Bonus and Tactics work in AFK Journey, to help you choose which factions to put on a team.',
     },
     zh: {
       title: '同阵营增益',
-      description:
-        '剑与远征启程同阵营增益与阵营克制规则：同阵营角色带来的攻击力与生命值加成，以及克制关系带来的15%伤害增减。',
+      description: '剑与远征启程同阵营增益与阵营克制的运作方式，帮你决定队伍里放哪些阵营。',
     },
     ko: {
       title: '동일 진영 버프',
       description:
-        'AFK: 새로운 여정 동일 진영 버프와 진영 상성 규칙. 같은 진영 영웅으로 얻는 공격력·HP 증가와 상성에 따른 15% 대미지 증감을 정리했습니다.',
+        'AFK: 새로운 여정의 동일 진영 버프와 진영 상성이 어떻게 작동하는지 설명합니다. 팀에 어떤 진영을 넣을지 정하는 데 도움이 됩니다.',
     },
   },
   damage: {
     en: {
       title: 'Damage Types',
       description:
-        'AFK Journey damage types: how physical, magic and true damage and HP loss differ, how to tell them apart in skill text, and which effects raise or stop each.',
+        'AFK Journey damage types explained: how physical, magic and true damage and HP loss differ, and how to tell them apart in skill text.',
     },
     zh: {
       title: '伤害类型',
       description:
-        '剑与远征启程伤害类型：物理、魔法、真实伤害与生命流失的区别，如何从技能描述中分辨，以及各自受哪些效果影响。',
+        '剑与远征启程伤害类型说明：物理、魔法、真实伤害与生命流失的区别，以及如何从技能描述中分辨。',
     },
     ko: {
       title: '대미지 유형',
       description:
-        'AFK: 새로운 여정 대미지 유형. 물리·마법·고정 대미지와 HP 유실의 차이, 스킬 설명으로 구분하는 법, 유형별로 영향을 주는 효과를 정리했습니다.',
+        'AFK: 새로운 여정 대미지 유형. 물리·마법·고정 대미지와 HP 유실의 차이와 스킬 설명으로 구분하는 법을 정리했습니다.',
     },
   },
   glossary: {
     en: {
       title: 'Glossary',
       description:
-        "AFK Journey glossary: what every stat, status, control effect, targeting word and damage term in skill text means, in the game's own words where it gives them.",
+        'AFK Journey glossary: what the stats, statuses, control effects, targeting words and damage terms in skill text mean.',
     },
     zh: {
       title: '术语表',
-      description:
-        '剑与远征启程术语表：技能描述中各项属性、状态、控制效果、索敌与伤害用语的含义，游戏有解释的均采用原文。',
+      description: '剑与远征启程术语表：技能描述中各项属性、状态、控制效果、索敌与伤害用语的含义。',
     },
     ko: {
       title: '용어집',
       description:
-        'AFK: 새로운 여정 용어집. 스킬 설명에 나오는 속성, 상태, 제어 효과, 타겟팅, 대미지 용어의 뜻을 정리했습니다. 게임에 설명이 있는 항목은 게임의 설명을 그대로 실었습니다.',
+        'AFK: 새로운 여정 용어집. 스킬 설명에 나오는 속성, 상태, 제어 효과, 타겟팅, 대미지 용어의 뜻을 정리했습니다.',
     },
   },
 }
 
-const HELP_META: Record<AppLocale, { title: string; description: string }> = {
+const HELP_META: Record<AppLocale, PageMeta> = {
   en: {
     title: 'Help',
     description:
@@ -197,26 +242,48 @@ const HELP_META: Record<AppLocale, { title: string; description: string }> = {
   },
 }
 
+const TEAMS_META: Record<AppLocale, PageMeta> = {
+  en: {
+    title: 'Teams',
+    description:
+      'Build AFK Journey teams across several maps, save and manage them, and join screenshots into one image with the Image Stitcher.',
+  },
+  zh: {
+    title: '阵容',
+    description:
+      '在多张地图上搭配剑与远征启程阵容，保存并管理阵容，还可以用图片拼接把多张截图拼成一张。',
+  },
+  ko: {
+    title: '진형',
+    description:
+      '여러 맵에 걸쳐 AFK: 새로운 여정 진형을 구성하고 저장해 관리하세요. 이미지 이어 붙이기로 스크린샷 여러 장을 한 장으로 합칠 수도 있습니다.',
+  },
+}
+
 /**
- * Sets up meta tags for a guide or Help page (SSG and client). The head follows
- * the locale reactively instead of the value at setup: a guide page keeps its
- * view while the site language switches, and a Help page's locale routes share
- * one view instance. `address` is the page's one address, or its route in each
- * app locale, which search engines are then told about as alternates.
+ * Sets up meta tags for a page with a title and description of its own: the
+ * guide and its tools, Help and Teams (SSG and client). The head follows the
+ * locale reactively instead of the value at setup: a guide page keeps its
+ * view while the site language switches, and a Help page's locale routes
+ * share one view instance. `address` is the page's one address, or its
+ * route in each app locale, which search engines are then told about as
+ * alternates. `section` is the part of the site the tab title names; a page
+ * about the site itself has none.
  */
 function setupPageMeta(
   locale: Ref<AppLocale>,
-  meta: (locale: AppLocale) => { title: string; description: string },
+  meta: (locale: AppLocale) => PageMeta,
   address: string | ((locale: AppLocale) => string),
+  section?: Section,
 ): void {
   const perLocale = typeof address !== 'string'
   const pathFor = (l: AppLocale): string => (typeof address === 'string' ? address : address(l))
   useHead(
     computed(() => {
-      const { title, description } = meta(locale.value)
+      const { title, description, tab } = meta(locale.value)
       const path = pathFor(locale.value)
       return {
-        title: `${title} | Stargazer`,
+        title: tabTitle(tab ?? title, section && SECTIONS[section][locale.value]),
         meta: [
           { name: 'description', content: description },
           { name: 'keywords', content: [...BASE_KEYWORDS, title].join(', ') },
@@ -247,41 +314,71 @@ function setupPageMeta(
 }
 
 export const setupGuideContentMeta = (locale: Ref<AppLocale>, page: GuidePage): void =>
-  setupPageMeta(locale, (l) => GUIDE_META[page][l], guidePath(page))
+  setupPageMeta(
+    locale,
+    (l) => GUIDE_META[page][l],
+    guidePath(page),
+    page === 'index' ? 'game' : 'guide',
+  )
 
 export const setupHelpContentMeta = (locale: Ref<AppLocale>): void =>
   setupPageMeta(locale, (l) => HELP_META[l], helpPath)
 
-// A page titled by its own `<prefix>-title` and `<prefix>-description` text.
-const setupTextMeta = (locale: Ref<AppLocale>, prefix: string, path: string): void => {
+export const setupTeamsContentMeta = (locale: Ref<AppLocale>): void =>
+  setupPageMeta(locale, (l) => TEAMS_META[l], '/teams', 'game')
+
+const SKILLS_DESCRIPTION =
+  'AFK Journey hero skills in multiple languages. Search by hero, skill text or mechanic.'
+
+/** The head of the `/skills` hero list, which reads in English in every site language. */
+export const SKILLS_INDEX_HEAD = {
+  title: tabTitle('Skills', SECTIONS.game.en),
+  meta: [
+    { name: 'description', content: SKILLS_DESCRIPTION },
+    { property: 'og:description', content: SKILLS_DESCRIPTION },
+    { property: 'og:url', content: `${ORIGIN}/skills` },
+  ],
+  link: [{ rel: 'canonical', href: `${ORIGIN}/skills` }],
+}
+
+// A page titled by its own `<prefix>-title` and `<prefix>-description` text,
+// with `<prefix>-title-short` as its name in the tab title where it has one.
+const setupTextMeta = (
+  locale: Ref<AppLocale>,
+  prefix: string,
+  path: string,
+  section: Section,
+): void => {
   const strings = loadAppLocales()
   setupPageMeta(
     locale,
     (l) => ({
       title: strings[`${prefix}-title`]![l],
       description: strings[`${prefix}-description`]![l],
+      tab: strings[`${prefix}-title-short`]?.[l],
     }),
     path,
+    section,
   )
 }
 
 export const setupSlContentMeta = (locale: Ref<AppLocale>): void =>
-  setupTextMeta(locale, 'sl', SL_GENERATOR_PATH)
+  setupTextMeta(locale, 'sl', SL_GENERATOR_PATH, 'pvp')
 
 export const setupSlRulesContentMeta = (locale: Ref<AppLocale>): void =>
-  setupTextMeta(locale, 'rules', SL_RULES_PATH)
+  setupTextMeta(locale, 'rules', SL_RULES_PATH, 'pvp')
 
 export const setupSlListsContentMeta = (locale: Ref<AppLocale>): void =>
-  setupTextMeta(locale, 'lists', SL_LISTS_PATH)
+  setupTextMeta(locale, 'lists', SL_LISTS_PATH, 'pvp')
 
 export const setupWwwContentMeta = (locale: Ref<AppLocale>): void =>
-  setupTextMeta(locale, 'www', WWW_PATH)
+  setupTextMeta(locale, 'www', WWW_PATH, 'pvp')
 
 export const setupShopContentMeta = (locale: Ref<AppLocale>): void =>
-  setupTextMeta(locale, 'shop', HD_SHOP_PATH)
+  setupTextMeta(locale, 'shop', HD_SHOP_PATH, 'duel')
 
 export const setupShopProbabilityContentMeta = (locale: Ref<AppLocale>): void =>
-  setupTextMeta(locale, 'shop-probability', HD_SHOP_PROBABILITY_PATH)
+  setupTextMeta(locale, 'shop-probability', HD_SHOP_PROBABILITY_PATH, 'duel')
 
 export const setupDuelInteractionsContentMeta = (locale: Ref<AppLocale>): void =>
-  setupTextMeta(locale, 'duel-interactions', HD_INTERACTIONS_PATH)
+  setupTextMeta(locale, 'duel-interactions', HD_INTERACTIONS_PATH, 'duel')

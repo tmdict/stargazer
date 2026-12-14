@@ -9,7 +9,6 @@
    panel as a separate sibling card shown for the grid tab. */
 
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
-import { useHead } from '@unhead/vue'
 
 import DragDropProvider from '@/components/DragDropProvider.vue'
 import SeasonNotice from '@/components/grid/SeasonNotice.vue'
@@ -47,6 +46,7 @@ import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { useTeamLibrary } from '@/stores/teamLibrary'
 import { isNarrowBreakpoint } from '@/utils/breakpoints'
+import { setupTeamsContentMeta } from '@/utils/contentMeta'
 import { getEncodedStateFromUrl } from '@/utils/linkState'
 import { teamsBoardSize } from '@/utils/teamsBoardSize'
 
@@ -62,7 +62,7 @@ const shareLink = useShareLink()
 
 gameDataStore.initializeData()
 
-useHead({ title: 'Teams | Stargazer' })
+setupTeamsContentMeta(computed(() => i18n.currentLocale))
 
 const activeTab = ref('teams')
 const tabs = computed(() => [
@@ -321,7 +321,6 @@ const handleCopyLink = () => {
               />
             </template>
             <template #imageStitcher>
-              <h1 class="page-title">{{ i18n.t('app.image-stitcher') }}</h1>
               <ImageStitcher :paste-active="activeTab === 'imageStitcher'" />
             </template>
           </TabView>
@@ -355,13 +354,6 @@ const handleCopyLink = () => {
   display: flex;
   flex-direction: column;
   width: 100%;
-}
-
-.page-title {
-  margin: 0 0 var(--spacing-lg);
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
 }
 
 @media (max-width: 768px) {

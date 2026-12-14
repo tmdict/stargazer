@@ -20,7 +20,7 @@ import {
   WWW_PATH,
 } from './src/lib/guide.ts'
 import { helpPath } from './src/lib/help.ts'
-import { SITE_ORIGIN, SITE_TITLE } from './src/lib/site.ts'
+import { NOT_FOUND_PATH, SITE_ORIGIN, SITE_TITLE } from './src/lib/site.ts'
 import { skillPath } from './src/lib/skillPath.ts'
 import { APP_LOCALES, isAppLocale, SKILL_LOCALES } from './src/lib/types/i18n.ts'
 import { HIGHLIGHT_RE, splitHighlightToken } from './src/utils/textHighlight.ts'
@@ -40,12 +40,14 @@ const LOCALE_PREFIX_RE = new RegExp(`^\\/(${localePattern})\\/`)
 const SKILL_ROUTE_RE = new RegExp(`^\\/(${localePattern})\\/skill\\/`)
 
 /** Returns all routes to pre-render during SSG */
-function getSSGRoutes(): string[] {
+function getSSGRoutes(routerPaths: string[]): string[] {
   // Pre-render static HTML so canonical/meta are correct without JS.
   const routes: string[] = [
     '/',
     '/share',
     '/skills',
+    '/teams',
+    NOT_FOUND_PATH,
     ...GUIDE_PAGES.map(guidePath),
     SL_GENERATOR_PATH,
     SL_RULES_PATH,
@@ -74,6 +76,13 @@ function getSSGRoutes(): string[] {
       throw new Error(`[ssg] no skill text for "${code}"; run npm run data`)
     }
     for (const f of heroes) routes.push(skillPath(code, f.replace(/\.json$/, '')))
+  }
+
+  // The host answers an address with no file as not found, while the dev and
+  // preview servers still serve the app for it.
+  const unbuilt = routerPaths.filter((path) => !/[:*]/.test(path) && !routes.includes(path))
+  if (unbuilt.length) {
+    throw new Error(`[ssg] routes missing from the pages to pre-render: ${unbuilt.join(', ')}`)
   }
 
   return routes
@@ -243,9 +252,10 @@ export default defineConfig({
         changefreq: 'monthly',
         priority: 0.8,
         generateRobotsTxt: true,
-        // The share-link shell, not content, and the Hero lists page, which
-        // only the Formation engine rules page links to.
-        exclude: ['/share', SL_LISTS_PATH],
+        // The share-link shell and the not-found page, neither of them content,
+        // and the Hero lists page, which only the Formation engine rules page
+        // links to.
+        exclude: ['/share', NOT_FOUND_PATH, SL_LISTS_PATH],
         // @ts-expect-error - vite-ssg-sitemap types do not allow disabling lastmod
         lastmod: '',
       })

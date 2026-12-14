@@ -115,6 +115,7 @@ watch([() => route.query.tag, () => route.query.mods, () => route.query.energy],
   <main>
     <article class="page-panel guide-panel">
       <div class="content">
+        <h1>{{ appLabel('mechanics', lang) }}</h1>
         <div class="toolbar" :class="{ resettable: hasFilter }" @click="handleToolbarClick">
           <label class="search" @click.stop>
             <IconSearch :size="16" />

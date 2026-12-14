@@ -32,7 +32,7 @@ import { warmSkillNotes } from '@/utils/skillNotes'
  */
 
 // Anchors the skill route's param to the exact skill-locale set; anything else
-// falls through to the not-found redirect.
+// falls through to the not-found page.
 const SKILL_LOCALE_PATTERN = SKILL_LOCALE_CODES.join('|')
 
 // The locale chunk must be warm before a skill route renders: vite-ssg
@@ -202,17 +202,16 @@ export const routes: RouteRecordRaw[] = [
     name: 'skills',
     component: () => import('@/views/SkillView.vue'),
   },
-  // Client-only image tool (canvas/clipboard/file APIs); not pre-rendered.
   {
     path: '/teams',
     name: 'teams',
     component: () => import('@/views/TeamsView.vue'),
   },
-  // Unknown URLs (stale links, typos) redirect home instead of rendering a
-  // blank router-view. Dynamic path: skipped by SSG pre-rendering.
+  // Unknown URLs (stale links, typos). The build renders this view once, at
+  // NOT_FOUND_PATH, as the page the host answers them with.
   {
     path: '/:pathMatch(.*)*',
     name: 'not-found',
-    redirect: '/',
+    component: () => import('@/views/NotFoundView.vue'),
   },
 ]
