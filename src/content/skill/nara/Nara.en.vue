@@ -53,10 +53,11 @@ import { gridStyles } from './Nara.data'
         </p>
         <p>
           Other heroes can move the pulled enemy. An ally Kordan who casts Dominance Ring on the
-          enemy's path knocks a ranged enemy back in the middle of the pull, which ends it. An ally
-          Lucca can bring the enemy to his own starting tile, and an ally Cyran's black hole can
-          draw it in after the pull. An enemy who moves with a skill of their own, such as Hugin,
-          Sinbad or Bonnie, is pulled first and moves away afterwards.
+          enemy's path knocks a ranged enemy back in the middle of the pull, which ends it. The
+          enemy he challenged is not knocked back, so that pull goes through. An ally Lucca can
+          bring the enemy to his own starting tile, and an ally Cyran's black hole can draw it in
+          after the pull. An enemy who moves with a skill of their own, such as Hugin, Sinbad or
+          Bonnie, is pulled first and moves away afterwards.
         </p>
         <p>
           When walls or allies who cannot move block her way after a failed pull, Nara can try again

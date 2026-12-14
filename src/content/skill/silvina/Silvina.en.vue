@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
@@ -31,6 +32,17 @@ import { gridStyles } from './Silvina.data'
         </p>
       </SkillSnippet>
       <SkillSnippet title-key="interaction">
+        <p>
+          Silvina lands on a free tile next to her target: the one farthest from where she started,
+          so she ends up behind the target as seen from her starting tile. If no tile next to the
+          target is free, she takes the farthest free tile one ring further out. The gold tile on
+          each board below is where she lands.
+        </p>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.landingFrom9" />
+          <GridSnippet :grid-style="gridStyles.landingFrom7" />
+          <GridSnippet :grid-style="gridStyles.landingFrom6" />
+        </GridSnippetRow>
         <p>
           The target is fixed before Silvina jumps. If that enemy can no longer be targeted when she
           lands, she strikes the nearest enemy she can target from her landing tile instead, and the

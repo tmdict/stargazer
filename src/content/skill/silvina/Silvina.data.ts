@@ -33,4 +33,28 @@ export const gridStyles = {
       },
     ],
   },
+  landingFrom9: {
+    highlight: [42],
+    character: {
+      silvina: 9,
+      rowan: 37,
+    },
+    arrows: [{ from: 9, to: 37 }],
+  },
+  landingFrom7: {
+    highlight: [42],
+    character: {
+      silvina: 7,
+      rowan: 37,
+    },
+    arrows: [{ from: 7, to: 37 }],
+  },
+  landingFrom6: {
+    highlight: [42],
+    character: {
+      silvina: 6,
+      rowan: 37,
+    },
+    arrows: [{ from: 6, to: 37 }],
+  },
 }

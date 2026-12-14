@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
@@ -31,6 +32,16 @@ import { gridStyles } from './Silvina.data'
         </p>
       </SkillSnippet>
       <SkillSnippet title-key="interaction">
+        <p>
+          실비나는 대상과 인접한 빈 타일 중 자신이 출발한 위치에서 가장 먼 타일에 착지합니다. 따라서
+          출발 타일에서 볼 때 대상의 뒤쪽에 서게 됩니다. 대상과 인접한 빈 타일이 없으면 한 고리 더
+          바깥에서 가장 먼 빈 타일에 착지합니다. 아래 그림의 금색 타일이 착지 위치입니다.
+        </p>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.landingFrom9" />
+          <GridSnippet :grid-style="gridStyles.landingFrom7" />
+          <GridSnippet :grid-style="gridStyles.landingFrom6" />
+        </GridSnippetRow>
         <p>
           실비나는 순간이동하기 전에 목표를 정합니다. 도착했을 때 그 적이 선택 불가 상태라면, 도착
           타일에서 가장 가까운 선택 가능한 적을 대신 공격하며, 대미지와 스턴은 실제로 공격한 적에게

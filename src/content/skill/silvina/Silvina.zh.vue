@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import GridSnippet from '@/components/grid/GridSnippet.vue'
+import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
 import RuleSymmetricalTile from '@/content/rule/SymmetricalTile.vue'
@@ -24,6 +25,14 @@ import { gridStyles } from './Silvina.data'
         </p>
       </SkillSnippet>
       <SkillSnippet title-key="interaction">
+        <p>
+          西尔维娜会落在目标身边的一个空格上：距离她出发位置最远的那一格，因此从她的出发格看，她会落在目标身后。若目标身边没有空格，她会落在再外一环中最远的空格上。下面各图中的金色格子就是她的落点。
+        </p>
+        <GridSnippetRow>
+          <GridSnippet :grid-style="gridStyles.landingFrom9" />
+          <GridSnippet :grid-style="gridStyles.landingFrom7" />
+          <GridSnippet :grid-style="gridStyles.landingFrom6" />
+        </GridSnippetRow>
         <p>
           西尔维娜在闪现之前就已选定目标。若她落地时该敌人已无法被选中，她会改为攻击落点附近最近的可选中敌人，伤害和眩晕都作用于实际被攻击的敌人。
         </p>
