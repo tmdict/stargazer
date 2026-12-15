@@ -5,7 +5,8 @@
 //
 //   480 / 768   mobile / tablet
 //   1220        two-column stack point (arena); the skill page's columns of
-//               skills (SkillSections); the board's desktop size
+//               skills (SkillSections) and the glossary's columns of terms
+//               (GuideGlossaryView); the board's desktop size
 //   1280        desktop-chrome boundary (padding, gaps, font tuning)
 //   1599        portrait and control sizes a step under those of wider screens
 //   1600        the board's wide size

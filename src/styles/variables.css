@@ -207,6 +207,8 @@
   --reading-text-opacity: 0.9;
   --reading-muted: rgba(255, 255, 255, 0.62);
   --reading-picture: rgba(255, 255, 255, var(--dark-step-raised));
+  --reading-column-gap: calc(2 * var(--spacing-xl));
+  --reading-column-rule: 1px solid rgba(255, 255, 255, 0.08);
 
   --color-bg-reading: #262626;
 

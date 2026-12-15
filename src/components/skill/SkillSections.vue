@@ -230,9 +230,9 @@ provide(
 
     <!-- A block is a skill with its notes. The halves and groups around the
          blocks only take shape when the page sets the skills in columns. -->
-    <div class="skill-blocks" :class="{ columns, filtered: picks.length > 0 }">
-      <div v-for="(half, h) in halves" :key="h" class="skill-half">
-        <div v-for="(group, g) in half" :key="g" class="skill-group">
+    <div class="skill-blocks" :class="{ 'reading-columns': columns, filtered: picks.length > 0 }">
+      <div v-for="(half, h) in halves" :key="h" class="reading-columns-half">
+        <div v-for="(group, g) in half" :key="g" class="reading-columns-part">
           <div v-for="section in group" :key="section.slotKey" class="skill-block">
             <!-- id anchors the search overlay's deep links (#ultimate, #ex, …). -->
             <SkillSection
@@ -337,48 +337,33 @@ provide(
 }
 
 @media (min-width: 1220px) {
-  .skill-blocks.columns {
-    --skill-column-gap: calc(2 * var(--spacing-xl));
-    --skill-column-rule: 1px solid rgba(255, 255, 255, 0.08);
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--skill-column-gap);
-    align-items: start;
+  .skill-blocks.reading-columns {
     margin-bottom: var(--spacing-lg);
   }
 
-  .columns::before,
-  .columns::after {
-    position: absolute;
+  .reading-columns::before,
+  .reading-columns::after {
     top: var(--spacing-lg);
-    bottom: 0;
-    left: 50%;
-    border-left: var(--skill-column-rule);
   }
 
-  .columns::before {
-    content: '';
-  }
-
-  .columns .skill-block {
+  .reading-columns .skill-block {
     break-inside: avoid;
     padding-top: var(--spacing-lg);
   }
 
-  .columns .skill-block > .skill-section,
-  .columns .skill-block > .charm-section {
+  .reading-columns .skill-block > .skill-section,
+  .reading-columns .skill-block > .charm-section {
     margin: 0;
   }
 
-  .columns .skill-notes > :deep(:first-child) {
+  .reading-columns .skill-notes > :deep(:first-child) {
     margin-top: var(--spacing-lg);
   }
 
-  .skill-blocks.columns.filtered {
+  .skill-blocks.reading-columns.filtered {
     display: block;
     column-count: 2;
-    column-rule: var(--skill-column-rule);
+    column-rule: var(--reading-column-rule);
   }
 
   .filtered::before,
@@ -386,48 +371,14 @@ provide(
     display: none;
   }
 
-  .filtered .skill-half,
-  .filtered .skill-group {
+  .filtered .reading-columns-half,
+  .filtered .reading-columns-part {
     display: contents;
   }
 }
 
 @media (min-width: 1900px) {
-  .skill-blocks.columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: max-content max-content 1fr;
-  }
-
-  .columns .skill-half {
-    display: contents;
-  }
-
-  .columns .skill-half:first-child > .skill-group:first-child {
-    grid-area: 1 / 1 / -1 / 2;
-  }
-
-  .columns .skill-half:first-child > .skill-group:last-child {
-    grid-area: 1 / 2 / 2 / 3;
-  }
-
-  .columns .skill-half:last-child > .skill-group:first-child {
-    grid-area: 2 / 2 / 3 / 3;
-  }
-
-  .columns .skill-half:last-child > .skill-group:last-child {
-    grid-area: 1 / 3 / -1 / 4;
-  }
-
-  .columns::before {
-    left: calc(100% / 3 - var(--skill-column-gap) / 6);
-  }
-
-  .columns::after {
-    content: '';
-    left: calc(200% / 3 + var(--skill-column-gap) / 6);
-  }
-
-  .skill-blocks.columns.filtered {
+  .skill-blocks.reading-columns.filtered {
     column-count: 3;
   }
 }

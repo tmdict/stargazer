@@ -45,6 +45,71 @@ export function glossaryTerm(pack: SkillGlossary, key: string, lang: SkillLocale
   }
 }
 
+// A term's rough height in lines of text. The columns are shared out from the
+// words alone, so the pre-rendered page and the browser's split alike.
+const LINE_WIDTH = 70
+const PICTURE_LINES = 8
+const NAME_LINES = 2
+
+function textLines(text: string | null): number {
+  if (!text) return 0
+  return text.split('\n').reduce((lines, line) => {
+    let width = 0
+    for (const char of line) width += char.codePointAt(0)! >= 0x2e80 ? 2 : 1
+    return lines + Math.max(1, Math.ceil(width / LINE_WIDTH))
+  }, 0)
+}
+
+const termLines = (term: GlossaryTerm): number =>
+  NAME_LINES +
+  textLines(term.description) +
+  textLines(term.note) +
+  (term.picture ? PICTURE_LINES : 0)
+
+type Columns = [[GlossaryTerm[], GlossaryTerm[]], [GlossaryTerm[], GlossaryTerm[]]]
+
+/** A group's terms cut into the halves and parts of the page's
+ * `reading-columns`, so a term keeps its column when another opens. Each cut
+ * makes the tallest column, then the next, as short as it can be, and a tie
+ * keeps the earlier columns fuller, which the column dividers rely on. */
+export function glossaryColumns(terms: GlossaryTerm[]): Columns {
+  const sums = [0]
+  for (const term of terms) sums.push(sums[sums.length - 1] + termLines(term))
+  const size = (from: number, to: number): number => sums[to] - sums[from]
+  const end = terms.length
+
+  let half = 0
+  let halfTallest = Infinity
+  for (let cut = 0; cut <= end; cut++) {
+    const tallest = Math.max(size(0, cut), size(cut, end))
+    if (tallest <= halfTallest) {
+      half = cut
+      halfTallest = tallest
+    }
+  }
+
+  let [first, second] = [0, 0]
+  let best = [Infinity, Infinity]
+  for (let a = 0; a <= end; a++) {
+    for (let b = a; b <= end; b++) {
+      const [tallest, next] = [size(0, a), size(a, b), size(b, end)].sort((x, y) => y - x)
+      if (tallest < best[0] || (tallest === best[0] && next <= best[1])) {
+        first = a
+        second = b
+        best = [tallest, next]
+      }
+    }
+  }
+
+  // The middle parts stack in the middle of three columns, so the half's cut
+  // has to fall between the thirds'.
+  half = Math.min(Math.max(half, first), second)
+  return [
+    [terms.slice(0, first), terms.slice(first, half)],
+    [terms.slice(half, second), terms.slice(second)],
+  ]
+}
+
 /** The Glossary page's terms in `lang`, group by group. */
 export function glossaryGroups(
   pack: SkillGlossary,
