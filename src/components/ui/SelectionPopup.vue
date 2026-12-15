@@ -73,12 +73,20 @@ useOverlay({
   clickOutsideDelay: 100,
 })
 
+// A window resize can lower the height cap below the remembered minimum,
+// which outranks it, so the minimum starts over. A resize is driven from the
+// window's edge, away from the panel.
+const onWindowResize = () => {
+  minHeight.value = 0
+  reposition()
+}
+
 // Focus lands in the panel unless a child (the character palette's search
 // box) already took it, so Escape reaches a consumer's keydown handler on
 // the panel before any document-level listener.
 onMounted(() => {
   reposition()
-  window.addEventListener('resize', reposition)
+  window.addEventListener('resize', onWindowResize)
   const el = popupRef.value
   if (el) contentObserver?.observe(el)
   if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true })
@@ -90,7 +98,7 @@ onBeforeUnmount(() => {
   if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
 })
 onUnmounted(() => {
-  window.removeEventListener('resize', reposition)
+  window.removeEventListener('resize', onWindowResize)
   contentObserver?.disconnect()
 })
 watch(() => [props.position, props.centered], reposition)
@@ -129,6 +137,13 @@ watch(() => [props.position, props.centered], reposition)
   outline: none;
   display: flex;
   flex-direction: column;
+}
+
+@media (min-width: 769px) {
+  .selection-popup {
+    max-width: var(--selection-popup-max-width, 420px);
+    max-height: var(--selection-popup-max-height, calc(100dvh - 16px));
+  }
 }
 
 .selection-popup.over-modal {

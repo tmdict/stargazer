@@ -171,8 +171,13 @@ function handleEnter() {
 }
 
 .characters-grid {
+  --columns: 5;
+  --cell-padding: 2px;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(
+    var(--columns),
+    minmax(calc(var(--palette-icon-size) + 2 * var(--cell-padding)), 1fr)
+  );
   gap: 5px;
   /* overflow-y:auto forces overflow-x to auto; pin it hidden so the hover
      scale-up can't add a horizontal scrollbar. */
@@ -181,6 +186,13 @@ function handleEnter() {
   max-height: 280px;
   min-height: 0;
   padding: 2px var(--palette-inset);
+}
+
+@media (min-width: 769px) {
+  .characters-grid {
+    --columns: 7;
+    max-height: 400px;
+  }
 }
 
 .pinned-row {
@@ -197,7 +209,7 @@ function handleEnter() {
   align-items: flex-start;
   justify-content: center;
   cursor: pointer;
-  padding: 2px;
+  padding: var(--cell-padding);
   border-radius: 4px;
   transition: all 0.15s ease;
 }

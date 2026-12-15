@@ -8,8 +8,9 @@ import { closeDropdowns, isInDropdownOf } from './useDropdown'
  * - A mouse opens it by hovering the tab and keeps it open while the pointer
  *   is on the tab, the drawer or a dropdown opened from the drawer, whose
  *   panel may float outside it. Leaving waits a grace period.
- * - A press on the tab pins it open, the way in for touch and the keyboard. A
- *   second press, a press outside or Escape closes it.
+ * - A press on the tab closes an open drawer, however it opened. On a closed
+ *   one it opens it pinned, the way in for touch and the keyboard: a pinned
+ *   drawer stays when the mouse leaves, and a press outside or Escape closes it.
  * - Closing takes the drawer's own dropdowns with it and no others: the
  *   pointer may have left for another menu.
  * - Closing slides the tab back, possibly under a pointer that has not moved,
@@ -74,16 +75,16 @@ export function useHoverDrawer({
     leaveTimer = undefined
   }
 
-  const onTabEnter = (): void => {
-    if (hoverPaused || isTouchHover()) return
+  // Only a mouse hovers. A touch or pen press enters the tab on its way to the
+  // click, and a drawer opened here would be closed by that same click.
+  const onTabEnter = (e: PointerEvent): void => {
+    if (hoverPaused || e.pointerType !== 'mouse') return
     stay()
     open.value = true
   }
 
   const onTabPress = (): void => {
-    if (open.value && pinned) return hide()
-    clearTimeout(leaveTimer)
-    leaveTimer = undefined
+    if (open.value) return hide()
     pinned = true
     open.value = true
   }

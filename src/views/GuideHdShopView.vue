@@ -254,7 +254,7 @@ watch(
         @pick="setLockedAt"
         @close="popup = null"
       />
-      <div v-else-if="popup.kind === 'hero'" class="shop-popup">
+      <div v-else-if="popup.kind === 'hero'" class="shop-popup shop-popup-heroes">
         <ShopPopupClose @close="popup = null" />
         <CharacterSelectionPalette
           :characters="addable"

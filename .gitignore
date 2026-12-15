@@ -13,6 +13,9 @@ dist
 .vite-ssg-temp
 src/pack/
 *.local
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*

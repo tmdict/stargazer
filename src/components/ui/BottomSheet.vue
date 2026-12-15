@@ -221,7 +221,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
     z-index: 800;
     overflow: hidden;
     transform: translateY(calc(var(--sheet-expanded) - var(--sheet-peek)));
-    transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+    transition: transform 0.5s var(--ease-sheet);
   }
   .bottom-sheet.is-dragging,
   .bottom-sheet.is-snapping {

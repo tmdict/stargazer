@@ -128,7 +128,7 @@ watch(
           type="button"
           class="skills-drawer-tab"
           :aria-expanded="drawerOpen"
-          @mouseenter="onTabEnter"
+          @pointerenter="onTabEnter"
           @click="onTabPress"
         >
           {{ i18n.t('app.heroes') }}
@@ -177,7 +177,8 @@ watch(
   .skills-layout {
     --skills-drawer-width: clamp(min(537px, 50vw), 37.5vw, 720px);
     --skills-drawer-shadow-room: 40px;
-    --skills-drawer-slide-time: 0.2s;
+    --skills-drawer-open-time: 0.35s;
+    --skills-drawer-close-time: 0.25s;
     flex: 1;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -230,11 +231,12 @@ watch(
     white-space: nowrap;
     writing-mode: vertical-rl;
     cursor: pointer;
-    transition: transform var(--skills-drawer-slide-time) ease-out;
+    transition: transform var(--skills-drawer-close-time) var(--ease-sheet);
   }
 
   .skills-layout .open > .skills-drawer-tab {
     transform: translateX(calc(-1 * var(--skills-drawer-width)));
+    transition-duration: var(--skills-drawer-open-time);
   }
 
   .skills-layout .skills-drawer-clip {
@@ -248,7 +250,7 @@ watch(
     overflow: hidden;
     pointer-events: none;
     visibility: hidden;
-    transition: visibility 0s var(--skills-drawer-slide-time);
+    transition: visibility 0s var(--skills-drawer-close-time);
   }
 
   .skills-layout:not(.reading) .skills-drawer-clip {
@@ -264,12 +266,13 @@ watch(
     display: block;
     height: 100%;
     transform: translateX(100%);
-    transition: transform var(--skills-drawer-slide-time) ease-out;
+    transition: transform var(--skills-drawer-close-time) var(--ease-sheet);
     pointer-events: auto;
   }
 
   .skills-layout .open .skills-drawer-slide {
     transform: none;
+    transition-duration: var(--skills-drawer-open-time);
   }
 }
 

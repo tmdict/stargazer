@@ -33,7 +33,7 @@ const mount = (held?: Ref<boolean>) => {
           h('button', {
             ref: tab,
             id: 'tab',
-            onMouseenter: drawer.onTabEnter,
+            onPointerenter: drawer.onTabEnter,
             onClick: drawer.onTabPress,
           }),
           h('div', { ref: panel }, [h('a', { id: 'pick', href: '#' }), own.root()]),
@@ -51,7 +51,8 @@ const mount = (held?: Ref<boolean>) => {
     el(id).dispatchEvent(
       Object.assign(new Event('pointerdown', { bubbles: true }), { pointerType }),
     )
-  const enterTab = () => el('tab').dispatchEvent(new MouseEvent('mouseenter'))
+  const enterTab = (pointerType = 'mouse') =>
+    el('tab').dispatchEvent(Object.assign(new Event('pointerenter'), { pointerType }))
   return { drawer, menus, el, over, press, enterTab }
 }
 
@@ -159,16 +160,22 @@ describe('useHoverDrawer', () => {
     expect(drawer.open.value).toBe(true)
   })
 
-  // Bug: a press on the tab just after the pointer left was undone when the
-  // leave's grace period ran out.
-  it('keeps a pinned drawer open through a pending leave', async () => {
-    const { drawer, over, enterTab, el } = mount()
+  // Bug: a pen tap on the closed tab opened the drawer as a hover, and the
+  // tap's own click then closed it.
+  it('opens on a pen tap of the closed tab', () => {
+    const { drawer, enterTab, el } = mount()
+
+    enterTab('pen')
+    el('tab').click()
+    expect(drawer.open.value).toBe(true)
+  })
+
+  it('closes on one press of the tab after a hover opened it', async () => {
+    const { drawer, enterTab, el } = mount()
 
     enterTab()
     await nextTick()
-    over('outside')
     el('tab').click()
-    vi.runAllTimers()
-    expect(drawer.open.value).toBe(true)
+    expect(drawer.open.value).toBe(false)
   })
 })

@@ -115,6 +115,12 @@
   font-size: 13px;
 }
 
+@media (min-width: 769px) {
+  .shop-popup-heroes {
+    width: auto;
+  }
+}
+
 .shop-no-matches {
   margin: 0;
   padding: 12px 0;

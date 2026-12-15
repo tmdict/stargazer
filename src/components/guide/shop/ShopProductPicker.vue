@@ -234,7 +234,12 @@ const name = (named: Pick<ShopCard, 'hero' | 'equipment'>): void => {
       </div>
     </template>
   </div>
-  <div v-else class="shop-popup" data-theme="dark">
+  <div
+    v-else
+    class="shop-popup"
+    :class="{ 'shop-popup-heroes': step === 'hero' }"
+    data-theme="dark"
+  >
     <p class="shop-popup-title">
       {{ i18n.t(step === 'hero' ? 'app.shop-picker-which-hero' : 'app.shop-picker-which-piece') }}
       <button type="button" class="shop-pill-button" @click="emit('close')">
