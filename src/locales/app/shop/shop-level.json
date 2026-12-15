@@ -1,5 +1,6 @@
 {
   "en": "Level {level}",
-  "zh": "{level} 级",
-  "ko": "레벨 {level}"
+  "ja": "Lv.{level}",
+  "ko": "레벨 {level}",
+  "zh": "{level} 级"
 }

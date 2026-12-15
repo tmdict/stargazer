@@ -1,5 +1,6 @@
 {
   "en": "{count} heroes",
-  "zh": "{count} 名英雄",
-  "ko": "영웅 {count}명"
+  "ja": "英雄{count}体",
+  "ko": "영웅 {count}명",
+  "zh": "{count} 名英雄"
 }

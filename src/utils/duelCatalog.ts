@@ -22,7 +22,7 @@ import type {
 import { APP_LOCALES, type AppLocale, type LocaleData, type SkillLocale } from '@/lib/types/i18n'
 import { byStem } from './fileStem'
 import { formatDisplayName } from './nameFormatting'
-import { gameLabel } from './skillLabels'
+import { gameLabel, textGap } from './skillLabels'
 
 const byId = <T extends { id: number }>(modules: Record<string, T>): T[] =>
   Object.values(modules).sort((a, b) => a.id - b.id)
@@ -133,10 +133,9 @@ export const matchesDuelItem = (item: HonorDuelItem, query: string): boolean =>
 export const duelLevelText = (text: DuelArtifactText, level: number): string | undefined =>
   text.levels[Math.min(level, text.levels.length) - 1]
 
-/** A tier of equipment as the game names it ("Rare Equipment"); Chinese joins
- * the two words without a space. */
+/** A tier of equipment as the game names it ("Rare Equipment"). */
 export const equipmentTierLabel = (tier: EquipmentTier, locale: AppLocale): string =>
-  [gameLabel(tier, locale), gameLabel('equipment', locale)].join(locale === 'zh' ? '' : ' ')
+  [gameLabel(tier, locale), gameLabel('equipment', locale)].join(textGap(locale))
 
 /** The item's picture, or undefined where the data pack holds none. */
 export const duelItemImage = ({ kind, item }: HonorDuelItem): string | undefined =>

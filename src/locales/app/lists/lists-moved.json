@@ -1,5 +1,6 @@
 {
   "en": "Moved {items}.",
-  "zh": "移动了{items}。",
-  "ko": "옮김: {items}."
+  "ja": "移動した項目：{items}",
+  "ko": "옮김: {items}.",
+  "zh": "移动了{items}。"
 }

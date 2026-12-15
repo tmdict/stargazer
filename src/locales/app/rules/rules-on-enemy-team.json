@@ -1,5 +1,6 @@
 {
   "en": "{name} on the enemy team",
-  "zh": "{name}在敌方",
-  "ko": "적군 {name}"
+  "ja": "敵の{name}",
+  "ko": "적군 {name}",
+  "zh": "{name}在敌方"
 }

@@ -3,6 +3,7 @@ import { computed, ref, watch, type Component } from 'vue'
 
 import BaseModal from './BaseModal.vue'
 import WhatsNewEn from '@/content/whats-new/WhatsNew.en.vue'
+import WhatsNewJa from '@/content/whats-new/WhatsNew.ja.vue'
 import WhatsNewKo from '@/content/whats-new/WhatsNew.ko.vue'
 import WhatsNewZh from '@/content/whats-new/WhatsNew.zh.vue'
 import { provideHelpLocale } from '@/composables/useHelpLocale'
@@ -18,7 +19,12 @@ const emit = defineEmits<{
   shown: []
 }>()
 
-const CONTENT: Record<AppLocale, Component> = { en: WhatsNewEn, zh: WhatsNewZh, ko: WhatsNewKo }
+const CONTENT: Record<AppLocale, Component> = {
+  en: WhatsNewEn,
+  zh: WhatsNewZh,
+  ko: WhatsNewKo,
+  ja: WhatsNewJa,
+}
 
 const i18n = useI18nStore()
 const gameData = useGameDataStore()

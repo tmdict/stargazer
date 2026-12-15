@@ -194,7 +194,10 @@
   --content-padding-x: var(--spacing-xl);
 
   --font-ui: sans-serif;
-  --font-content: Verdana, Arial, 'Microsoft YaHei', sans-serif;
+  --font-content-default: Verdana, Arial, 'Microsoft YaHei', sans-serif;
+  --font-content-ja:
+    Verdana, Arial, 'Hiragino Sans', 'Yu Gothic UI', 'Yu Gothic', Meiryo, sans-serif;
+  --font-content: var(--font-content-default);
 
   --reading-title-size: 24px;
   --reading-heading-size: 18px;

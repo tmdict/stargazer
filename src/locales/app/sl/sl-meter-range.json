@@ -1,5 +1,6 @@
 {
   "en": "{from} to {to}",
-  "zh": "{from}–{to} 局",
-  "ko": "{from}~{to}판"
+  "ja": "{from}～{to}戦",
+  "ko": "{from}~{to}판",
+  "zh": "{from}–{to} 局"
 }

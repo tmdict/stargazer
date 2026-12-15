@@ -1,5 +1,6 @@
 {
   "en": "Tile for {name}",
-  "zh": "{name} 的格子",
-  "ko": "{name}의 타일"
+  "ja": "{name}のマス",
+  "ko": "{name}의 타일",
+  "zh": "{name} 的格子"
 }

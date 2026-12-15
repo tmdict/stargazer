@@ -42,7 +42,7 @@ export function useLocaleSwitch() {
   /** The current page in `locale`; undefined where the path carries no locale. */
   const target = (locale: AppLocale): string | undefined => {
     // A site-language pick resets the skill text to that language, so a skill
-    // page moves under any prefix, `/ja/...` included.
+    // page moves under any prefix, `/fr/...` included.
     if (route.name === 'skill') return skillPath(locale, route.params.name as string)
     const { locale: current, rest } = splitLocalePath(route.path)
     return current ? `/${locale}${rest}` : undefined

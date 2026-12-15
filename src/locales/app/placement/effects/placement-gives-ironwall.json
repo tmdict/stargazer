@@ -1,5 +1,6 @@
 {
   "en": "a blessing (DEF, Energy on Hit and shields) to the frontmost hero ({heroes})",
-  "zh": "最靠前的友方英雄带来护甲、魔抗、受击回能与护盾的祝福（{heroes}）",
-  "ko": "가장 앞의 아군 영웅에게 방어력, 피격 에너지 회복, 실드를 주는 축복 ({heroes})"
+  "ja": "最も前にいる味方英雄（{heroes}）に祝福（物理・魔法防御と被ダメSP回復力アップ、シールド付与）",
+  "ko": "가장 앞의 아군 영웅에게 방어력, 피격 에너지 회복, 실드를 주는 축복 ({heroes})",
+  "zh": "最靠前的友方英雄带来护甲、魔抗、受击回能与护盾的祝福（{heroes}）"
 }

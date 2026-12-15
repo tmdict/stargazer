@@ -1,5 +1,6 @@
 {
   "en": "Locked at shop level {level}",
-  "zh": "在商店等级 {level} 锁定",
-  "ko": "상점 레벨 {level}에서 잠금"
+  "ja": "ショップLv.{level}でロック",
+  "ko": "상점 레벨 {level}에서 잠금",
+  "zh": "在商店等级 {level} 锁定"
 }

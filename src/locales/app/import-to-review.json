@@ -1,5 +1,6 @@
 {
   "en": "{count} to review",
-  "zh": "{count} 处待核对",
-  "ko": "확인 필요 {count}건"
+  "ja": "要確認{count}件",
+  "ko": "확인 필요 {count}건",
+  "zh": "{count} 处待核对"
 }

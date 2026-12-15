@@ -2,6 +2,7 @@
 import { computed, onMounted, type Component } from 'vue'
 
 import HelpEn from '@/content/help/Help.en.vue'
+import HelpJa from '@/content/help/Help.ja.vue'
 import HelpKo from '@/content/help/Help.ko.vue'
 import HelpZh from '@/content/help/Help.zh.vue'
 import { provideHelpLocale } from '@/composables/useHelpLocale'
@@ -14,7 +15,7 @@ import { setupHelpContentMeta } from '@/utils/contentMeta'
 import '@/styles/content.css'
 import '@/styles/help.css'
 
-const CONTENT: Record<AppLocale, Component> = { en: HelpEn, zh: HelpZh, ko: HelpKo }
+const CONTENT: Record<AppLocale, Component> = { en: HelpEn, zh: HelpZh, ko: HelpKo, ja: HelpJa }
 
 const lang = useRouteLocale()
 setupHelpContentMeta(lang)

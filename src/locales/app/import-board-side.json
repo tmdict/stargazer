@@ -1,5 +1,6 @@
 {
   "en": "Board: {side}",
-  "zh": "棋盘：{side}",
-  "ko": "보드: {side}"
+  "ja": "盤面：{side}サイド",
+  "ko": "보드: {side}",
+  "zh": "棋盘：{side}"
 }

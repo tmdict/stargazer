@@ -1,5 +1,6 @@
 {
   "en": "The lock on {item} does nothing for this target.",
-  "zh": "锁定{item}对这个目标没有帮助。",
-  "ko": "{item} 잠금은 이 목표에 도움이 되지 않습니다."
+  "ja": "{item}をロックしても、この目標の達成には役立ちません",
+  "ko": "{item} 잠금은 이 목표에 도움이 되지 않습니다.",
+  "zh": "锁定{item}对这个目标没有帮助。"
 }

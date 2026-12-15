@@ -1,7 +1,8 @@
 {
   "name": {
     "en": "Max HP Reduction",
-    "zh": "生命削减",
-    "ko": "HP 차감"
+    "ja": "HP上限減少効果",
+    "ko": "HP 차감",
+    "zh": "生命削减"
   }
 }

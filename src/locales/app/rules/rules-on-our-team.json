@@ -1,5 +1,6 @@
 {
   "en": "{name} on our team",
-  "zh": "{name}在我方",
-  "ko": "아군 {name}"
+  "ja": "味方の{name}",
+  "ko": "아군 {name}",
+  "zh": "{name}在我方"
 }

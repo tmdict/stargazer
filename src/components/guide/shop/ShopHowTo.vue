@@ -7,6 +7,7 @@ import { computed, type Component } from 'vue'
 
 import BaseModal from '@/components/modals/BaseModal.vue'
 import ShopHowToEn from '@/content/hd/ShopHowTo.en.vue'
+import ShopHowToJa from '@/content/hd/ShopHowTo.ja.vue'
 import ShopHowToKo from '@/content/hd/ShopHowTo.ko.vue'
 import ShopHowToZh from '@/content/hd/ShopHowTo.zh.vue'
 import type { AppLocale } from '@/lib/types/i18n'
@@ -16,7 +17,12 @@ defineProps<{ show: boolean }>()
 
 const emit = defineEmits<{ close: [] }>()
 
-const CONTENT: Record<AppLocale, Component> = { en: ShopHowToEn, zh: ShopHowToZh, ko: ShopHowToKo }
+const CONTENT: Record<AppLocale, Component> = {
+  en: ShopHowToEn,
+  zh: ShopHowToZh,
+  ko: ShopHowToKo,
+  ja: ShopHowToJa,
+}
 
 const i18n = useI18nStore()
 const content = computed(() => CONTENT[i18n.currentLocale])

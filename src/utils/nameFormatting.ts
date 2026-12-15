@@ -25,6 +25,17 @@ export const mapDisplayName = (t: (key: string) => string, key: string, name: st
 // character outside the basic plane.
 export const initialOf = (word: string): string => [...word][0] ?? ''
 
+/** The start of `word` that none of `others` starts with: its first character,
+ * or more where another word starts alike. */
+export const distinctStart = (word: string, others: readonly string[]): string => {
+  const chars = [...word]
+  for (let length = 1; length < chars.length; length++) {
+    const start = chars.slice(0, length).join('')
+    if (!others.some((other) => other.startsWith(start))) return start
+  }
+  return word
+}
+
 /**
  * A character's display name. Placeholders are named by their faction via the
  * game labels: their slug is an icon key, not a character locale key.

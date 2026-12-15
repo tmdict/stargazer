@@ -1,5 +1,6 @@
 {
   "en": "{ranked} ranked, {below} below the line",
-  "zh": "排序{ranked}名，线下{below}名",
-  "ko": "순위 {ranked}명, 선 아래 {below}명"
+  "ja": "順位あり{ranked}体、区切り線より下{below}体",
+  "ko": "순위 {ranked}명, 선 아래 {below}명",
+  "zh": "排序{ranked}名，线下{below}名"
 }

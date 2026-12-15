@@ -596,7 +596,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   align-items: flex-start;
   padding-top: 12vh;
   background: rgba(24, 26, 31, 0.55);
-  font-family: Verdana, Arial, 'Microsoft YaHei', sans-serif;
+  font-family: var(--font-content);
 }
 
 .sso-panel {

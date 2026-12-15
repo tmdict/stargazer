@@ -1,5 +1,6 @@
 {
   "en": "{giver}'s fatal-blow protection",
-  "zh": "{giver}的保护（免疫一次最后一击）",
-  "ko": "{giver}의 보호 (마지막 일격 1회 면역)"
+  "ja": "{giver}の保護効果（トドメを1回無効化）",
+  "ko": "{giver}의 보호 (마지막 일격 1회 면역)",
+  "zh": "{giver}的保护（免疫一次最后一击）"
 }

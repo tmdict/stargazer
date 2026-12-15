@@ -1,5 +1,6 @@
 {
   "en": "Swap: {heroes}",
-  "zh": "替换：{heroes}",
-  "ko": "교체: {heroes}"
+  "ja": "入れ替え候補：{heroes}",
+  "ko": "교체: {heroes}",
+  "zh": "替换：{heroes}"
 }

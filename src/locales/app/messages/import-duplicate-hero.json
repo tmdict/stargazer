@@ -1,5 +1,6 @@
 {
   "en": "{hero} is picked twice on the {side} side of map {map}: change one",
-  "zh": "{hero} 在第 {map} 张地图的{side}被选中了两次，请修改其中一个",
-  "ko": "{hero}: 맵 {map}의 {side} 진영에서 두 번 선택되었습니다. 하나를 변경하세요"
+  "ja": "{hero}がマップ{map}の{side}サイドで重複選択されています。どちらか一方を変更してください。",
+  "ko": "{hero}: 맵 {map}의 {side} 진영에서 두 번 선택되었습니다. 하나를 변경하세요",
+  "zh": "{hero} 在第 {map} 张地图的{side}被选中了两次，请修改其中一个"
 }

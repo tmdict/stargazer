@@ -3,6 +3,7 @@ import { computed, type Component } from 'vue'
 
 import BaseModal from './BaseModal.vue'
 import AboutEn from '@/content/about/About.en.vue'
+import AboutJa from '@/content/about/About.ja.vue'
 import AboutKo from '@/content/about/About.ko.vue'
 import AboutZh from '@/content/about/About.zh.vue'
 import type { AppLocale } from '@/lib/types/i18n'
@@ -17,7 +18,12 @@ const emit = defineEmits<{
   close: []
 }>()
 
-const CONTENT: Record<AppLocale, Component> = { en: AboutEn, zh: AboutZh, ko: AboutKo }
+const CONTENT: Record<AppLocale, Component> = {
+  en: AboutEn,
+  zh: AboutZh,
+  ko: AboutKo,
+  ja: AboutJa,
+}
 
 const i18n = useI18nStore()
 

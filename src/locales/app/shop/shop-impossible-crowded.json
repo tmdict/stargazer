@@ -1,5 +1,6 @@
 {
   "en": "At most {most} of the 8 cards can show {goods}, but this shop has {cards}.",
-  "zh": "8 张卡片中最多只有 {most} 张可以是{goods}，但这个商店有 {cards} 张。",
-  "ko": "{goods} 카드는 8장 중 {most}장까지만 나올 수 있는데, 이 상점에는 {cards}장이 있습니다."
+  "ja": "{goods}は8枚中{most}枚までしか出ませんが、{cards}枚入力されています",
+  "ko": "{goods} 카드는 8장 중 {most}장까지만 나올 수 있는데, 이 상점에는 {cards}장이 있습니다.",
+  "zh": "8 张卡片中最多只有 {most} 张可以是{goods}，但这个商店有 {cards} 张。"
 }

@@ -1,5 +1,6 @@
 {
   "en": "Exactly {count} maps",
-  "zh": "恰好赢 {count} 张",
-  "ko": "정확히 {count}개 맵"
+  "ja": "ちょうど{count}マップで勝利",
+  "ko": "정확히 {count}개 맵",
+  "zh": "恰好赢 {count} 张"
 }

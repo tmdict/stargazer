@@ -1,5 +1,6 @@
 {
   "en": "The {hard} tag marks a rule the engine always keeps.",
-  "zh": "{hard}标签表示引擎始终满足的规则。",
-  "ko": "‘{hard}’ 표시는 엔진이 항상 지키는 규칙에 붙습니다."
+  "ja": "「{hard}」のタグは、自動配置が必ず守るルールに付きます。",
+  "ko": "‘{hard}’ 표시는 엔진이 항상 지키는 규칙에 붙습니다.",
+  "zh": "{hard}标签表示引擎始终满足的规则。"
 }

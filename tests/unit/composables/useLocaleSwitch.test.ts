@@ -45,7 +45,7 @@ describe('installFirstVisitLocale', () => {
 
   it.each([
     { name: 'a saved pick', languages: ['ko-KR'], saved: 'en', url: '/skills' },
-    { name: 'English ahead in the list', languages: ['ja-JP', 'en-US', 'ko-KR'], url: '/skills' },
+    { name: 'English ahead in the list', languages: ['fr-FR', 'en-US', 'ko-KR'], url: '/skills' },
     { name: 'an app-locale prefix', languages: ['ko-KR'], url: '/zh/help' },
     { name: "a link's own language", languages: ['ko-KR'], url: '/skills?lang=zh' },
   ])('leaves the address alone with $name', async ({ languages, saved, url }) => {

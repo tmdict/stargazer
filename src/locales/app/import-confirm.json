@@ -1,5 +1,6 @@
 {
   "en": "Confirm {value}",
-  "zh": "确认 {value}",
-  "ko": "{value} 확인"
+  "ja": "{value}で確定",
+  "ko": "{value} 확인",
+  "zh": "确认 {value}"
 }

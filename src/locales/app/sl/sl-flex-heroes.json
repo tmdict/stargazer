@@ -1,5 +1,6 @@
 {
   "en": "Flex: {heroes}",
-  "zh": "自由位：{heroes}",
-  "ko": "선택 영웅: {heroes}"
+  "ja": "入れ替え枠：{heroes}",
+  "ko": "선택 영웅: {heroes}",
+  "zh": "自由位：{heroes}"
 }

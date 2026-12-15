@@ -1,5 +1,6 @@
 {
   "en": "{count} to sell",
-  "zh": "{count} 名要出售",
-  "ko": "판매 {count}명"
+  "ja": "売却予定{count}体",
+  "ko": "판매 {count}명",
+  "zh": "{count} 名要出售"
 }

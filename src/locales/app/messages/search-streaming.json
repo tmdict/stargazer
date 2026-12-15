@@ -1,5 +1,6 @@
 {
   "en": "searching {n} of {total} languages…",
-  "zh": "正在搜索 {n}/{total} 种语言…",
-  "ko": "{total}개 언어 중 {n}개 검색 중…"
+  "ja": "{total}言語中{n}言語を検索中…",
+  "ko": "{total}개 언어 중 {n}개 검색 중…",
+  "zh": "正在搜索 {n}/{total} 种语言…"
 }

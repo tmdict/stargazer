@@ -1,5 +1,6 @@
 {
   "en": "the companion role (stat boosts from her Ultimate) to the frontmost hero ({heroes})",
-  "zh": "最靠前的友方英雄“友人”身份，终极技能时提升其属性（{heroes}）",
-  "ko": "가장 앞의 아군 영웅에게 궁극기로 속성이 증가하는 친구 역할 ({heroes})"
+  "ja": "最も前にいる味方英雄（{heroes}）に「友人」の効果（自身の必殺技でステータスアップ）",
+  "ko": "가장 앞의 아군 영웅에게 궁극기로 속성이 증가하는 친구 역할 ({heroes})",
+  "zh": "最靠前的友方英雄“友人”身份，终极技能时提升其属性（{heroes}）"
 }

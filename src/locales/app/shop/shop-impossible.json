@@ -1,5 +1,6 @@
 {
   "en": "This shop cannot come up at shop level {level}.",
-  "zh": "商店等级 {level} 不会出现这样的商店。",
-  "ko": "상점 레벨 {level}에서는 이런 상점이 나올 수 없습니다."
+  "ja": "ショップLv.{level}では、この組み合わせで商品が並ぶことはありません",
+  "ko": "상점 레벨 {level}에서는 이런 상점이 나올 수 없습니다.",
+  "zh": "商店等级 {level} 不会出现这样的商店。"
 }

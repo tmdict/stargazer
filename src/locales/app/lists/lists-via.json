@@ -1,5 +1,6 @@
 {
   "en": "via {place}",
-  "zh": "间接{place}",
-  "ko": "간접 {place}"
+  "ja": "別項目経由：{place}",
+  "ko": "간접 {place}",
+  "zh": "间接{place}"
 }

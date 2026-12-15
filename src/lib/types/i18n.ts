@@ -8,7 +8,7 @@
 // List order is the language menu's order. Adding a site language is a row
 // here plus its strings: LocaleData makes every chrome string carry it, and
 // routes, the pre-render list, hreflang and the menu derive from the list.
-export const APP_LOCALES = ['en', 'zh', 'ko'] as const
+export const APP_LOCALES = ['en', 'ja', 'ko', 'zh'] as const
 
 export type AppLocale = (typeof APP_LOCALES)[number]
 

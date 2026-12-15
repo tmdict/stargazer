@@ -201,7 +201,7 @@ Pre-rendered skill pages preload their language chunk. The build resolves it thr
 
 `src/utils/textHighlight.ts` defines the shared grammar: `[[value]]` highlights, `[[label|key]]` opens a tooltip with the key's [glossary](#glossary) description, its picture from the data pack's keyword pictures, or both, and `{atk}`-style tags render stat pills. Search, import validation and description extraction share its token parser. `SkillKeywordTooltip` delegates events from the reader's article because keyword spans come from `v-html`.
 
-Chrome names live in `src/locales/character/<slug>.json`. English and Chinese are curated; a pack update fills in the Korean ones, the game's own.
+Chrome names live in `src/locales/character/<slug>.json`. English and Chinese are curated; a pack update fills in the Korean and Japanese ones, the game's own.
 
 `heroDisplayName` falls back from `_hero.name` in the text locale to the curated English name, then the slug. Chrome names also serve as search aliases.
 

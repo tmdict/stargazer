@@ -1,5 +1,6 @@
 {
   "en": "{tile} is not an {side} tile on this map",
-  "zh": "{tile} 不是此地图上的{side}格子",
-  "ko": "{tile}은(는) 이 맵의 {side} 타일이 아닙니다"
+  "ja": "{tile}番マスは、このマップの{side}側のマスではありません",
+  "ko": "{tile}은(는) 이 맵의 {side} 타일이 아닙니다",
+  "zh": "{tile} 不是此地图上的{side}格子"
 }

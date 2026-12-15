@@ -1,5 +1,6 @@
 {
   "en": "within {distance} tiles",
-  "zh": "周围{distance}格范围内",
-  "ko": "주변 {distance}칸 범위 내"
+  "ja": "周囲{distance}マス以内",
+  "ko": "주변 {distance}칸 범위 내",
+  "zh": "周围{distance}格范围内"
 }

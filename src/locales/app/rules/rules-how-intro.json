@@ -1,5 +1,6 @@
 {
   "en": "The formation engine places the heroes on the PvP team generator's boards and for Generate on the Arena and Teams pages. Placement tips uses it to explain a side you placed yourself.",
-  "zh": "布阵引擎为PvP阵容生成器的棋盘，以及竞技场和阵容页面的“生成”安排英雄站位。“站位提示”则用它来解释你自己摆好的一方。",
-  "ko": "배치 엔진은 PvP 조합 생성기의 보드와 아레나, 진형 페이지의 ‘생성’에서 영웅을 배치합니다. ‘배치 팁’은 직접 배치한 쪽을 설명할 때 이 엔진을 씁니다."
+  "ja": "「PvP自動編成ツール」の盤面や、「アリーナ」ページと「編成」ページの「自動編成」では、自動配置で英雄の位置を決めます。「配置のヒント」では、同じ仕組みを使って、手動で英雄を配置したサイドについて解説します。",
+  "ko": "배치 엔진은 PvP 조합 생성기의 보드와 아레나, 진형 페이지의 ‘생성’에서 영웅을 배치합니다. ‘배치 팁’은 직접 배치한 쪽을 설명할 때 이 엔진을 씁니다.",
+  "zh": "布阵引擎为PvP阵容生成器的棋盘，以及竞技场和阵容页面的“生成”安排英雄站位。“站位提示”则用它来解释你自己摆好的一方。"
 }

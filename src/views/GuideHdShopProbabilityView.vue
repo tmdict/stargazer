@@ -6,6 +6,7 @@
 import { computed, type Component } from 'vue'
 
 import ShopProbabilityEn from '@/content/hd/ShopProbability.en.vue'
+import ShopProbabilityJa from '@/content/hd/ShopProbability.ja.vue'
 import ShopProbabilityKo from '@/content/hd/ShopProbability.ko.vue'
 import ShopProbabilityZh from '@/content/hd/ShopProbability.zh.vue'
 import type { AppLocale } from '@/lib/types/i18n'
@@ -20,6 +21,7 @@ const CONTENT: Record<AppLocale, Component> = {
   en: ShopProbabilityEn,
   zh: ShopProbabilityZh,
   ko: ShopProbabilityKo,
+  ja: ShopProbabilityJa,
 }
 
 const i18n = useI18nStore()

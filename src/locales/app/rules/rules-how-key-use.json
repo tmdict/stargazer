@@ -1,5 +1,6 @@
 {
   "en": "{goes}, {counts} or {lands} says how a rule for our own team uses its list: the team's first hero on it gets the effect, every listed hero it reaches counts, or the effect should land on an enemy hero above the list's line.",
-  "zh": "{goes}、{counts}或{lands}说明我方规则如何使用名单：队伍中在名单上排名最高的英雄获得效果，效果覆盖到的每位名单上的英雄都计入，或者效果应命中名单分界线以上的敌方英雄。",
-  "ko": "‘{goes}’, ‘{counts}’ 또는 ‘{lands}’ 항목은 아군 규칙이 목록을 쓰는 방식입니다. 팀에서 목록 순위가 가장 높은 영웅이 효과를 받거나, 효과가 닿는 목록의 영웅이 모두 계산되거나, 효과가 목록의 기준선 위에 있는 적군 영웅에게 맞아야 합니다."
+  "ja": "味方チームのルールによって、リストの使い方は異なります。「{goes}」では、チーム内でリストの順位が最も高い英雄に効果を与えます。「{counts}」では、リスト内の英雄のうち、効果が届く英雄をすべて評価に含めます。「{lands}」では、リストの区切り線より上にいる敵英雄に効果が当たるように配置します。",
+  "ko": "‘{goes}’, ‘{counts}’ 또는 ‘{lands}’ 항목은 아군 규칙이 목록을 쓰는 방식입니다. 팀에서 목록 순위가 가장 높은 영웅이 효과를 받거나, 효과가 닿는 목록의 영웅이 모두 계산되거나, 효과가 목록의 기준선 위에 있는 적군 영웅에게 맞아야 합니다.",
+  "zh": "{goes}、{counts}或{lands}说明我方规则如何使用名单：队伍中在名单上排名最高的英雄获得效果，效果覆盖到的每位名单上的英雄都计入，或者效果应命中名单分界线以上的敌方英雄。"
 }

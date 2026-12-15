@@ -1,5 +1,6 @@
 {
   "en": "in {list}",
-  "zh": "并入{list}",
-  "ko": "{list}에 포함"
+  "ja": "{list}に取り込み済み",
+  "ko": "{list}에 포함",
+  "zh": "并入{list}"
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { splitLocalePath } from '@/utils/routeLocale'
 
 // Pins the load-bearing invariant: the regex is the APP-locale classifier, so
-// prefixes that only name a skill-text language (/ja, /zh-tw, ...) must parse
+// prefixes that only name a skill-text language (/fr, /zh-tw, ...) must parse
 // as unprefixed. Widening it would silently break the chrome store sync and
 // the header menu rule.
 describe('splitLocalePath', () => {
@@ -15,9 +15,9 @@ describe('splitLocalePath', () => {
   })
 
   it('treats skill-text prefixes as unprefixed', () => {
-    expect(splitLocalePath('/ja/skill/walker')).toEqual({
+    expect(splitLocalePath('/fr/skill/walker')).toEqual({
       locale: null,
-      rest: '/ja/skill/walker',
+      rest: '/fr/skill/walker',
     })
     expect(splitLocalePath('/zh-tw/skill/walker')).toEqual({
       locale: null,

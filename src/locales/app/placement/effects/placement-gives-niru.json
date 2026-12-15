@@ -1,5 +1,6 @@
 {
   "en": "Soul Shepherd (survives a fatal blow as a Spirit) to the nearest ally, the one behind him first ({heroes})",
-  "zh": "最近的友军（优先身后）牧魂人，受到最后一击后进入“灵魂形态”（{heroes}）",
-  "ko": "가장 가까운 아군(후방 우선)에게 마지막 일격 후 영혼 상태가 되는 망자의 길잡이 ({heroes})"
+  "ja": "後方を優先し、最も近い味方（{heroes}）に「魂飼い」（トドメを受けても「霊魂状態」で生存）",
+  "ko": "가장 가까운 아군(후방 우선)에게 마지막 일격 후 영혼 상태가 되는 망자의 길잡이 ({heroes})",
+  "zh": "最近的友军（优先身后）牧魂人，受到最后一击后进入“灵魂形态”（{heroes}）"
 }

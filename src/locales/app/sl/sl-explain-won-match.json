@@ -1,5 +1,6 @@
 {
   "en": "{count} or more maps, which wins the match",
-  "zh": "赢 {count} 张或以上，即赢得比赛",
-  "ko": "{count}개 맵 이상, 즉 매치 승리"
+  "ja": "{count}マップ以上で勝利（試合の勝利条件）",
+  "ko": "{count}개 맵 이상, 즉 매치 승리",
+  "zh": "赢 {count} 张或以上，即赢得比赛"
 }

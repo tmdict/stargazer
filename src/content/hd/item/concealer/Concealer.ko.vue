@@ -27,6 +27,6 @@ import DuelItemName from '@/components/hd/DuelItemName.vue'
   </p>
   <p>
     <DuelItemName name="concealer" /> 장비는 착용자와 인접한 타일에 아군이 없어야 하고 가격도 비싸서
-    잘 구매하지 않습니다. 체험 보상으로 나왔을 때 가장 쓸모가 있습니다.
+    잘 구매하지 않습니다.
   </p>
 </template>

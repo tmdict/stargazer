@@ -1,5 +1,6 @@
 {
   "en": "Buy {item}",
-  "zh": "购买{item}",
-  "ko": "{item} 구매"
+  "ja": "{item}を購入",
+  "ko": "{item} 구매",
+  "zh": "购买{item}"
 }

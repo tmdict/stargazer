@@ -1,5 +1,6 @@
 {
   "en": "{name} (#{from} to #{to})",
-  "zh": "{name}（第{from}项→第{to}项）",
-  "ko": "{name} ({from}번째 → {to}번째)"
+  "ja": "{name}（{from}番目→{to}番目）",
+  "ko": "{name} ({from}번째 → {to}번째)",
+  "zh": "{name}（第{from}项→第{to}项）"
 }

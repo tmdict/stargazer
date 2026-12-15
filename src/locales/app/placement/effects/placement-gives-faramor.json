@@ -1,5 +1,6 @@
 {
   "en": "Sacred Pledge (ATK) to an adjacent hero, the one behind him first ({heroes})",
-  "zh": "1格范围内的友方英雄（优先身后）提升攻击力的约誓圣言（{heroes}）",
-  "ko": "1칸 범위 내 아군 영웅(후방 우선)에게 공격력을 높이는 성스러운 맹세 ({heroes})"
+  "ja": "後方を優先し、隣接する味方英雄1体（{heroes}）に「誓いの聖言」（攻撃力アップ）",
+  "ko": "1칸 범위 내 아군 영웅(후방 우선)에게 공격력을 높이는 성스러운 맹세 ({heroes})",
+  "zh": "1格范围内的友方英雄（优先身后）提升攻击力的约誓圣言（{heroes}）"
 }

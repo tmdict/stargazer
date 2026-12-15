@@ -1,5 +1,6 @@
 {
   "en": "Remove {item}",
-  "zh": "移除{item}",
-  "ko": "{item} 빼기"
+  "ja": "{item}を外す",
+  "ko": "{item} 빼기",
+  "zh": "移除{item}"
 }

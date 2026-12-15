@@ -1,5 +1,6 @@
 {
   "en": "Team loaded ({skipped} skipped)",
-  "zh": "已载入阵容（跳过 {skipped} 个）",
-  "ko": "진형을 불러왔습니다 ({skipped}개 건너뜀)"
+  "ja": "編成を読み込みました（{skipped}体スキップ）",
+  "ko": "진형을 불러왔습니다 ({skipped}개 건너뜀)",
+  "zh": "已载入阵容（跳过 {skipped} 个）"
 }

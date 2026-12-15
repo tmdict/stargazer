@@ -1,5 +1,6 @@
 {
   "en": "Take {name} off the list",
-  "zh": "将{name}移出名单",
-  "ko": "목록에서 {name} 빼기"
+  "ja": "{name}をリストから外す",
+  "ko": "목록에서 {name} 빼기",
+  "zh": "将{name}移出名单"
 }

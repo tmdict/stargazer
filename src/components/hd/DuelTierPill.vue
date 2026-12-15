@@ -1,8 +1,9 @@
 <script setup lang="ts">
-/* A unit's tier: the tier's first character on the backdrop that fills its
-   portrait on the board. A tap moves to the next tier the unit can hold and
-   wraps to the first. A unit with one tier shows it without a choice. The host
-   may widen the click area past what is drawn (--hit-reach). */
+/* A unit's tier: the start of the tier's name, as much as tells it from the
+   other tiers, on the backdrop that fills its portrait on the board. A tap
+   moves to the next tier the unit can hold and wraps to the first. A unit with
+   one tier shows it without a choice. The host may widen the click area past
+   what is drawn (--hit-reach). */
 
 import { computed } from 'vue'
 
@@ -10,7 +11,7 @@ import { DUEL_TIERS } from '@/lib/hd/board'
 import { duelTiersOf, hasDuelTierChoice } from '@/lib/hd/units'
 import type { AppLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
-import { initialOf } from '@/utils/nameFormatting'
+import { distinctStart } from '@/utils/nameFormatting'
 import { gameLabel } from '@/utils/skillLabels'
 import { isPaleTier, tierBackdrop } from '@/utils/tierBackdrop'
 
@@ -28,7 +29,16 @@ const emit = defineEmits<{ pick: [tier: number] }>()
 const i18n = useI18nStore()
 
 const key = computed(() => DUEL_TIERS[tier] ?? DUEL_TIERS[0])
-const label = computed(() => gameLabel(key.value, lang ?? i18n.currentLocale))
+const locale = computed(() => lang ?? i18n.currentLocale)
+const label = computed(() => gameLabel(key.value, locale.value))
+const mark = computed(() =>
+  distinctStart(
+    label.value,
+    DUEL_TIERS.filter((other) => other !== key.value).map((other) =>
+      gameLabel(other, locale.value),
+    ),
+  ),
+)
 const choices = computed(() => duelTiersOf(unitId))
 const fixed = computed(() => readonly || !hasDuelTierChoice(unitId))
 const next = (): void => {
@@ -48,7 +58,7 @@ const next = (): void => {
     :aria-label="label"
     @click="!fixed && next()"
   >
-    {{ initialOf(label) }}
+    {{ mark }}
   </component>
 </template>
 

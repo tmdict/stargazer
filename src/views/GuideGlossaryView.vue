@@ -10,6 +10,7 @@ import type { GlossaryGroup } from '@/lib/glossary'
 import type { AppLocale } from '@/lib/types/i18n'
 import type { SkillGlossary } from '@/lib/types/skill'
 import en from '@/pack/text/skill/en/_glossary.json'
+import ja from '@/pack/text/skill/ja/_glossary.json'
 import ko from '@/pack/text/skill/ko/_glossary.json'
 import zh from '@/pack/text/skill/zh/_glossary.json'
 import { useGameDataStore } from '@/stores/gameData'
@@ -24,7 +25,7 @@ import '@/styles/guide.css'
 
 // In the page's own bundle, so it pre-renders with its text. The same files
 // ride the skill text's language chunks; the bundler keeps one copy of each.
-const PACKS: Record<AppLocale, SkillGlossary> = { en, ko, zh }
+const PACKS: Record<AppLocale, SkillGlossary> = { en, ja, ko, zh }
 
 // A term's longer explanation, written per language (content/glossary) and
 // shown closed under its description.

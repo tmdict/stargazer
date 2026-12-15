@@ -1,5 +1,6 @@
 {
   "en": "Record name too long ({length} of {max} characters): shorten the prefix or a name",
-  "zh": "记录名称过长：{length}/{max} 个字符，请缩短前缀或玩家名称",
-  "ko": "기록 이름이 너무 깁니다 ({length}/{max}자). 접두사나 이름을 줄여 주세요"
+  "ja": "記録名が長すぎます（{length}/{max}文字）。接頭辞またはプレイヤー名を短くしてください。",
+  "ko": "기록 이름이 너무 깁니다 ({length}/{max}자). 접두사나 이름을 줄여 주세요",
+  "zh": "记录名称过长：{length}/{max} 个字符，请缩短前缀或玩家名称"
 }

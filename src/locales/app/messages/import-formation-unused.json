@@ -1,5 +1,6 @@
 {
   "en": "The {side} formation for map {map} has no match result, so it is left out",
-  "zh": "第 {map} 张地图的{side}布阵没有对应的对战结果，已略过",
-  "ko": "맵 {map}의 {side} 진영 배치는 대전 결과가 없어 제외됩니다"
+  "ja": "マップ{map}の{side}サイドの編成画面は、対戦結果がないため除外されます",
+  "ko": "맵 {map}의 {side} 진영 배치는 대전 결과가 없어 제외됩니다",
+  "zh": "第 {map} 张地图的{side}布阵没有对应的对战结果，已略过"
 }

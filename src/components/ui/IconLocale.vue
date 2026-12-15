@@ -16,6 +16,7 @@ const GLYPHS: Record<AppLocale, { text: string; size: number; y: number }> = {
   en: { text: 'EN', size: 11, y: 16.5 },
   zh: { text: '中', size: 13, y: 17 },
   ko: { text: '한', size: 13, y: 17 },
+  ja: { text: '日', size: 13, y: 17 },
 }
 
 const glyph = computed(() => GLYPHS[locale])

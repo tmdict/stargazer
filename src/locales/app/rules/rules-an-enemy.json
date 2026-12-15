@@ -1,5 +1,6 @@
 {
   "en": "an enemy {name}",
-  "zh": "敌方{name}",
-  "ko": "적군 {name}"
+  "ja": "敵の{name}",
+  "ko": "적군 {name}",
+  "zh": "敌方{name}"
 }

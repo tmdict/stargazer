@@ -17,8 +17,9 @@ export function appLabel(key: string, lang: AppLocale): string {
 export const appKeyLabel = (key: string, lang: AppLocale): string =>
   appLabel(key.replace(/^app\./, ''), lang)
 
-// Chinese sets words and sentences side by side with no space between them.
-export const textGap = (lang: AppLocale): string => (lang === 'zh' ? '' : ' ')
+// Chinese and Japanese set words and sentences side by side with no space
+// between them.
+export const textGap = (lang: AppLocale): string => (lang === 'zh' || lang === 'ja' ? '' : ' ')
 
 /** A tag modifier's label in two parts, for a list that sets a hero's name
  * apart: "<Hero> Synergy" is `hero` plus `rest`, any other modifier all `rest`. */

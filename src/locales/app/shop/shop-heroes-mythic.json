@@ -1,5 +1,6 @@
 {
   "en": "{count} at Mythic",
-  "zh": "{count} 名已达神话",
-  "ko": "신화 {count}명"
+  "ja": "ミシック{count}体",
+  "ko": "신화 {count}명",
+  "zh": "{count} 名已达神话"
 }

@@ -1,5 +1,6 @@
 {
   "en": "Took off {items}.",
-  "zh": "移出了{items}。",
-  "ko": "뺌: {items}."
+  "ja": "外した項目：{items}",
+  "ko": "뺌: {items}.",
+  "zh": "移出了{items}。"
 }

@@ -1,5 +1,6 @@
 {
   "en": "Added {items}.",
-  "zh": "加入了{items}。",
-  "ko": "추가: {items}."
+  "ja": "追加した項目：{items}",
+  "ko": "추가: {items}.",
+  "zh": "加入了{items}。"
 }

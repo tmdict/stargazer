@@ -1,5 +1,6 @@
 {
   "en": "The rest of “{list}”",
-  "zh": "“{list}”的其余英雄",
-  "ko": "‘{list}’의 나머지 영웅"
+  "ja": "「{list}」の残り",
+  "ko": "‘{list}’의 나머지 영웅",
+  "zh": "“{list}”的其余英雄"
 }

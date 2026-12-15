@@ -1,5 +1,6 @@
 {
   "en": "{count} skipped: no free tile left for them on their map",
-  "zh": "已跳过 {count} 项：所在地图上已没有空余的格子",
-  "ko": "{count}건 건너뜀: 해당 맵에 남은 빈 타일이 없습니다"
+  "ja": "{count}体をスキップしました（配置先のマップに空きマスがありません）",
+  "ko": "{count}건 건너뜀: 해당 맵에 남은 빈 타일이 없습니다",
+  "zh": "已跳过 {count} 项：所在地图上已没有空余的格子"
 }

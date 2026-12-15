@@ -29,9 +29,5 @@ import DuelItemName from '@/components/hd/DuelItemName.vue'
     />无效。
   </p>
   <p>场上存在<GuideHeroName slug="velara" />的法阵时它同样不会生效，这看起来是游戏缺陷。</p>
-  <p>
-    <DuelItemName
-      name="concealer"
-    />要求装备者的邻近格中没有友军，价格也高，因此很少被购买。作为体验奖励出现时最值得考虑。
-  </p>
+  <p><DuelItemName name="concealer" />要求装备者的邻近格中没有友军，价格也高，因此很少被购买。</p>
 </template>

@@ -1,5 +1,6 @@
 {
   "en": "Only {games} recorded games with {hero}",
-  "zh": "带{hero}的记录只有 {games} 局",
-  "ko": "{hero} 기록은 {games}판뿐입니다"
+  "ja": "{hero}の対戦記録は{games}戦のみです",
+  "ko": "{hero} 기록은 {games}판뿐입니다",
+  "zh": "带{hero}的记录只有 {games} 局"
 }

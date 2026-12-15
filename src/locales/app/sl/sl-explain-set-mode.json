@@ -1,5 +1,6 @@
 {
   "en": "The {mode} type uses map 1 for all {boards} maps, so its teams come from the games recorded there.",
-  "zh": "{mode} 类型的 {boards} 张地图都是地图 1，所以队伍都来自在地图 1 上记录的对局。",
-  "ko": "{mode} 유형은 {boards}개 맵 모두 맵 1이므로, 팀은 맵 1에서 기록된 전투에서 나옵니다."
+  "ja": "この設定では、{mode}の全{boards}戦でマップ1を使います。そのため、どのチームもマップ1で記録された対戦から選ばれます。",
+  "ko": "{mode} 유형은 {boards}개 맵 모두 맵 1이므로, 팀은 맵 1에서 기록된 전투에서 나옵니다.",
+  "zh": "{mode} 类型的 {boards} 张地图都是地图 1，所以队伍都来自在地图 1 上记录的对局。"
 }

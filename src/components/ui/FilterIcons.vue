@@ -50,7 +50,7 @@ const orderedOptions = computed(() => {
       <button
         :class="['icon-option', 'clear-option', { active: modelValue === '' }]"
         :style="{
-          width: `${size}px`,
+          minWidth: `${size}px`,
           height: `${size}px`,
           '--active-border-color': activeBorderColor,
         }"
@@ -140,11 +140,13 @@ const orderedOptions = computed(() => {
   color: var(--color-primary);
 }
 
+/* One line: a label wider than an icon widens its option. */
 .clear-label {
   padding: 3px 1px;
   border-block: 2px solid transparent;
   font-weight: 700;
   line-height: 1;
+  white-space: nowrap;
   user-select: none;
   transition: translate var(--transition-fast);
 }

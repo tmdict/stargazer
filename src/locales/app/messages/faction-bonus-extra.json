@@ -1,5 +1,6 @@
 {
   "en": "Each {celestial} or {hypogean} hero on the team adds a further 1% ATK and HP for every deployed hero.",
-  "zh": "每上阵一名{celestial}或{hypogean}角色，所有上阵角色的攻击力与生命值再提升1%。",
-  "ko": "출전한 {celestial} 또는 {hypogean} 영웅 1명당 모든 출전 영웅의 공격력과 HP가 추가로 1% 증가합니다."
+  "ja": "チーム内の{celestial}または{hypogean}の英雄1体につき、出撃中のすべての英雄の攻撃力とHPがさらに1%上昇します。",
+  "ko": "출전한 {celestial} 또는 {hypogean} 영웅 1명당 모든 출전 영웅의 공격력과 HP가 추가로 1% 증가합니다.",
+  "zh": "每上阵一名{celestial}或{hypogean}角色，所有上阵角色的攻击力与生命值再提升1%。"
 }

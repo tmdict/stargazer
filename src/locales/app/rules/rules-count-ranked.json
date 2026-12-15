@@ -1,5 +1,6 @@
 {
   "en": "{ranked} ranked",
-  "zh": "排序{ranked}名",
-  "ko": "순위 {ranked}명"
+  "ja": "順位あり{ranked}体",
+  "ko": "순위 {ranked}명",
+  "zh": "排序{ranked}名"
 }

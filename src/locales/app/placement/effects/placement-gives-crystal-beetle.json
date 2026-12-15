@@ -1,5 +1,6 @@
 {
   "en": "a Spirit Mark (less damage taken) to the hero in front ({heroes})",
-  "zh": "身前的友方英雄降低所受伤害的“迷幻之灵能”（{heroes}）",
-  "ko": "앞의 아군 영웅에게 받는 대미지를 줄이는 미혹의 능력 ({heroes})"
+  "ja": "前方の味方英雄（{heroes}）に「幻惑」の霊能力（被ダメージ軽減）",
+  "ko": "앞의 아군 영웅에게 받는 대미지를 줄이는 미혹의 능력 ({heroes})",
+  "zh": "身前的友方英雄降低所受伤害的“迷幻之灵能”（{heroes}）"
 }

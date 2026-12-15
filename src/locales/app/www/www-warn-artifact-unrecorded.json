@@ -1,5 +1,6 @@
 {
   "en": "No records for {artifact} yet, so it counts as a typical one",
-  "zh": "{artifact}暂无记录，按一般神器计算",
-  "ko": "{artifact}: 아직 기록이 없어 보통 메아리로 계산합니다"
+  "ja": "{artifact}の対戦記録がまだないため、平均的な残響として計算します",
+  "ko": "{artifact}: 아직 기록이 없어 보통 메아리로 계산합니다",
+  "zh": "{artifact}暂无记录，按一般神器计算"
 }

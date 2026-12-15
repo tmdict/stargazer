@@ -24,7 +24,7 @@ import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { loadAppLocales } from '@/utils/localeLoader'
 import { localizedDisplayName, phantimalDisplayName } from '@/utils/nameFormatting'
-import { curatedHeroName } from '@/utils/skillLabels'
+import { curatedHeroName, textGap } from '@/utils/skillLabels'
 
 export interface RulesUnit extends RuleUnit {
   // A charm's holders, by hero slug.
@@ -181,8 +181,7 @@ export function useRulesNames() {
       ...(range ? [t(`rules-${range}`)] : []),
       ...(damage ? [game(damage).toLowerCase()] : []),
     ]
-    const words = (noun: string) =>
-      lang.value === 'zh' ? [...adjectives, noun].join('') : [...adjectives, noun].join(' ')
+    const words = (noun: string) => [...adjectives, noun].join(textGap(lang.value))
     const named = classes && classes.length < CLASS_ORDER.length ? classes : null
     const className = (key: string) => game(key).toLowerCase()
     if (named?.length === CLASS_ORDER.length - 1) {

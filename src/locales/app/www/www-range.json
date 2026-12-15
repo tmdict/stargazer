@@ -1,5 +1,6 @@
 {
   "en": "{fewest} to {most}",
-  "zh": "{fewest}–{most}",
-  "ko": "{fewest}~{most}"
+  "ja": "{fewest}～{most}",
+  "ko": "{fewest}~{most}",
+  "zh": "{fewest}–{most}"
 }

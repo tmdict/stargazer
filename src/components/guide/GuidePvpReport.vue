@@ -44,7 +44,7 @@ const title = computed(() => {
           <span class="stack">
             <GuidePortrait v-for="slug in team.heroes" :key="slug" :slug :lang :size="24" />
           </span>
-          {{ pvpTeamName(team, lang) }}
+          <span class="name">{{ pvpTeamName(team, lang) }}</span>
         </a>
       </div>
     </section>
@@ -83,6 +83,7 @@ const title = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  max-width: 100%;
   padding: 3px 10px 3px 5px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
@@ -102,9 +103,17 @@ const title = computed(() => {
 
 .stack {
   display: inline-flex;
+  flex: none;
   padding-left: 2px;
 }
 .stack .disc + .disc {
   margin-left: -7px;
+}
+
+/* A name written out hero by hero can be wider than a phone. */
+.name {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
 }
 </style>

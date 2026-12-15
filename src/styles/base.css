@@ -142,7 +142,23 @@ li {
   }
 }
 
+/* A font named in a list is used before the browser's own choice for the
+   language, and the Chinese font draws kana and kanji in their Chinese shapes,
+   so Japanese text reads a list of its own. */
+:lang(ja) {
+  --font-content: var(--font-content-ja);
+}
+
+[lang]:not(:lang(ja)) {
+  --font-content: var(--font-content-default);
+}
+
 .content {
+  font-family: var(--font-content);
+}
+
+/* Text in one language inside content in another takes its own list. */
+:where(.content [lang]:lang(ja), .content:lang(ja) [lang], .content :lang(ja) [lang]) {
   font-family: var(--font-content);
 }
 

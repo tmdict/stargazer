@@ -27,6 +27,6 @@ import DuelItemName from '@/components/hd/DuelItemName.vue'
   </p>
   <p>
     <DuelItemName name="concealer" /> needs empty tiles around its carrier and costs a lot, so it is
-    rarely bought. It matters most when it comes as a trial reward.
+    rarely bought.
   </p>
 </template>

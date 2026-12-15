@@ -1,5 +1,6 @@
 {
   "en": "{units} ({card})",
-  "zh": "{units}（{card}）",
-  "ko": "{units} ({card})"
+  "ja": "{units}（{card}）",
+  "ko": "{units} ({card})",
+  "zh": "{units}（{card}）"
 }

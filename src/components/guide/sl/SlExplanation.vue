@@ -11,6 +11,7 @@ import BaseModal from '@/components/modals/BaseModal.vue'
 import { winsNeeded } from '@/lib/pvp/model/odds'
 import { DEFAULT_VARIANT } from '@/lib/teams/modes'
 import { useI18nStore } from '@/stores/i18n'
+import { textGap } from '@/utils/skillLabels'
 import { slPercent as percent, useSlNames } from './useSlNames'
 
 const { shown } = defineProps<{ show: boolean; shown: SlShown }>()
@@ -24,7 +25,6 @@ const boards = computed(() => shown.teams.length)
 const oneBoard = computed(() => boards.value === 1)
 const needed = computed(() => winsNeeded(boards.value))
 
-// Chinese sentences follow each other with no space between them.
 const picked = computed(() =>
   [
     i18n.t(oneBoard.value ? 'app.sl-explain-search-one' : 'app.sl-explain-search'),
@@ -32,7 +32,7 @@ const picked = computed(() =>
       ? [i18n.t('app.sl-explain-set-mode', { mode: shown.mode, boards: boards.value })]
       : []),
     i18n.t('app.sl-explain-artifact'),
-  ].join(i18n.currentLocale === 'zh' ? '' : ' '),
+  ].join(textGap(i18n.currentLocale)),
 )
 
 const outcomes = computed(() =>

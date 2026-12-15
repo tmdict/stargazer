@@ -1,5 +1,6 @@
 {
   "en": "From “{list}”",
-  "zh": "来自“{list}”",
-  "ko": "‘{list}’에서"
+  "ja": "「{list}」から取り込み",
+  "ko": "‘{list}’에서",
+  "zh": "来自“{list}”"
 }

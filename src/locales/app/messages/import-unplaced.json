@@ -1,5 +1,6 @@
 {
   "en": "{count} hero(es) on the {side} side of map {map} have no tile and will be placed at random",
-  "zh": "第 {map} 张地图{side}有 {count} 名英雄没有指定格子，将随机放置",
-  "ko": "맵 {map}의 {side} 진영 영웅 {count}명은 정해진 타일이 없어 무작위로 배치됩니다"
+  "ja": "マップ{map}の{side}サイドの英雄{count}体はマスが決まっていないため、ランダムに配置されます",
+  "ko": "맵 {map}의 {side} 진영 영웅 {count}명은 정해진 타일이 없어 무작위로 배치됩니다",
+  "zh": "第 {map} 张地图{side}有 {count} 名英雄没有指定格子，将随机放置"
 }

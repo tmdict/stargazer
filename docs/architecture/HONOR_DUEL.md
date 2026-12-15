@@ -55,7 +55,7 @@ The game switches an artifact off for the mode and can switch it on again. One t
 | Active                                | Inactive                                       | Holds                                       |
 | ------------------------------------- | ---------------------------------------------- | ------------------------------------------- |
 | `src/data/hd/artifact/<name>.json`    | `src/data/hd/artifact/inactive/<name>.json`    | `id` and `name`                             |
-| `src/locales/hd/artifact/<name>.json` | `src/locales/hd/artifact/inactive/<name>.json` | the name in `en`, `zh` and `ko`             |
+| `src/locales/hd/artifact/<name>.json` | `src/locales/hd/artifact/inactive/<name>.json` | the name in `en`, `ja`, `ko` and `zh`       |
 | pack `images/hd/artifact/<name>.png`  | pack `images/hd/artifact/inactive/<name>.png`  | the picture                                 |
 | pack `text/hd/<lang>/artifacts.json`  | pack `text/hd/<lang>/inactive/artifacts.json`  | an entry for each name: `name` and `levels` |
 

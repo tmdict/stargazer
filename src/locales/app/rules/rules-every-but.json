@@ -1,5 +1,6 @@
 {
   "en": "Every non-{class} {who}",
-  "zh": "所有非{class}{who}",
-  "ko": "{class} 외 모든 {who}"
+  "ja": "{class}以外のすべての{who}",
+  "ko": "{class} 외 모든 {who}",
+  "zh": "所有非{class}{who}"
 }

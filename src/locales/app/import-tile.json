@@ -1,5 +1,6 @@
 {
   "en": "Tile {tile}",
-  "zh": "格子 {tile}",
-  "ko": "{tile}번 타일"
+  "ja": "{tile}番マス",
+  "ko": "{tile}번 타일",
+  "zh": "格子 {tile}"
 }

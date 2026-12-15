@@ -1,5 +1,6 @@
 {
   "en": "{lifeDrain} works on a shielded target",
-  "zh": "对有护盾的目标也能触发{lifeDrain}",
-  "ko": "실드가 있는 대상에게도 {lifeDrain} 적용"
+  "ja": "シールドのある対象にも{lifeDrain}が発動する",
+  "ko": "실드가 있는 대상에게도 {lifeDrain} 적용",
+  "zh": "对有护盾的目标也能触发{lifeDrain}"
 }

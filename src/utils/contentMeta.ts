@@ -25,7 +25,14 @@ import { heroDisplayName } from '@/utils/skillLabels'
 export const ContentInModalKey: InjectionKey<boolean> = Symbol('ContentInModal')
 
 const ORIGIN = SITE_ORIGIN
-const BASE_KEYWORDS = ['AFK Journey', 'AFKJ', '剑与远征启程', '剑与远征', 'AFK: 새로운 여정']
+const BASE_KEYWORDS = [
+  'AFK Journey',
+  'AFKJ',
+  '剑与远征启程',
+  '剑与远征',
+  'AFK: 새로운 여정',
+  'AFKジャーニー',
+]
 
 // A tab title leads with the page's own name, which is all a narrow tab shows,
 // then names the game with the part of the site the page sits in, then the site.
@@ -35,13 +42,24 @@ export const tabTitle = (name: string, section?: string): string =>
 type Section = 'game' | 'guide' | 'pvp' | 'duel'
 
 const SECTIONS: Record<Section, Record<AppLocale, string>> = {
-  game: { en: 'AFK Journey', zh: '剑与远征启程', ko: 'AFK: 새로운 여정' },
-  guide: { en: 'AFK Journey Guide', zh: '剑与远征启程攻略', ko: 'AFK: 새로운 여정 가이드' },
-  pvp: { en: 'AFK Journey PvP', zh: '剑与远征启程PvP', ko: 'AFK: 새로운 여정 PvP' },
+  game: { en: 'AFK Journey', zh: '剑与远征启程', ko: 'AFK: 새로운 여정', ja: 'AFKジャーニー' },
+  guide: {
+    en: 'AFK Journey Guide',
+    zh: '剑与远征启程攻略',
+    ko: 'AFK: 새로운 여정 가이드',
+    ja: 'AFKジャーニー攻略',
+  },
+  pvp: {
+    en: 'AFK Journey PvP',
+    zh: '剑与远征启程PvP',
+    ko: 'AFK: 새로운 여정 PvP',
+    ja: 'AFKジャーニー PvP',
+  },
   duel: {
     en: 'AFK Journey Honor Duel',
     zh: '剑与远征启程荣誉对决',
     ko: 'AFK: 새로운 여정 명예의 결투',
+    ja: 'AFKジャーニー グローリーマッチ',
   },
 }
 
@@ -50,7 +68,7 @@ const SKILLS_SECTION: Record<SkillLocale, string> = {
   zh: '剑与远征启程技能',
   'zh-tw': '劍與遠征啟程技能',
   ko: 'AFK: 새로운 여정 스킬',
-  ja: 'AFK：ジャーニー スキル',
+  ja: 'AFKジャーニー スキル',
   fr: 'Compétences AFK Journey',
   de: 'AFK Journey Fertigkeiten',
   es: 'Habilidades de AFK Journey',
@@ -145,6 +163,11 @@ const GUIDE_META: Record<GuidePage, Record<AppLocale, PageMeta>> = {
       description:
         'AFK: 새로운 여정 가이드와 도구 모음입니다. PvP 조합과 맞대결부터 게임 메커니즘이 작동하는 방식까지 다룹니다.',
     },
+    ja: {
+      title: 'ガイド',
+      description:
+        'AFKジャーニーの攻略ガイドとツール。PvPの編成や相性から、ゲームの仕組みまで解説します。',
+    },
   },
   upgrades: {
     en: {
@@ -156,6 +179,11 @@ const GUIDE_META: Record<GuidePage, Record<AppLocale, PageMeta>> = {
       title: '강화',
       description:
         'AFK: 새로운 여정 모든 진영의 파라곤 및 전용 장비 제련 단계별 속성 증가량을 정리했습니다.',
+    },
+    ja: {
+      title: '強化',
+      description:
+        'AFKジャーニー全勢力の、グランドと専用装備の精錬によるレベルごとのステータス上昇値をまとめています。',
     },
   },
   mechanics: {
@@ -173,6 +201,11 @@ const GUIDE_META: Record<GuidePage, Record<AppLocale, PageMeta>> = {
       description:
         'AFK: 새로운 여정 영웅을 스킬 메커니즘별로 모았습니다. 메커니즘마다 해당하는 영웅과 그 스킬을 확인할 수 있습니다.',
     },
+    ja: {
+      title: 'スキル効果',
+      description:
+        'AFKジャーニーの英雄をスキル効果別に分類。効果ごとに該当する英雄と、そのスキルを確認できます。',
+    },
   },
   factions: {
     en: {
@@ -188,6 +221,11 @@ const GUIDE_META: Record<GuidePage, Record<AppLocale, PageMeta>> = {
       title: '동일 진영 버프',
       description:
         'AFK: 새로운 여정의 동일 진영 버프와 진영 상성이 어떻게 작동하는지 설명합니다. 팀에 어떤 진영을 넣을지 정하는 데 도움이 됩니다.',
+    },
+    ja: {
+      title: '同勢力バフ',
+      description:
+        'AFKジャーニーの同勢力バフと勢力相性ルールの仕組みを解説。チームに入れる勢力を選ぶ参考になります。',
     },
   },
   damage: {
@@ -206,6 +244,11 @@ const GUIDE_META: Record<GuidePage, Record<AppLocale, PageMeta>> = {
       description:
         'AFK: 새로운 여정 대미지 유형. 물리·마법·고정 대미지와 HP 유실의 차이와 스킬 설명으로 구분하는 법을 정리했습니다.',
     },
+    ja: {
+      title: 'ダメージの種類',
+      description:
+        'AFKジャーニーのダメージの種類を解説。物理・魔法・確定ダメージとHP流失の違いと、スキルテキストでの見分け方をまとめています。',
+    },
   },
   glossary: {
     en: {
@@ -221,6 +264,11 @@ const GUIDE_META: Record<GuidePage, Record<AppLocale, PageMeta>> = {
       title: '용어집',
       description:
         'AFK: 새로운 여정 용어집. 스킬 설명에 나오는 속성, 상태, 제어 효과, 타겟팅, 대미지 용어의 뜻을 정리했습니다.',
+    },
+    ja: {
+      title: '用語集',
+      description:
+        'AFKジャーニーの用語集。スキルテキストに出てくるステータス、状態、行動阻害効果、ターゲット、ダメージに関する用語の意味を解説します。',
     },
   },
 }
@@ -240,6 +288,11 @@ const HELP_META: Record<AppLocale, PageMeta> = {
     description:
       'Stargazer 시작 안내입니다. AFK: 새로운 여정 진형을 만들고, 저장하고, 공유하는 방법과 각 도구의 사용법을 설명합니다.',
   },
+  ja: {
+    title: 'ヘルプ',
+    description:
+      'Stargazerの使い方。AFKジャーニーの編成の作成・保存・共有の方法と、各ツールの使い方を説明します。',
+  },
 }
 
 const TEAMS_META: Record<AppLocale, PageMeta> = {
@@ -257,6 +310,11 @@ const TEAMS_META: Record<AppLocale, PageMeta> = {
     title: '진형',
     description:
       '여러 맵에 걸쳐 AFK: 새로운 여정 진형을 구성하고 저장해 관리하세요. 이미지 이어 붙이기로 스크린샷 여러 장을 한 장으로 합칠 수도 있습니다.',
+  },
+  ja: {
+    title: '編成',
+    description:
+      '複数のマップにまたがるAFKジャーニーの編成を作成し、保存・管理できます。画像結合でスクリーンショットを1枚にまとめることもできます。',
   },
 }
 

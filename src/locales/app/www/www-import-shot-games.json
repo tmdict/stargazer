@@ -1,5 +1,6 @@
 {
   "en": "Games {games}",
-  "zh": "第 {games} 局",
-  "ko": "{games}경기"
+  "ja": "第{games}戦",
+  "ko": "{games}경기",
+  "zh": "第 {games} 局"
 }

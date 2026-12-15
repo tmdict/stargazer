@@ -1,5 +1,6 @@
 {
   "en": "Chance to win the match, {need} games of {n}",
-  "zh": "赢下整场（{n} 局 {need} 胜）的概率",
-  "ko": "매치 승리 확률 ({n}경기 중 {need}승)"
+  "ja": "試合全体の勝利確率（{n}戦中{need}勝）",
+  "ko": "매치 승리 확률 ({n}경기 중 {need}승)",
+  "zh": "赢下整场（{n} 局 {need} 胜）的概率"
 }

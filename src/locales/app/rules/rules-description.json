@@ -1,5 +1,6 @@
 {
   "en": "The formation rules that power the AFK Journey PvP team generator, and how each one decides where a hero stands.",
-  "zh": "驱动剑与远征启程PvP阵容生成器的布阵规则，以及每条规则如何决定英雄的站位。",
-  "ko": "AFK: 새로운 여정 PvP 조합 생성기를 움직이는 배치 규칙과, 각 규칙이 영웅의 자리를 정하는 방식을 설명합니다."
+  "ja": "AFKジャーニーのPvP自動編成ツールで使われる配置ルールと、各ルールで英雄の位置がどう決まるかを解説します。",
+  "ko": "AFK: 새로운 여정 PvP 조합 생성기를 움직이는 배치 규칙과, 각 규칙이 영웅의 자리를 정하는 방식을 설명합니다.",
+  "zh": "驱动剑与远征启程PvP阵容生成器的布阵规则，以及每条规则如何决定英雄的站位。"
 }
