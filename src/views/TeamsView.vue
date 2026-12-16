@@ -48,7 +48,6 @@ import { useTeamLibrary } from '@/stores/teamLibrary'
 import { isNarrowBreakpoint } from '@/utils/breakpoints'
 import { setupTeamsContentMeta } from '@/utils/contentMeta'
 import { getEncodedStateFromUrl } from '@/utils/linkState'
-import { teamsBoardSize } from '@/utils/teamsBoardSize'
 
 const grids = useGrids()
 const gameDataStore = useGameDataStore()
@@ -72,7 +71,7 @@ const tabs = computed(() => [
 const isGridTab = computed(() => activeTab.value === 'teams')
 
 // Display flags drive every board (global controls); the share link serializes them.
-const wrapBoards = ref(false)
+const wrapBoards = ref(true)
 const { showSkills, showPerspective, currentBreakpoint, toFlags, applyFlags } = useDisplayFlags({
   wrap: wrapBoards,
 })
@@ -83,14 +82,6 @@ const info = computed(() => deriveGridInfoView(gridInfoPrefs))
 // At sheet widths boards place through the cell-tap flow; wider, cells use the
 // on-grid popup.
 const isSheet = computed(() => isNarrowBreakpoint(currentBreakpoint.value))
-
-// Grid tabs pin their own size per breakpoint, not the breakpoint-driven Arena
-// sizing; hexSizeMode tells useBreakpoint to leave the size alone.
-const applySize = () => {
-  grids.hexSizeMode = 'fixed-medium'
-  grids.hexSize = teamsBoardSize(currentBreakpoint.value)
-}
-watch(currentBreakpoint, applySize)
 
 // Display globals on the grids store are page state; start clean so a first
 // visit with no stored prefs doesn't inherit them from another page.
@@ -112,7 +103,6 @@ const teamLibrary = useTeamLibrary()
 const teamsRestore = useTeamsRestore({
   getFlags: toFlags,
   applyFlags,
-  applySize,
   // Stale provenance (deleted teams, restored backups) self-heals to null.
   resolveSourceId: (id) => (id !== null && teamLibrary.get(id) ? id : null),
 })
@@ -254,7 +244,6 @@ if (gameDataStore.dataLoaded) {
 // count clobbered the way a deferred onUnmounted would.
 onScopeDispose(() => {
   grids.setGridCount(1)
-  grids.hexSizeMode = 'breakpoint'
   clearTargetHex()
   clearLiftedHex()
   cancelSwap() // drop any in-flight swap + its document listeners on leave
@@ -308,6 +297,7 @@ const handleCopyLink = () => {
                 :pending-name
                 :tap-mode="isSheet"
                 :can-wrap
+                :breakpoint="currentBreakpoint"
                 @switch-mode="handleSwitchMode"
                 @select-variant="teamsRestore.switchVariant"
                 @new-team="handleNewTeam"

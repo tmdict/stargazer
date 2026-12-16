@@ -23,12 +23,9 @@ import { interpolate } from '@/utils/interpolate'
 const i18n = useI18nStore()
 const route = useRoute()
 
-const BETA = { meta: 'BETA', metaColor: 'var(--color-warning)' }
-
-const page = (key: string, label: string, to: string, tag?: typeof BETA): DropdownItem => ({
+const page = (key: string, label: string, to: string): DropdownItem => ({
   key,
   label,
-  ...tag,
   selected: route.name === key,
   to,
 })
@@ -38,7 +35,7 @@ const section = (label: string, rows: DropdownItem[]): DropdownItem[] =>
 
 const items = computed<DropdownItem[]>(() => [
   ...section(i18n.t('app.pvp'), [
-    page('guide-sl', i18n.t('app.sl-title'), SL_GENERATOR_PATH, BETA),
+    page('guide-sl', i18n.t('app.sl-title'), SL_GENERATOR_PATH),
     page('guide-www', i18n.t('app.www-title'), WWW_PATH),
     ...PVP_SEASONS.map(({ season, live }) => ({
       key: `report-${season}`,
@@ -49,7 +46,7 @@ const items = computed<DropdownItem[]>(() => [
     })),
   ]),
   ...section(i18n.t('app.honor-duel'), [
-    page('guide-hd-shop', i18n.t('app.shop-title-short'), HD_SHOP_PATH, BETA),
+    page('guide-hd-shop', i18n.t('app.shop-title-short'), HD_SHOP_PATH),
     page(
       'guide-hd-shop-probability',
       i18n.t('app.shop-probability-title-short'),

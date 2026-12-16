@@ -33,6 +33,7 @@ import {
 import type { TeamImportPlan } from '@/lib/teams/teamImport'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
+import type { Breakpoint } from '@/utils/breakpoints'
 
 const { sourceName, dirty, pendingName } = defineProps<{
   activeMode: TeamModeKey
@@ -52,9 +53,10 @@ const { sourceName, dirty, pendingName } = defineProps<{
   pendingName: string | null
   // Mobile: tap a cell to target it for the picker sheet; desktop: the on-grid popup.
   tapMode: boolean
-  // Wrap is a desktop-only layout for modes of four or five boards: its toggle is
-  // hidden and the row stays single on the narrow (sheet) view and in smaller modes.
+  // Whether the Wrap toggle shows: modes of four or five boards, above the
+  // narrow (sheet) view.
   canWrap: boolean
+  breakpoint: Breakpoint
 }>()
 
 // Display flags are owned by TeamsView (the share link serializes them, the URL
@@ -198,7 +200,7 @@ const {
       </template>
     </GridControls>
 
-    <BoardsRow :wrap :can-wrap :board-count="grids.contexts.length">
+    <BoardsRow :wrap :breakpoint>
       <GridBoard
         v-for="ctx in grids.contexts"
         :key="ctx.id"

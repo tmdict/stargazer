@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useHead } from '@unhead/vue'
 
@@ -24,17 +24,14 @@ import { HONOR_DUEL_IN_PACK } from '@/lib/hd/pack'
 import { SITE_ORIGIN } from '@/lib/site'
 import { decodeLinkFromUrl } from '@/lib/teams/codec'
 import { unpackDisplayFlags, type DisplayFlags } from '@/lib/teams/gridStateSerializer'
-import { TEAM_MODES, teamModeForBoardCount } from '@/lib/teams/modes'
 import { useBoardRestore } from '@/stores/boardRestore'
 import { useDuelBoard } from '@/stores/duelBoard'
 import { useGameDataStore } from '@/stores/gameData'
 import { useGridStore } from '@/stores/grid'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
-import { isNarrowBreakpoint } from '@/utils/breakpoints'
 import { tabTitle } from '@/utils/contentMeta'
 import { getDuelLinkFromRoute, getEncodedStateFromRoute } from '@/utils/linkState'
-import { teamsBoardSize } from '@/utils/teamsBoardSize'
 
 import '@/styles/content.css'
 import '@/styles/modal.css'
@@ -58,13 +55,11 @@ const encodedAtLoad = isDuel ? null : getEncodedStateFromRoute(route.query)
 const linkAtLoad = encodedAtLoad !== null ? decodeLinkFromUrl(encodedAtLoad) : null
 const isMultiBoard = ref(linkAtLoad !== null && linkAtLoad.mode !== 'arena')
 
-// Multi reuses the Teams board sizing; single keeps the Arena breakpoint sizing.
-// The single board is rebuilt so it shows what the link carries, without the
-// map pick or the hidden skills of the page that opened it; multi and an Honor
-// Duel board rebuild on restore.
-if (isMultiBoard.value) {
-  grids.hexSizeMode = 'fixed-medium'
-} else {
+// Multi is sized by its boards row, as on the Teams page; single keeps the Arena
+// breakpoint sizing. The single board is rebuilt so it shows what the link
+// carries, without the map pick or the hidden skills of the page that opened it;
+// multi and an Honor Duel board rebuild on restore.
+if (!isMultiBoard.value) {
   grids.setGridCount(1)
   grids.hexSizeMode = 'breakpoint'
 }
@@ -81,22 +76,18 @@ useHead({
   link: [{ rel: 'canonical', href: `${SITE_ORIGIN}/share` }],
 })
 
-// Breakpoint drives responsive sizing only (don't auto-flatten on mobile). Multi
-// pins the Teams board size per breakpoint; single is sized by useBreakpoint, and
-// on a phone to the card's width.
+// Breakpoint drives responsive sizing only (don't auto-flatten on mobile). The
+// single board is sized by useBreakpoint, and on a phone to the card's width.
+// The multi card shrinks to its boards, so their row measures its room from the
+// overlay.
 const { currentBreakpoint, showPerspective } = useBreakpoint({ autoFlattenOnMobile: false })
+const overlay = ref<HTMLElement>()
 const card = ref<HTMLElement>()
 useBoardFit(card)
-const canWrap = computed(() => !isNarrowBreakpoint(currentBreakpoint.value))
-const applyMultiSize = () => {
-  if (isMultiBoard.value) grids.hexSize = teamsBoardSize(currentBreakpoint.value)
-}
-applyMultiSize()
-watch(currentBreakpoint, applyMultiSize)
 
 const hasValidGrid = ref(false)
 const showSkills = ref(false)
-const wrapBoards = ref(false)
+const wrapBoards = ref(true)
 
 // Grid-info visibility is the viewer's own shared pref, not the link's.
 const { prefs: gridInfoPrefs } = useGridInfoPrefs()
@@ -113,9 +104,7 @@ const applyFlags = (flags: Required<DisplayFlags>): void => {
   showSkills.value = flags.showSkills
   gridStore.teamView = flags.teamView
   gridStore.inverted = flags.inverted
-  // A stray wrap bit on a payload whose mode has no wrap layout is ignored.
-  const mode = teamModeForBoardCount(grids.contexts.length)
-  wrapBoards.value = flags.wrap && mode !== undefined && TEAM_MODES[mode].canWrap
+  wrapBoards.value = flags.wrap
 }
 
 // Restore state from URL
@@ -162,7 +151,7 @@ const editLink = computed(() => {
 </script>
 
 <template>
-  <div class="overlay">
+  <div ref="overlay" class="overlay">
     <!-- Backdrop dismiss: back to the saved page, not the shared setup. -->
     <a :href="dismissLink" class="backdrop-link" :aria-label="i18nStore.t('app.share-back')"></a>
 
@@ -198,11 +187,11 @@ const editLink = computed(() => {
         <BoardsRow
           v-if="isMultiBoard"
           :wrap="wrapBoards"
-          :can-wrap
-          :board-count="grids.contexts.length"
+          :breakpoint="currentBreakpoint"
+          :column="overlay"
         >
           <div v-for="ctx in grids.contexts" :key="ctx.id" class="share-board">
-            <GridContainer :context="ctx" :info :show-skills :readonly="true" />
+            <GridContainer :context="ctx" :info :show-skills :readonly="true" trim-sides />
             <TeamPowerPanel
               v-if="info.heroCard"
               :context="ctx"

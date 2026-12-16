@@ -76,6 +76,18 @@ A board's serialized tile states (`t`) are authoritative. Restoring resets every
 
 Every Teams page load goes through `normalizeTeamPayload`. It drops seasonal content from other seasons ([Seasonal Content](./SEASONAL.md)), pads or truncates the payload to the mode's board count, and removes synergy units on modes that do not allow them, since a hand-crafted synergy unit would slip past the duplicate check. `/share` shows payloads as they are.
 
+## Board layout
+
+`BoardsRow` lays out the boards on the Teams page and on the multi-board share view, and it sets every board's size. Above the narrow layouts (769px and wider) the boards shrink so that a row of them fits the row's width, never above the breakpoint's size: 36 hex radius from 1600px and 32 below. A mode of four or five boards splits into rows, two and two or three and two, unless all its boards fit in one row at a hex radius of 32 or more. Up to three boards share one row.
+
+A fitted board never goes under a hex radius of 22, just under the phone's 23. Smaller tiles are hard to hit by touch, and touch screens wider than 768px get the fitted layout. When the boards of a row would have to go under it, the row holds two boards instead, so five boards stand two, two and one, and three stand two and one. If two still do not fit, the boards keep the smallest size and the row scrolls sideways. The rule is `fitBoardsRow` in `src/utils/boardsRowFit.ts`.
+
+The Wrap toggle shows for modes of four or five boards. Turned off, it puts the boards in one row at the breakpoint's size, which scrolls sideways. The narrow layouts always use that row, at 30 from 481px to 768px and 23 below.
+
+The row measures its room from a box whose width the boards do not decide, so a new size never changes the measurement it came from. On the Teams page that box is the row. The share view's card shrinks to its boards, so its row measures the overlay and takes off the padding and border of each box in between. One feedback remains: smaller boards can make a classic scrollbar go, which widens the room by the scrollbar's width, and the larger boards that fit there bring it back. The room therefore only counts as wider once it grows by more than a scrollbar.
+
+In a row, a board's box drops the empty sides of the square it draws in (`trimSides` on `GridContainer`). Outside team view the box is as wide as the flat board draws in both views, so switching to the perspective view moves no board. Team view keeps its own crop, held inside that width.
+
 ## Storage and restore
 
 The page keeps these `localStorage` keys. The library's shape is under Saved-team library below.
@@ -109,7 +121,7 @@ A field the reader does not know is ignored and dropped by the next write.
 1. Pause autosave and flush the old mode's slot.
 2. Set and persist the new mode.
 3. Restore the new mode's slot, or build its starting boards. Exactly one rebuild happens, and the payload's display flags are ignored.
-4. Clear board-specific selection and re-apply page sizing.
+4. Clear board-specific selection.
 5. Adopt the slot's `sourceId` if that saved team still exists.
 6. Resume autosave.
 

@@ -1,5 +1,6 @@
-import { onMounted, onUnmounted, toValue, watch, type MaybeRefOrGetter } from 'vue'
+import { onUnmounted, toValue, type MaybeRefOrGetter } from 'vue'
 
+import { useElementResize } from '@/composables/useElementResize'
 import { useGrids } from '@/stores/grids'
 
 /* Sizes a page's single board to a phone's width (the grid store applies it only
@@ -20,32 +21,9 @@ export function useBoardFit(column: MaybeRefOrGetter<HTMLElement | undefined>): 
     grids.fitMobileBoard(width / ctx.flatWidthInRadii)
   }
 
-  // A resize applies on the next frame, so the board's new size never lands
-  // inside the observer's own callback.
-  let frame = 0
-  const scheduleFit = (): void => {
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(fit)
-  }
-  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(scheduleFit)
-
-  // The column can render after mount (a shared board's card waits on its link).
-  onMounted(() => {
-    watch(
-      () => toValue(column),
-      (columnEl, previous) => {
-        if (previous) observer?.unobserve(previous)
-        if (!columnEl) return
-        fit()
-        observer?.observe(columnEl)
-      },
-      { immediate: true, flush: 'post' },
-    )
-  })
+  useElementResize(column, fit)
 
   onUnmounted(() => {
-    cancelAnimationFrame(frame)
-    observer?.disconnect()
     grids.fitMobileBoard(null)
   })
 }

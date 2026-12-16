@@ -21,6 +21,8 @@ interface Props {
   readonly?: boolean
   // The sheet layout's tap-to-place instead of the desktop popup.
   tapMode?: boolean
+  // In a row of boards: the box drops the empty sides of the board's square.
+  trimSides?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -91,20 +93,45 @@ const fullGridSize = computed(() => {
   return { width: size, height: size }
 })
 
+// With trimSides, the square less its empty sides. The trimmed box is as wide as
+// the flat board draws in both views, so switching views never moves a row of
+// boards: the board sits centered in its square, and the perspective view's
+// wider near rows stay within the side pads.
+const trimmed = computed(() => {
+  if (!props.trimSides) return null
+  const full = fullGridSize.value
+  const width = props.context.flatWidthInRadii * props.context.layout.size.x
+  return { x: (full.width - width) / 2, y: 0, width, height: full.height }
+})
+
+// The part of the board's square its box shows, when not all of it. Team view's
+// crop stays inside the trimmed box: in perspective a team whose tiles reach
+// both sides draws wider than the width the row was fitted to.
+const crop = computed(() => {
+  const band = trimmed.value
+  if (!props.context.teamView) return band
+  const view = props.context.viewBoxBounds
+  if (!band) return view
+  const x = Math.max(view.x, band.x)
+  return { ...view, x, width: Math.min(view.x + view.width, band.x + band.width) - x }
+})
+
+// Trimmed sides clip across only: in perspective a portrait on the far row
+// stands above the square's top.
 const clipStyle = computed(() => {
-  if (!props.context.teamView) return {}
-  const b = props.context.viewBoxBounds
+  const b = crop.value
+  if (!b) return {}
   return {
     width: `${b.width}px`,
     height: `${b.height}px`,
-    overflow: 'hidden',
+    ...(props.context.teamView ? { overflow: 'hidden' } : { overflowX: 'clip' }),
     position: 'relative',
   } as const
 })
 
 const shiftStyle = computed(() => {
-  if (!props.context.teamView) return {}
-  const b = props.context.viewBoxBounds
+  const b = crop.value
+  if (!b) return {}
   const f = fullGridSize.value
   return {
     position: 'absolute',

@@ -532,8 +532,9 @@ const pointAt = (event: MouseEvent, target: EventTarget | null): void => {
 const pointedMark = computed(() => (props.readonly ? undefined : duelMarkAt(pointedHexId.value)))
 
 // The lift pill is centred on its unit, so by the board's side it can run past
-// the screen's edge. Its measured overhang slides it back in, and its pointer
-// stays over the unit.
+// the screen's edge, or past the board's box (GridContainer's `.board`), which
+// clips it where the box is cropped. Its measured overhang slides it back in,
+// and its pointer stays over the unit.
 const LIFT_PILL_EDGE = 4
 const liftShift = ref(0)
 watch(
@@ -541,10 +542,15 @@ watch(
   () => {
     const pill = liftActionsEl.value?.getBoundingClientRect()
     if (!pill) return
+    const box = liftActionsEl.value?.closest('.board')?.getBoundingClientRect()
     const left = pill.left - liftShift.value
     const right = pill.right - liftShift.value
-    const edge = document.documentElement.clientWidth - LIFT_PILL_EDGE
-    liftShift.value = Math.max(LIFT_PILL_EDGE - left, 0) + Math.min(edge - right, 0)
+    const min = Math.max(LIFT_PILL_EDGE, box?.left ?? 0)
+    const max = Math.min(
+      document.documentElement.clientWidth - LIFT_PILL_EDGE,
+      box?.right ?? Infinity,
+    )
+    liftShift.value = Math.max(min - left, 0) + Math.min(max - right, 0)
   },
   { flush: 'post' },
 )

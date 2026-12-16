@@ -73,7 +73,6 @@ function createHarness(resolveSourceId?: (id: string | null) => string | null): 
       wrapBoards.value = next.wrap
       inverted.value = next.inverted
     },
-    applySize: () => {},
     resolveSourceId,
   })
   return { restore, grids, character, flags, wrapBoards, inverted }

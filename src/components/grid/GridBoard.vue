@@ -71,7 +71,7 @@ const handleClear = (): void => {
     :data-grid-board-id="context.id"
     @pointerdown="grids.setActive(context.id)"
   >
-    <GridContainer :context :info :show-skills :tap-mode />
+    <GridContainer :context :info :show-skills :tap-mode trim-sides />
 
     <template v-if="info.heroCard">
       <TeamPowerPanel :context :show-upgrades="info.upgrades" />

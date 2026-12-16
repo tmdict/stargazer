@@ -1,21 +1,49 @@
 <script setup lang="ts">
-/* The horizontally-scrolling row of team boards, with the optional two-row
-   "wrap" layout: 2-2 for four boards, 3-2 for five. Layout only: callers slot in
-   the boards (editable GridBoard on the Teams page, read-only GridContainer on
-   the share view). `.boards-track` is the image-export capture root (see
-   TeamsView's boardCapture). */
+/* The row of team boards. Above the narrow layouts the boards are sized so a row
+   of them fits the row's room, and four or more split into rows unless they all
+   fit in one row or the Wrap toggle is off (fitBoardsRow); a row too wide for
+   its room scrolls sideways. The narrow layouts' single row is the stylesheet's
+   own, so the pre-rendered page, built without a window, already has it on a
+   phone. Callers slot in the boards (editable GridBoard on the Teams page,
+   read-only GridContainer on the share view). `.boards-track` is the
+   image-export capture root (see TeamsView's boardCapture). */
 
-const { wrap, canWrap, boardCount } = defineProps<{
+import { computed, ref } from 'vue'
+
+import { useBoardsRowFit } from '@/composables/useBoardsRowFit'
+import { useGrids } from '@/stores/grids'
+import type { Breakpoint } from '@/utils/breakpoints'
+
+const { wrap, breakpoint, column } = defineProps<{
   wrap: boolean
-  // Wrap is a desktop-only layout; the row stays single on the narrow (sheet) view.
-  canWrap: boolean
-  boardCount: number
+  breakpoint: Breakpoint
+  // An ancestor that bounds the row, for a caller whose own width follows the
+  // boards (useBoardsRowFit).
+  column?: HTMLElement
 }>()
+
+const grids = useGrids()
+const row = ref<HTMLElement>()
+const track = ref<HTMLElement>()
+const fit = useBoardsRowFit(
+  { row, track, column: () => column },
+  () => wrap,
+  () => breakpoint,
+)
+
+// How many boards stand in a last row that isn't full. The row is centered by
+// moving its boards right by half the slots it leaves empty (--empty-slots).
+const lastRow = computed(() => grids.contexts.length % fit.value.columns)
 </script>
 
 <template>
-  <div class="boards">
-    <div class="boards-track" :class="{ wrap: wrap && canWrap, 'short-row': boardCount % 2 === 1 }">
+  <div ref="row" class="boards">
+    <div
+      ref="track"
+      class="boards-track"
+      :class="{ [`last-row-${lastRow}`]: lastRow > 0 }"
+      :style="{ '--columns': fit.columns, '--empty-slots': fit.columns - lastRow }"
+    >
       <slot />
     </div>
   </div>
@@ -43,24 +71,29 @@ const { wrap, canWrap, boardCount } = defineProps<{
 }
 
 .boards-track {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), max-content);
   gap: var(--spacing-md);
   flex: 0 0 auto;
 }
 
-.boards-track.wrap {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  justify-content: center;
-}
-
-.boards-track.wrap.short-row {
-  grid-template-columns: repeat(3, max-content);
-}
-
 /* The boards are slotted in by the caller (parent scope), so :slotted targets
-   them; a bare :nth-child would miss them under scoped CSS. */
-.boards-track.wrap.short-row > :slotted(:nth-child(n + 4)) {
-  transform: translateX(calc(50% + var(--spacing-md) / 2));
+   them; a bare :nth-last-child would miss them under scoped CSS. */
+.boards-track.last-row-1 > :slotted(:last-child),
+.boards-track.last-row-2 > :slotted(:nth-last-child(-n + 2)) {
+  transform: translateX(calc(var(--empty-slots) * (100% + var(--spacing-md)) / 2));
+}
+
+@media (max-width: 768px) {
+  .boards-track {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+  }
+
+  .boards-track.last-row-1 > :slotted(:last-child),
+  .boards-track.last-row-2 > :slotted(:nth-last-child(-n + 2)) {
+    transform: none;
+  }
 }
 </style>

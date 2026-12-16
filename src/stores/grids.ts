@@ -66,7 +66,7 @@ import {
 } from './gridContext'
 import { useRosters } from './rosters'
 
-type HexSizeMode = 'breakpoint' | 'fixed-medium'
+type HexSizeMode = 'breakpoint' | 'row'
 
 // Largest supported board configuration (5 v 5). setGridCount clamps to it so a
 // crafted share URL can't build an arbitrary number of boards.
@@ -121,7 +121,7 @@ export const useGrids = defineStore('grids', () => {
   // null keeps the mobile size.
   let mobileFit: number | null = null
 
-  // No-op while the page pins a fixed hex size (the Teams page). A phone's fit
+  // No-op while a row of boards sizes them (the Teams page). A phone's fit
   // stays between the mobile and tablet sizes.
   const applySize = (): void => {
     if (hexSizeMode.value !== 'breakpoint') return

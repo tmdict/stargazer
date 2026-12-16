@@ -22,8 +22,8 @@ import type { BoardState, GridState } from './gridStateSerializer'
  * - Mode id (3 bits): wire registry (lib/teams/wire.ts); board count derives
  *   from the mode, so no count field exists.
  * - Active board (3 bits): 0-based.
- * - Display flags (8 bits): the packDisplayFlags byte (wrap, skills,
- *   perspective, inverted, teamView; 3 spare).
+ * - Display flags (8 bits): the packDisplayFlags byte (skills, perspective,
+ *   inverted, teamView, one row; bit 0 unused, 2 spare).
  *
  * Each board (14-bit header, then its sections):
  * - Map id (6 bits): wire registry; 0 = none (arena boards, whose serialized

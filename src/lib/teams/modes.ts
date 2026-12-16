@@ -31,7 +31,7 @@ export interface TeamModeConfig {
   defaultMaps: string[]
   // The variant a fresh slate opens on; absent means the default maps.
   initialVariant?: ModeListKey
-  // Whether the boards can sit in two rows: 2-2 for four boards, 3-2 for five.
+  // Whether the Wrap toggle shows: the boards split into rows (fitBoardsRow).
   canWrap: boolean
   // Whether the mode fields a synergy hero: the in-game friend-assist mechanic
   // is 1v1-only, and normalizeTeamPayload strips y from modes without it. The

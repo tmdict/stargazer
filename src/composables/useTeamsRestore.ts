@@ -4,7 +4,7 @@
  * persistence, and runs the critical switch sequence:
  *
  *   pause → flush old slot → set mode → restore-or-default (single rebuild) →
- *   sizing → adopt sourceId → resume + baseline write.
+ *   adopt sourceId → resume + baseline write.
  *
  * A mode's slot is only ever written while that mode's boards are live, which is
  * the invariant that keeps per-mode state independent. All bulk state application
@@ -41,8 +41,6 @@ import { useTeamsPersistence } from './useGridPersistence'
 export interface TeamsRestoreOptions {
   getFlags: () => DisplayFlags
   applyFlags: (flags: Required<DisplayFlags>) => void
-  // Page sizing re-asserted after every rebuild (hexSizeMode pinning).
-  applySize: () => void
   // Resolves a stored sourceId against the saved-team library; unresolvable ids
   // normalize to null so stale provenance self-heals at slot adoption.
   resolveSourceId?: (id: string | null) => string | null
@@ -107,12 +105,10 @@ export function useTeamsRestore(options: TeamsRestoreOptions) {
   }
 
   // Rebuild hygiene shared by every path: boards share hex ids so stale selection
-  // must drop, and the page pins its own sizing. A stray wrap bit needs no reset
-  // here: every wrap consumer gates on the mode's canWrap / board count.
+  // must drop.
   const afterRebuild = (): void => {
     clearTargetHex()
     clearLiftedHex()
-    options.applySize()
   }
 
   // A fresh slate opens on the mode's initial type, not on the neutral
