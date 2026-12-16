@@ -111,7 +111,7 @@ watch(
 </script>
 
 <template>
-  <main>
+  <main class="sheet-page">
     <div
       class="skills-layout"
       :class="{ reading }"
@@ -273,12 +273,6 @@ watch(
   .skills-layout .open .skills-drawer-slide {
     transform: none;
     transition-duration: var(--skills-drawer-open-time);
-  }
-}
-
-@media (max-width: 768px) {
-  main {
-    padding-bottom: var(--bottom-sheet-clearance);
   }
 }
 </style>

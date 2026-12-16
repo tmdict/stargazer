@@ -319,7 +319,7 @@ const emptyTip = computed(() =>
 </script>
 
 <template>
-  <main class="tool-page sl-page">
+  <main class="tool-page sl-page sheet-page">
     <!-- On the page background, which is dark in both looks. -->
     <div class="sl-top page-text" data-theme="dark">
       <SlHead
@@ -437,10 +437,6 @@ const emptyTip = computed(() =>
 @media (max-width: 768px) {
   .sl-outdated {
     display: none;
-  }
-
-  main {
-    padding-bottom: calc(var(--page-pad-bottom) + var(--bottom-sheet-clearance));
   }
 
   .sl-picker {

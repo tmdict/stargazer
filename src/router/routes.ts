@@ -18,6 +18,7 @@ import {
   WWW_PATH,
 } from '@/lib/guide'
 import { helpPath } from '@/lib/help'
+import { PRIVACY_PATH } from '@/lib/site'
 import { APP_LOCALES, SKILL_LOCALE_CODES, type SkillLocale } from '@/lib/types/i18n'
 import { isChunkLoadError, reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
 import { loadSkillLocale } from '@/utils/skillLocale'
@@ -198,6 +199,11 @@ export const routes: RouteRecordRaw[] = [
     name: `help-${locale}`,
     component: () => import('@/views/HelpView.vue'),
   })),
+  {
+    path: PRIVACY_PATH,
+    name: 'privacy',
+    component: () => import('@/views/PrivacyView.vue'),
+  },
   {
     path: '/skills',
     name: 'skills',

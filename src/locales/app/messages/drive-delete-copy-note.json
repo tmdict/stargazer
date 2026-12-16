@@ -1,0 +1,6 @@
+{
+  "en": "Delete Drive copy also disconnects this browser. A device that is still connected puts its copy back the next time it syncs.",
+  "ja": "「Driveのコピーを削除」を行うと、このブラウザの接続も解除されます。接続したままの端末は、次回の同期時に自身のコピーをもう一度アップロードします。",
+  "ko": "'Drive 사본 삭제'를 누르면 이 브라우저의 연결도 해제됩니다. 아직 연결되어 있는 기기는 다음 동기화 때 자신의 사본을 다시 올립니다.",
+  "zh": "“删除 Drive 副本”也会断开此浏览器的连接。仍保持连接的设备会在下次同步时把它的副本重新上传。"
+}

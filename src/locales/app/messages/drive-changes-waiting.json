@@ -1,0 +1,6 @@
+{
+  "en": "{n} changes are not on Drive yet. Press Sync now to send them.",
+  "ja": "{n}件の変更がまだDriveに反映されていません。「今すぐ同期」を押すと送信されます。",
+  "ko": "변경 사항 {n}개가 아직 Drive에 올라가지 않았습니다. '지금 동기화'를 눌러 보내세요.",
+  "zh": "有 {n} 项更改尚未同步到 Drive。点击“立即同步”即可上传。"
+}

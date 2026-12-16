@@ -135,6 +135,14 @@
   flex-shrink: 0;
 }
 
+.drive-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  flex-shrink: 0;
+}
+
 .confirm-armed {
   box-shadow: var(--confirm-armed-ring);
   animation: confirm-ping 0.9s ease-out infinite;

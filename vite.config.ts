@@ -20,7 +20,7 @@ import {
   WWW_PATH,
 } from './src/lib/guide.ts'
 import { helpPath } from './src/lib/help.ts'
-import { NOT_FOUND_PATH, SITE_ORIGIN, SITE_TITLE } from './src/lib/site.ts'
+import { NOT_FOUND_PATH, PRIVACY_PATH, SITE_ORIGIN, SITE_TITLE } from './src/lib/site.ts'
 import { skillPath } from './src/lib/skillPath.ts'
 import { APP_LOCALES, isAppLocale, SKILL_LOCALES } from './src/lib/types/i18n.ts'
 import { HIGHLIGHT_RE, splitHighlightToken } from './src/utils/textHighlight.ts'
@@ -48,6 +48,7 @@ function getSSGRoutes(routerPaths: string[]): string[] {
     '/skills',
     '/teams',
     NOT_FOUND_PATH,
+    PRIVACY_PATH,
     ...GUIDE_PAGES.map(guidePath),
     SL_GENERATOR_PATH,
     SL_RULES_PATH,

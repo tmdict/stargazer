@@ -1,0 +1,6 @@
+{
+  "en": "Synced with Google Drive: {added} added, {updated} updated, {removed} removed.",
+  "ja": "Google Driveと同期しました：追加{added}件、更新{updated}件、削除{removed}件。",
+  "ko": "Google Drive와 동기화했습니다: {added}개 추가, {updated}개 업데이트, {removed}개 삭제.",
+  "zh": "已与 Google Drive 同步：新增 {added} 项，更新 {updated} 项，删除 {removed} 项。"
+}

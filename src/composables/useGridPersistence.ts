@@ -33,6 +33,7 @@ import {
   type GridState,
 } from '@/lib/teams/gridStateSerializer'
 import { isTeamModeKey, type TeamModeKey } from '@/lib/teams/modes'
+import { holdsUnsavedWork, type SavedTeam } from '@/lib/teams/savedTeam'
 import { useArtifactStore } from '@/stores/artifact'
 import { useDuelBoard } from '@/stores/duelBoard'
 import { useGridStore } from '@/stores/grid'
@@ -87,6 +88,17 @@ export const readTeamsSlot = (mode: TeamModeKey): ActiveSlot | null => {
   } catch {
     return null
   }
+}
+
+/* A saved team that a newer version replaced, as a Drive sync brings one from
+ * another device: stored boards that came from it and hold no unsaved work
+ * take the newer version, so that Save cannot write the older one back over
+ * it. Boards on show follow through the Teams page itself. */
+export const followSavedTeam = (before: SavedTeam, after: SavedTeam): void => {
+  const slot = readTeamsSlot(after.mode)
+  if (slot?.sourceId !== after.id || holdsUnsavedWork(slot.data, before)) return
+  const next: ActiveSlot = { data: after.data, sourceId: after.id }
+  writeStorage(teamsSlotKey(after.mode), JSON.stringify(next))
 }
 
 /* The Arena's or a Teams mode's saved boards, decoded; null when none are

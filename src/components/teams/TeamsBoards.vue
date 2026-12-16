@@ -161,6 +161,7 @@ const {
       :show-wrap-toggle="canWrap"
       :show-format-menu="TEAM_MODES[activeMode].allowSynergy"
       confirm-clear
+      show-drive-sync
       v-model:wrap="wrap"
       v-model:show-perspective="showPerspective"
       v-model:show-skills="showSkills"

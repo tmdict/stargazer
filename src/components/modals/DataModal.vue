@@ -1,20 +1,24 @@
 <script setup lang="ts">
 /* The help menu's Data popup: where saved teams and rosters are kept, each
    library's backup file, the same Export and Import the Teams page and the
-   Rosters tab offer, and the ways to empty a library or everything the site
-   keeps in the browser. */
+   Rosters tab offer, the Google Drive card that connects, syncs and
+   disconnects, and the ways to empty a library or everything the site keeps
+   in the browser. */
 
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 import BaseModal from './BaseModal.vue'
 import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import IconDownload from '@/components/ui/IconDownload.vue'
+import IconGoogleDrive from '@/components/ui/IconGoogleDrive.vue'
 import IconTrash from '@/components/ui/IconTrash.vue'
 import IconUpload from '@/components/ui/IconUpload.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
+import { useDriveSync } from '@/composables/useDriveSync'
 import { useRostersTransfer, useTeamsTransfer } from '@/composables/useLibraryTransfer'
 import { useRosterFeedback } from '@/composables/useRosterFeedback'
 import { useTeamLibraryFeedback } from '@/composables/useTeamLibraryFeedback'
+import { PRIVACY_PATH } from '@/lib/site'
 import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
 import { useTeamLibrary } from '@/stores/teamLibrary'
@@ -33,6 +37,8 @@ const teamsTransfer = useTeamsTransfer()
 const rostersTransfer = useRostersTransfer({ activate: false })
 const { report: reportTeams } = useTeamLibraryFeedback()
 const { report: reportRosters } = useRosterFeedback()
+const drive = useDriveSync()
+const { account, syncing, status, statusText, deleteAsk, deleteQuestion, cardWanted } = drive
 
 const cards = computed(() => [
   {
@@ -79,7 +85,21 @@ const onFileChosen = (event: Event): void => {
   void importing?.handleFileChosen(event)
 }
 
-// A card's key arms its Delete all; 'clear' arms Clear data.
+// A press on a Drive button while not connected opens the popup at the card.
+const driveCard = ref<HTMLElement>()
+watch(
+  [() => show, cardWanted],
+  async ([open, wanted]) => {
+    if (!open || !wanted) return
+    cardWanted.value = false
+    await nextTick()
+    driveCard.value?.scrollIntoView({ block: 'start' })
+  },
+  { immediate: true },
+)
+
+// A card's key arms its Delete all, 'drive' arms Delete Drive copy and
+// 'clear' arms Clear data.
 const { armed, confirm, disarm } = useArmedConfirm()
 // The popup stays mounted while closed, so an armed button would still be
 // armed if it reopened within the window.
@@ -137,10 +157,93 @@ const clearData = (): void => {
           </button>
         </div>
         <p class="reading-meta">{{ card.note }}</p>
+        <p v-if="account" class="reading-meta">{{ i18n.t('app.data-delete-all-drive') }}</p>
       </section>
     </div>
 
-    <section class="data-card data-clear">
+    <section ref="driveCard" class="data-card data-wide">
+      <h2 class="drive-title">
+        <IconGoogleDrive :size="18" aria-hidden="true" />
+        {{ i18n.t('app.google-drive') }}
+      </h2>
+      <p v-if="account" class="reading-meta">
+        {{ i18n.t('app.connected-as', { address: account }) }}
+      </p>
+      <p v-if="statusText" class="reading-meta drive-status" aria-live="polite">
+        <span
+          v-if="status === 'problem' || status === 'waiting' || status === 'stale'"
+          class="drive-dot"
+        />
+        {{ statusText }}
+      </p>
+      <div v-if="deleteQuestion" class="drive-question">
+        <p>{{ deleteAsk }}</p>
+        <div class="data-actions">
+          <button
+            type="button"
+            class="solid-btn danger data-btn"
+            @click="drive.answerDelete('apply')"
+          >
+            <IconTrash :size="14" aria-hidden="true" />
+            {{ i18n.t('app.delete-here') }}
+          </button>
+          <button type="button" class="glass-button data-btn" @click="drive.answerDelete('keep')">
+            {{ i18n.t('app.keep-mine') }}
+          </button>
+        </div>
+      </div>
+      <div class="data-actions">
+        <template v-if="account">
+          <button
+            type="button"
+            class="solid-btn data-btn"
+            :disabled="syncing"
+            @pointerdown="drive.prepare()"
+            @click="drive.sync()"
+          >
+            {{ i18n.t('app.sync-now') }}
+          </button>
+          <button
+            type="button"
+            class="glass-button data-btn"
+            :disabled="syncing"
+            @click="drive.disconnect"
+          >
+            {{ i18n.t('app.disconnect') }}
+          </button>
+          <button
+            type="button"
+            class="solid-btn danger data-btn"
+            :class="{ 'confirm-armed': armed === 'drive' }"
+            :disabled="syncing"
+            @pointerdown="drive.prepare()"
+            @click="confirmed('drive', drive.deleteCopy)"
+          >
+            <IconTrash :size="14" aria-hidden="true" />
+            <ConfirmLabel :armed="armed === 'drive'" :label="i18n.t('app.delete-drive-copy')" />
+          </button>
+        </template>
+        <button
+          v-else
+          type="button"
+          class="solid-btn data-btn"
+          :disabled="syncing"
+          @pointerdown="drive.prepare(true)"
+          @click="drive.sync()"
+        >
+          {{ i18n.t('app.connect-google-drive') }}
+        </button>
+      </div>
+      <p v-if="account" class="reading-meta">{{ i18n.t('app.drive-delete-copy-note') }}</p>
+      <p class="reading-meta">
+        {{ i18n.t(account ? 'app.drive-note-connected' : 'app.drive-note') }}
+        <RouterLink :to="PRIVACY_PATH" @click="emit('close')">
+          {{ i18n.t('app.privacy') }}
+        </RouterLink>
+      </p>
+    </section>
+
+    <section class="data-card data-wide data-clear">
       <h2>{{ i18n.t('app.clear-data') }}</h2>
       <p class="reading-meta">{{ i18n.t('app.data-clear-note') }}</p>
       <div class="data-actions">
@@ -198,8 +301,28 @@ const clearData = (): void => {
   margin: 14px 0 10px;
 }
 
-.data-clear {
+.data-wide {
   margin-top: 16px;
+}
+
+.drive-title,
+.drive-status {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.drive-question {
+  margin-top: 12px;
+}
+
+.drive-question .data-actions {
+  margin: 8px 0 0;
+}
+
+.data-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .data-clear .data-actions {

@@ -91,6 +91,8 @@ export function newRoster(
   }
 }
 
+export const rosterContentKey = (roster: Roster): string => JSON.stringify(roster.heroes)
+
 export function buildRostersExport(
   rosters: readonly Roster[],
   exportedAt: string,
@@ -104,5 +106,5 @@ export function parseRostersImport(
 ): MergeResult<Roster> | null {
   const records = readExportFile(raw, 'rosters', 'rosters')
   if (records === null) return null
-  return mergeImport(records, existing, validateRoster, (roster) => JSON.stringify(roster.heroes))
+  return mergeImport(records, existing, validateRoster, rosterContentKey)
 }

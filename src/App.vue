@@ -12,11 +12,13 @@ import ContactForm from '@/components/ui/ContactForm.vue'
 import HelpMenu from '@/components/ui/HelpMenu.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import LocaleMenu from '@/components/ui/LocaleMenu.vue'
+import SiteFooter from '@/components/ui/SiteFooter.vue'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import ToastContainer from '@/components/ui/ToastContainer.vue'
 import rowanGif from '@/assets/rowan.gif'
 import rowanSvg from '@/assets/rowan.svg'
 import { useContactForm } from '@/composables/useContactForm'
+import { useDataPopup } from '@/composables/useDataPopup'
 import { useLocaleSwitch } from '@/composables/useLocaleSwitch'
 import { usePopupLink } from '@/composables/usePopupLink'
 import { useSearchOverlay } from '@/composables/useSearchOverlay'
@@ -39,8 +41,11 @@ const showWhatsNew = ref(false)
 const WhatsNewModal = defineLazyComponent(() => import('@/components/modals/WhatsNewModal.vue'))
 const whatsNewMounted = ref(false)
 const DataModal = defineLazyComponent(() => import('@/components/modals/DataModal.vue'))
-const dataModalMounted = ref(false)
-const showDataModal = ref(false)
+const { isOpen: showDataModal, open: openData } = useDataPopup()
+const dataModalMounted = ref(showDataModal.value)
+watch(showDataModal, (open) => {
+  if (open) dataModalMounted.value = true
+})
 const { isOpen: contactOpen, open: openContact } = useContactForm()
 const i18n = useI18nStore()
 const route = useRoute()
@@ -53,11 +58,6 @@ const { unseen: whatsNewUnseen, markSeen: markWhatsNewSeen } = useWhatsNew()
 const openWhatsNew = () => {
   whatsNewMounted.value = true
   showWhatsNew.value = true
-}
-
-const openData = () => {
-  dataModalMounted.value = true
-  showDataModal.value = true
 }
 
 // Root setup runs before any route child's persistence reads, and the arena
@@ -74,12 +74,13 @@ const syncLocale = (path: string) => {
 }
 watch(() => route.path, syncLocale, { immediate: true })
 
-// About and What's New link to other pages; a popup must not stay open over
-// the page it opened.
+// About, Data and What's New link to other pages; a popup must not stay open
+// over the page it opened.
 watch(
   () => route.path,
   () => {
     showAboutModal.value = false
+    showDataModal.value = false
     showWhatsNew.value = false
   },
 )
@@ -215,6 +216,8 @@ onUnmounted(() => {
   </header>
 
   <RouterView />
+
+  <SiteFooter @about="showAboutModal = true" @data="openData" />
 
   <!-- Global drag preview -->
   <DragPreview />

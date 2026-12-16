@@ -1,9 +1,11 @@
 <script setup lang="ts">
 /* The Import and Export buttons of a saved library's backup file (saved teams,
-   rosters), with the file picker and their tooltips. */
+   rosters), with the file picker and their tooltips, followed by the Drive
+   button, the other way to keep a library safe. */
 
 import { ref } from 'vue'
 
+import DriveSyncButton from '@/components/DriveSyncButton.vue'
 import IconDownload from '@/components/ui/IconDownload.vue'
 import IconUpload from '@/components/ui/IconUpload.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
@@ -54,6 +56,7 @@ const {
     <IconDownload :size="13" class="btn-icon" />
     <span class="btn-text">{{ exportLabel ?? i18n.t('app.export') }}</span>
   </button>
+  <DriveSyncButton />
   <input
     ref="fileInput"
     type="file"

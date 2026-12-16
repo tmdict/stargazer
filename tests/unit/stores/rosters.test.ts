@@ -3,6 +3,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ATTR_PARAGON } from '@/lib/characters/attributes'
+import type { Roster } from '@/lib/rosters'
+import { ROSTERS_SYNC } from '@/lib/sync/file'
+import { mergeLibrary, type RemoteLibrary, type Seen } from '@/lib/sync/merge'
 import { useRosters } from '@/stores/rosters'
 import { stubLocalStorage } from '../fixtures/storage'
 
@@ -65,5 +68,34 @@ describe('rosters store', () => {
     expect(rosters.count).toBe(1)
     window.dispatchEvent(new StorageEvent('storage', { key: 'stargazer.rosters' }))
     expect(rosters.count).toBe(2)
+  })
+
+  it("keeps the active roster active under Drive's id for it, and leaves All heroes when a sync deletes it", () => {
+    const rosters = useRosters()
+    const own = rosters.create({ name: 'Main account', heroes: { 1: {} } })!
+    let seen: Seen = {}
+    const sync = (remote: RemoteLibrary<Roster>): void => {
+      const outcome = rosters.applySync((current) =>
+        mergeLibrary(
+          {
+            local: current,
+            seen,
+            remote,
+            now: 0,
+            bigDelete: { choice: 'apply', ids: ['on-drive'] },
+          },
+          ROSTERS_SYNC,
+        ),
+      )
+      if (outcome.status === 'merged') seen = outcome.seen
+    }
+
+    sync({ records: [{ rev: 1, record: { ...own, id: 'on-drive' } }], deleted: [], unread: [] })
+    expect(rosters.rosters.map((r) => r.id)).toEqual(['on-drive'])
+    expect(rosters.activeId).toBe('on-drive')
+
+    sync({ records: [], deleted: [{ id: 'on-drive', rev: 2, at: 0 }], unread: [] })
+    expect(rosters.count).toBe(0)
+    expect(rosters.activeId).toBeNull()
   })
 })

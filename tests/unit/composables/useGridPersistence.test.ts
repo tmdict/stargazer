@@ -3,12 +3,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  followSavedTeam,
   useArenaPersistence,
   useTeamsPersistence,
   type ActiveSlot,
 } from '@/composables/useGridPersistence'
-import { decodeGridStateFromUrl } from '@/lib/teams/codec'
+import { decodeGridStateFromUrl, encodeTeamData } from '@/lib/teams/codec'
 import type { TeamModeKey } from '@/lib/teams/modes'
+import { canonicalTeamData, type SavedTeam } from '@/lib/teams/savedTeam'
 import { Team } from '@/lib/types/team'
 import { useCharacterStore } from '@/stores/character'
 import { useGrids } from '@/stores/grids'
@@ -42,6 +44,29 @@ describe('useTeamsPersistence', () => {
     const persistence = useTeamsPersistence(ref<TeamModeKey>('3v3'), ref(null), FLAGS)
     persistence.flush()
     expect(storage.get(teamsSlotKey('3v3'))).toBe('existing-slot')
+  })
+
+  // Boards that follow would otherwise read as unsaved changes, and Save
+  // would write the older version back over the newer one.
+  it('moves stored boards onto a newer version of their saved team, unless they were edited', () => {
+    const boards = (hex: number): string =>
+      canonicalTeamData(encodeTeamData({ boards: [{ m: 'arena1', c: [[1, hex, Team.ALLY]] }] }))!
+    const version = (hex: number): SavedTeam => ({
+      id: 'x',
+      name: 'x',
+      mode: '1v1',
+      data: boards(hex),
+      createdAt: 1,
+      updatedAt: 1,
+    })
+
+    storage.set(teamsSlotKey('1v1'), JSON.stringify({ data: boards(11), sourceId: 'x' }))
+    followSavedTeam(version(11), version(12))
+    expect(readEnvelope('1v1')).toEqual({ data: boards(12), sourceId: 'x' })
+
+    storage.set(teamsSlotKey('1v1'), JSON.stringify({ data: boards(13), sourceId: 'x' }))
+    followSavedTeam(version(12), version(14))
+    expect(readEnvelope('1v1').data).toBe(boards(13))
   })
 
   it('routes flush writes to the live mode slot as { data, sourceId }', () => {

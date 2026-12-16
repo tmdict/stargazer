@@ -126,6 +126,16 @@ const dirty = computed(
     canonicalActive.value !== null &&
     holdsUnsavedWork(canonicalActive.value, sourceTeam.value),
 )
+// A saved team can change under the boards it was loaded onto, when a Drive
+// sync or another tab brings a newer version. Boards with no unsaved changes
+// follow it, so that Save cannot write the older version back over it.
+watch(sourceTeam, (next, previous) => {
+  const live = canonicalActive.value
+  if (!next || next.id !== previous?.id || live === null || !gameDataStore.dataLoaded) return
+  if (holdsUnsavedWork(live, previous) || !holdsUnsavedWork(live, next)) return
+  teamsRestore.applyTeamData(next.mode, next.data, next.id)
+})
+
 // A match import names the boards it filled; the name is offered by Save as
 // New until the boards are saved, replaced, or loaded. Otherwise boards on a
 // named type are offered the season and type ("S7 SL", then "S7 SL - 2"),
@@ -270,7 +280,7 @@ const handleCopyLink = () => {
 </script>
 
 <template>
-  <main>
+  <main class="sheet-page">
     <!-- DragDropProvider wraps both the boards (TabView panel) and the side panel
          so characters can be dragged between them. -->
     <DragDropProvider>
@@ -344,12 +354,6 @@ const handleCopyLink = () => {
   display: flex;
   flex-direction: column;
   width: 100%;
-}
-
-@media (max-width: 768px) {
-  main {
-    padding-bottom: var(--bottom-sheet-clearance);
-  }
 }
 
 @media (max-width: 480px) {

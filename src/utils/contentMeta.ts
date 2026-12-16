@@ -13,7 +13,7 @@ import {
   type GuidePage,
 } from '@/lib/guide'
 import { helpPath } from '@/lib/help'
-import { SITE_ORIGIN } from '@/lib/site'
+import { PRIVACY_PATH, SITE_ORIGIN } from '@/lib/site'
 import { skillPath } from '@/lib/skillPath'
 import { APP_LOCALES, SKILL_LOCALES, type AppLocale, type SkillLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
@@ -295,6 +295,29 @@ const HELP_META: Record<AppLocale, PageMeta> = {
   },
 }
 
+const PRIVACY_META: Record<AppLocale, PageMeta> = {
+  en: {
+    title: 'Privacy',
+    description:
+      'What Stargazer keeps in your browser, and what it does with your Google account when you connect Google Drive.',
+  },
+  zh: {
+    title: '隐私',
+    description:
+      'Stargazer 在你的浏览器中保存哪些数据，以及连接 Google Drive 后如何使用你的 Google 账号。',
+  },
+  ko: {
+    title: '개인정보',
+    description:
+      'Stargazer가 브라우저에 보관하는 데이터와, Google Drive를 연결했을 때 Google 계정을 어떻게 사용하는지 안내합니다.',
+  },
+  ja: {
+    title: 'プライバシー',
+    description:
+      'Stargazerがブラウザに保存するデータと、Google Driveに接続したときのGoogleアカウントの扱いについて説明します。',
+  },
+}
+
 const TEAMS_META: Record<AppLocale, PageMeta> = {
   en: {
     title: 'Teams',
@@ -381,6 +404,9 @@ export const setupGuideContentMeta = (locale: Ref<AppLocale>, page: GuidePage): 
 
 export const setupHelpContentMeta = (locale: Ref<AppLocale>): void =>
   setupPageMeta(locale, (l) => HELP_META[l], helpPath)
+
+export const setupPrivacyContentMeta = (locale: Ref<AppLocale>): void =>
+  setupPageMeta(locale, (l) => PRIVACY_META[l], PRIVACY_PATH)
 
 export const setupTeamsContentMeta = (locale: Ref<AppLocale>): void =>
   setupPageMeta(locale, (l) => TEAMS_META[l], '/teams', 'game')

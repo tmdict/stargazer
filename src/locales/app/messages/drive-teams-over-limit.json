@@ -1,0 +1,6 @@
+{
+  "en": "Together your devices hold {n} saved teams and the limit is {limit}. Delete {m} and sync again. Nothing was changed.",
+  "ja": "すべての端末を合わせると保存した編成が{n}件あり、上限は{limit}件です。{m}件削除してから、もう一度同期してください。何も変更されていません。",
+  "ko": "모든 기기를 합쳐 저장한 진형이 {n}개이며, 한도는 {limit}개입니다. {m}개를 삭제한 뒤 다시 동기화하세요. 아무것도 변경되지 않았습니다.",
+  "zh": "你的各设备合计有 {n} 个保存的阵容，上限为 {limit} 个。请删除 {m} 个后重新同步。未做任何更改。"
+}

@@ -341,7 +341,7 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
 </script>
 
 <template>
-  <main>
+  <main class="sheet-page">
     <DragDropProvider>
       <div class="sections-container">
         <div ref="boardPanel" class="page-panel page-panel-primary board-panel">
@@ -451,7 +451,6 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
     flex: 1;
     padding-left: var(--board-gutter);
     padding-right: var(--board-gutter);
-    padding-bottom: calc(var(--board-panel-pad) + var(--bottom-sheet-clearance));
   }
 }
 

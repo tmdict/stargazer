@@ -23,30 +23,13 @@ import {
   type Roster,
   type RostersExportFile,
 } from '@/lib/rosters'
+import { readStoredLibrary } from '@/lib/storedLibrary'
+import type { MergeOutcome } from '@/lib/sync/merge'
 import type { CharacterType } from '@/lib/types/character'
 import { readStorage, removeStorage, watchStorage, writeStorage } from '@/utils/storage'
 
 const ROSTERS_KEY = 'stargazer.rosters'
 const ACTIVE_KEY = 'stargazer.rosters.active'
-
-const readRosters = (): Roster[] => {
-  const raw = readStorage(ROSTERS_KEY)
-  if (!raw) return []
-  let records: unknown
-  try {
-    records = JSON.parse(raw)
-  } catch {
-    return []
-  }
-  if (!Array.isArray(records)) return []
-  const rosters: Roster[] = []
-  for (const record of records) {
-    const valid = validateRoster(record)
-    if (valid) rosters.push(valid)
-    else console.warn('Dropping invalid roster record:', record)
-  }
-  return rosters
-}
 
 const writeRosters = (rosters: Roster[]): boolean =>
   writeStorage(ROSTERS_KEY, JSON.stringify(rosters))
@@ -58,6 +41,15 @@ const autoName = (rosters: readonly Roster[]): string =>
   )
 
 export const useRosters = defineStore('rosters', () => {
+  // Whether a read since the last sync found the stored value missing or not
+  // a list, as in the saved-team library.
+  let unreadable = false
+  const readRosters = (): Roster[] => {
+    const stored = readStoredLibrary(readStorage(ROSTERS_KEY), validateRoster, 'roster')
+    unreadable ||= stored.unreadable
+    return stored.records
+  }
+
   const rosters = ref<Roster[]>(readRosters())
   // Whether the last change reached storage.
   const persisted = ref(true)
@@ -170,6 +162,24 @@ export const useRosters = defineStore('rosters', () => {
     return outcome
   }
 
+  // Drive sync's one way in (lib/sync/run): the merge runs on the stored
+  // rosters, and the records of a `merged` outcome replace them. Any other
+  // outcome leaves storage as it is. An active roster that gave way to Drive's
+  // copy of it stays active under that id, and one the sync deleted leaves All
+  // heroes, as `remove` does.
+  const applySync = (
+    merge: (current: readonly Roster[], unreadable: boolean) => MergeOutcome<Roster>,
+  ): MergeOutcome<Roster> => {
+    const outcome = merge(stored(), unreadable)
+    if (outcome.status !== 'merged') return outcome
+    persisted.value = writeRosters(outcome.records)
+    rosters.value = outcome.records
+    if (persisted.value) unreadable = false
+    const id = activeId.value
+    if (id !== null && !active.value) setActive(outcome.joined.get(id) ?? null)
+    return outcome
+  }
+
   return {
     rosters,
     persisted,
@@ -187,5 +197,6 @@ export const useRosters = defineStore('rosters', () => {
     isPickable,
     exportRosters,
     importRosters,
+    applySync,
   }
 })

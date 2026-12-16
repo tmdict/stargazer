@@ -281,6 +281,112 @@ Imports merge with the backup-file rules above, keyed on the `heroes` object. Th
 | `exportedAt` | string | When the file was made, ISO 8601. Written, never read.          |
 | `rosters`    | array  | Rosters, each following the rules above and checked on its own. |
 
+## Drive sync
+
+`src/lib/sync/` keeps the saved-team and roster libraries in step with a copy in the visitor's own Google Drive, so the same records reach their other devices. The browser's libraries stay the copy the site works from. A sync carries changes both ways, one library at a time.
+
+Each library has one file in the app's hidden Drive folder. For every record a sync compares three things: the browser's copy, Drive's entry, and the browser's note of how the record stood when the two last agreed (`mergeLibrary`). The note is what tells a record added here from one deleted elsewhere. A change is a rename or a content change, and the two are compared separately.
+
+| In this browser  | On Drive                                                 | Result                                                                                                            |
+| ---------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Added or changed | Nothing                                                  | Uploaded, with its edit count one higher.                                                                         |
+| Nothing          | Added or changed                                         | Drive's version is taken.                                                                                         |
+| Nothing          | Changed, in a version not built on this browser's        | Both are kept, as for content changed on both sides.                                                              |
+| Deleted          | Nothing                                                  | A deleted marker goes to Drive.                                                                                   |
+| Nothing          | Deleted marker                                           | Deleted here.                                                                                                     |
+| Nothing          | Deleted marker for a version not built on this browser's | Kept and uploaded again.                                                                                          |
+| Renamed          | Content changed, or the reverse                          | Both changes carry.                                                                                               |
+| Renamed          | Renamed differently                                      | Drive's name is kept.                                                                                             |
+| Content changed  | Content changed differently                              | Both are kept. Drive's version keeps the record, and this browser's becomes a new record named "(other version)". |
+| Changed          | Deleted marker                                           | Kept and uploaded again.                                                                                          |
+| Deleted          | Changed                                                  | Drive's version is taken.                                                                                         |
+| Nothing          | Missing with no marker, or an older count than the note  | Uploaded again.                                                                                                   |
+
+Drive cannot refuse a save over a file that changed since it was read, so two devices saving at once can overwrite each other. The rules are built for that. A record missing from Drive is never read as deleted, since only a marker deletes. The edit count orders versions without trusting a clock. The same count over different content can only be two separate edits, so it is settled as a conflict. A device whose save replaced another's can go on to a higher count before the other syncs again, so each entry and marker also lists the versions it was built on (`past`). A later version whose list does not hold this browser's version at its count is an edit made beside it, and both are kept. Where the list does not reach that count, the later version is taken. One case stays open: when two saves of the same record overlap twice within a short time, a browser can meet an entry with an older count than its note. It cannot tell its own earlier version from another device's edit, so it uploads its own version again, and the other device's edit is replaced without a copy. The sync also looks the file up again just before saving and starts over when it changed. After three restarts it stops without saving to Drive, and the next sync carries on from the note.
+
+These rules hold across a sync:
+
+- A browser with no note treats every record as added, so a first sync combines both sides and deletes nothing. A record never synced that matches a Drive record in name and content takes that record's id.
+- If the merged library would pass `MAX_SAVED_TEAMS` or `MAX_ROSTERS`, the sync changes nothing.
+- A sync that would delete more than half of a library in this browser stops until the visitor answers, with storage left as it is. The answer covers the records the question was about and no others. A sync that started over counts what it deleted before.
+- A stored record the library can no longer read is dropped, and counts as deleted here. When the stored library is missing or unreadable as a whole, nothing is known of what it held: the sync sets the note aside and combines both sides like a first sync.
+- An entry this browser cannot read stays on Drive as it is and is not brought in. An entry it reads and does not change goes back as it came too, so a browser on an older version of the site strips nothing it does not know. A file that is not the library's sync file stops the sync.
+- A deleted marker counts for a year. After that it deletes nothing and is dropped.
+- The browser is saved before Drive, and the note is written after each. A record keeps its earlier note until its entry is on Drive, so the next sync works out again whatever a failed save left undone. A record the visitor chose to keep has no note until then, so it is never deleted on a later try.
+- Only `src/utils/googleDrive.ts` talks to Google, and nothing from Google loads before a press. An access pass lasts about an hour, is never stored, and needs a press to renew.
+
+On the page, `useDriveSync` holds the connection and the pass for every Drive button and for the Data popup's card. A sync runs on a press. While a pass is held it also runs a few seconds after a library changes and when the tab comes back into view. One tab syncs at a time, under a Web Lock, and the other tabs follow through storage. A sync the visitor did not press stays quiet when it fails or has a question, and the button's dot and the card say so instead. When a sync brings a newer version of a saved team, Teams boards that came from that team and hold no unsaved changes take the newer version (`followSavedTeam` for stored boards, and the Teams page for the boards on show). A pass is held only for the account Google names for it. If Google's window is answered with another account than the connected one, that account starts with no notes, so its Drive is merged as a first sync. The site's Google client ID, a public label, is `DRIVE_CLIENT_ID` in `src/utils/googleDrive.ts`.
+
+The files on Drive are `stargazer-teams.json` and `stargazer-rosters.json`. The teams file:
+
+```json
+{
+  "app": "stargazer",
+  "kind": "saved-teams-sync",
+  "records": [
+    {
+      "rev": 3,
+      "past": ["9f2c1a7b", "51d0c3aa"],
+      "record": {
+        "id": "6f1d2c0a-3b4e-4f5a-9c7d-1e2f3a4b5c6d",
+        "name": "Valen P4 test",
+        "mode": "1v1",
+        "data": "<encoded boards>",
+        "createdAt": 1790000000000,
+        "updatedAt": 1790500000000
+      }
+    }
+  ],
+  "deleted": [
+    {
+      "id": "0b9d7c55-1f6e-4a0b-8d2c-7e5f4a3b2c1d",
+      "rev": 2,
+      "past": ["7be9a0f3"],
+      "at": 1790600000000
+    }
+  ]
+}
+```
+
+| Field              | Type   | Rule                                                                                                                                                                                                                                                                                                                                      |
+| ------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app`              | string | Must be `"stargazer"`, or the file is not a sync file.                                                                                                                                                                                                                                                                                    |
+| `kind`             | string | `"saved-teams-sync"` in the teams file, `"rosters-sync"` in the rosters file. Anything else: not a sync file.                                                                                                                                                                                                                             |
+| `records`          | array  | One entry per saved team or roster. Must be an array.                                                                                                                                                                                                                                                                                     |
+| `records[].rev`    | number | The record's edit count, a whole number of 1 or more.                                                                                                                                                                                                                                                                                     |
+| `records[].past`   | array  | Content fingerprints of the versions this one was built on, newest first: the first is the version at the edit count before `rev`, the next the one before that. An empty string stands for a count at which the record was deleted. At most 16 strings. The list may stop short or be missing, and a count it does not reach is unknown. |
+| `records[].record` | object | A saved team, or in the rosters file a roster, as its library stores it and checked with its rules.                                                                                                                                                                                                                                       |
+| `deleted`          | array  | One marker per deleted record. Must be an array. A marker that breaks a rule is dropped.                                                                                                                                                                                                                                                  |
+| `deleted[].id`     | string | The deleted record's id.                                                                                                                                                                                                                                                                                                                  |
+| `deleted[].rev`    | number | The edit count the delete took, one above the version it deleted.                                                                                                                                                                                                                                                                         |
+| `deleted[].past`   | array  | The same list for a marker: the version that was deleted, then the versions before it.                                                                                                                                                                                                                                                    |
+| `deleted[].at`     | number | When it was deleted, in milliseconds since the epoch. Read only to drop markers older than a year.                                                                                                                                                                                                                                        |
+
+The browser keeps its side under `stargazer.sync`. While the key is missing or cannot be read, the browser is not connected, and connecting again is a first sync.
+
+```json
+{
+  "account": "you@gmail.com",
+  "syncedAt": 1790600000000,
+  "teams": {
+    "checksum": "0cc175b9c0f1b6a831c399e269772661",
+    "seen": { "6f1d2c0a-3b4e-4f5a-9c7d-1e2f3a4b5c6d": [3, "9f2c1a7b", "c40d2e11"] }
+  },
+  "rosters": {
+    "checksum": "92eb5ffee6ae2fec3ad71c777531578f",
+    "seen": { "2b7e4c19-8a0d-4f36-b5e1-9c3a7d2f6e80": [1, "51d0c3aa", "7be9a0f3"] }
+  }
+}
+```
+
+| Field              | Type   | Rule                                                                                                                                                                                                                                                  |
+| ------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account`          | string | The connected Google account's address, as Drive reports it. Required, not empty.                                                                                                                                                                     |
+| `syncedAt`         | number | When the last sync finished, in milliseconds since the epoch. Missing or not a number reads as `0`.                                                                                                                                                   |
+| `teams`, `rosters` | object | One per library, each with the two fields below. Required.                                                                                                                                                                                            |
+| `checksum`         | string | Drive's checksum of that library's file at the last sync. Empty before the first one, while a save to Drive is unfinished, and while the file holds entries this browser cannot read, so that the next sync downloads the file whatever its checksum. |
+| `seen`             | object | The note. For each record id, three values: its edit count, a fingerprint of its content and a fingerprint of its name. An id here that the library no longer holds was deleted in this browser.                                                      |
+
 ## Related documentation
 
 - [Grid](./GRID.md): board contexts and the multi-board store

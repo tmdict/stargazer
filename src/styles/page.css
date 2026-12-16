@@ -31,6 +31,10 @@ main {
     --page-pad-bottom: 40px;
   }
 
+  .sheet-page + .site-footer {
+    --footer-sheet-clearance: var(--bottom-sheet-clearance);
+  }
+
   .page-panel {
     border: none;
     box-shadow: none;

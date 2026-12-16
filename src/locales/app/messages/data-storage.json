@@ -1,6 +1,6 @@
 {
-  "en": "Stargazer saves your teams and rosters in this browser only. If you clear this browser's data for the site, they are gone for good. Export a backup file to keep them safe, and import it in another browser or on another device to carry your work over.",
-  "ja": "Stargazerは、編成と手持ちリストをこのブラウザ内にのみ保存します。このブラウザでサイトのデータを消去すると、元には戻せません。バックアップファイルをエクスポートしておけば安全に保管でき、別のブラウザや端末でインポートすればデータを引き継げます。",
-  "ko": "저장한 진형과 로스터는 이 브라우저에만 보관됩니다. 이 브라우저에서 사이트 데이터를 지우면 영구히 삭제됩니다. 백업 파일로 내보내 안전하게 보관하고, 다른 브라우저나 기기에서 가져오면 작업을 이어갈 수 있습니다.",
-  "zh": "你的阵容和英雄池只保存在当前浏览器中。清除此浏览器中本站的数据后，它们将永久丢失。导出备份文件可妥善保存，在其他浏览器或设备上导入即可继续使用。"
+  "en": "Stargazer saves your teams and rosters in this browser. If you clear this browser's data for the site, they are gone for good. To keep them safe, export a backup file, or connect Google Drive to back them up and sync them between your devices.",
+  "ja": "Stargazerは、編成と手持ちリストをこのブラウザ内に保存します。このブラウザでサイトのデータを消去すると、元には戻せません。安全に保管するには、バックアップファイルをエクスポートするか、Google Driveに接続してバックアップし、端末間で同期してください。",
+  "ko": "저장한 진형과 로스터는 이 브라우저에 보관됩니다. 이 브라우저에서 사이트 데이터를 지우면 영구히 삭제됩니다. 안전하게 보관하려면 백업 파일로 내보내거나, Google Drive를 연결해 백업하고 기기 간에 동기화하세요.",
+  "zh": "你的阵容和英雄池保存在当前浏览器中。清除此浏览器中本站的数据后，它们将永久丢失。要妥善保存，可以导出备份文件，或连接 Google Drive 进行备份，并在你的各设备之间同步。"
 }

@@ -1,0 +1,6 @@
+{
+  "en": "Backs up and syncs your saved teams and rosters through your Google Drive. The backup is app data, so it does not show among your Drive files. Stargazer cannot see your files.",
+  "ja": "Google Driveを通じて、保存した編成と手持ちリストのバックアップと同期を行います。バックアップはアプリデータのため、Driveのファイル一覧には表示されません。Stargazerがお使いのファイルを見ることはできません。",
+  "ko": "내 Google Drive를 통해 저장한 진형과 로스터를 백업하고 동기화합니다. 백업은 앱 데이터여서 Drive 파일 목록에는 표시되지 않습니다. Stargazer는 내 파일을 볼 수 없습니다.",
+  "zh": "通过你的 Google Drive 备份并同步保存的阵容和英雄池。备份属于应用数据，不会出现在你的 Drive 文件列表中。Stargazer 无法查看你的文件。"
+}

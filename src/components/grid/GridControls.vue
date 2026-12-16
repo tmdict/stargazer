@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import DriveSyncButton from '@/components/DriveSyncButton.vue'
 import GridFormatMenu from '@/components/grid/GridFormatMenu.vue'
 import GridGenerateButton from '@/components/grid/GridGenerateButton.vue'
 import GridInfoToggle from '@/components/grid/GridInfoToggle.vue'
@@ -46,6 +47,8 @@ defineProps<{
   // Two-step confirm on Clear, whose armed step also offers clearing one side
   // (Teams only; the Arena clears instantly).
   confirmClear?: boolean
+  // Shows the Drive button after Download (Teams only).
+  showDriveSync?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -103,6 +106,7 @@ const clearSides = computed((): ClearSide[] =>
           <IconDownload :size="14" class="btn-icon" />
           <span class="btn-text">{{ i18n.t('app.download') }}</span>
         </button>
+        <DriveSyncButton v-if="showDriveSync" labelled />
         <ClearButton
           v-if="!hideTeamControls"
           :confirm-first="confirmClear"

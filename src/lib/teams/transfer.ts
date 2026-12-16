@@ -23,7 +23,8 @@ export function buildExport(teams: readonly SavedTeam[], exportedAt: string): Te
 
 // Season-blind for seasonal-free teams, so an old export of an unchanged team
 // still dedupes across a season flip.
-const contentKey = (team: SavedTeam): string => teamContentKey(team.data) ?? team.data
+export const savedTeamContentKey = (team: SavedTeam): string =>
+  teamContentKey(team.data) ?? team.data
 
 // Null when the file is not a saved-teams export.
 export function parseImport(
@@ -32,5 +33,5 @@ export function parseImport(
 ): MergeResult<SavedTeam> | null {
   const records = readExportFile(raw, 'saved-teams', 'teams')
   if (records === null) return null
-  return mergeImport(records, existing, validateSavedTeam, contentKey)
+  return mergeImport(records, existing, validateSavedTeam, savedTeamContentKey)
 }

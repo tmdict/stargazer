@@ -221,7 +221,7 @@ const predictWinner = async (): Promise<void> => {
 </script>
 
 <template>
-  <main class="tool-page sl-page www-page">
+  <main class="tool-page sl-page www-page sheet-page">
     <!-- On the page background, which is dark in both looks. -->
     <div class="sl-top page-text" data-theme="dark">
       <SlHead :title="i18n.t('app.www-title')" :records="heading" @about="aboutOpen = true" />
@@ -407,9 +407,6 @@ const predictWinner = async (): Promise<void> => {
 }
 
 @media (max-width: 768px) {
-  .www-page {
-    padding-bottom: calc(var(--page-pad-bottom) + var(--bottom-sheet-clearance));
-  }
   .www-editor {
     padding: 12px;
   }

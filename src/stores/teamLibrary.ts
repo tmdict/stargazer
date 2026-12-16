@@ -15,6 +15,8 @@ import { defineStore } from 'pinia'
 
 import { importInto, type ImportOutcome } from '@/lib/exportFile'
 import { duplicateName, nextAutoName, sanitizeName } from '@/lib/names'
+import { readStoredLibrary } from '@/lib/storedLibrary'
+import type { MergeOutcome } from '@/lib/sync/merge'
 import { MAX_SAVED_TEAMS, type TeamModeKey } from '@/lib/teams/modes'
 import { canonicalTeamData, validateSavedTeam, type SavedTeam } from '@/lib/teams/savedTeam'
 import { buildExport, parseImport, type TeamsExportFile } from '@/lib/teams/transfer'
@@ -22,36 +24,21 @@ import { readStorage, watchStorage, writeStorage } from '@/utils/storage'
 
 const LIBRARY_KEY = 'stargazer.teams.saved'
 
-// The stored value is a plain array of records (docs/architecture/TEAMS.md).
-const readLibrary = (): SavedTeam[] => {
-  const raw = readStorage(LIBRARY_KEY)
-  if (!raw) return []
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(raw)
-  } catch {
-    return []
-  }
-  if (!Array.isArray(parsed)) return []
-  const teams: SavedTeam[] = []
-  for (const record of parsed) {
-    // Per-record isolation: one malformed record must drop alone, never hide
-    // (or, via the next write, wipe) the rest of the library.
-    try {
-      const valid = validateSavedTeam(record)
-      if (valid) teams.push(valid)
-      else console.warn('Dropping invalid saved team record:', record)
-    } catch {
-      console.warn('Dropping invalid saved team record:', record)
-    }
-  }
-  return teams
-}
-
 const writeLibrary = (teams: SavedTeam[]): boolean =>
   writeStorage(LIBRARY_KEY, JSON.stringify(teams))
 
 export const useTeamLibrary = defineStore('teamLibrary', () => {
+  /* Whether a read since the last sync found the stored value missing or not
+   * a list. The next write puts a list there, so a later read no longer says
+   * so, and Drive sync must not take the records for deleted ones. */
+  let unreadable = false
+  // The stored value is a plain array of records (docs/architecture/TEAMS.md).
+  const readLibrary = (): SavedTeam[] => {
+    const stored = readStoredLibrary(readStorage(LIBRARY_KEY), validateSavedTeam, 'saved team')
+    unreadable ||= stored.unreadable
+    return stored.records
+  }
+
   const teams = ref<SavedTeam[]>(readLibrary())
   // Whether the last mutation reached storage.
   const persisted = ref(true)
@@ -161,6 +148,20 @@ export const useTeamLibrary = defineStore('teamLibrary', () => {
   const importTeams = (raw: string): ImportOutcome =>
     mutate((fresh) => importInto(fresh, parseImport(raw, fresh), MAX_SAVED_TEAMS))
 
+  // Drive sync's one way in (lib/sync/run): the merge runs on the stored
+  // records, and the records of a `merged` outcome replace them. Any other
+  // outcome leaves storage as it is.
+  const applySync = (
+    merge: (current: readonly SavedTeam[], unreadable: boolean) => MergeOutcome<SavedTeam>,
+  ): MergeOutcome<SavedTeam> => {
+    const outcome = merge(stored(), unreadable)
+    if (outcome.status !== 'merged') return outcome
+    persisted.value = writeLibrary(outcome.records)
+    teams.value = outcome.records
+    if (persisted.value) unreadable = false
+    return outcome
+  }
+
   return {
     teams,
     persisted,
@@ -174,5 +175,6 @@ export const useTeamLibrary = defineStore('teamLibrary', () => {
     duplicate,
     exportTeams,
     importTeams,
+    applySync,
   }
 })
