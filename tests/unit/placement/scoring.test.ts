@@ -36,6 +36,7 @@ const ISABELLA = 93
 const ANEVA = 133
 const KORIN = 21
 const ZORYA = 107
+const TEPHESIA = 135
 const CANDLEFLAME = 7
 const WEDGE_OF_MATTER = toPhantimalId(5)
 const WEDGE_OF_POWER = WEDGE_OF_MATTER + COMPANION_ID_OFFSET
@@ -388,6 +389,25 @@ describe('placement scoring', () => {
     expect(scoreAt({ heroes }, { [ALNA]: 4, [SYLPHIRA]: 5 })).toMatchObject({ kept: 1, met: 1 })
     const marked = { heroes, phantimal: WEDGE_OF_MATTER }
     expect(scoreAt(marked, { [ALNA]: 4, [WEDGE_OF_MATTER]: 5 }).kept).toBe(0)
+  })
+
+  // Tephesia's ultimate cuts the range of the hero in front of her, tile 8 for
+  // tile 3, to 1 tile. Her list names Zorya and takes every melee hero below
+  // its line, Orion among them; Dionel is ranged and on the damage list.
+  it('keeps a listed hard rule on a hero of its list alone, with no other list to fall back on', () => {
+    const tephesia = [ZORYA, { line: true as const }, { every: { range: 'melee' as const } }]
+    const data = { ...DATA, lists: { ...DATA.lists, tephesia } }
+    const inFront = (hero: number, others: number[]) => {
+      const tiles = [1, 2, 4, 5]
+      const rest = others.map((other, i): [number, number] => [other, tiles[i]!])
+      const at = { [TEPHESIA]: 3, [hero]: 8, ...Object.fromEntries(rest) }
+      const scorer = scoredAt(at, data)
+      return { kept: scorer.score().kept, met: metOf(scorer, TEPHESIA) }
+    }
+    expect(inFront(ZORYA, [ORION, DIONEL])).toEqual({ kept: 1, met: 1 })
+    expect(inFront(ORION, [ZORYA, DIONEL])).toEqual({ kept: 1, met: 0 })
+    expect(inFront(DIONEL, [ZORYA, ORION])).toEqual({ kept: 0, met: 0 })
+    expect(inFront(DIONEL, [SENEA, ROLAN])).toEqual({ kept: 0, met: null })
   })
 
   // Sylphira and Rolan share a faction, as does the Wedge of Matter; Mehira is

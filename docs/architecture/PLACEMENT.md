@@ -28,17 +28,17 @@ The engine imports from `src/lib` alone, and its lookups from the data loader, s
 
 A list names heroes best first and can bring in another list's heroes at that point. It can hold one line: below it order stops mattering, and an `every` entry adds each hero whose class, range or damage type matches.
 
-| Goal                     | Met                                                                                                                                                      |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `target`                 | The effect lands on the team's first hero on the list. A team with none of the list's heroes falls back on the `damage` list.                            |
-| `include`                | A share for each of the team's listed heroes the effect reaches, with the same fallback.                                                                 |
-| `avoid`                  | The effect misses the team's first hero on the list.                                                                                                     |
-| `atMost`, `exactly`      | The count of units on the marked tiles, with `sameFaction` one faction among them.                                                                       |
-| `most`, `{most:'walls'}` | The enemy tiles, or the walls on the enemy's side, among the marked tiles, as a share of the most the holder can mark from any of its tiles on that map. |
-| `{most:'allies'}`        | The team's units on the marked tiles, as a share of the most ally tiles the holder can mark from any of its tiles.                                       |
-| `companion`              | The holder's other body, such as Phraesto's Illusion, stands on the marked tiles.                                                                        |
-| `back`, `front`          | The holder stands in the back half of the ally tiles, or in the front half. It reads no effect, so a unit with no skill can hold it.                     |
-| `strike`                 | How often the effect lands on an enemy hero above the list's line from the holder's tile, as a share of the same from its best tile on that map.         |
+| Goal                     | Met                                                                                                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `target`                 | The effect lands on the team's first hero on the list. A team with none of the list's heroes falls back on the `damage` list, unless the goal is `listed`. |
+| `include`                | A share for each of the team's listed heroes the effect reaches, with the same fallback.                                                                   |
+| `avoid`                  | The effect misses the team's first hero on the list.                                                                                                       |
+| `atMost`, `exactly`      | The count of units on the marked tiles, with `sameFaction` one faction among them.                                                                         |
+| `most`, `{most:'walls'}` | The enemy tiles, or the walls on the enemy's side, among the marked tiles, as a share of the most the holder can mark from any of its tiles on that map.   |
+| `{most:'allies'}`        | The team's units on the marked tiles, as a share of the most ally tiles the holder can mark from any of its tiles.                                         |
+| `companion`              | The holder's other body, such as Phraesto's Illusion, stands on the marked tiles.                                                                          |
+| `back`, `front`          | The holder stands in the back half of the ally tiles, or in the front half. It reads no effect, so a unit with no skill can hold it.                       |
+| `strike`                 | How often the effect lands on an enemy hero above the list's line from the holder's tile, as a share of the same from its best tile on that map.           |
 
 A `strike` goal is the one goal about the enemy's heroes, whom the engine never places. It reads `strikes` in `data`: for a map, a unit and a list, the share of the formations the PvP data file records on that map in which the unit's skill lands on a hero above the list's line, from each of the unit's tiles (`strikesOf`, `src/lib/pvp/generator/strikes.ts`). Each recorded formation stands as the enemy, half a turn round the board from its own tiles, and the unit's own skill finds its target there, so the numbers follow the skill code. A map with no recorded formation takes a default for a skill that lands across the board from its holder, as Aneva's does. A tile whose mirror tile is an enemy tile counts above every tile whose mirror tile is not, since only the first aims the skill at a tile an enemy stands on: such tiles take the upper half of the default's values and the others stop short of one half, before each is taken as a share of the best tile's. Within each half the enemy's strongest heroes are taken to stand on its buff tiles and at the far end of its side, so a tile whose mirror tile is an enemy buff tile counts as the best, and the others fall off toward the middle of the map.
 
@@ -52,11 +52,11 @@ That reading keeps the search from moving a hero off its side for a Mark, but it
 
 A rule with `hard: true`, on a `target` or an `exactly` goal of the team's own, comes before the weights: a placement that keeps more of the team's hard rules (`kept`) is the better one whatever its goals score. The rule still scores its weight as any other does.
 
-| Goal                   | Kept                                                                                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `target`               | The effect reaches any hero of the team, on the list or not. A hero's other body counts as the hero, and a phantimal never does.                              |
-| `exactly`              | The goal is met.                                                                                                                                              |
-| `exactly` with `least` | At least that many heroes stand among the units counted, all of one faction with `sameFaction`. Meeting the whole goal counts next (`whole`), before `goals`. |
+| Goal                   | Kept                                                                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `target`               | The effect reaches any hero of the team, on the list or not, or with `listed` one on its list, above the line or below. A hero's other body counts as the hero, and a phantimal never does. |
+| `exactly`              | The goal is met.                                                                                                                                                                            |
+| `exactly` with `least` | At least that many heroes stand among the units counted, all of one faction with `sameFaction`. Meeting the whole goal counts next (`whole`), before `goals`.                               |
 
 `whole` counts only for a team that can meet the whole goal: with `sameFaction`, one that has that many heroes of one faction beside the holder.
 

@@ -17,7 +17,8 @@ import { expandList, type ListHeroes } from './lists'
 import { artifactReach, cardUnit, ruleUnit, skillReach, tileReach, type Reach } from './reach'
 import type { PlacementData, PlacementTeam } from './types'
 
-// The list a rule falls back on when the team has none of its own list's heroes.
+// The list a rule falls back on when the team has none of its own list's
+// heroes, unless its goal counts those alone (`listed`).
 const FALLBACK_LIST = 'damage'
 // What a hero below a list's line counts for a rule that counts every listed
 // hero it reaches, while a hero above the line is on the team.
@@ -112,6 +113,9 @@ function walkableFrom(grid: Grid, from: Iterable<number>): Set<number> {
   }
   return reached
 }
+
+const listedOnly = (goal: RuleGoal): boolean =>
+  typeof goal === 'object' && 'target' in goal && goal.listed === true
 
 // The heroes of a team that lean each way.
 export const teamLeans = (
@@ -372,7 +376,8 @@ export class PlacementScorer {
       const kept = heroes.length >= goal.least && (!goal.sameFaction || this.oneFaction(on))
       return { kept, whole: met === 1, heroes }
     }
-    const heroes = [...this.hit(effect, reach)].filter((unit) => this.heroes.includes(unit))
+    const keeping = listedOnly(goal) ? this.ranked(goal, effect.holder).order : this.heroes
+    const heroes = [...this.hit(effect, reach)].filter((unit) => keeping.includes(unit))
     return { kept: heroes.length > 0, whole: false, heroes }
   }
 
@@ -538,7 +543,8 @@ export class PlacementScorer {
   // in order, then those below it, with how many are above.
   private ranked(goal: RuleGoal, holder: number | undefined): { order: number[]; above: number } {
     const name = goalList(goal)!
-    const key = `${name}|${holder}`
+    const listed = listedOnly(goal)
+    const key = `${name}|${holder}|${listed}`
     let found = this.rankings.get(key)
     if (!found) {
       const others = this.heroes.filter((hero) => hero !== holder)
@@ -550,7 +556,7 @@ export class PlacementScorer {
         }
       }
       found = onTeam(this.list(name)!)
-      if (!found.order.length) found = onTeam(this.list(FALLBACK_LIST)!)
+      if (!found.order.length && !listed) found = onTeam(this.list(FALLBACK_LIST)!)
       this.rankings.set(key, found)
     }
     return found

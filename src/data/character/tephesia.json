@@ -16,5 +16,14 @@
       { "ex": 1, "mods": ["aoe"] }
     ],
     "special-target": [{ "ultimate": 1 }]
-  }
+  },
+  "rules": [
+    {
+      "team": "ally",
+      "goal": { "target": "tephesia", "listed": true },
+      "weight": "aim",
+      "hard": true,
+      "note": "Tephesia turns the ally in front of her into her vampire thrall, who gains ATK, HP and DMG Reduction but can attack from only 1 tile away, so a melee hero or another hero on her list always stands there."
+    }
+  ]
 }

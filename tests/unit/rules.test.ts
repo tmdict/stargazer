@@ -29,10 +29,7 @@ const inHalf = (goal: unknown): boolean => goal === 'back' || goal === 'front'
 function goalProblem(goal: unknown): string | null {
   if (goal === 'most' || goal === 'none' || goal === 'companion' || inHalf(goal)) return null
   if (typeof goal !== 'object' || goal === null) return `the goal ${JSON.stringify(goal)}`
-  const { sameFaction, nonHero, least, fallback, others, ...words } = goal as Record<
-    string,
-    unknown
-  >
+  const { sameFaction, nonHero, least, listed, others, ...words } = goal as Record<string, unknown>
   const entries = Object.entries(words)
   if (entries.length !== 1) return 'a goal of more than one word'
   const [word, value] = entries[0]!
@@ -46,8 +43,9 @@ function goalProblem(goal: unknown): string | null {
     (word !== 'exactly' || !Number.isInteger(least) || (least as number) < 1)
   )
     return 'least off an exactly goal, or not a whole number above 0'
-  if (fallback !== undefined && (word !== 'target' || fallback !== false))
-    return 'fallback off a target goal, or not false'
+  if (listed !== undefined && (word !== 'target' || listed !== true))
+    return 'listed off a target goal, or not true'
+  if (listed && others !== undefined) return 'listed with a share for heroes off the list'
   if (others !== undefined && (word !== 'target' || !isShare(others)))
     return 'others off a target goal, or not a share below 1'
   if (LIST_GOALS.has(word))

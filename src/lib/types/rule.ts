@@ -19,8 +19,10 @@ export type HalfGoal = 'back' | 'front'
 
 export type RuleGoal =
   // others: the share of the goal met on a hero the list does not rank first,
-  // none when unset.
-  | { target: string; others?: number }
+  // none when unset. listed: only the list's heroes count, so a team with none
+  // of them takes no other list in its place, and a hard rule is kept on one of
+  // them alone.
+  | { target: string; others?: number; listed?: true }
   | { avoid: string }
   | { include: string }
   // The enemy units the effect lands on: how often one of them is a hero
@@ -56,10 +58,11 @@ export interface Rule {
   // A hard rule, on a target or an exactly goal: a placement that keeps it
   // comes before every placement that breaks it, whatever the weights say, and
   // a generated team stands only on a map where one placement keeps all of its
-  // hard rules. A target keeps it by reaching any hero of the team, whose other
-  // body counts as the hero and a phantimal never; an exactly goal by the units
-  // it counts, or with `least` by that many heroes among them, where meeting
-  // the whole goal then comes next, still ahead of the weights.
+  // hard rules. A target keeps it by reaching any hero of the team, or with
+  // `listed` any on its list, whose other body counts as the hero and a
+  // phantimal never; an exactly goal by the units it counts, or with `least` by
+  // that many heroes among them, where meeting the whole goal then comes next,
+  // still ahead of the weights.
   hard?: true
   note: string
 }
