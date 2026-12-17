@@ -16,6 +16,7 @@ import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSavePlus from '@/components/ui/IconSavePlus.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
+import { HELP_TEAM_BOARDS } from '@/components/help/teamBoards'
 import { useHelpLocale } from '@/composables/useHelpLocale'
 import { appLabel, curatedHeroName } from '@/utils/skillLabels'
 
@@ -23,15 +24,6 @@ const lang = useHelpLocale()
 const label = (key: string): string => appLabel(key, lang.value)
 
 const TEAM_NAME = 'Team 1'
-
-const BOARDS = [
-  [
-    { slug: 'frieren', at: [2, 1] as const },
-    { slug: 'thoran', at: [0, 3] as const },
-  ],
-  [{ slug: 'valen', at: [2, 2] as const }],
-  [{ slug: 'rhys', at: [2, 3] as const }],
-]
 
 const SEARCH_HERO = 'frieren'
 const searchPicks = computed(() => [
@@ -79,7 +71,7 @@ const searchPicks = computed(() => [
         </div>
         <div class="help-boards">
           <span
-            v-for="(tokens, i) in BOARDS"
+            v-for="(tokens, i) in HELP_TEAM_BOARDS"
             :key="i"
             class="help-board-card"
             :class="{ active: i === 0 }"
@@ -103,7 +95,12 @@ const searchPicks = computed(() => [
         </div>
         <div class="help-card">
           <span class="help-card-thumb">
-            <HelpBoard v-for="(tokens, i) in BOARDS" :key="i" :tokens :ring="SEARCH_HERO" />
+            <HelpBoard
+              v-for="(tokens, i) in HELP_TEAM_BOARDS"
+              :key="i"
+              :tokens
+              :ring="SEARCH_HERO"
+            />
           </span>
           <span class="help-card-name">{{ TEAM_NAME }} <IconEdit :size="11" /></span>
           <span class="help-card-tags"><span>5V5</span><span>SL</span></span>

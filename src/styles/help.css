@@ -26,7 +26,7 @@
   white-space: nowrap;
 }
 
-:is(.help, .whats-new):not(.touch) .help-touch,
-:is(.help, .whats-new).touch .help-mouse {
+.help:not(.touch) .help-touch,
+.help.touch .help-mouse {
   display: none;
 }

@@ -31,10 +31,6 @@ const gameData = useGameDataStore()
 
 const content = computed(() => CONTENT[i18n.currentLocale])
 
-// Never pre-rendered (it mounts on first open), so the pointer type can be read
-// during setup.
-const touch = window.matchMedia('(pointer: coarse)').matches
-
 // The pictures draw English, so their rune shapes come out the same in every
 // site language.
 provideHelpLocale(ref('en'))
@@ -54,7 +50,7 @@ watch(
 
 <template>
   <BaseModal :show :label="i18n.t('app.whats-new')" close-on-link @close="emit('close')">
-    <div class="whats-new" :class="{ touch }">
+    <div class="whats-new">
       <component :is="content" />
     </div>
   </BaseModal>
@@ -75,6 +71,10 @@ watch(
 
 .whats-new :deep(.whats-new-entry > p) {
   margin: 14px 0 0;
+}
+
+.whats-new :deep(.whats-new-entry > p + .whats-new-guides) {
+  margin-top: 20px;
 }
 
 .whats-new :deep(.whats-new-guides) {

@@ -36,4 +36,3 @@ export const HD_SHOP_PROBABILITY_PATH = '/guide/hd/shop/probability'
 export const HD_INTERACTIONS_PATH = '/guide/hd/interactions'
 
 export const TOTO_SITE_URL = 'https://honorduel.afkj.workers.dev/'
-export const TOTO_DISCORD_URL = 'https://discord.gg/nj6g2Gdfj'

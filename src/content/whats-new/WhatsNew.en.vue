@@ -1,23 +1,15 @@
 <script setup lang="ts">
-import HelpDuelPicture from '@/components/help/HelpDuelPicture.vue'
-import HelpShopPicture from '@/components/help/HelpShopPicture.vue'
 import LinkHeading from '@/components/ui/LinkHeading.vue'
 import RunePicture from '@/components/ui/RunePicture.vue'
-import WhatsNewBuffTilesPicture from '@/components/whats-new/WhatsNewBuffTilesPicture.vue'
-import WhatsNewCharmsPicture from '@/components/whats-new/WhatsNewCharmsPicture.vue'
-import WhatsNewDamagePicture from '@/components/whats-new/WhatsNewDamagePicture.vue'
-import WhatsNewFactionsPicture from '@/components/whats-new/WhatsNewFactionsPicture.vue'
-import WhatsNewGlossaryPicture from '@/components/whats-new/WhatsNewGlossaryPicture.vue'
+import WhatsNewDrivePicture from '@/components/whats-new/WhatsNewDrivePicture.vue'
+import WhatsNewInteractionsPicture from '@/components/whats-new/WhatsNewInteractionsPicture.vue'
+import WhatsNewJapanese from '@/components/whats-new/WhatsNewJapanese.vue'
+import WhatsNewNotePicture from '@/components/whats-new/WhatsNewNotePicture.vue'
+import WhatsNewSkillPagePicture from '@/components/whats-new/WhatsNewSkillPagePicture.vue'
 import { whatsNewEditionDate } from '@/composables/useWhatsNew'
-import {
-  guidePath,
-  HD_SHOP_PATH,
-  HD_SHOP_PROBABILITY_PATH,
-  TOTO_DISCORD_URL,
-  TOTO_SITE_URL,
-} from '@/lib/guide'
-import { pvpReportHref } from '@/lib/pvp/summary'
-import { SITE_HOST } from '@/lib/site'
+import { HD_INTERACTIONS_PATH, TOTO_SITE_URL } from '@/lib/guide'
+import { skillPath } from '@/lib/skillPath'
+import { curatedHeroName } from '@/utils/skillLabels'
 
 const editionDate = whatsNewEditionDate('en')
 </script>
@@ -27,104 +19,85 @@ const editionDate = whatsNewEditionDate('en')
     <h1>What's New · {{ editionDate }}</h1>
 
     <section class="whats-new-entry">
-      <h2>Stargazer × Honor Duel Lab Collab</h2>
+      <h2>Now in Japanese</h2>
+      <WhatsNewJapanese />
       <p>
-        Stargazer is partnering with Toto's
-        <a :href="TOTO_SITE_URL" target="_blank" rel="noopener noreferrer">Honor Duel Lab</a> to
-        bring its Honor Duel tools and guides to Stargazer. Over the next few months, look out for
-        exciting new Honor Duel features and general PvP mechanics guides as they arrive. Join
-        <a :href="TOTO_DISCORD_URL" target="_blank" rel="noopener noreferrer">Toto's Discord</a>
-        to talk Honor Duel and follow what is coming next.
-      </p>
-      <p>To kick things off, check out our first batch of features:</p>
-    </section>
-
-    <section class="whats-new-entry link-area">
-      <LinkHeading :to="HD_SHOP_PATH">Honor Duel Shop Calculator</LinkHeading>
-      <RunePicture><HelpShopPicture /></RunePicture>
-      <p>
-        Enter the Honor Duel shop in front of you and the heroes or equipment you are looking for.
-        It shows the move with the best chance of finishing this round, the move that costs the
-        fewest badges, and when it is better to stop for the round.
+        Stargazer is now available in Japanese. Switch from the language menu at the top of any
+        page.
       </p>
     </section>
 
     <section class="whats-new-entry">
-      <h2>Honor Duel grid</h2>
-      <RunePicture><HelpDuelPicture /></RunePicture>
+      <h2>Google Drive sync</h2>
+      <RunePicture><WhatsNewDrivePicture /></RunePicture>
       <p>
-        The Arena has an <b>Honor Duel</b> tab with a grid of its own. Place heroes and Trial units,
-        set their tiers and equipment, and give each side an artifact. Each side's faction bonus
-        shows next to its artifact.
+        On the Teams page, press <b>Sync</b>, then <b>Connect Google Drive</b> in the Data popup
+        that opens. From then on, a press of <b>Sync</b> backs up your saved teams and rosters to
+        your own Drive and brings in the changes from your other devices.
+      </p>
+      <p>
+        <b>Data</b>, in the help menu at the top and at the foot of every page, keeps your saved
+        data in one place: export or import a backup file, connect Google Drive, or delete what this
+        browser holds.
       </p>
     </section>
 
     <section class="whats-new-entry link-area">
-      <LinkHeading :to="HD_SHOP_PROBABILITY_PATH">Honor Duel Shop Probability</LinkHeading>
+      <LinkHeading to="/skills">Skill pages</LinkHeading>
+      <RunePicture><WhatsNewSkillPagePicture /></RunePicture>
       <p>
-        A guide to the odds behind the shop: how likely a card or a hero is to show, how many
-        rerolls and badges it takes on average, and when a pack or a lock is worth it.
+        We've completely revamped the skill pages. They now read better on wide screens, and the
+        <b>Heroes</b> tab keeps switching between heroes quick.
       </p>
     </section>
 
     <section class="whats-new-entry">
-      <h2>New guides</h2>
+      <h2>New skill notes</h2>
+      <p>
+        As part of our collaboration with Toto's
+        <a :href="TOTO_SITE_URL" target="_blank" rel="noopener noreferrer">Honor Duel Lab</a>, we've
+        added 34 new skill notes across 24 heroes. All of their mechanics are hand-tested by Toto.
+        Here are a few examples:
+      </p>
       <div class="whats-new-guides">
         <div class="link-area">
-          <LinkHeading sub :to="guidePath('factions')">Faction Bonus</LinkHeading>
-          <RunePicture><WhatsNewFactionsPicture /></RunePicture>
+          <LinkHeading sub :to="skillPath('en', 'peggy')">
+            {{ curatedHeroName('peggy', 'en') }}
+          </LinkHeading>
+          <RunePicture><WhatsNewNotePicture hero="peggy" /></RunePicture>
           <p>
-            The ATK and HP a team gains from heroes of one faction, and how much more or less damage
-            factions deal to the ones they counter.
+            Where each royal guard appears, and placements that draw the enemy frontline toward the
+            guards or send them over a wall.
           </p>
         </div>
         <div class="link-area">
-          <LinkHeading sub :to="guidePath('damage')">Damage Types</LinkHeading>
-          <RunePicture><WhatsNewDamagePicture /></RunePicture>
+          <LinkHeading sub :to="skillPath('en', 'thane')">
+            {{ curatedHeroName('thane', 'en') }}
+          </LinkHeading>
+          <RunePicture><WhatsNewNotePicture hero="thane" /></RunePicture>
           <p>
-            Physical, magic and true damage and HP loss, told apart: how to spot each in skill text,
-            and which effects raise or stop it.
+            Which opponents he duels and in what order, and the tile he lands on beside each one.
           </p>
         </div>
         <div class="link-area">
-          <LinkHeading sub :to="guidePath('glossary')">Glossary</LinkHeading>
-          <RunePicture><WhatsNewGlossaryPicture /></RunePicture>
+          <LinkHeading sub :to="skillPath('en', 'evie')">
+            {{ curatedHeroName('evie', 'en') }}
+          </LinkHeading>
+          <RunePicture><WhatsNewNotePicture hero="evie" /></RunePicture>
           <p>
-            The stats, statuses and other terms in skill text, each explained. Search for a term or
-            jump to its group.
+            The tiles she investigates as a battle starts, the order she takes the other enemies in,
+            and the ally her quill follows.
           </p>
         </div>
       </div>
     </section>
 
-    <section class="whats-new-entry">
-      <h2>Charms</h2>
-      <RunePicture><WhatsNewCharmsPicture /></RunePicture>
-      <p>
-        The <b>Seasonal</b> tab lists the season's charms and the Mythic charm types, each with the
-        heroes who can use it.
-      </p>
-    </section>
-
-    <section class="whats-new-entry">
-      <h2>Buff tiles</h2>
-      <RunePicture><WhatsNewBuffTilesPicture /></RunePicture>
-      <p>
-        Buff tiles are marked on the Supreme League and Guild Duel maps when <b>Grid Info</b> is
-        on<span class="help-mouse">. Rest the mouse on one to read its buff</span>.
-      </p>
-    </section>
-
     <section class="whats-new-entry link-area">
-      <LinkHeading :href="pvpReportHref(8, 'en')">Season 8 PvP report</LinkHeading>
-      <p>The report now includes the second Supreme League's data.</p>
-    </section>
-
-    <section class="whats-new-entry">
-      <h2>New address</h2>
+      <LinkHeading :to="HD_INTERACTIONS_PATH">Honor Duel Interactions</LinkHeading>
+      <RunePicture><WhatsNewInteractionsPicture /></RunePicture>
       <p>
-        Stargazer has moved to <b>{{ SITE_HOST }}</b>. Links to the old address still bring you
-        here.
+        How heroes' skills, equipment and artifacts behave under Honor Duel's own rules. A hero's
+        skill page links to that hero's part. Written by Toto.
       </p>
     </section>
   </article>

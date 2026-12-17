@@ -1,23 +1,15 @@
 <script setup lang="ts">
-import HelpDuelPicture from '@/components/help/HelpDuelPicture.vue'
-import HelpShopPicture from '@/components/help/HelpShopPicture.vue'
 import LinkHeading from '@/components/ui/LinkHeading.vue'
 import RunePicture from '@/components/ui/RunePicture.vue'
-import WhatsNewBuffTilesPicture from '@/components/whats-new/WhatsNewBuffTilesPicture.vue'
-import WhatsNewCharmsPicture from '@/components/whats-new/WhatsNewCharmsPicture.vue'
-import WhatsNewDamagePicture from '@/components/whats-new/WhatsNewDamagePicture.vue'
-import WhatsNewFactionsPicture from '@/components/whats-new/WhatsNewFactionsPicture.vue'
-import WhatsNewGlossaryPicture from '@/components/whats-new/WhatsNewGlossaryPicture.vue'
+import WhatsNewDrivePicture from '@/components/whats-new/WhatsNewDrivePicture.vue'
+import WhatsNewInteractionsPicture from '@/components/whats-new/WhatsNewInteractionsPicture.vue'
+import WhatsNewJapanese from '@/components/whats-new/WhatsNewJapanese.vue'
+import WhatsNewNotePicture from '@/components/whats-new/WhatsNewNotePicture.vue'
+import WhatsNewSkillPagePicture from '@/components/whats-new/WhatsNewSkillPagePicture.vue'
 import { whatsNewEditionDate } from '@/composables/useWhatsNew'
-import {
-  guidePath,
-  HD_SHOP_PATH,
-  HD_SHOP_PROBABILITY_PATH,
-  TOTO_DISCORD_URL,
-  TOTO_SITE_URL,
-} from '@/lib/guide'
-import { pvpReportHref } from '@/lib/pvp/summary'
-import { SITE_HOST } from '@/lib/site'
+import { HD_INTERACTIONS_PATH, TOTO_SITE_URL } from '@/lib/guide'
+import { skillPath } from '@/lib/skillPath'
+import { curatedHeroName } from '@/utils/skillLabels'
 
 const editionDate = whatsNewEditionDate('ko')
 </script>
@@ -27,105 +19,84 @@ const editionDate = whatsNewEditionDate('ko')
     <h1>새 기능 · {{ editionDate }}</h1>
 
     <section class="whats-new-entry">
-      <h2>Stargazer × Honor Duel Lab 콜라보</h2>
+      <h2>일본어 지원</h2>
+      <WhatsNewJapanese />
       <p>
-        Stargazer가 Toto의
+        Stargazer를 이제 일본어로도 이용할 수 있습니다. 페이지 맨 위의 언어 메뉴에서 바꿀 수
+        있습니다.
+      </p>
+    </section>
+
+    <section class="whats-new-entry">
+      <h2>Google Drive 동기화</h2>
+      <RunePicture><WhatsNewDrivePicture /></RunePicture>
+      <p>
+        진형 페이지에서 <b>동기화</b>를 누른 뒤, 데이터 창에서 <b>Google Drive 연결</b>을
+        선택하세요. 그 뒤로는 <b>동기화</b>를 누를 때마다 저장한 진형과 로스터를 내 Drive에
+        백업하고, 다른 기기에서 바꾼 내용을 가져옵니다.
+      </p>
+      <p>
+        페이지 맨 위의 도움말 메뉴와 모든 페이지 하단에 있는 <b>데이터</b>에서 저장한 데이터를
+        한곳에서 관리할 수 있습니다. 백업 파일을 내보내거나 가져오고, Google Drive를 연결하고, 이
+        브라우저에 저장된 내용을 삭제할 수 있습니다.
+      </p>
+    </section>
+
+    <section class="whats-new-entry link-area">
+      <LinkHeading to="/skills">스킬 페이지</LinkHeading>
+      <RunePicture><WhatsNewSkillPagePicture /></RunePicture>
+      <p>
+        스킬 페이지를 전면 개편했습니다. 넓은 화면에서 더 읽기 편해졌고, <b>영웅</b> 탭으로 여전히
+        빠르게 다른 영웅으로 넘어갈 수 있습니다.
+      </p>
+    </section>
+
+    <section class="whats-new-entry">
+      <h2>새 스킬 해설</h2>
+      <p>
+        Toto의
         <a :href="TOTO_SITE_URL" target="_blank" rel="noopener noreferrer">Honor Duel Lab</a>과
-        손잡고, Honor Duel Lab의 명예의 결투 도구와 가이드를 Stargazer에 선보입니다. 앞으로 몇 달
-        동안 새로운 명예의 결투 기능과 PvP 메커니즘 가이드가 차례로 추가될 예정이니 기대해 주세요.
-        명예의 결투 이야기를 나누고 새 소식을 받아 보려면
-        <a :href="TOTO_DISCORD_URL" target="_blank" rel="noopener noreferrer">Toto의 Discord</a>에
-        참여해 보세요.
+        협력해 영웅 24명의 스킬 페이지에 해설 34개를 새로 추가했습니다. 해설에서 다루는 메커니즘은
+        모두 Toto가 직접 테스트했습니다. 그중 몇 가지를 소개합니다.
       </p>
-      <p>먼저 첫 번째로 준비한 기능들을 소개합니다.</p>
-    </section>
-
-    <section class="whats-new-entry link-area">
-      <LinkHeading :to="HD_SHOP_PATH">명예의 결투 상점 계산기</LinkHeading>
-      <RunePicture><HelpShopPicture /></RunePicture>
-      <p>
-        지금 보이는 명예의 결투 상점과 찾는 영웅이나 장비를 입력하세요. 이번 라운드에 완성할 확률이
-        가장 높은 수와 휘장이 가장 적게 드는 수를 보여 주고, 이번 라운드는 멈추는 편이 나으면 그렇게
-        알려 줍니다.
-      </p>
-    </section>
-
-    <section class="whats-new-entry">
-      <h2>명예의 결투 맵</h2>
-      <RunePicture><HelpDuelPicture /></RunePicture>
-      <p>
-        아레나에 전용 맵이 있는 <b>명예의 결투</b> 탭이 생겼습니다. 영웅과 체험 유닛을 배치하고
-        등급과 장비를 정한 뒤, 양 진영에 아티팩트를 하나씩 장착하세요. 아티팩트 옆에는 그 진영의
-        동일 진영 버프가 표시됩니다.
-      </p>
-    </section>
-
-    <section class="whats-new-entry link-area">
-      <LinkHeading :to="HD_SHOP_PROBABILITY_PATH">명예의 결투 상점 확률</LinkHeading>
-      <p>
-        상점의 확률을 설명하는 가이드입니다. 카드나 영웅이 나올 확률, 평균적으로 필요한 새로고침
-        횟수와 휘장, 팩이나 잠금이 유리한 때를 다룹니다.
-      </p>
-    </section>
-
-    <section class="whats-new-entry">
-      <h2>새 가이드</h2>
       <div class="whats-new-guides">
         <div class="link-area">
-          <LinkHeading sub :to="guidePath('factions')">동일 진영 버프</LinkHeading>
-          <RunePicture><WhatsNewFactionsPicture /></RunePicture>
+          <LinkHeading sub :to="skillPath('ko', 'peggy')">
+            {{ curatedHeroName('peggy', 'ko') }}
+          </LinkHeading>
+          <RunePicture><WhatsNewNotePicture hero="peggy" /></RunePicture>
           <p>
-            같은 진영 영웅으로 얻는 공격력·HP 증가와 진영 상성에 따른 대미지 증감을 정리했습니다.
+            왕실 근위대원이 나타나는 위치와, 적 전열을 근위대원 쪽으로 유인하거나 근위대원이 벽을
+            넘게 하는 배치를 다룹니다.
           </p>
         </div>
         <div class="link-area">
-          <LinkHeading sub :to="guidePath('damage')">대미지 유형</LinkHeading>
-          <RunePicture><WhatsNewDamagePicture /></RunePicture>
+          <LinkHeading sub :to="skillPath('ko', 'thane')">
+            {{ curatedHeroName('thane', 'ko') }}
+          </LinkHeading>
+          <RunePicture><WhatsNewNotePicture hero="thane" /></RunePicture>
           <p>
-            물리·마법·고정 대미지와 HP 유실의 차이를 설명합니다. 스킬 설명에서 유형을 구분하는
-            방법과 유형별로 영향을 주는 효과를 볼 수 있습니다.
+            누구와 어떤 순서로 대결하는지, 각 상대와 인접한 타일 중 어디에 착지하는지를 다룹니다.
           </p>
         </div>
         <div class="link-area">
-          <LinkHeading sub :to="guidePath('glossary')">용어집</LinkHeading>
-          <RunePicture><WhatsNewGlossaryPicture /></RunePicture>
+          <LinkHeading sub :to="skillPath('ko', 'evie')">
+            {{ curatedHeroName('evie', 'ko') }}
+          </LinkHeading>
+          <RunePicture><WhatsNewNotePicture hero="evie" /></RunePicture>
           <p>
-            스킬 설명에 나오는 속성, 상태 등 용어의 뜻을 하나씩 설명합니다. 용어를 검색하거나 분류로
-            바로 이동할 수 있습니다.
+            전투 시작 시 조사하는 타일, 나머지 적을 조사하는 순서, 깃펜이 따라가는 아군을 다룹니다.
           </p>
         </div>
       </div>
     </section>
 
-    <section class="whats-new-entry">
-      <h2>주문석</h2>
-      <RunePicture><WhatsNewCharmsPicture /></RunePicture>
-      <p>
-        <b>시즌</b> 탭에서 이번 시즌의 주문석과 신화 주문석 룬, 그리고 각각을 쓸 수 있는 영웅을 볼
-        수 있습니다.
-      </p>
-    </section>
-
-    <section class="whats-new-entry">
-      <h2>버프 타일</h2>
-      <RunePicture><WhatsNewBuffTilesPicture /></RunePicture>
-      <p>
-        <b>맵 정보</b>를 켜면 최강자 리그와 길드 격돌 맵에 버프 타일이 표시됩니다<span
-          class="help-mouse"
-          >. 버프 타일에 마우스를 올리면 버프 효과를 볼 수 있습니다</span
-        >.
-      </p>
-    </section>
-
     <section class="whats-new-entry link-area">
-      <LinkHeading :href="pvpReportHref(8, 'ko')">시즌 8 PvP 리포트</LinkHeading>
-      <p>리포트에 이제 두 번째 최강자 리그의 데이터가 들어갑니다.</p>
-    </section>
-
-    <section class="whats-new-entry">
-      <h2>새 주소</h2>
+      <LinkHeading :to="HD_INTERACTIONS_PATH">명예의 결투 상호작용</LinkHeading>
+      <RunePicture><WhatsNewInteractionsPicture /></RunePicture>
       <p>
-        Stargazer가 <b>{{ SITE_HOST }}</b>으로 이사했습니다. 예전 주소의 링크도 이곳으로 연결됩니다.
+        명예의 결투 고유의 규칙에서 영웅 스킬, 장비, 아티팩트가 어떻게 작용하는지 정리했습니다.
+        영웅의 스킬 페이지에서 해당 영웅의 항목으로 이동할 수 있습니다. Toto가 작성했습니다.
       </p>
     </section>
   </article>
