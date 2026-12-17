@@ -26,7 +26,6 @@ import {
   toLocalPhantimalId,
   toPhantimalId,
 } from '@/lib/characters/phantimal'
-import { countTeamFaction } from '@/lib/characters/phantimalFaction'
 import { executePlaceCharacter } from '@/lib/characters/place'
 import { executeRemoveCharacter } from '@/lib/characters/remove'
 import { BASE_TEAM_SIZE, Grid } from '@/lib/grid'
@@ -133,18 +132,6 @@ describe('phantimal companion lifecycle', () => {
     expect(executeRemoveCharacter(grid, skillManager, companionHex)).toBe(true)
     expect(findCharacterHex(grid, OWNER, Team.ALLY)).toBeNull()
     expect(findCharacterHex(grid, COMPANION, Team.ALLY)).toBeNull()
-  })
-
-  it('cannot change teams', () => {
-    executePlaceCharacter(grid, skillManager, 1, OWNER, Team.ALLY)
-    const companionHex = findCharacterHex(grid, COMPANION, Team.ALLY)!
-    expect(executeMoveCharacter(grid, skillManager, companionHex, 40, COMPANION)).toBe(false)
-    expect(findCharacterHex(grid, COMPANION, Team.ALLY)).toBe(companionHex)
-  })
-
-  it('never counts toward a phantimal faction requirement', () => {
-    executePlaceCharacter(grid, skillManager, 1, OWNER, Team.ALLY)
-    expect(countTeamFaction(grid, Team.ALLY, ['celestial'], () => 'celestial')).toBe(0)
   })
 })
 

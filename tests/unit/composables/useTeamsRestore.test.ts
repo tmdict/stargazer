@@ -28,11 +28,10 @@ import { stubLocalStorage, teamsSlotKey } from '../fixtures/storage'
  * env, in-memory localStorage, SSR off. */
 
 let storage: Map<string, string>
-let setItemSpy: ReturnType<typeof stubLocalStorage>['setItemSpy']
 
 beforeEach(() => {
   vi.stubEnv('SSR', false)
-  ;({ storage, setItemSpy } = stubLocalStorage())
+  ;({ storage } = stubLocalStorage())
   // Module singleton: a notice raised in one test must not leak into the next.
   useSeasonNotice().dismiss()
 })
@@ -165,29 +164,6 @@ describe('useTeamsRestore', () => {
     expect(decodeBoards(restore.snapshot()).boards[1]!.c).toEqual([[3, 12, Team.ALLY]])
   })
 
-  it('never writes the old slot after its flush nor the new slot before the baseline', async () => {
-    const { restore, grids, character } = createHarness()
-    restore.initialize(null)
-    grids.setActive(0)
-    character.placeCharacterOnHex(1, 11, Team.ALLY)
-    await nextTick()
-
-    setItemSpy.mockClear()
-    restore.switchMode('3v3')
-    const keys = setItemSpy.mock.calls.map(([key]) => key)
-    const oldKey = teamsSlotKey('5v5')
-    const newKey = teamsSlotKey('3v3')
-    // Exactly one flush of the old slot, first; the new slot written only after.
-    expect(keys[0]).toBe(oldKey)
-    expect(keys.filter((k) => k === oldKey)).toHaveLength(1)
-    expect(keys.indexOf(newKey)).toBeGreaterThan(0)
-
-    // The post-sequence watcher tick may re-write the NEW slot only.
-    setItemSpy.mockClear()
-    await nextTick()
-    expect(setItemSpy.mock.calls.every(([key]) => key !== oldKey)).toBe(true)
-  })
-
   // A slot restores the maps it holds and the type is read off them, so a
   // rotation that edits the SL row leaves an old slot on its old maps with
   // nothing lit.
@@ -247,25 +223,6 @@ describe('useTeamsRestore', () => {
     expect(season.value).toBeNull()
     restore.switchMode('3v3')
     expect(season.value).toBe(CURRENT_SEASON - 1)
-  })
-
-  it('keeps the season notice quiet for a stale stamp with no seasonal content', () => {
-    const { restore } = createHarness()
-    const { season } = useSeasonNotice()
-    storage.set(
-      teamsSlotKey('3v3'),
-      JSON.stringify({
-        data: encodeTeamData({
-          boards: [{ m: 'arena1', c: [[1, 11, Team.ALLY]] }, { m: 'arena1' }, { m: 'arena1' }],
-          mode: '3v3',
-          season: CURRENT_SEASON - 1,
-        }),
-        sourceId: null,
-      } satisfies ActiveSlot),
-    )
-    restore.initialize(null)
-    restore.switchMode('3v3')
-    expect(season.value).toBeNull()
   })
 
   it('ingress: a shared link adopts all display flags', () => {

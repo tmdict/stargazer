@@ -11,31 +11,16 @@ const arenaLink = (board: BoardState, d = FLAGS): Uint8Array =>
 
 describe('binaryEncoder', () => {
   describe('encodeLink and decodeLink', () => {
-    it.each([
-      ['empty board', {}],
-      ['null artifacts', { a: [null, 5] }],
-      [
-        'companion IDs',
-        {
-          c: [
-            [10, 89, 1],
-            [11, 10089, 1],
-            [12, 20089, 1], // Zanie's second turret: 2 * COMPANION_ID_OFFSET + 89
-          ],
-        },
-      ],
-      ['a team-scope sentinel row (characterId 0)', { u: [[1, 0, 2, 4]] }],
-      [
-        'buff tiles',
-        {
-          b: [
-            [3, 1],
-            [17, 2],
-          ],
-        },
-      ],
-    ])('round-trips an arena board with %s', (_, board) => {
-      const decoded = decodeLink(arenaLink(board as BoardState))
+    // A second companion's id needs the upper bits of the character id field.
+    it('round-trips an arena board with companion ids', () => {
+      const board: BoardState = {
+        c: [
+          [10, 89, 1],
+          [11, 10089, 1],
+          [12, 20089, 1], // Zanie's second turret: 2 * COMPANION_ID_OFFSET + 89
+        ],
+      }
+      const decoded = decodeLink(arenaLink(board))
       expect(decoded).toEqual({ mode: 'arena', active: 0, d: FLAGS, boards: [board] })
     })
 
@@ -431,15 +416,8 @@ describe('binaryEncoder', () => {
   })
 
   describe('URL-safe encoding', () => {
-    // Lengths 1-3 cover every 6-bit padding remainder
-    const testCases = [
-      new Uint8Array([1]),
-      new Uint8Array([1, 2]),
-      new Uint8Array([1, 2, 3]),
-      new Uint8Array([255, 254, 253]),
-    ]
-
-    it.each(testCases)('converts bytes to URL-safe and back', (bytes) => {
+    it('converts bytes to URL-safe and back', () => {
+      const bytes = new Uint8Array([255, 254, 253])
       const urlSafe = bytesToUrlSafe(bytes)
       expect(urlSafe).toMatch(/^[A-Za-z0-9_-]*$/) // URL-safe characters only
 

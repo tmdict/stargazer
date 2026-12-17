@@ -294,10 +294,15 @@ describe('chooseSlSet on the shipped data', () => {
     },
   )
 
+  // The rule does not rest on fits, so the choices use the stand-in fit
+  // instead of measuring one for every recorded hero.
   it('counts upgrades against a team', () => {
-    const full = holds(named.map((id) => pick(id)))
-    const low = holds(named.map((id) => pick(id, 0, 0)))
-    expect(low.chance).toBeLessThanOrEqual(full.chance)
+    const whole = wholeFit(data)
+    const at = (paragon: number, refinement: number): SlChoice => {
+      const picks = named.map((id) => pick(id, paragon, refinement))
+      return holds(picks, choose(picks, boards, whole))
+    }
+    expect(at(0, 0).chance).toBeLessThanOrEqual(at(4, 4).chance)
   })
 
   // A row of every map can come from a map with more ally tiles than a board

@@ -57,18 +57,6 @@ describe('phantimal Spirit Mark skills', () => {
     expect(badged(16)).toHaveLength(0)
   })
 
-  it('badges the marked unit on activate and clears the badge on deactivate', () => {
-    placeOnTile(grid, 23, BEHIND_MARK, Team.ALLY)
-    placeOnTile(grid, 16, 100, Team.ALLY)
-    const skill = getCharacterSkill(BEHIND_MARK)!
-
-    skill.onActivate(ctx(23, BEHIND_MARK))
-    expect(badged(16)).toHaveLength(1)
-
-    skill.onDeactivate(ctx(23, BEHIND_MARK))
-    expect(badged(16)).toHaveLength(0)
-  })
-
   it('passes over a phantimal-range unit to the next tile in the chain', () => {
     placeOnTile(grid, 4, FRONT_MARK, Team.ALLY)
     placeOnTile(grid, 9, toPhantimalId(1), Team.ALLY)

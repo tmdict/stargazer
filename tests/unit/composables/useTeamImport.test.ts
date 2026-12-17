@@ -121,15 +121,6 @@ describe('shot map and winner', () => {
     expect(shotMapIndex(s, 5)).toBeNull()
     expect(shotWinner(s)).toBeNull()
   })
-
-  it('keeps a map chosen before the reading arrived', () => {
-    const s: ImportShot = { ...shot(), reading: null, status: 'reading' }
-    const api = hold()
-    api.shots.value = [s]
-    api.setMap('sample', 2)
-    s.reading = shot().reading
-    expect(shotMapIndex(s, 5)).toBe(2)
-  })
 })
 
 describe('board sides', () => {

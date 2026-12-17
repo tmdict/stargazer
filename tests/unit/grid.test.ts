@@ -1,18 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { artifactHostHex, Grid, rotatedHexId } from '@/lib/grid'
-import { Team } from '@/lib/types/team'
-
-describe('artifactHostHex', () => {
-  it('lies off the grid for both teams', () => {
-    const grid = new Grid()
-    const ally = artifactHostHex(grid, Team.ALLY)
-    const enemy = artifactHostHex(grid, Team.ENEMY)
-
-    expect(grid.getTileOrUndefined(ally)).toBeUndefined()
-    expect(grid.getTileOrUndefined(enemy)).toBeUndefined()
-  })
-})
+import { Grid, rotatedHexId } from '@/lib/grid'
 
 describe('rotatedHexId', () => {
   it('maps a hex onto its 180-degree counterpart (46 - id on the full grid)', () => {

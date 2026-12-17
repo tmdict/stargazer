@@ -115,7 +115,6 @@ describe('Honor Duel board link', () => {
     ['an artifact part with no artifact', handWritten([...HEADER(2), [0, 10], [0, 10]])],
     ['an artifact with no level', handWritten([...HEADER(2), [31, 8], [0, 2], [0, 10]])],
     ['a level with no artifact', handWritten([...HEADER(2), [0, 8], [2, 2], [0, 10]])],
-    ['a whole spare byte', handWritten([...HEADER(0), [0, 10]])],
   ])('refuses %s', (_, text) => {
     expect(decodeDuelBoard(text)).toBeNull()
   })

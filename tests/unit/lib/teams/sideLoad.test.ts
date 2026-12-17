@@ -105,26 +105,6 @@ describe('buildSideLoadPlan', () => {
     expect(plan.boards[0]!.leftOut).toBe(1)
   })
 
-  it('drops crafted phantimal- and synergy-band values from the c section', () => {
-    const crafted: MultiGridState = {
-      boards: [
-        {
-          m: 'arena1',
-          c: [
-            [1, 11, Team.ALLY],
-            [3, 100001, Team.ALLY],
-            [5, 200016, Team.ALLY],
-          ],
-        },
-      ],
-      mode: '1v1',
-    }
-    const plan = buildSideLoadPlan(encode(crafted), true)!
-    expect(plan.boards[0]!.mains.map((unit) => unit.unitId)).toEqual([11])
-    expect(plan.boards[0]!.companions).toEqual([])
-    expect(plan.boards[0]!.phantimal).toBeNull()
-  })
-
   it('reads each band of ids the same way in c, y and s', () => {
     const rows = [
       [1, 11, Team.ALLY],

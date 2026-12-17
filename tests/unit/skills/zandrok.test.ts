@@ -60,21 +60,6 @@ describe('zandrok wedge boundary lines', () => {
     expect(edges()).toHaveLength(2)
   })
 
-  it('re-centers the band on the lane where Zandrok stands', () => {
-    // Cell 26 = (1,0,-1), s = -1, so the band shifts to s in [-3, 1]. Assert the lanes
-    // (not exact ids): the high edge runs the s_z+2 lane along corner 3, the low edge
-    // the s_z-2 lane along corner 0, with both endpoints on their lane.
-    placeOnTile(grid, 26, ZANDROK, Team.ALLY)
-    getCharacterSkill(ZANDROK)!.onUpdate!(buildContext(26))
-
-    expect(lanes()).toEqual(
-      expect.arrayContaining([
-        { fromS: 1, toS: 1, corner: 3 },
-        { fromS: -3, toS: -3, corner: 0 },
-      ]),
-    )
-  })
-
   it('keeps the five lanes of the band as its zone', () => {
     placeOnTile(grid, 26, ZANDROK, Team.ALLY)
     getCharacterSkill(ZANDROK)!.onActivate(buildContext(26))

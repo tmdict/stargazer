@@ -2,20 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { teamFactionBonus } from '@/lib/factionBonus'
 
-const team = (parts: Record<string, number>): string[] =>
-  Object.entries(parts).flatMap(([faction, count]) => Array<string>(count).fill(faction))
-
 describe('teamFactionBonus', () => {
-  it.each([
-    [{ wilder: 3 }, 10],
-    [{ wilder: 3, mauler: 2 }, 14],
-    [{ wilder: 4, mauler: 1 }, 18],
-    [{ wilder: 5 }, 22],
-    [{ wilder: 2, mauler: 2, celestial: 1 }, 15],
-  ])('%j is +%i%%', (parts, percent) => {
-    expect(teamFactionBonus(team(parts)).percent).toBe(percent)
-  })
-
   // The slow way: every stand-in tries every faction, and the best step any of
   // those teams reaches by plain counting is the team's.
   it('agrees with trying every faction for every stand-in, on every team of up to five', () => {

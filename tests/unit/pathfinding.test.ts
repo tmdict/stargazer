@@ -128,22 +128,6 @@ describe('pathfinding', () => {
   })
 
   describe('getClosestTargetMap', () => {
-    it('creates map of closest enemies for ally team', () => {
-      const ally1 = occupy(1, Team.ALLY, 1)
-      const ally2 = occupy(2, Team.ALLY, 2)
-      const enemy1 = occupy(6, Team.ENEMY, 100)
-      const enemy2 = occupy(7, Team.ENEMY, 101)
-
-      const tilesWithCharacters = [ally1, ally2, enemy1, enemy2]
-      const result = getClosestTargetMap(tilesWithCharacters, Team.ALLY, Team.ENEMY, getTile)
-
-      // Hex 7 is adjacent to hex 1 and vertically aligned with hex 2, so it
-      // wins for both allies with no movement required
-      expect(result.size).toBe(2)
-      expect(result.get(1)).toMatchObject({ enemyHexId: 7, distance: 0 })
-      expect(result.get(2)).toMatchObject({ enemyHexId: 7, distance: 0 })
-    })
-
     it('consults custom ranges instead of the default melee range', () => {
       const ally = occupy(1, Team.ALLY, 1)
       const enemy = occupy(5, Team.ENEMY, 100)

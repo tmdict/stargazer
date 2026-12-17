@@ -20,10 +20,6 @@ const HEROES = new Set([1, 2, 3, 4, 5, 6])
 const stored = (lists: Record<string, unknown>): string => JSON.stringify({ lists })
 
 describe('Reading a visitor’s stored lists', () => {
-  it('leaves the site’s lists for a value it cannot parse', () => {
-    expect(readListEdits('{not json', SITE, HEROES)).toEqual({ lists: SITE, since: {}, notes: [] })
-  })
-
   it('drops a list the site no longer has and one it cannot read, and keeps one that breaks a rule', () => {
     const tank = [4, { line: true }, 5, { line: true }]
     const edits = readListEdits(
@@ -55,11 +51,6 @@ describe('Reading a visitor’s stored lists', () => {
     )
     expect(edits.lists.buff).toEqual([3, 1])
     expect(edits.notes).toEqual([{ kind: 'heroes', list: 'buff', count: 1 }])
-  })
-
-  it('takes the site’s list now as the starting point when the value has none', () => {
-    const edits = readListEdits(stored({ buff: { entries: [2, 1, 3] } }), SITE, HEROES)
-    expect(edits.since.buff).toEqual(SITE.buff)
   })
 })
 

@@ -181,7 +181,7 @@ describe('the goals of a request', () => {
     }
     // The four single copies fit only because they share one set of tables.
     const singles = ['G1', 'G2', 'M1', 'W1']
-    expect(stages(asked).at(-1)).toMatchObject({
+    expect(stages(asked, 0).at(-1)).toMatchObject({
       skipped: [{ kind: 'hero', name: 'L1' }],
       answers: singles.map((name) => ({ goal: { kind: 'hero', name } })),
     })

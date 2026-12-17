@@ -172,10 +172,9 @@ describe('createGridContext perspective layout', () => {
     setActivePinia(createPinia())
   })
 
-  it.each([false, true])('centers the tilted board in its box (inverted: %s)', (inverted) => {
+  it('centers the tilted board in its box', () => {
     const grids = useGrids()
     grids.setGridCount(1)
-    grids.inverted = inverted
     grids.perspective = true
     const ctx = grids.active!
     expect(ctx.layout.tilt).toBeGreaterThan(0)

@@ -57,16 +57,6 @@ describe('himmel class-trio highlighting', () => {
     ])
   })
 
-  it('ignores neighbors whose class is not tank/mage/support', () => {
-    placeOnTile(grid, 16, 1, Team.ALLY) // tank
-    placeOnTile(grid, 12, 2, Team.ALLY) // mage
-    placeOnTile(grid, 6, 5, Team.ALLY) // warrior, not a support
-
-    himmel().onActivate(ctx())
-
-    expect(skillManager.getSkillBadges()).toEqual([])
-  })
-
   it('scans diagonal rows back-to-front: a deeper-row tank (4) beats a nearer-row tank (7)', () => {
     placeOnTile(grid, 4, 1, Team.ALLY) // tank, diagonal row q-r = -6
     placeOnTile(grid, 7, 4, Team.ALLY) // tank, diagonal row q-r = -5

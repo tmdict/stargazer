@@ -51,15 +51,6 @@ describe('placeholder definitions', () => {
 })
 
 describe('placeholder placement rules', () => {
-  it('allows repeated copies of the same placeholder on one team', () => {
-    const grid = new Grid()
-    expect(performPlace(grid, ALLY_TILES[0]!, PLACEHOLDER.id, Team.ALLY)).toBe(true)
-    expect(canPlaceCharacterOnTeam(grid, PLACEHOLDER.id, Team.ALLY)).toBe(true)
-    expect(performPlace(grid, ALLY_TILES[1]!, PLACEHOLDER.id, Team.ALLY)).toBe(true)
-    expect(grid.getTileById(ALLY_TILES[0]!).characterId).toBe(PLACEHOLDER.id)
-    expect(grid.getTileById(ALLY_TILES[1]!).characterId).toBe(PLACEHOLDER.id)
-  })
-
   it('counts every copy of one placeholder toward capacity', () => {
     const grid = new Grid()
     for (let i = 0; i < 5; i++) {

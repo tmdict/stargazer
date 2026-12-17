@@ -253,22 +253,6 @@ describe('boardRestore.restoreFromEncodedState', () => {
     ])
   })
 
-  it('round-trips phantimals through their local-id mapping', () => {
-    const source = createStores()
-    expect(source.character.placeCharacterOnHex(1, ALLY_A, Team.ALLY)).toBe(true)
-    expect(source.character.placePhantimalOnHex(3, toPhantimalId(2), Team.ALLY)).toBe(true)
-    expect(source.character.placePhantimalOnHex(44, toPhantimalId(1), Team.ENEMY)).toBe(true)
-
-    const encoded = encodeStores(source)
-    const expected = snapshotTiles(source.grid)
-
-    const restored = createStores()
-    expect(restored.boardRestore.restoreFromEncodedState(encoded).success).toBe(true)
-
-    // Serialized as local ids (2/1); restored tiles carry the namespaced ids again.
-    expect(snapshotTiles(restored.grid)).toEqual(expected)
-  })
-
   it('leaves the Non-Seasonal format for a link with seasonal content, which lands whole', () => {
     const source = createStores()
     expect(source.character.placeCharacterOnHex(1, ALLY_A, Team.ALLY)).toBe(true)

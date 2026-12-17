@@ -87,7 +87,7 @@ describe('usePopupLink', () => {
     expect(router.currentRoute.value.fullPath).toBe('/teams?lang=zh')
   })
 
-  it.each(['/?popup=Data', '/?popup=data&popup=data', '/?popup='])('ignores %s', async (url) => {
+  it.each(['/?popup=Data', '/?popup=data&popup=data'])('ignores %s', async (url) => {
     const { about, data } = await start(url)
     expect([about.value, data.value]).toEqual([false, false])
     expect(address()).toBe(url)

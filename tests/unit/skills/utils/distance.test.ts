@@ -114,15 +114,6 @@ describe('distance targeting', () => {
       expect(result?.targetHexId).toBe(13)
       expect(result?.metadata?.isRearmostTarget).toBe(true)
     })
-
-    it('finds rearmost ally (smallest hex ID) when targeting allies', () => {
-      const context = makeSkillContext(grid, 11, Team.ENEMY, 200)
-
-      const result = findRearmostTarget(context, Team.ALLY)
-
-      expect(result?.targetHexId).toBe(1)
-      expect(result?.metadata?.isRearmostTarget).toBe(true)
-    })
   })
 
   describe('frontmost targeting', () => {

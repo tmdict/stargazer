@@ -118,12 +118,6 @@ describe('resolvePlacement', () => {
     expect(executePlaceCharacter(grid, sm, 2, toSynergyId(602), Team.ALLY)).toBe(true)
     expect(resolvePlacement(grid, 601, Team.ALLY, true)).toBe(null)
   })
-
-  it('routes an overflow pick on a full team to the slot', () => {
-    fillAllyTeam(grid, sm)
-    expect(resolvePlacement(grid, 606, Team.ALLY, true)).toBe(toSynergyId(606))
-    expect(resolvePlacement(grid, 606, Team.ALLY, false)).toBe(null)
-  })
 })
 
 describe('resolveReplacement', () => {

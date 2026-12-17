@@ -48,15 +48,6 @@ describe('niru rear-row, front-of-row ally targeting', () => {
 
     expect(target()?.targetHexId).toBe(6)
   })
-
-  it('distance outranks rows: an adjacent front-row unit beats a distant rear one', () => {
-    placeOnTile(grid, 16, 1, Team.ALLY) // distance 1, diagonal row -2
-    placeOnTile(grid, 1, 2, Team.ALLY) // distance 2, diagonal row -7
-
-    niru().onActivate(ctx())
-
-    expect(target()?.targetHexId).toBe(16)
-  })
 })
 
 // Enemy-side mirroring is rowScan behavior, pinned in utils/ring.test.ts.

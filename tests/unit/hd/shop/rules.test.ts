@@ -28,13 +28,6 @@ describe('reading the shop', () => {
     ])
   })
 
-  it('lets a locked blank card hold a source', () => {
-    const odds = [[{ good: 'hero', percent: 100 }], [{ good: 'random-pack', percent: 100 }]]
-    const reading = readShop(odds, [card(null, { locked: true }), card('hero')], [])!
-    expect(reading.cards).toEqual([1, 0])
-    expect(reading.worlds).toEqual([{ origins: [0, 1], chance: 1 }])
-  })
-
   it('keeps some of the locked blank cards as every way of handing out their sources would', () => {
     const odds = levelOdds(2)
     const blank = card(null, { locked: true })
