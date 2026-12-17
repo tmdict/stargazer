@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { cleanSkillText, findMatch, markRanges, renderRichText } from '@/utils/searchHighlight'
+import {
+  cleanSkillText,
+  findMatch,
+  markRanges,
+  renderRichText,
+  wordStartTest,
+} from '@/utils/searchHighlight'
 
 describe('cleanSkillText', () => {
   it('collapses value and keyword tokens to their visible text', () => {
@@ -87,5 +93,15 @@ describe('markRanges', () => {
     expect(marked('[s9', 's9]', ' (').filter((piece) => piece.marked)).toEqual([
       { text: '[S9] (', marked: true },
     ])
+  })
+})
+
+describe('wordStartTest', () => {
+  it('finds a query at the start of a word, and anywhere in a script without spaces', () => {
+    const stun = wordStartTest('stun')
+    expect(stun('is Stunned for 2s')).toBe(true)
+    expect(stun('3 Stapel Rüstungszerschlagung')).toBe(false)
+    expect(wordStartTest('眩晕')('使其眩晕2秒')).toBe(true)
+    expect(wordStartTest('hp')('チームHP')).toBe(true)
   })
 })

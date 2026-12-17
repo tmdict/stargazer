@@ -31,7 +31,13 @@ import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useContactForm } from '@/composables/useContactForm'
 import { ATTR_PARAGON } from '@/lib/characters/attributes'
-import { HD_SHOP_PATH, HD_SHOP_PROBABILITY_PATH, SL_GENERATOR_PATH, WWW_PATH } from '@/lib/guide'
+import {
+  guidePath,
+  HD_SHOP_PATH,
+  HD_SHOP_PROBABILITY_PATH,
+  SL_GENERATOR_PATH,
+  WWW_PATH,
+} from '@/lib/guide'
 
 const { open: openContact } = useContactForm()
 
@@ -249,7 +255,7 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span>
-              On the Teams page, press
+              On the <RouterLink to="/teams">Teams page</RouterLink>, press
               <span class="help-inline-btn"><IconImagePlus :size="13" /></span> next to <b>Load</b>.
             </span>
           </li>
@@ -396,8 +402,9 @@ const SKILL = {
           </li>
           <li>
             <span>
-              Choose the number of <b>Maps</b>, then the maps as on the Teams page: <b>SL</b>,
-              <b>GD</b> and <b>TR</b> for the Supreme League, Guild Duel and Treasure Rush maps, or
+              Choose the number of <b>Maps</b>, then the maps as on the
+              <RouterLink to="/teams">Teams page</RouterLink>: <b>SL</b>, <b>GD</b> and
+              <b>TR</b> for the Supreme League, Guild Duel and Treasure Rush maps, or
               <b>Default</b> to use map 1 for every grid. Then press <b>Generate</b>.
             </span>
           </li>
@@ -571,7 +578,10 @@ const SKILL = {
             A piece can also be dragged from <b>Equipment</b> onto a hero.
           </span>
         </li>
-        <li>The badge next to each artifact shows that side's faction bonus.</li>
+        <li>
+          The badge next to each artifact shows that side's
+          <RouterLink :to="guidePath('factions')">faction bonus</RouterLink>.
+        </li>
         <li>
           <span class="help-mouse">
             Hover over a piece of equipment or an artifact to read its effect. Right-click any unit
@@ -727,7 +737,7 @@ const SKILL = {
           <span class="help-tab">Honor Duel</span>
           <p>Honor Duel's units, artifacts and equipment, with a grid of its own</p>
           <span class="help-tab">Saved</span>
-          <p>Your saved teams, on the Teams page</p>
+          <p>Your saved teams, on the <RouterLink to="/teams">Teams page</RouterLink></p>
         </div>
       </div>
     </div>
@@ -789,22 +799,23 @@ const SKILL = {
       <li>
         <IconFilter :size="18" />
         <span>
-          The <b>Guide</b> has a Mechanics page with every hero for each mechanic. Pick two or more
-          to see who has them all.
+          The <b>Guide</b> has a
+          <RouterLink :to="guidePath('mechanics')">Mechanics page</RouterLink> with every hero for
+          each mechanic. Pick two or more to see who has them all.
         </span>
       </li>
       <li>
         <IconGlobe :size="18" />
         <span
-          >Skill pages can be read in 16 languages, artifact and phantimal text included. Use the
-          menu at the top of the page.</span
+          ><RouterLink to="/skills">Skill pages</RouterLink> can be read in 16 languages, artifact
+          and phantimal text included. Use the menu at the top of the page.</span
         >
       </li>
       <li>
         <IconImage :size="18" />
         <span
-          >The Teams page has an <b>Image Stitcher</b> for joining screenshots into one
-          picture.</span
+          >The <RouterLink to="/teams">Teams page</RouterLink> has an <b>Image Stitcher</b> for
+          joining screenshots into one picture.</span
         >
       </li>
       <li>

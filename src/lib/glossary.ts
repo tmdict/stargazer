@@ -12,6 +12,15 @@ export const GLOSSARY_GROUPS = ['stats', 'status', 'control', 'targeting', 'dama
 
 export type GlossaryGroup = (typeof GLOSSARY_GROUPS)[number]
 
+// The text key of each group's name.
+export const GLOSSARY_GROUP_LABEL: Record<GlossaryGroup, string> = {
+  stats: 'stats',
+  status: 'status',
+  control: 'control-effects',
+  targeting: 'targeting-and-position',
+  damage: 'damage',
+}
+
 export const GLOSSARY: Record<GlossaryGroup, readonly string[]> = {
   stats: [
     'hp',

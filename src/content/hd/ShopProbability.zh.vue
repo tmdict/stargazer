@@ -35,7 +35,9 @@ const f = useShopFigures()
     位英雄的卡包、装备、灵器经验、体验卡和随机传说英雄。双张英雄卡是同一位英雄的两张。刷新一次花费
     {{ f.reroll }} 枚徽章。
   </p>
-  <p class="reading-secondary">每个来源的完整清单见商店计算器的“查看概率”。</p>
+  <p class="reading-secondary">
+    每个来源的完整清单见<RouterLink :to="HD_SHOP_PATH">商店计算器</RouterLink>的“查看概率”。
+  </p>
 
   <h2>回合、徽章与商店等级</h2>
   <p>

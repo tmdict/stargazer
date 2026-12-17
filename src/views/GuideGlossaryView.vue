@@ -2,11 +2,11 @@
 /* Guide page for the glossary: every stat and skill keyword with what it
    means, grouped by kind, with a search box and a link to each term. */
 
-import { computed, onMounted, ref, type Component } from 'vue'
+import { computed, nextTick, onMounted, ref, watch, type Component } from 'vue'
 import { useRoute } from 'vue-router'
 
 import GuideSearch from '@/components/guide/GuideSearch.vue'
-import type { GlossaryGroup } from '@/lib/glossary'
+import { GLOSSARY_GROUP_LABEL } from '@/lib/glossary'
 import type { AppLocale } from '@/lib/types/i18n'
 import type { SkillGlossary } from '@/lib/types/skill'
 import en from '@/pack/text/skill/en/_glossary.json'
@@ -47,19 +47,11 @@ const label = (key: string): string => appLabel(key, lang.value)
 const more = (key: string): Component | undefined =>
   MORE[`/src/content/glossary/${formatToCamelCase(key)}.${lang.value}.vue`]
 
-const GROUP_LABEL: Record<GlossaryGroup, string> = {
-  stats: 'stats',
-  status: 'status',
-  control: 'control-effects',
-  targeting: 'targeting-and-position',
-  damage: 'damage',
-}
-
 const groups = computed(() => glossaryGroups(PACKS[lang.value], lang.value))
 
 const query = ref('')
 
-const shown = computed(() => {
+const found = computed(() => {
   const wanted = query.value.trim().toLowerCase()
   return groups.value
     .map(({ group, terms }) => ({
@@ -73,8 +65,15 @@ const shown = computed(() => {
       ),
     }))
     .filter(({ terms }) => terms.length > 0)
-    .map(({ group, terms }) => ({ group, count: terms.length, columns: glossaryColumns(terms) }))
 })
+
+const shown = computed(() =>
+  found.value.map(({ group, terms }) => ({
+    group,
+    count: terms.length,
+    columns: glossaryColumns(terms),
+  })),
+)
 
 // The term the address links to. `:target` holds only for a row that was on
 // the page when the browser went to the fragment, so a row built later (the
@@ -84,6 +83,17 @@ const route = useRoute()
 const mounted = ref(false)
 onMounted(() => (mounted.value = true))
 const linked = computed(() => (mounted.value ? route.hash.slice(1) : ''))
+
+// A link to a term the search box has filtered out, followed from this page
+// (the site search), clears the box: the term has to be on the page to land
+// on.
+watch(linked, (key) => {
+  const holds = (list: typeof found.value) =>
+    list.some(({ terms }) => terms.some((term) => term.key === key))
+  if (!query.value || !holds(groups.value) || holds(found.value)) return
+  query.value = ''
+  void nextTick(() => document.getElementById(key)?.scrollIntoView())
+})
 </script>
 
 <template>
@@ -96,7 +106,7 @@ const linked = computed(() => (mounted.value ? route.hash.slice(1) : ''))
           <GuideSearch v-model="query" class="find" label="app.find-a-term" />
           <nav class="jump" :aria-label="label('glossary')">
             <a v-for="{ group } in shown" :key="group" :href="`#${group}`">
-              {{ label(GROUP_LABEL[group]) }}
+              {{ label(GLOSSARY_GROUP_LABEL[group]) }}
             </a>
           </nav>
         </div>
@@ -105,7 +115,7 @@ const linked = computed(() => (mounted.value ? route.hash.slice(1) : ''))
 
         <section v-for="{ group, count, columns } in shown" :id="group" :key="group" class="group">
           <h2>
-            {{ label(GROUP_LABEL[group]) }}
+            {{ label(GLOSSARY_GROUP_LABEL[group]) }}
             <small>{{ count }}</small>
           </h2>
           <div class="reading-columns">

@@ -38,4 +38,15 @@ describe('useSkillSearch ranking', () => {
     const tiers = results!.map((r) => (r.hits[0]!.loc === 'name' ? 1 : 0))
     expect(tiers).toEqual([...tiers].sort((a, b) => b - a))
   })
+
+  // Guards a bug that happened: with the site in English, "stun" put a hero
+  // first for the German word "Rüstungszerschlagung" in his skill text.
+  it("ranks a match in the reader's language above another language's", async () => {
+    await loadSkillLocale('de')
+
+    const results = useSkillSearch(ref('stun'), ref('en'), ref('en')).value!
+    const own = results.map((r) => r.hits.some((hit) => hit.locale === 'en'))
+    expect(own).toContain(false)
+    expect(own).toEqual([...own].sort((a, b) => Number(b) - Number(a)))
+  })
 })

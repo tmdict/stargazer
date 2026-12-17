@@ -9,6 +9,7 @@ import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { getCharmForHero, loadCharacters } from '@/lib/dataLoader'
 import { hasDuelPart } from '@/lib/hd/interactions'
 import { ownEnergy } from '@/lib/mechanics'
+import { skillPath } from '@/lib/skillPath'
 import {
   chipActive,
   chipPick,
@@ -149,15 +150,15 @@ const charm = computed(() => {
   if (!dict || !texts) return null
   const { slotTags, highlight, visible } = applyChips('charm')
   if (!visible) return null
-  const sharedNames = entry.heroes
+  const shared = entry.heroes
     .filter((h) => h !== props.slug)
-    .map((h) => heroDisplayName(h, props.lang))
+    .map((h) => ({ name: heroDisplayName(h, props.lang), to: skillPath(props.lang, h) }))
   return {
     tierNames: dict.tiers,
     slotTags,
     tiers: texts.map((text, i) => ({ tier: i + 1, text })),
     highlightTiers: highlight,
-    sharedNames,
+    shared,
   }
 })
 
@@ -266,7 +267,7 @@ provide(
               :tiers="charm.tiers"
               :highlight-tiers="charm.highlightTiers"
               :shared-label="appLabel('charm-shared', appLang)"
-              :shared-names="charm.sharedNames"
+              :shared="charm.shared"
             />
           </div>
         </div>

@@ -2,20 +2,36 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import IconBook from '@/components/ui/IconBook.vue'
+import IconPage from '@/components/ui/IconPage.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
+import { useGuideSearch, type PageMatch, type TermMatch } from '@/composables/useGuideSearch'
+import { useNarrowViewport } from '@/composables/useNarrowViewport'
 import { useRecentHeroes } from '@/composables/useRecentHeroes'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { useSearchOverlay } from '@/composables/useSearchOverlay'
-import { deepSearchMinLength, useSkillSearch, type SearchHit } from '@/composables/useSkillSearch'
+import {
+  deepSearchMinLength,
+  useSkillSearch,
+  type SearchHit,
+  type SearchResult,
+} from '@/composables/useSkillSearch'
 import { useVisualViewport } from '@/composables/useVisualViewport'
 import { getCharmForHero } from '@/lib/dataLoader'
+import { GLOSSARY_GROUP_LABEL } from '@/lib/glossary'
 import { skillPath } from '@/lib/skillPath'
 import { isSkillLocale, SKILL_LOCALES, type SkillLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
 import { SPLIT_MIN_WIDTH } from '@/utils/breakpoints'
+import { guideMenu } from '@/utils/guideMenu'
 import { loadCharacterImages } from '@/utils/imageLoader'
 import { isComposing } from '@/utils/keyboard'
-import { renderRichText, type RichPiece, type Snippet } from '@/utils/searchHighlight'
+import {
+  DENSE_SCRIPT_RE,
+  renderRichText,
+  type RichPiece,
+  type Snippet,
+} from '@/utils/searchHighlight'
 import { appLabel, curatedHeroName, slotLabel } from '@/utils/skillLabels'
 import {
   getSkillCharms,
@@ -53,8 +69,11 @@ onMounted(() => {
 })
 onUnmounted(() => wideMq?.removeEventListener('change', onWideChange))
 
+const compact = useNarrowViewport()
+
 // Select mode: a trigger opened the overlay to pick a hero (the arena picker);
-// activating a row hands the slug to the opener instead of navigating.
+// activating a row hands the slug to the opener instead of navigating, so the
+// list holds heroes alone.
 const selectMode = computed(() => selectHandler.value !== null)
 
 const debounced = ref('')
@@ -75,27 +94,56 @@ const textLang = computed<SkillLocale>(() => {
 })
 
 const results = useSkillSearch(debounced, appLang, textLang)
+const guide = useGuideSearch(debounced, appLang)
 
 const trimmedQuery = computed(() => debounced.value.trim())
 const queryActive = computed(() => trimmedQuery.value.length > 0)
+
+// Below the deep-search threshold only names match; say so instead of
+// looking mysteriously thin.
+const shortQuery = computed(
+  () => queryActive.value && trimmedQuery.value.length < deepSearchMinLength(trimmedQuery.value),
+)
 
 function heroName(slug: string): string {
   return curatedHeroName(slug, appLang.value)
 }
 
-// One row per hit; the first row of a hero group carries the portrait and
-// the rest indent under it (grouped, always expanded).
+// ---------- rows ----------
+
+// A row of the list: a hero, a Glossary term or a guide page. A hero has a row
+// for each hit, the first carrying the portrait and the rest indented under
+// it, or a single row where the pane carries the hits.
 interface OverlayRow {
   key: string
-  slug: string
   href: string
+  /** The hero a row names; select mode hands it to the opener. */
+  slug?: string
   /** Language of the hit's text, for the snippet's lang attribute. */
-  lang: SkillLocale
-  portrait: boolean
-  alt: string
+  lang?: SkillLocale
+  /** A hero's portrait leads the row; `alt` names the hero. */
+  portrait?: boolean
+  alt?: string
   hit?: SearchHit
-  chip: string
-  nameText?: string
+  /** The hit's line as the row sets it. */
+  snippet?: Snippet
+  chip?: string
+  title?: string
+  /** A second line under the title, where no pane explains the row. */
+  sub?: string
+  term?: TermMatch
+  page?: PageMatch
+}
+
+interface OverlayGroup {
+  key: string
+  heading: string
+  count?: number
+  /** Portraits side by side instead of a row each. */
+  strip?: boolean
+  rows: OverlayRow[]
+  /** The first row's place in the whole list. */
+  start: number
 }
 
 // Charm hits have no slot; the charm block stands in as their anchor and chip.
@@ -109,10 +157,8 @@ const hitChip = (hit: SearchHit) =>
       ? appLabel('charm', appLang.value)
       : ''
 
-const hitRows = computed<OverlayRow[]>(() => {
-  const rs = results.value
-  if (!rs) return []
-  return rs.flatMap((r) =>
+const hitRows = (heroes: SearchResult[]): OverlayRow[] =>
+  heroes.flatMap((r) =>
     r.hits.map((hit, i) => ({
       key: `${r.slug}:${hit.slot ?? hit.loc}:${i}`,
       slug: r.slug,
@@ -121,32 +167,15 @@ const hitRows = computed<OverlayRow[]>(() => {
       portrait: i === 0,
       alt: heroName(r.slug),
       hit,
+      snippet: rowSnippet(hit.snippet),
       chip: hitChip(hit),
     })),
   )
-})
-
-const recentRows = computed<OverlayRow[]>(() =>
-  recentHeroes.value
-    .filter((slug) => hasSkillLocale(slug))
-    .map((slug) => ({
-      key: `recent:${slug}`,
-      slug,
-      href: skillPath(textLang.value, slug),
-      lang: textLang.value,
-      portrait: true,
-      alt: heroName(slug),
-      chip: '',
-      nameText: heroName(slug),
-    })),
-)
 
 // Wide mode collapses the list to one portrait + name row per hero; the pane
 // carries the hit text, so nothing is hidden.
-const heroRows = computed<OverlayRow[]>(() => {
-  const rs = results.value
-  if (!rs) return []
-  return rs.flatMap((r) => {
+const heroRows = (heroes: SearchResult[]): OverlayRow[] =>
+  heroes.flatMap((r) => {
     const hit = r.hits[0]
     if (!hit) return []
     const name = heroName(r.slug)
@@ -158,34 +187,134 @@ const heroRows = computed<OverlayRow[]>(() => {
         lang: hit.locale,
         portrait: true,
         alt: name,
-        chip: '',
-        nameText: name,
+        title: name,
       },
     ]
   })
-})
 
-const paneVisible = computed(
-  () => isWide.value && queryActive.value && (results.value?.length ?? 0) > 0,
+const recentRows = computed<OverlayRow[]>(() =>
+  recentHeroes.value
+    .filter((slug) => hasSkillLocale(slug))
+    .map((slug) => ({
+      key: `recent:${slug}`,
+      slug,
+      href: skillPath(textLang.value, slug),
+      portrait: true,
+      alt: heroName(slug),
+    })),
 )
 
-const rows = computed(() => {
-  if (!queryActive.value) return recentRows.value
-  return paneVisible.value ? heroRows.value : hitRows.value
+const termRow = (match: TermMatch, sub: boolean): OverlayRow => ({
+  key: `term:${match.term.key}`,
+  href: match.href,
+  title: match.term.name,
+  sub: sub ? (match.term.description ?? undefined) : undefined,
+  term: match,
 })
+
+const pageRow = (match: PageMatch, sub: boolean): OverlayRow => ({
+  key: `page:${match.entry.key}`,
+  href: match.entry.to,
+  title: match.entry.label,
+  sub: sub ? match.entry.blurb : undefined,
+  page: match,
+})
+
+// A name hit is a hero's first, so it tells the heroes found by name from
+// those found in their skill text.
+const named = computed(() => (results.value ?? []).filter((r) => r.hits[0]?.loc === 'name'))
+const byText = computed(() => (results.value ?? []).filter((r) => r.hits[0]?.loc !== 'name'))
+const terms = computed(() => (selectMode.value ? [] : guide.value.terms))
+const pages = computed(() => (selectMode.value ? [] : guide.value.pages))
+
+const paneVisible = computed(
+  () =>
+    isWide.value &&
+    queryActive.value &&
+    (results.value?.length ?? 0) + terms.value.length + pages.value.length > 0,
+)
+
+// A hero typed by name comes first, so that Enter on a name half typed still
+// opens the hero; terms and pages, a handful at most, sit above the heroes
+// found in their skill text, who can run to dozens.
+const groups = computed<OverlayGroup[]>(() => {
+  const pane = paneVisible.value
+  const heroes = pane ? heroRows : hitRows
+  const found: Omit<OverlayGroup, 'start'>[] = queryActive.value
+    ? [
+        {
+          key: 'named',
+          heading: i18n.t(shortQuery.value ? 'app.search-hero-names' : 'app.search-best-matches'),
+          rows: heroes(named.value),
+        },
+        {
+          key: 'glossary',
+          heading: i18n.t('app.glossary'),
+          rows: terms.value.map((match) => termRow(match, !pane)),
+        },
+        {
+          key: 'guide',
+          heading: i18n.t('app.guide'),
+          rows: pages.value.map((match) => pageRow(match, !pane)),
+        },
+        {
+          key: 'heroes',
+          heading: i18n.t('app.heroes'),
+          count: byText.value.length,
+          rows: heroes(byText.value),
+        },
+      ]
+    : [
+        {
+          key: 'recent',
+          heading: i18n.t('app.search-recent'),
+          strip: true,
+          rows: recentRows.value,
+        },
+        ...(selectMode.value ? [] : guideMenu(appLang.value)).map((section) => ({
+          key: `guide:${section.key}`,
+          heading: section.label,
+          rows: section.entries.map((entry) => pageRow({ entry, section: section.label }, false)),
+        })),
+      ]
+  let start = 0
+  return found
+    .filter((group) => group.rows.length > 0)
+    .map((group) => {
+      const placed = { ...group, start }
+      start += group.rows.length
+      return placed
+    })
+})
+
+const rows = computed(() => groups.value.flatMap((group) => group.rows))
+
+// A hit's line for a row, its spaces kept where the line is cut into parts.
+// On a phone the lead-in is cut short, so that the match stays in view beside
+// the skill's name.
+function rowSnippet({ pre, match, post }: Snippet): Snippet {
+  const room = compact.value ? (DENSE_SCRIPT_RE.test(pre) ? 8 : 12) : Infinity
+  const lead = pre.length > room + 1 ? `…${pre.slice(-room).trimStart()}` : pre
+  const keep = (text: string) => text.replace(/\s+/g, ' ').replace(/^ | $/g, '\u00a0')
+  return { pre: keep(lead), match, post: keep(post) }
+}
 
 const selected = ref(0)
 const paneHitIndex = ref(0)
 const listRef = ref<HTMLElement | null>(null)
+const selectedRow = computed(() => rows.value[selected.value] ?? null)
 
-// Reset on a new query; merely clamp when rows shift underneath (locale
-// chunks streaming in re-run the open query, and arrowing through results
-// shouldn't snap back to the top on every chunk).
+// Reset on a new query. When rows shift underneath (locale chunks streaming
+// in re-run the open query), a row the reader moved to keeps the highlight
+// wherever it lands, and the top row stays the default.
 watch(debounced, () => {
   selected.value = 0
 })
-watch(rows, (r) => {
-  if (selected.value >= r.length) selected.value = 0
+watch(rows, (now, before) => {
+  const key = selected.value > 0 ? before[selected.value]?.key : undefined
+  const at = key ? now.findIndex((row) => row.key === key) : -1
+  if (at >= 0) selected.value = at
+  else if (selected.value >= now.length) selected.value = 0
 })
 watch(selected, () => {
   paneHitIndex.value = 0
@@ -207,9 +336,35 @@ interface PaneHit {
   body: RichPiece[] | null
 }
 
-const paneHero = computed(() =>
-  paneVisible.value ? (results.value?.[selected.value] ?? null) : null,
-)
+const paneHero = computed(() => {
+  const slug = paneVisible.value ? selectedRow.value?.slug : undefined
+  return (slug && results.value?.find((r) => r.slug === slug)) || null
+})
+
+// What the pane says of a term or a page: its name, where it is filed, and
+// the words its own page sets under the name.
+const paneCard = computed(() => {
+  const row = paneVisible.value ? selectedRow.value : null
+  if (row?.term) {
+    const { term, group } = row.term
+    return {
+      href: row.href,
+      title: term.name,
+      filed: `${i18n.t('app.glossary')} · ${appLabel(GLOSSARY_GROUP_LABEL[group], appLang.value)}`,
+      lines: [term.description, term.note].filter((line): line is string => !!line),
+    }
+  }
+  if (row?.page) {
+    const { entry, section } = row.page
+    return {
+      href: row.href,
+      title: entry.label,
+      filed: `${i18n.t('app.guide')} · ${section}`,
+      lines: [entry.blurb],
+    }
+  }
+  return null
+})
 
 const paneHits = computed<PaneHit[]>(() => {
   const hero = paneHero.value
@@ -261,16 +416,18 @@ const paneHits = computed<PaneHit[]>(() => {
   })
 })
 
-// Below the deep-search threshold only hero names match; say so instead of
-// looking mysteriously thin.
-const shortQuery = computed(
-  () => queryActive.value && trimmedQuery.value.length < deepSearchMinLength(trimmedQuery.value),
-)
-
-const heroCount = computed(() => results.value?.length ?? 0)
-const countsText = computed(() =>
-  i18n.t('app.search-count', { heroes: heroCount.value, hits: hitRows.value.length }),
-)
+// Read out to a screen reader: a term or a page counts as a hit, so a search
+// that finds only those is not announced as finding nothing.
+const countsText = computed(() => {
+  const heroes = results.value ?? []
+  return i18n.t('app.search-count', {
+    heroes: heroes.length,
+    hits:
+      heroes.reduce((hits, hero) => hits + hero.hits.length, 0) +
+      terms.value.length +
+      pages.value.length,
+  })
+})
 
 // The first query streams the missing locale chunks in; surface the progress
 // quietly. Failed chunks keep the note up: those languages are not being
@@ -285,24 +442,29 @@ const streamingText = computed(() =>
 
 // ---------- selection + navigation ----------
 
+// A group's first row brings its heading into view with it.
 function scrollSelectedIntoView(): void {
   void nextTick(() => {
-    listRef.value
-      ?.querySelector(`[data-index="${selected.value}"]`)
-      ?.scrollIntoView({ block: 'nearest' })
+    const row = listRef.value?.querySelector(`[data-index="${selected.value}"]`)
+    const heading = row?.previousElementSibling
+    if (heading?.classList.contains('sso-sect')) heading.scrollIntoView({ block: 'nearest' })
+    row?.scrollIntoView({ block: 'nearest' })
   })
 }
 
-// New-tab always opens the skill page, select mode included; otherwise
-// select mode hands the slug to the opener and navigate mode routes.
-function activate(slug: string, href: string, newTab: boolean): void {
+// New-tab always opens the row's page, select mode included; otherwise
+// select mode hands the slug to the opener and navigate mode routes. A season
+// report is a page of its own, outside the router.
+function activate(row: OverlayRow, href: string, newTab: boolean): void {
+  const outside = row.page?.entry.outside
   if (newTab) {
-    window.open(router.resolve(href).href, '_blank', 'noopener')
+    window.open(outside ? href : router.resolve(href).href, '_blank', 'noopener')
     return
   }
   const select = selectHandler.value
   close()
-  if (select) select(slug)
+  if (select && row.slug) select(row.slug)
+  else if (outside) window.location.assign(href)
   else void router.push(href)
 }
 
@@ -319,20 +481,25 @@ function onInputKeydown(e: KeyboardEvent): void {
     // every other control is Escape- or arrow-reachable), so Tab never walks
     // out of the modal; with the pane open it cycles the hero's hits instead.
     e.preventDefault()
-    if (paneVisible.value) {
+    if (paneHero.value) {
       const n = paneHits.value.length
       if (n > 1) paneHitIndex.value = (paneHitIndex.value + (e.shiftKey ? n - 1 : 1)) % n
     }
   } else if (e.key === 'Enter') {
-    const row = rows.value[selected.value]
+    // Enter can beat the debounce: the rows must be those of what is typed,
+    // not of the query before it.
+    if (debounced.value !== query.value) {
+      if (debounceTimer) clearTimeout(debounceTimer)
+      debounced.value = query.value
+      selected.value = 0
+    }
+    const row = selectedRow.value
     if (!row) return
     // Closing refocuses the opener mid key press; without this, the Enter
     // keypress lands on the trigger button and clicks it, reopening the overlay.
     e.preventDefault()
-    const href = paneVisible.value
-      ? (paneHits.value[paneHitIndex.value]?.href ?? row.href)
-      : row.href
-    activate(row.slug, href, e.metaKey || e.ctrlKey)
+    const href = paneHits.value[paneHitIndex.value]?.href ?? row.href
+    activate(row, href, e.metaKey || e.ctrlKey)
   }
 }
 
@@ -461,17 +628,6 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
             </button>
           </div>
 
-          <div v-if="queryActive" class="sso-sect">
-            <span>
-              {{ i18n.t(shortQuery ? 'app.search-hero-names' : 'app.search-best-matches') }}
-              <template v-if="rows.length"> · {{ countsText }}</template>
-            </span>
-            <span v-if="streaming" class="sso-stream">{{ streamingText }}</span>
-          </div>
-          <div v-else-if="rows.length" class="sso-sect">
-            <span>{{ i18n.t('app.search-recent') }}</span>
-          </div>
-
           <div class="sso-body">
             <!-- Listbox role only while options exist: the no-results block
                  renders in this container, and a listbox may hold only options. -->
@@ -479,44 +635,68 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
               id="sso-list"
               ref="listRef"
               class="sso-list"
-              :class="{ side: paneVisible }"
+              :class="{ side: paneVisible, home: !queryActive }"
               :role="rows.length ? 'listbox' : undefined"
               :aria-label="i18n.t('app.skill-search-placeholder')"
             >
-              <a
-                v-for="(row, i) in rows"
-                :id="`sso-opt-${i}`"
-                :key="row.key"
-                :href="row.href"
-                class="sso-row"
-                :class="{ sel: i === selected }"
-                role="option"
-                :aria-selected="i === selected"
-                :data-index="i"
-                tabindex="-1"
-                @click.prevent="activate(row.slug, row.href, $event.metaKey || $event.ctrlKey)"
-                @mousemove="selected = i"
+              <div
+                v-for="group in groups"
+                :key="group.key"
+                class="sso-group"
+                :class="{ strip: group.strip }"
+                role="group"
+                :aria-label="group.heading"
               >
-                <img
-                  v-if="row.portrait"
-                  :src="loadCharacterImages()[row.slug]"
-                  loading="lazy"
-                  decoding="async"
-                  :alt="row.alt"
-                  class="sso-portrait"
-                />
-                <span v-else class="sso-indent" aria-hidden="true"></span>
-                <span v-if="row.nameText" class="sso-snip">{{ row.nameText }}</span>
-                <span
-                  v-else-if="row.hit"
-                  class="sso-snip"
-                  :class="{ 'sso-skill': row.hit.loc === 'skill-name' }"
-                  :lang="row.lang"
-                  >{{ row.hit.snippet.pre }}<mark>{{ row.hit.snippet.match }}</mark
-                  >{{ row.hit.snippet.post }}</span
+                <div class="sso-sect" aria-hidden="true">
+                  {{ group.heading }}
+                  <span v-if="group.count" class="sso-count">{{ group.count }}</span>
+                </div>
+                <a
+                  v-for="(row, at) in group.rows"
+                  :id="`sso-opt-${group.start + at}`"
+                  :key="row.key"
+                  :href="row.href"
+                  :class="[
+                    group.strip ? 'sso-face' : 'sso-row',
+                    { sel: group.start + at === selected },
+                  ]"
+                  role="option"
+                  :aria-selected="group.start + at === selected"
+                  :data-index="group.start + at"
+                  tabindex="-1"
+                  @click.prevent="activate(row, row.href, $event.metaKey || $event.ctrlKey)"
+                  @mousemove="selected = group.start + at"
                 >
-                <span v-if="row.chip" class="sso-chip">{{ row.chip }}</span>
-              </a>
+                  <img
+                    v-if="row.portrait"
+                    :src="loadCharacterImages()[row.slug ?? '']"
+                    loading="lazy"
+                    decoding="async"
+                    :alt="row.alt"
+                    :title="group.strip ? row.alt : undefined"
+                    class="sso-portrait"
+                  />
+                  <span v-else-if="row.term || row.page" class="sso-glyph" aria-hidden="true">
+                    <IconBook v-if="row.term" :size="18" />
+                    <IconPage v-else :size="18" />
+                  </span>
+                  <span v-else class="sso-indent" aria-hidden="true"></span>
+                  <span v-if="row.title" class="sso-text">
+                    <span class="sso-snip">{{ row.title }}</span>
+                    <span v-if="row.sub" class="sso-sub">{{ row.sub }}</span>
+                  </span>
+                  <span
+                    v-else-if="row.hit && row.snippet"
+                    class="sso-snip sso-cut"
+                    :class="{ 'sso-skill': row.hit.loc === 'skill-name' }"
+                    :lang="row.lang"
+                    ><span class="sso-pre">{{ row.snippet.pre }}</span
+                    ><mark>{{ row.snippet.match }}</mark
+                    ><span class="sso-post">{{ row.snippet.post }}</span></span
+                  >
+                  <span v-if="row.chip" class="sso-chip">{{ row.chip }}</span>
+                </a>
+              </div>
 
               <div
                 v-if="queryActive && !shortQuery && results && rows.length === 0"
@@ -528,6 +708,21 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
             </div>
 
             <div v-if="paneVisible" class="sso-pane">
+              <a
+                v-if="paneCard && selectedRow"
+                :href="paneCard.href"
+                class="sso-pane-hit sso-pane-card on"
+                tabindex="-1"
+                @click.prevent="
+                  activate(selectedRow, paneCard.href, $event.metaKey || $event.ctrlKey)
+                "
+              >
+                <span class="sso-pane-title">{{ paneCard.title }}</span>
+                <span class="sso-pane-filed">{{ paneCard.filed }}</span>
+                <p v-for="(line, li) in paneCard.lines" :key="li" class="sso-pane-desc">
+                  {{ line }}
+                </p>
+              </a>
               <template v-for="(paneHit, hi) in paneHits" :key="paneHit.key">
                 <div v-if="hi > 0" class="sso-pane-div"></div>
                 <a
@@ -536,8 +731,8 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
                   :class="{ on: hi === paneHitIndex }"
                   tabindex="-1"
                   @click.prevent="
-                    paneHero &&
-                    activate(paneHero.slug, paneHit.href, $event.metaKey || $event.ctrlKey)
+                    selectedRow &&
+                    activate(selectedRow, paneHit.href, $event.metaKey || $event.ctrlKey)
                   "
                   @mousemove="paneHitIndex = hi"
                 >
@@ -565,13 +760,14 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
             </div>
           </div>
 
+          <div v-if="streaming" class="sso-note sso-stream">{{ streamingText }}</div>
           <div v-if="shortQuery" class="sso-note">{{ i18n.t('app.search-min-chars') }}</div>
           <div v-if="!queryActive" class="sso-tip">{{ i18n.t('app.search-tip') }}</div>
 
           <div class="sso-foot">
             <span><kbd>↑</kbd><kbd>↓</kbd> {{ i18n.t('app.search-navigate') }}</span>
-            <span v-if="paneVisible"><kbd>Tab</kbd> {{ i18n.t('app.search-cycle') }}</span>
-            <span
+            <span v-if="paneHits.length > 1"><kbd>Tab</kbd> {{ i18n.t('app.search-cycle') }}</span>
+            <span v-if="selectedRow?.slug"
               ><kbd>↵</kbd> {{ i18n.t(selectMode ? 'app.search-select' : 'app.search-open') }}</span
             >
             <span><kbd>esc</kbd> {{ i18n.t('app.search-close') }}</span>
@@ -680,6 +876,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
 .sso-sect {
   display: flex;
   align-items: baseline;
+  gap: 6px;
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -688,13 +885,9 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   padding: 10px 14px 4px;
 }
 
-.sso-stream {
-  margin-left: auto;
+.sso-count {
   font-weight: 400;
   letter-spacing: 0.02em;
-  text-transform: none;
-  font-size: 0.66rem;
-  color: #565b63;
 }
 
 .sso-list {
@@ -732,6 +925,52 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   border-right: 1px solid #33373f;
 }
 
+.sso-list.side .sso-text .sso-snip {
+  white-space: normal;
+}
+
+.sso-list.home {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+}
+
+.sso-group.strip {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 10px 6px;
+}
+
+.sso-group.strip .sso-sect {
+  flex: 0 0 100%;
+  padding: 10px 4px 2px;
+}
+
+.sso-face {
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.sso-face.sel {
+  border-color: var(--color-accent);
+}
+
+.sso-list.home .sso-row {
+  gap: 9px;
+  padding: 6px 14px;
+}
+
+.sso-list.home .sso-glyph {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
 /* ---------- detail pane (≥1220px) ---------- */
 
 .sso-pane {
@@ -766,6 +1005,17 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   color: #b8bdc6;
   font-size: var(--reading-secondary-size);
   line-height: 1.6;
+}
+
+.sso-pane-filed {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  color: #8a8f98;
+}
+
+.sso-pane-card .sso-pane-desc {
+  white-space: pre-line;
 }
 
 .sso-panel mark {
@@ -819,6 +1069,64 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   flex-shrink: 0;
 }
 
+.sso-glyph {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #2c3037;
+  color: #9aa0a8;
+}
+
+.sso-row:hover .sso-glyph {
+  background: #353941;
+}
+
+.sso-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.sso-text .sso-snip {
+  flex: none;
+}
+
+.sso-sub {
+  font-size: 0.76rem;
+  color: #8a8f98;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sso-cut {
+  display: flex;
+  align-items: baseline;
+}
+
+.sso-cut mark {
+  flex: none;
+}
+
+.sso-pre {
+  display: flex;
+  justify-content: flex-end;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sso-post {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .sso-snip {
   flex: 1;
   min-width: 0;
@@ -857,9 +1165,14 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
 }
 
 .sso-row.sel .sso-snip mark,
-.sso-row.sel .sso-chip {
+.sso-row.sel .sso-chip,
+.sso-row.sel .sso-glyph {
   background: rgba(255, 255, 255, 0.18);
   color: #fff;
+}
+
+.sso-row.sel .sso-sub {
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .sso-nores {
@@ -881,6 +1194,11 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   padding: 8px 14px 4px;
   font-size: 0.76rem;
   color: #8a8f98;
+}
+
+.sso-stream {
+  font-size: 0.66rem;
+  color: #6b7079;
 }
 
 .sso-tip {
@@ -967,14 +1285,19 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
     padding: 12px 14px;
   }
   .sso-portrait,
-  .sso-indent {
+  .sso-indent,
+  .sso-glyph {
     width: 42px;
   }
-  .sso-portrait {
+  .sso-portrait,
+  .sso-glyph {
     height: 42px;
   }
-  .sso-chip {
-    display: none;
+  .sso-list.home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sso-list.home .sso-row {
+    padding: 8px 14px;
   }
   .sso-foot {
     display: none;

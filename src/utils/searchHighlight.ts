@@ -32,6 +32,22 @@ export function findMatch(text: string, query: string): TextRange | null {
   return m ? { start: m.index, end: m.index + m[0].length } : null
 }
 
+/** Han, kana and Hangul, which pack a word into a character or two. */
+export const DENSE_SCRIPT_RE = /[぀-ヿ一-鿿가-힯]/
+
+/** A test for `query` at the start of a word, so "stun" finds "stunned" and
+ * not "Rüstung". A character of a dense script ends the word before it, as in
+ * "チームHP", and a query in such a script matches anywhere, since its words
+ * run together. */
+export function wordStartTest(query: string): (text: string) => boolean {
+  const escaped = escapeRegExp(query)
+  const pattern = DENSE_SCRIPT_RE.test(query)
+    ? escaped
+    : `(?:^|[^\\p{L}\\p{N}\\p{M}]|${DENSE_SCRIPT_RE.source})${escaped}`
+  const re = new RegExp(pattern, 'iu')
+  return (text) => re.test(text)
+}
+
 /** A stretch of text, flagged when a search hit covers it. */
 export interface TextPiece {
   text: string

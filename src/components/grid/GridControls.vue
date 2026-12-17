@@ -173,7 +173,7 @@ const clearSides = computed((): ClearSide[] =>
     gap: 5px;
   }
   .controls-row.controls-actions {
-    gap: 7px;
+    gap: var(--control-group-gap);
   }
 }
 

@@ -5,6 +5,8 @@
 import { computed } from 'vue'
 
 import RulesCard from './RulesCard.vue'
+import TextParts from '@/components/ui/TextParts.vue'
+import { SL_GENERATOR_PATH } from '@/lib/guide'
 import { interpolateParts, type TextPart } from '@/utils/interpolate'
 import { ruleUnitOf, useRulesNames } from './useRules'
 
@@ -13,6 +15,14 @@ const emit = defineEmits<{ open: [list: string] }>()
 const { t, proseName, unitName } = useRulesNames()
 
 const sample = ruleUnitOf('gunnar')
+
+const intro = computed(() =>
+  interpolateParts(t('rules-how-intro'), {
+    generator: [{ text: t('rules-how-intro-generator'), to: SL_GENERATOR_PATH }],
+    arena: [{ text: t('arena'), to: '/' }],
+    teams: [{ text: t('teams'), to: '/teams' }],
+  }),
+)
 
 const bold = (key: string): TextPart[] => [{ text: t(key), marked: true }]
 const KEYS = ['effect', 'list', 'use', 'enemy', 'tile', 'weight', 'hard']
@@ -36,7 +46,7 @@ const keys = computed(() =>
 <template>
   <section class="rules-view">
     <h2>{{ t('rules-how') }}</h2>
-    <p>{{ t('rules-how-intro') }}</p>
+    <p><TextParts :parts="intro" /></p>
     <p>{{ t('rules-how-best') }}</p>
     <p>{{ t('rules-how-phantimal') }}</p>
     <p>{{ t('rules-how-hard') }}</p>
@@ -55,12 +65,7 @@ const keys = computed(() =>
       <span><i class="swatch enemy" />{{ t('rules-on-theirs') }}</span>
     </p>
     <ul class="reading-secondary">
-      <li v-for="(parts, index) in keys" :key="index">
-        <template v-for="(part, i) in parts" :key="i"
-          ><strong v-if="part.marked">{{ part.text }}</strong
-          ><template v-else>{{ part.text }}</template></template
-        >
-      </li>
+      <li v-for="(parts, index) in keys" :key="index"><TextParts :parts /></li>
     </ul>
   </section>
 </template>

@@ -38,7 +38,10 @@ const f = useShopFigures()
     {{ f.draws }}명을 뽑는 팩, 장비, 아티팩트 경험치, 체험 카드, 무작위 레전드 영웅입니다. 두 장짜리
     영웅 카드는 같은 영웅 두 장입니다. 새로고침 한 번에 휘장 {{ f.reroll }}개가 듭니다.
   </p>
-  <p class="reading-secondary">출처별 전체 목록은 상점 계산기의 "확률 보기"에 있습니다.</p>
+  <p class="reading-secondary">
+    출처별 전체 목록은 <RouterLink :to="HD_SHOP_PATH">상점 계산기</RouterLink>의 "확률 보기"에
+    있습니다.
+  </p>
 
   <h2>라운드, 휘장, 상점 레벨</h2>
   <p>

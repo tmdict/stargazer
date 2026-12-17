@@ -1,6 +1,7 @@
 // One reading of a glossary term for everything that shows one: the Glossary
-// page and the keyword pop-ups in skill text. The game's words in the data
-// pack come first; the site's own words fill what the game leaves out.
+// page, the keyword pop-ups in skill text and the search. The game's words in
+// the data pack come first; the site's own words fill what the game leaves
+// out.
 
 import { GLOSSARY, GLOSSARY_GROUPS, glossaryWords, type GlossaryGroup } from '@/lib/glossary'
 import type { SkillLocale } from '@/lib/types/i18n'

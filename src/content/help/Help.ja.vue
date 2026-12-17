@@ -31,7 +31,13 @@ import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useContactForm } from '@/composables/useContactForm'
 import { ATTR_PARAGON } from '@/lib/characters/attributes'
-import { HD_SHOP_PATH, HD_SHOP_PROBABILITY_PATH, SL_GENERATOR_PATH, WWW_PATH } from '@/lib/guide'
+import {
+  guidePath,
+  HD_SHOP_PATH,
+  HD_SHOP_PROBABILITY_PATH,
+  SL_GENERATOR_PATH,
+  WWW_PATH,
+} from '@/lib/guide'
 
 const { open: openContact } = useContactForm()
 
@@ -243,7 +249,7 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span
-              >「編成」ページで、「<b>読み込み</b>」の隣にある
+              >「<RouterLink to="/teams">編成</RouterLink>」ページで、「<b>読み込み</b>」の隣にある
               <span class="help-inline-btn"><IconImagePlus :size="13" /></span> を押します。</span
             >
           </li>
@@ -388,7 +394,8 @@ const SKILL = {
           </li>
           <li>
             <span
-              >「<b>マップ</b>」の数を選び、続いて「編成」ページと同じ要領でマップを選びます。「<b>頂上リーグ</b>」「<b>ギルド対決</b>」「<b>混沌の戦場</b>」ではそれぞれのモードのマップを、「<b>デフォルト</b>」ではすべての盤面でマップ1を使います。最後に「<b>自動編成</b>」を押します。</span
+              >「<b>マップ</b>」の数を選び、続いて「<RouterLink to="/teams">編成</RouterLink
+              >」ページと同じ要領でマップを選びます。「<b>頂上リーグ</b>」「<b>ギルド対決</b>」「<b>混沌の戦場</b>」ではそれぞれのモードのマップを、「<b>デフォルト</b>」ではすべての盤面でマップ1を使います。最後に「<b>自動編成</b>」を押します。</span
             >
           </li>
           <li>
@@ -551,7 +558,11 @@ const SKILL = {
             >「<b>装備</b>」から装備を英雄へドラッグして付けることもできます。</span
           >
         </li>
-        <li>各霊器の横のバッジは、そのサイドの同勢力バフを示します。</li>
+        <li>
+          各霊器の横のバッジは、そのサイドの<RouterLink :to="guidePath('factions')"
+            >同勢力バフ</RouterLink
+          >を示します。
+        </li>
         <li>
           <span class="help-mouse"
             >装備や霊器にカーソルを合わせると、効果を確認できます。ユニットを右クリックすると、スキルを確認できます。モンスターのスキルも同じ方法で確認できます。</span
@@ -702,7 +713,7 @@ const SKILL = {
           <span class="help-tab">グローリーマッチ</span>
           <p>グローリーマッチのユニット、霊器、装備と、専用の盤面</p>
           <span class="help-tab">保存済み</span>
-          <p>保存した編成（「編成」ページ）</p>
+          <p>保存した編成（「<RouterLink to="/teams">編成</RouterLink>」ページ）</p>
         </div>
       </div>
     </div>
@@ -763,19 +774,22 @@ const SKILL = {
       <li>
         <IconFilter :size="18" />
         <span
-          >「<b>ガイド</b>」の「スキル効果」ページでは、スキル効果ごとに該当する英雄をすべて確認できます。2つ以上選ぶと、そのすべてを持つ英雄が表示されます。</span
+          >「<b>ガイド</b>」の「<RouterLink :to="guidePath('mechanics')">スキル効果</RouterLink
+          >」ページでは、スキル効果ごとに該当する英雄をすべて確認できます。2つ以上選ぶと、そのすべてを持つ英雄が表示されます。</span
         >
       </li>
       <li>
         <IconGlobe :size="18" />
         <span
-          >スキルページは、残響や幻霊のテキストも含めて16言語で読めます。ページ上部のメニューで切り替えてください。</span
+          ><RouterLink to="/skills">スキルページ</RouterLink
+          >は、残響や幻霊のテキストも含めて16言語で読めます。ページ上部のメニューで切り替えてください。</span
         >
       </li>
       <li>
         <IconImage :size="18" />
         <span
-          >「編成」ページには、複数のスクリーンショットを1枚の画像にまとめる「<b>画像結合</b>」があります。</span
+          >「<RouterLink to="/teams">編成</RouterLink
+          >」ページには、複数のスクリーンショットを1枚の画像にまとめる「<b>画像結合</b>」があります。</span
         >
       </li>
       <li>

@@ -261,7 +261,7 @@ const panelShift = usePanelClamp(
   display: inline-flex;
   align-items: center;
   gap: var(--toggle-chip-caret-gap);
-  border: 1px solid var(--color-border-primary);
+  border: 2px solid var(--color-border-primary);
   border-radius: 999px;
   background: var(--color-bg-secondary);
   color: var(--color-text-secondary);
@@ -416,7 +416,7 @@ const panelShift = usePanelClamp(
 }
 
 .tray-chip {
-  border: 1px solid var(--color-border-primary);
+  border: 2px solid var(--color-border-primary);
   border-radius: 999px;
   background: var(--color-bg-secondary);
   color: var(--color-text-secondary);

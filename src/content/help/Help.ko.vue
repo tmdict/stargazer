@@ -31,7 +31,13 @@ import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useContactForm } from '@/composables/useContactForm'
 import { ATTR_PARAGON } from '@/lib/characters/attributes'
-import { HD_SHOP_PATH, HD_SHOP_PROBABILITY_PATH, SL_GENERATOR_PATH, WWW_PATH } from '@/lib/guide'
+import {
+  guidePath,
+  HD_SHOP_PATH,
+  HD_SHOP_PROBABILITY_PATH,
+  SL_GENERATOR_PATH,
+  WWW_PATH,
+} from '@/lib/guide'
 
 const { open: openContact } = useContactForm()
 
@@ -251,7 +257,7 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span>
-              <b>진형</b> 페이지에서 <b>불러오기</b> 옆의
+              <RouterLink to="/teams"><b>진형</b> 페이지</RouterLink>에서 <b>불러오기</b> 옆의
               <span class="help-inline-btn"><IconImagePlus :size="13" /></span> 버튼을 누르세요.
             </span>
           </li>
@@ -399,9 +405,9 @@ const SKILL = {
           </li>
           <li>
             <span>
-              <b>맵</b> 수를 고른 뒤 진형 페이지처럼 맵을 고르고 <b>생성</b>을 누르세요.
-              <b>최강자 리그</b>, <b>길드 격돌</b>, <b>전란의 격돌</b>은 해당 콘텐츠의 맵을 쓰고,
-              <b>기본</b>은 모든 보드에 맵 1을 씁니다.
+              <b>맵</b> 수를 고른 뒤 <RouterLink to="/teams">진형 페이지</RouterLink>처럼 맵을
+              고르고 <b>생성</b>을 누르세요. <b>최강자 리그</b>, <b>길드 격돌</b>,
+              <b>전란의 격돌</b>은 해당 콘텐츠의 맵을 쓰고, <b>기본</b>은 모든 보드에 맵 1을 씁니다.
             </span>
           </li>
           <li>
@@ -572,7 +578,10 @@ const SKILL = {
           한 진영의 같은 영웅끼리는 장비 하나를 함께 씁니다.
           <span class="help-mouse"><b>장비</b>의 장비를 영웅에게 드래그해도 됩니다.</span>
         </li>
-        <li>아티팩트 옆의 표시는 그 진영의 동일 진영 버프를 보여 줍니다.</li>
+        <li>
+          아티팩트 옆의 표시는 그 진영의
+          <RouterLink :to="guidePath('factions')">동일 진영 버프</RouterLink>를 보여 줍니다.
+        </li>
         <li>
           <span class="help-mouse">
             장비나 아티팩트에 마우스를 올리면 효과가 표시됩니다. 유닛을 우클릭하면 스킬을 볼 수
@@ -719,7 +728,7 @@ const SKILL = {
           <span class="help-tab">명예의 결투</span>
           <p>명예의 결투의 유닛, 아티팩트, 장비와 전용 맵</p>
           <span class="help-tab">저장 목록</span>
-          <p>진형 페이지에 있는 저장한 진형</p>
+          <p><RouterLink to="/teams">진형 페이지</RouterLink>에 있는 저장한 진형</p>
         </div>
       </div>
     </div>
@@ -782,22 +791,22 @@ const SKILL = {
       <li>
         <IconFilter :size="18" />
         <span>
-          <b>가이드</b>의 메커니즘 페이지에서 메커니즘별 영웅을 모두 볼 수 있습니다. 둘 이상을
-          선택하면 모두 가진 영웅이 표시됩니다.
+          <b>가이드</b>의 <RouterLink :to="guidePath('mechanics')">메커니즘 페이지</RouterLink>에서
+          메커니즘별 영웅을 모두 볼 수 있습니다. 둘 이상을 선택하면 모두 가진 영웅이 표시됩니다.
         </span>
       </li>
       <li>
         <IconGlobe :size="18" />
         <span
-          >스킬 페이지는 메아리와 팬텀 설명까지 16개 언어로 읽을 수 있습니다. 페이지 위쪽의 메뉴를
-          이용하세요.</span
+          ><RouterLink to="/skills">스킬 페이지</RouterLink>는 메아리와 팬텀 설명까지 16개 언어로
+          읽을 수 있습니다. 페이지 위쪽의 메뉴를 이용하세요.</span
         >
       </li>
       <li>
         <IconImage :size="18" />
         <span
-          >진형 페이지에는 스크린샷 여러 장을 한 장으로 합치는 <b>이미지 이어 붙이기</b>가
-          있습니다.</span
+          ><RouterLink to="/teams">진형 페이지</RouterLink>에는 스크린샷 여러 장을 한 장으로 합치는
+          <b>이미지 이어 붙이기</b>가 있습니다.</span
         >
       </li>
       <li>

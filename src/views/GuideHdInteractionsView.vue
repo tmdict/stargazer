@@ -22,6 +22,7 @@ import GuidePortrait from '@/components/guide/GuidePortrait.vue'
 import DuelItemDisc from '@/components/hd/DuelItemDisc.vue'
 import DuelItemName from '@/components/hd/DuelItemName.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
+import TextParts from '@/components/ui/TextParts.vue'
 import { DUEL_HERO_PARTS, DUEL_ITEM_PARTS } from '@/lib/hd/interactions'
 import { skillPath } from '@/lib/skillPath'
 import type { HonorDuelItem } from '@/lib/types/honorDuel'
@@ -29,6 +30,7 @@ import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { setupDuelInteractionsContentMeta } from '@/utils/contentMeta'
 import { duelItemByName, duelItemName } from '@/utils/duelCatalog'
+import { interpolateParts } from '@/utils/interpolate'
 import { formatToCamelCase } from '@/utils/nameFormatting'
 import { curatedHeroName, gameLabel } from '@/utils/skillLabels'
 
@@ -51,6 +53,12 @@ setupDuelInteractionsContentMeta(lang)
 
 // The portraits come from the hero data, in the pre-rendered page too.
 useGameDataStore().initializeContentData()
+
+const intro = computed(() =>
+  interpolateParts(i18n.t('app.duel-interactions-intro'), {
+    skillPage: [{ text: i18n.t('app.skill-page'), to: '/skills' }],
+  }),
+)
 
 const general = computed(() =>
   Object.keys(PARTS)
@@ -162,7 +170,7 @@ onMounted(() => {
       <div class="content" :style="barHeight ? { '--bar-height': `${barHeight}px` } : undefined">
         <h1>{{ i18n.t('app.duel-interactions-title') }}</h1>
         <p class="reading-meta">{{ i18n.t('app.by-toto') }}</p>
-        <p>{{ i18n.t('app.duel-interactions-intro') }}</p>
+        <p><TextParts :parts="intro" /></p>
 
         <section v-for="(part, index) in general" :key="index">
           <component :is="part" />

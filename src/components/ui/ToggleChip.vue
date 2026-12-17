@@ -132,7 +132,6 @@ defineSlots<{ caret?(): unknown }>()
 @media (max-width: 768px) {
   .toggle-chip.bar {
     border-radius: 999px;
-    border-width: 1px;
     border-color: var(--color-border-primary);
     background: var(--color-bg-secondary);
     color: var(--color-text-secondary);

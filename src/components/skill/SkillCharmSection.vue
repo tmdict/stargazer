@@ -15,8 +15,8 @@ const props = defineProps<{
   tiers: { tier: number; text: string }[]
   highlightTiers?: number[]
   sharedLabel?: string
-  /** Display names of the other heroes sharing this charm. */
-  sharedNames?: string[]
+  /** The other heroes sharing this charm: display name and skill page. */
+  shared?: { name: string; to: string }[]
 }>()
 
 const i18n = useI18nStore()
@@ -45,8 +45,11 @@ const rows = computed(() =>
         <p class="charm-tier-desc reading-secondary" v-html="row.html" />
       </div>
     </div>
-    <p v-if="sharedLabel && sharedNames?.length" class="charm-shared">
-      <span :lang="i18n.currentLocale">{{ sharedLabel }}:</span> {{ sharedNames.join(', ') }}
+    <p v-if="sharedLabel && shared?.length" class="charm-shared">
+      <span :lang="i18n.currentLocale">{{ sharedLabel }}:</span>
+      <template v-for="(hero, i) in shared" :key="hero.to"
+        >{{ i > 0 ? ', ' : ' ' }}<RouterLink :to="hero.to">{{ hero.name }}</RouterLink></template
+      >
     </p>
   </section>
 </template>

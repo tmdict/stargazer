@@ -44,7 +44,8 @@ const f = useShopFigures()
     }}個がかかります。
   </p>
   <p class="reading-secondary">
-    すべての抽選テーブルの内容は、ショップ計算機の「出現確率を見る」で確認できます。
+    すべての抽選テーブルの内容は、<RouterLink :to="HD_SHOP_PATH">ショップ計算機</RouterLink
+    >の「出現確率を見る」で確認できます。
   </p>
 
   <h2>ラウンド、栄誉勲章、ショップレベル</h2>

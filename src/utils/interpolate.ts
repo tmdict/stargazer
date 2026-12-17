@@ -4,10 +4,12 @@ export function interpolate(text: string, vars: Record<string, string | number>)
   return text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match))
 }
 
-// A piece of a line, `marked` where the caller sets it apart, such as a name.
+// A piece of a line: `marked` where the caller sets it apart, such as a name,
+// and a link where `to` names a page.
 export interface TextPart {
   text: string
   marked?: boolean
+  to?: string
 }
 
 // `text` in parts, each known `{key}` token replaced by the parts given for it,

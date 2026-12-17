@@ -5,10 +5,12 @@
 
 import { computed } from 'vue'
 
+import TextParts from '@/components/ui/TextParts.vue'
 import { DAMAGE_RULES, DAMAGE_TYPES, type DamageType } from '@/lib/damageTypes'
+import { glossaryTermPath } from '@/lib/guide'
 import { useI18nStore } from '@/stores/i18n'
 import { setupGuideContentMeta } from '@/utils/contentMeta'
-import { interpolate } from '@/utils/interpolate'
+import { interpolateParts, type TextPart } from '@/utils/interpolate'
 import { appLabel, gameLabel } from '@/utils/skillLabels'
 
 import '@/styles/content.css'
@@ -21,18 +23,23 @@ setupGuideContentMeta(lang, 'damage')
 const label = (key: string): string => appLabel(key, lang.value)
 const term = (key: string): string => gameLabel(key, lang.value)
 
+// A term that links to its Glossary entry.
+const entry = (text: string, key: string): TextPart[] => [{ text, to: glossaryTermPath(key) }]
+const stat = (key: string): TextPart[] => entry(term(key), key)
+
 const terms = computed(() => ({
-  atk: term('atk'),
-  hp: term('hp'),
-  haste: term('haste'),
-  atkSpd: term('atk-spd'),
-  crit: term('crit'),
-  physDef: term('phys-def'),
-  magicDef: term('magic-def'),
-  lifeDrain: term('life-drain'),
+  atk: [{ text: term('atk') }],
+  hp: [{ text: term('hp') }],
+  haste: stat('haste'),
+  atkSpd: stat('atk-spd'),
+  crit: stat('crit'),
+  physDef: stat('phys-def'),
+  magicDef: stat('magic-def'),
+  lifeDrain: stat('life-drain'),
+  hpLossAll: entry(label('hp-loss-all-sources'), 'hp-loss'),
 }))
 
-const text = (key: string): string => interpolate(label(key), terms.value)
+const text = (key: string): TextPart[] => interpolateParts(label(key), terms.value)
 
 // Every type but the first is named by the label of its own key.
 const typeName = (type: DamageType): string =>
@@ -83,8 +90,10 @@ const CARDS: readonly TypeCard[] = [
           <tbody>
             <tr v-for="rule in DAMAGE_RULES" :key="rule.key">
               <th scope="row">
-                {{ text(`damage-row-${rule.key}`) }}
-                <small v-if="rule.note">{{ text(`damage-row-${rule.key}-note`) }}</small>
+                <TextParts :parts="text(`damage-row-${rule.key}`)" />
+                <small v-if="rule.note">
+                  <TextParts :parts="text(`damage-row-${rule.key}-note`)" />
+                </small>
               </th>
               <td v-for="(applies, i) in rule.applies" :key="i" :class="applies ? 'yes' : 'no'">
                 <span aria-hidden="true">{{ applies ? '✓' : '✕' }}</span>
@@ -97,7 +106,7 @@ const CARDS: readonly TypeCard[] = [
         <h2>{{ label('hp-loss') }}</h2>
         <ul>
           <li>{{ label('damage-hp-loss-base') }}</li>
-          <li>{{ text('damage-hp-loss-stats') }}</li>
+          <li><TextParts :parts="text('damage-hp-loss-stats')" /></li>
           <li>{{ label('damage-hp-loss-endless') }}</li>
         </ul>
       </div>

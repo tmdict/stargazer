@@ -31,7 +31,13 @@ import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useContactForm } from '@/composables/useContactForm'
 import { ATTR_PARAGON } from '@/lib/characters/attributes'
-import { HD_SHOP_PATH, HD_SHOP_PROBABILITY_PATH, SL_GENERATOR_PATH, WWW_PATH } from '@/lib/guide'
+import {
+  guidePath,
+  HD_SHOP_PATH,
+  HD_SHOP_PROBABILITY_PATH,
+  SL_GENERATOR_PATH,
+  WWW_PATH,
+} from '@/lib/guide'
 
 const { open: openContact } = useContactForm()
 
@@ -210,7 +216,8 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span>
-              在<b>阵容</b>页面，点<b>载入</b>旁边的<span class="help-inline-btn"
+              在<RouterLink to="/teams"><b>阵容</b>页面</RouterLink>，点<b>载入</b>旁边的<span
+                class="help-inline-btn"
                 ><IconImagePlus :size="13" /></span
               >。
             </span>
@@ -334,7 +341,8 @@ const SKILL = {
           </li>
           <li>
             <span
-              >选择<b>地图</b>数量，再像在「阵容」页面一样选地图：<b>巅峰联赛</b>、<b>公会征锋</b>和<b>纷战争锋</b>使用对应的比赛地图，<b>默认</b>则每个棋盘都用地图
+              >选择<b>地图</b>数量，再像在<RouterLink to="/teams">阵容页面</RouterLink
+              >一样选地图：<b>巅峰联赛</b>、<b>公会征锋</b>和<b>纷战争锋</b>使用对应的比赛地图，<b>默认</b>则每个棋盘都用地图
               1。然后点<b>生成</b>。</span
             >
           </li>
@@ -485,7 +493,9 @@ const SKILL = {
             >也可以把<b>装备</b>里的装备直接拖到英雄身上。</span
           >
         </li>
-        <li>灵器旁的标记显示该方的同阵营增益。</li>
+        <li>
+          灵器旁的标记显示该方的<RouterLink :to="guidePath('factions')">同阵营增益</RouterLink>。
+        </li>
         <li>
           <span class="help-mouse"
             >鼠标停在装备或灵器上可以看到效果。右键点击任意单位可以查看技能，怪物也一样。</span
@@ -607,7 +617,7 @@ const SKILL = {
           <span class="help-tab">荣誉对决</span>
           <p>荣誉对决的单位、灵器和装备，配有专用棋盘</p>
           <span class="help-tab">阵容</span>
-          <p>保存的阵容，在阵容页面</p>
+          <p>保存的阵容，在<RouterLink to="/teams">阵容页面</RouterLink></p>
         </div>
       </div>
     </div>
@@ -658,16 +668,21 @@ const SKILL = {
       </li>
       <li>
         <IconFilter :size="18" /><span
-          ><b>攻略</b>的机制页列出了每种机制的全部英雄，同时选两种以上，可以看到谁全都有。</span
+          ><b>攻略</b>的<RouterLink :to="guidePath('mechanics')">机制页</RouterLink
+          >列出了每种机制的全部英雄，同时选两种以上，可以看到谁全都有。</span
         >
       </li>
       <li>
         <IconGlobe :size="18" /><span
-          >技能页面支持 16 种语言，神器和幻灵的文字也一样，在页面顶部的菜单里切换。</span
+          ><RouterLink to="/skills">技能页面</RouterLink>支持 16
+          种语言，神器和幻灵的文字也一样，在页面顶部的菜单里切换。</span
         >
       </li>
       <li>
-        <IconImage :size="18" /><span>阵容页面有<b>图片拼接</b>工具，可以把多张截图拼成一张。</span>
+        <IconImage :size="18" /><span
+          ><RouterLink to="/teams">阵容页面</RouterLink
+          >有<b>图片拼接</b>工具，可以把多张截图拼成一张。</span
+        >
       </li>
       <li><IconDownload :size="18" /><span>阵容页面的每个棋盘都有自己的复制和下载按钮。</span></li>
       <li>

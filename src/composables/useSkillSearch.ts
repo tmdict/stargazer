@@ -4,7 +4,13 @@ import { getCharmForHero } from '@/lib/dataLoader'
 import { isAppLocale, SKILL_LOCALES, type AppLocale, type SkillLocale } from '@/lib/types/i18n'
 import { SLOT_ORDER, type SlotKey } from '@/lib/types/skill'
 import { loadCharacterLocales, loadCreatureLocales } from '@/utils/localeLoader'
-import { cleanSkillText, renderSnippet, type Snippet } from '@/utils/searchHighlight'
+import {
+  cleanSkillText,
+  DENSE_SCRIPT_RE,
+  renderSnippet,
+  wordStartTest,
+  type Snippet,
+} from '@/utils/searchHighlight'
 import { curatedHeroName, heroDisplayName } from '@/utils/skillLabels'
 import {
   getSkillCharms,
@@ -189,14 +195,15 @@ export function matchCharacterNames(query: string): Set<string> {
  * Hangul so 召唤, かばう, and 소환 all clear the bar at two characters. The
  * overlay reads this too (its short-query hint must match reality). */
 export function deepSearchMinLength(query: string): number {
-  return /[぀-ヿ一-鿿가-힯]/.test(query) ? 2 : 3
+  return DENSE_SCRIPT_RE.test(query) ? 2 : 3
 }
 
 /** Empty query → `null`. ≥1 char → name match. ≥`deepSearchMinLength` chars →
  * +skill names & descriptions. Matches every warm locale so a hero surfaces
  * regardless of language; the first query streams the missing corpora in and
  * results refine live as they land. Hits per hero capped at 3; name-matched
- * heroes rank above text-only matches, then by hit count. */
+ * heroes rank above text-only matches, then a match in the reader's own
+ * languages at the start of a word, then by hit count. */
 export function useSkillSearch(
   query: Ref<string>,
   appLang: Ref<AppLocale>,
@@ -215,6 +222,19 @@ export function useSkillSearch(
 
     const lc = q.toLowerCase()
     const includesQuery = (s: string) => s.toLowerCase().includes(lc)
+    const startsWord = wordStartTest(q)
+
+    // A hero's best match over every entry, kept hits or not: the reading
+    // language before the site's before the rest, and within a language the
+    // start of a word before the middle of one. Another language's word that
+    // happens to hold the query's letters would otherwise outrank the heroes
+    // the reader is looking for.
+    const bestRank = new Map<string, number>()
+    const rankMatch = (slug: string, text: string, locale: SkillLocale) => {
+      const tier = locale === textLang.value ? 0 : locale === appLang.value ? 1 : 2
+      const rank = tier * 2 + (startsWord(text) ? 0 : 1)
+      if (rank < (bestRank.get(slug) ?? Infinity)) bestRank.set(slug, rank)
+    }
 
     const perSlug = new Map<string, SearchHit[]>()
     // At most one hit per (slug, slot); charm hits dedupe under one pseudo-slot
@@ -240,8 +260,9 @@ export function useSkillSearch(
 
     for (const locale of locales) {
       for (const e of nameEntries(locale)) {
-        if (namedSlugs.has(e.slug)) continue
         if (!includesQuery(e.text)) continue
+        rankMatch(e.slug, e.text, locale)
+        if (namedSlugs.has(e.slug)) continue
         const s = renderSnippet(e.text, q)
         if (!s) continue
         namedSlugs.add(e.slug)
@@ -253,6 +274,7 @@ export function useSkillSearch(
       for (const locale of locales) {
         for (const e of getIndex(locale)?.deep ?? []) {
           if (!includesQuery(e.text)) continue
+          rankMatch(e.slug, e.text, locale)
           const s = renderSnippet(e.text, q)
           if (!s) continue
           pushHit(
@@ -278,6 +300,8 @@ export function useSkillSearch(
         // tiebreak.
         const nameDelta = Number(namedSlugs.has(b.slug)) - Number(namedSlugs.has(a.slug))
         if (nameDelta !== 0) return nameDelta
+        const rankDelta = bestRank.get(a.slug)! - bestRank.get(b.slug)!
+        if (rankDelta !== 0) return rankDelta
         if (b.hits.length !== a.hits.length) return b.hits.length - a.hits.length
         return curatedHeroName(a.slug, appLang.value).localeCompare(
           curatedHeroName(b.slug, appLang.value),

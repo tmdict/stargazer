@@ -37,7 +37,8 @@ const f = useShopFigures()
     Hero. A two-copy card holds two copies of the same hero. A reroll costs {{ f.reroll }} badges.
   </p>
   <p class="reading-secondary">
-    The full list for every source is under "See the odds" on the shop calculator.
+    The full list for every source is under "See the odds" on the
+    <RouterLink :to="HD_SHOP_PATH">shop calculator</RouterLink>.
   </p>
 
   <h2>Rounds, badges and shop level</h2>
