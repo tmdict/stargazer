@@ -38,7 +38,7 @@ const rostersTransfer = useRostersTransfer({ activate: false })
 const { report: reportTeams } = useTeamLibraryFeedback()
 const { report: reportRosters } = useRosterFeedback()
 const drive = useDriveSync()
-const { account, syncing, status, statusText, deleteAsk, deleteQuestion, cardWanted } = drive
+const { account, syncing, needsPress, statusText, deleteAsk, deleteQuestion, cardWanted } = drive
 
 const cards = computed(() => [
   {
@@ -170,10 +170,7 @@ const clearData = (): void => {
         {{ i18n.t('app.connected-as', { address: account }) }}
       </p>
       <p v-if="statusText" class="reading-meta drive-status" aria-live="polite">
-        <span
-          v-if="status === 'problem' || status === 'waiting' || status === 'stale'"
-          class="drive-dot"
-        />
+        <span v-if="needsPress.teams || needsPress.rosters" class="drive-dot" />
         {{ statusText }}
       </p>
       <div v-if="deleteQuestion" class="drive-question">

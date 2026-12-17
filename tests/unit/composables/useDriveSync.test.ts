@@ -2,7 +2,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { serializeSyncFile, TEAMS_SYNC } from '@/lib/sync/file'
+import { ROSTERS_SYNC, serializeSyncFile, TEAMS_SYNC } from '@/lib/sync/file'
 import { encodeTeamData } from '@/lib/teams/codec'
 import { canonicalTeamData, type SavedTeam } from '@/lib/teams/savedTeam'
 import { Team } from '@/lib/types/team'
@@ -65,6 +65,12 @@ const teamsFile = (deletedId: string): string =>
     deleted: [{ id: deletedId, rev: 5, at: Date.now() }],
     unread: [],
   })
+
+// The browser's sync record once connected, before anything has synced.
+const connectedRecord = (account: string): string => {
+  const empty = { checksum: '', seen: {} }
+  return JSON.stringify({ account, syncedAt: 0, teams: empty, rosters: empty })
+}
 
 let storage: Map<string, string>
 
@@ -151,14 +157,29 @@ describe('useDriveSync', () => {
     google.folders.set('second@example.com', new Map([[TEAMS_SYNC.file, secondsFile]]))
 
     const deleting = drive.deleteCopy()
-    const empty = { checksum: '', seen: {} }
-    storage.set(
-      'stargazer.sync',
-      JSON.stringify({ account: 'second@example.com', syncedAt: 0, teams: empty, rosters: empty }),
-    )
+    storage.set('stargazer.sync', connectedRecord('second@example.com'))
     window.dispatchEvent(new StorageEvent('storage', { key: 'stargazer.sync' }))
     await deleting
 
     expect(google.folders.get('second@example.com')!.get(TEAMS_SYNC.file)).toBe(secondsFile)
+  })
+
+  /* A button's dot speaks for the library beside it, and a page that has not
+   * synced yet carries none for that alone. */
+  it('dots only the buttons beside the library that changed', async () => {
+    storage.set('stargazer.sync', connectedRecord('first@example.com'))
+    const { useDriveSync } = await import('@/composables/useDriveSync')
+    const drive = useDriveSync()
+    expect(drive.needsPress.value).toEqual({ teams: false, rosters: false })
+
+    useTeamLibrary().saveAsNew('1v1', team('x', 11).data)
+    expect(drive.needsPress.value).toEqual({ teams: true, rosters: false })
+  })
+
+  // No roster waits here, so the roster dot comes from the stopped sync alone.
+  it("dots only the buttons beside a library whose sync Drive's file stopped", async () => {
+    google.folders.set('first@example.com', new Map([[ROSTERS_SYNC.file, 'not a sync file']]))
+    const drive = await connectFirst()
+    expect(drive.needsPress.value).toEqual({ teams: false, rosters: true })
   })
 })

@@ -9,10 +9,12 @@ import DriveSyncButton from '@/components/DriveSyncButton.vue'
 import IconDownload from '@/components/ui/IconDownload.vue'
 import IconUpload from '@/components/ui/IconUpload.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
+import type { LibraryKey } from '@/composables/useDriveSync'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
 import { useI18nStore } from '@/stores/i18n'
 
 const { exportLabel } = defineProps<{
+  library: LibraryKey
   importTip: string
   exportTip: string
   canExport: boolean
@@ -56,7 +58,7 @@ const {
     <IconDownload :size="13" class="btn-icon" />
     <span class="btn-text">{{ exportLabel ?? i18n.t('app.export') }}</span>
   </button>
-  <DriveSyncButton />
+  <DriveSyncButton :library />
   <input
     ref="fileInput"
     type="file"

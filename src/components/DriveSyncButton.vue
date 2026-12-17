@@ -1,19 +1,20 @@
 <script setup lang="ts">
 /* The Drive button: one press syncs saved teams and rosters with Google Drive
    wherever it shows, and while not connected it opens the Data popup's Drive
-   card instead. A dot means a press is needed. Beside Import and Export it is
-   the icon alone, so its hover note is what names it. */
+   card instead. A dot means a press is needed for the library the button sits
+   beside. Beside Import and Export it is the icon alone, so its hover note is
+   what names it. */
 
 import IconGoogleDrive from '@/components/ui/IconGoogleDrive.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
-import { useDriveSync } from '@/composables/useDriveSync'
+import { useDriveSync, type LibraryKey } from '@/composables/useDriveSync'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
 import { useI18nStore } from '@/stores/i18n'
 
-const { labelled = false } = defineProps<{ labelled?: boolean }>()
+const { labelled = false } = defineProps<{ library: LibraryKey; labelled?: boolean }>()
 
 const i18n = useI18nStore()
-const { syncing, status, tip, press, prepare } = useDriveSync()
+const { syncing, needsPress, tip, press, prepare } = useDriveSync()
 const { anchor: tipEl, onMouseEnter: showTip, onMouseLeave: hideTip } = useHoverTooltip()
 
 const onPress = (): void => {
@@ -36,10 +37,7 @@ const onPress = (): void => {
   >
     <IconGoogleDrive :size="14" class="btn-icon" />
     <span v-if="labelled" class="btn-text">{{ i18n.t('app.sync') }}</span>
-    <span
-      v-if="status === 'problem' || status === 'waiting' || status === 'stale'"
-      class="drive-dot drive-btn-dot"
-    />
+    <span v-if="needsPress[library]" class="drive-dot drive-btn-dot" />
   </button>
   <TooltipPopup v-if="tipEl" :target-element="tipEl">
     <template #content>{{ tip }}</template>

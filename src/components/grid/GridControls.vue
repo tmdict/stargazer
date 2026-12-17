@@ -106,7 +106,7 @@ const clearSides = computed((): ClearSide[] =>
           <IconDownload :size="14" class="btn-icon" />
           <span class="btn-text">{{ i18n.t('app.download') }}</span>
         </button>
-        <DriveSyncButton v-if="showDriveSync" labelled />
+        <DriveSyncButton v-if="showDriveSync" library="teams" labelled />
         <ClearButton
           v-if="!hideTeamControls"
           :confirm-first="confirmClear"

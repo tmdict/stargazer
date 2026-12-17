@@ -41,14 +41,16 @@ import {
   type SyncState,
 } from '@/utils/syncRecord'
 
-type LibraryKey = 'teams' | 'rosters'
+export type LibraryKey = 'teams' | 'rosters'
 
+// `library` is the one library a problem stopped. Without it the problem stops
+// every sync.
 type DriveProblem =
-  | { kind: 'unreachable' | 'blocked' | 'refused' | 'unreadable' | 'failed' }
-  | { kind: 'not-stored'; library: LibraryKey }
+  | {
+      kind: 'unreachable' | 'blocked' | 'refused' | 'unreadable' | 'failed' | 'not-stored'
+      library?: LibraryKey
+    }
   | { kind: 'over-limit'; library: LibraryKey; total: number; limit: number; excess: number }
-
-type DriveStatus = 'off' | 'syncing' | 'problem' | 'waiting' | 'stale' | 'current'
 
 // A sync that would delete more than half of a library, waiting for an answer.
 interface DeleteQuestion {
@@ -120,21 +122,29 @@ function createDriveSync() {
 
   const pending = computed(() => {
     const state = connection.value
-    if (!state) return { count: 0, signature: '' }
+    if (!state) return { teams: 0, rosters: 0, count: 0, signature: '' }
     const teams = pendingState(library.teams, state.teams.seen, TEAMS_SYNC.content)
     const rosterList = pendingState(rosters.rosters, state.rosters.seen, ROSTERS_SYNC.content)
     return {
+      teams: teams.count,
+      rosters: rosterList.count,
       count: teams.count + rosterList.count,
       signature: `${teams.signature}#${rosterList.signature}`,
     }
   })
 
-  const status = computed((): DriveStatus => {
-    if (syncing.value) return 'syncing'
-    if (problem.value || deleteQuestion.value) return 'problem'
-    if (!connection.value) return 'off'
-    if (pending.value.count > 0) return 'waiting'
-    return livePass() ? 'current' : 'stale'
+  /* Whether a Drive button beside each library carries the dot: the library
+   * holds changes Drive does not, or a problem or a question stopped its sync.
+   * A problem that stops every sync shows on every button. A page that has not
+   * synced yet carries none for that alone. */
+  const needsPress = computed((): Record<LibraryKey, boolean> => {
+    const beside = (key: LibraryKey): boolean => {
+      if (syncing.value) return false
+      const found = problem.value
+      if (found && (!found.library || found.library === key)) return true
+      return deleteQuestion.value?.library === key || pending.value[key] > 0
+    }
+    return { teams: beside('teams'), rosters: beside('rosters') }
   })
 
   const problemText = (found: DriveProblem): string => {
@@ -146,7 +156,7 @@ function createDriveSync() {
       })
     }
     if (found.kind === 'not-stored') {
-      return i18n.t(found.library === 'teams' ? 'app.team-not-stored' : 'app.rosters-not-stored')
+      return i18n.t(found.library === 'rosters' ? 'app.rosters-not-stored' : 'app.team-not-stored')
     }
     return i18n.t(
       {
@@ -198,7 +208,7 @@ function createDriveSync() {
   const fail = (error: unknown, announce: boolean): void => {
     if (error instanceof Superseded) return
     if (error instanceof NotStored) {
-      problem.value = { kind: 'not-stored', library: 'teams' }
+      problem.value = { kind: 'not-stored' }
     } else {
       const kind = error instanceof DriveError ? error.kind : 'failed'
       if (kind === 'closed') return
@@ -318,7 +328,10 @@ function createDriveSync() {
       } else if (outcome.status === 'not-saved') {
         problem.value = { kind: 'not-stored', library: key }
       } else {
-        problem.value = { kind: outcome.status === 'unreadable' ? 'unreadable' : 'failed' }
+        problem.value = {
+          kind: outcome.status === 'unreadable' ? 'unreadable' : 'failed',
+          library: key,
+        }
       }
     }
 
@@ -488,7 +501,7 @@ function createDriveSync() {
   return {
     account: computed(() => connection.value?.account ?? null),
     syncing,
-    status,
+    needsPress,
     statusText,
     deleteAsk,
     // What a Drive button shows on hover: what it does, then how things stand.

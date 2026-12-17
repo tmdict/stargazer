@@ -335,6 +335,7 @@ const exportTip = computed((): string =>
           <!-- Import stays visible at zero teams: restoring a backup into an empty
              library is exactly when it's needed. -->
           <LibraryTransferButtons
+            library="teams"
             :import-tip="i18n.t('app.tooltip-import')"
             :export-tip
             :can-export="library.count > 0"

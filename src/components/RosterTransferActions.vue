@@ -27,6 +27,7 @@ const { anchor: tipEl, onMouseEnter: showTip, onMouseLeave: hideTip } = useHover
 <template>
   <RosterImportButton @click="hideTip" @mouseenter="showTip" @mouseleave="hideTip" />
   <LibraryTransferButtons
+    library="rosters"
     :import-tip="i18n.t('app.tooltip-rosters-import')"
     :export-tip="
       i18n.t(exportFile ? 'app.tooltip-roster-export-shown' : 'app.tooltip-rosters-export')
