@@ -160,26 +160,29 @@ const clearSides = computed((): ClearSide[] =>
 }
 
 @media (max-width: 768px) {
+  .grid-controls {
+    gap: 10px;
+  }
   .controls-row {
-    gap: 6px;
+    gap: 10px 6px;
   }
   .controls-row.controls-actions {
-    gap: 18px;
+    column-gap: 18px;
   }
 }
 
 @media (max-width: 480px) {
   .controls-row {
-    gap: 5px;
+    column-gap: 5px;
   }
   .controls-row.controls-actions {
-    gap: var(--control-group-gap);
+    column-gap: var(--control-group-gap);
   }
 }
 
 @media (max-width: 374px) {
   .controls-toggles {
-    gap: 3px;
+    column-gap: 3px;
   }
 }
 </style>
