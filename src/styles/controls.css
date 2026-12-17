@@ -143,6 +143,16 @@
   flex-shrink: 0;
 }
 
+.drive-dot-host {
+  position: relative;
+}
+
+.drive-dot-corner {
+  position: absolute;
+  top: calc(-1 * var(--corner-dot-overhang));
+  right: calc(-1 * var(--corner-dot-overhang));
+}
+
 .confirm-armed {
   box-shadow: var(--confirm-armed-ring);
   animation: confirm-ping 0.9s ease-out infinite;

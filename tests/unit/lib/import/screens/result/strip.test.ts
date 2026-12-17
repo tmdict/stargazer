@@ -3,19 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { STRIP } from '@/lib/import/screens/result/layout'
 import { findTabs, readStrip, readTab } from '@/lib/import/screens/result/strip'
 import { Team } from '@/lib/types/team'
-import { createImage } from '../../../../fixtures/image'
+import { createImage, fillRect } from '../../../../fixtures/image'
 
 const W = 1150
 const H = 1660
 
-const fill = (img: ReturnType<typeof createImage>, rgb: [number, number, number]) => {
-  for (let i = 0; i < img.data.length; i += 4) {
-    img.data[i] = rgb[0]
-    img.data[i + 1] = rgb[1]
-    img.data[i + 2] = rgb[2]
-    img.data[i + 3] = 255
-  }
-}
+const fill = (img: ReturnType<typeof createImage>, rgb: [number, number, number]) =>
+  fillRect(img, 0, 0, img.width, img.height, rgb)
 
 const disc = (
   img: ReturnType<typeof createImage>,

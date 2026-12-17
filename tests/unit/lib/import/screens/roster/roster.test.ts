@@ -5,27 +5,11 @@ import { buildHeroTable } from '@/lib/import/card/heroes'
 import type { RgbaImage } from '@/lib/import/core/types'
 import { fitComb } from '@/lib/import/screens/roster/comb'
 import { readRoster } from '@/lib/import/screens/roster/roster'
-import { createImage } from '../../../../fixtures/image'
+import { createImage, fillRect } from '../../../../fixtures/image'
 
 const CREAM = [235, 230, 220] as const
 const CARD = [90, 60, 40] as const
 const ASPECT = 404 / 280
-
-const fill = (
-  img: RgbaImage,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  rgb: readonly number[],
-) => {
-  for (let py = Math.max(0, y); py < Math.min(img.height, y + h); py++) {
-    for (let px = Math.max(0, x); px < Math.min(img.width, x + w); px++) {
-      const i = (py * img.width + px) * 4
-      img.data.set([rgb[0]!, rgb[1]!, rgb[2]!, 255], i)
-    }
-  }
-}
 
 // The Resonating Hall drawn plainly: a cream ground, the five Hands of Resonance at a
 // pitch of their own, and a grid of six columns whose last slot of the second row is
@@ -39,17 +23,17 @@ function drawRoster({
   pill = false,
 }: { header?: number; cover?: number; pill?: boolean } = {}): RgbaImage {
   const img = createImage(640, 830)
-  fill(img, 0, 0, 640, 830, CREAM)
-  for (let k = 0; k < 5; k++) fill(img, 25 + 120 * k, 120, 110, Math.round(110 * ASPECT), CARD)
+  fillRect(img, 0, 0, 640, 830, CREAM)
+  for (let k = 0; k < 5; k++) fillRect(img, 25 + 120 * k, 120, 110, Math.round(110 * ASPECT), CARD)
   for (let row = 0; row < 4; row++) {
     for (let col = 0; col < 6; col++) {
       if (row === 1 && col === 5) continue
-      fill(img, 24 + 100 * col, 330 + 145 * row, 92, Math.round(92 * ASPECT), CARD)
+      fillRect(img, 24 + 100 * col, 330 + 145 * row, 92, Math.round(92 * ASPECT), CARD)
     }
   }
-  if (cover !== undefined) fill(img, 0, 330, 640, cover - 330, CREAM)
-  if (header !== undefined) fill(img, 24, header - 10, 180, 10, CARD)
-  if (pill) fill(img, 430, 540, 70, 40, [255, 255, 255])
+  if (cover !== undefined) fillRect(img, 0, 330, 640, cover - 330, CREAM)
+  if (header !== undefined) fillRect(img, 24, header - 10, 180, 10, CARD)
+  if (pill) fillRect(img, 430, 540, 70, 40, [255, 255, 255])
   return img
 }
 

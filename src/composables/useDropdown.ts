@@ -10,19 +10,22 @@ import { useOverlay } from './useOverlay'
  *   modal, which stops its clicks, still counts.
  * - Escape closes only the dropdown: the capture-phase handler stops the key
  *   before bubble-phase handlers (a surrounding modal or popup) see it.
- * - `hover` opens it for mouse pointers. Touch is excluded, as in
+ * - `hover` opens it for mouse pointers, once the pointer has stayed a moment,
+ *   so one passing over opens nothing. Touch is excluded, as in
  *   useHoverTooltip: a tap fires a synthetic mouseenter whose hover-open the
  *   tap's own click toggle would immediately undo. Leaving waits a grace period
  *   so the cursor can cross the gap between the trigger and the panel.
  * - A panel teleported out of the root is passed as `panelRef`, so a click in
  *   it is not an outside click, and binds the two mouse handlers itself: the
  *   root does not hear the pointer while it is over the panel.
- * - Hover opens one dropdown at a time. A second one closes the first at once:
- *   left to its grace period, it would overlap the new panel of a neighbor.
- *   A dropdown a click opened stays until a click closes it.
+ * - Hover opens one dropdown at a time. A second one closes the first and
+ *   opens at once, as a menu bar does: left to its grace period, the first
+ *   would overlap the new panel of a neighbor. A dropdown a click opened stays
+ *   until a click closes it.
  *
  * Bind the two mouse handlers on the root element. */
 
+const HOVER_OPEN_DELAY_MS = 150
 const HOVER_CLOSE_GRACE_MS = 150
 
 interface OpenDropdown {
@@ -33,6 +36,8 @@ interface OpenDropdown {
 
 const openDropdowns = new Set<OpenDropdown>()
 let closeHoverOpened: (() => void) | null = null
+// Cancels the one hover still waiting to open its dropdown.
+let cancelHoverWait: (() => void) | null = null
 
 const isOwnedBy = (dropdown: OpenDropdown, owner: Element): boolean =>
   !!dropdown.rootRef.value && owner.contains(dropdown.rootRef.value)
@@ -41,6 +46,7 @@ const isOwnedBy = (dropdown: OpenDropdown, owner: Element): boolean =>
  * it. For a surface that leaves with no click outside its dropdowns: a popup
  * opened by a long press takes the screen, a sheet or drawer slides away. */
 export function closeDropdowns(owner?: Element): void {
+  cancelHoverWait?.()
   for (const dropdown of [...openDropdowns]) {
     if (!owner || isOwnedBy(dropdown, owner)) dropdown.hide()
   }
@@ -77,9 +83,16 @@ export function useDropdown({
   onClose?: () => void
 }) {
   const open = ref(false)
+  let openTimer: ReturnType<typeof setTimeout> | undefined
   let closeTimer: ReturnType<typeof setTimeout> | undefined
 
+  const stopWaiting = (): void => {
+    clearTimeout(openTimer)
+    if (cancelHoverWait === stopWaiting) cancelHoverWait = null
+  }
+
   const hide = (): void => {
+    stopWaiting()
     clearTimeout(closeTimer)
     if (!open.value) return
     open.value = false
@@ -94,6 +107,7 @@ export function useDropdown({
   }
 
   const show = (): void => {
+    stopWaiting()
     clearTimeout(closeTimer)
     open.value = true
     openDropdowns.add(entry)
@@ -101,18 +115,24 @@ export function useDropdown({
 
   const toggle = (): void => (open.value ? hide() : show())
 
+  const openByHover = (): void => {
+    closeHoverOpened?.()
+    closeHoverOpened = hide
+    show()
+  }
   const onMouseEnter = (): void => {
     if (!hover || isTouchHover()) return
-    if (!open.value) {
-      closeHoverOpened?.()
-      closeHoverOpened = hide
-    }
-    show()
+    if (open.value) return show()
+    if (closeHoverOpened) return openByHover()
+    cancelHoverWait?.()
+    cancelHoverWait = stopWaiting
+    openTimer = setTimeout(openByHover, HOVER_OPEN_DELAY_MS)
   }
   const onMouseLeave = (): void => {
     if (!hover || isTouchHover()) return
+    stopWaiting()
     clearTimeout(closeTimer)
-    closeTimer = setTimeout(hide, HOVER_CLOSE_GRACE_MS)
+    if (open.value) closeTimer = setTimeout(hide, HOVER_CLOSE_GRACE_MS)
   }
 
   useOverlay({
@@ -124,13 +144,16 @@ export function useDropdown({
   })
 
   const onKeyDown = (e: KeyboardEvent): void => {
-    if (e.key !== 'Escape' || !open.value) return
+    if (e.key !== 'Escape') return
+    stopWaiting()
+    if (!open.value) return
     e.stopPropagation()
     hide()
   }
   onMounted(() => document.addEventListener('keydown', onKeyDown, { capture: true }))
   onUnmounted(() => {
     document.removeEventListener('keydown', onKeyDown, { capture: true })
+    stopWaiting()
     clearTimeout(closeTimer)
     forget()
   })

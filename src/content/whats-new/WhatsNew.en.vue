@@ -31,8 +31,8 @@ const editionDate = whatsNewEditionDate('en')
       <h2>Google Drive sync</h2>
       <RunePicture><WhatsNewDrivePicture /></RunePicture>
       <p>
-        On the Teams page, press <b>Sync</b>, then <b>Connect Google Drive</b> in the Data popup
-        that opens. From then on, a press of <b>Sync</b> backs up your saved teams and rosters to
+        On the Teams page, press <b>Data</b>, then <b>Connect Google Drive</b> in the popup that
+        opens. From then on, <b>Sync now</b> in that popup backs up your saved teams and rosters to
         your own Drive and brings in the changes from your other devices.
       </p>
       <p>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* Google Drive sync in small: the Teams page's button row with its Sync
+/* Google Drive sync in small: the Teams page's button row with its Data
    button, and the Data popup with the two libraries' backup files and the
    Google Drive card. */
 
@@ -7,6 +7,7 @@ import HelpBoard from '@/components/help/HelpBoard.vue'
 import HelpMock from '@/components/help/HelpMock.vue'
 import HelpScene from '@/components/help/HelpScene.vue'
 import IconCopy from '@/components/ui/IconCopy.vue'
+import IconDatabase from '@/components/ui/IconDatabase.vue'
 import IconDownload from '@/components/ui/IconDownload.vue'
 import IconGoogleDrive from '@/components/ui/IconGoogleDrive.vue'
 import IconLink from '@/components/ui/IconLink.vue'
@@ -41,9 +42,9 @@ const LIBRARIES = ['saved-teams', 'rosters']
               label('download')
             }}</span>
           </span>
-          <span class="control-btn secondary subject">
-            <IconGoogleDrive :size="14" class="btn-icon" /><span class="btn-text">{{
-              label('sync')
+          <span class="control-btn subject">
+            <IconDatabase :size="13" class="btn-icon" /><span class="btn-text">{{
+              label('data')
             }}</span>
           </span>
         </div>

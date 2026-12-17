@@ -309,8 +309,8 @@ const pressSegment = (): void => {
     >
       <IconClose :size="14" />
     </button>
-    <!-- Entering the root has already opened the list; the segment is not the
-         list's trigger, so it closes it again. -->
+    <!-- Entering the root opens the list; the segment is not the list's
+         trigger, so it keeps it closed. -->
     <button
       v-if="segment !== undefined"
       type="button"

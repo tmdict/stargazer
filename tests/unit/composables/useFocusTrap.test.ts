@@ -1,18 +1,17 @@
 // @vitest-environment jsdom
-import { createApp, defineComponent, h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { useFocusTrap } from '@/composables/useFocusTrap'
+import { mountInPage, unmountAll } from '../fixtures/mount'
 
 // A dialog surface like BaseModal's, with a picture whose controls are inert.
 const mount = () => {
-  const host = document.createElement('div')
-  document.body.append(host)
   const opener = document.createElement('button')
   document.body.append(opener)
   opener.focus()
   const isOpen = ref(true)
-  createApp(
+  mountInPage(
     defineComponent({
       setup() {
         const surface = ref<HTMLElement>()
@@ -27,7 +26,7 @@ const mount = () => {
             : null
       },
     }),
-  ).mount(host)
+  )
   return { isOpen, opener }
 }
 
@@ -38,6 +37,7 @@ const tab = (shiftKey = false): void => {
 }
 
 afterEach(() => {
+  unmountAll()
   document.body.replaceChildren()
 })
 

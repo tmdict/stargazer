@@ -109,6 +109,8 @@ describe('skill', () => {
     })
 
     describe('skill updates', () => {
+      // A skill whose hero left the grid without a removal still has to
+      // deactivate in full, or its companion and raised team size stay behind.
       it('runs full deactivation when a tracked character vanished from the grid', () => {
         // Phraesto (50): companion skill — activation places a companion and
         // raises the team size, so a leaked deactivation is observable

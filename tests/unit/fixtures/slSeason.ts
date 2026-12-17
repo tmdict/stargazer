@@ -1,9 +1,14 @@
 /**
  * Made-up PvP files for the generator's tests: five maps, two groups, and one
- * evidence rule every team with a decided game passes.
+ * evidence rule every team with a decided game passes. Also the loader of the
+ * shipped file, for the tests that read it.
  */
 
+import { readFileSync } from 'node:fs'
+import { vi } from 'vitest'
+
 import type { MapLayout } from '@/lib/maps'
+import { loadSlData } from '@/lib/pvp/data/codec'
 import { lineupKey } from '@/lib/pvp/data/sides'
 import type { SlData, SlEveryMapTeam, SlModel, SlTeam } from '@/lib/pvp/data/types'
 import { slFit, type SlFit } from '@/lib/pvp/generator/fit'
@@ -13,6 +18,21 @@ import type { SlChoiceTeam } from '@/lib/pvp/generator/types'
 // one won unless `wins` says otherwise.
 export type MadeUpTeam = Pick<SlTeam, 'family' | 'heroes' | 'artifacts' | 'decided'> &
   Partial<Pick<SlTeam, 'wins'>> & { map: number }
+
+// The file a deploy ships, loaded as the page loads it. The page fetches the
+// file the build emits, so it is served the same bytes.
+export const loadShippedSlData = async (): Promise<SlData> => {
+  vi.stubGlobal(
+    'fetch',
+    async () =>
+      new Response(readFileSync(new URL('../../../src/pack/pvp/pvp.bin', import.meta.url))),
+  )
+  try {
+    return await loadSlData()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+}
 
 export const seededRandom = (seed: number) => () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0

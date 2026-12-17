@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { createApp, defineComponent, h, nextTick, ref } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { defineComponent, h, nextTick, ref } from 'vue'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { useRuneText } from '@/composables/useRuneText'
+import { mountInPage, unmountAll } from '../fixtures/mount'
 
 // What a reader sees: kept text as it is, and each shape as '#'.
 const seen = (el: Element): string => {
@@ -22,10 +23,8 @@ const settle = async (): Promise<void> => {
   await new Promise((resolve) => setTimeout(resolve))
 }
 
-const mount = (render: () => ReturnType<typeof h>) => {
-  const host = document.createElement('div')
-  document.body.append(host)
-  createApp(
+const mount = (render: () => ReturnType<typeof h>) =>
+  mountInPage(
     defineComponent({
       setup() {
         const root = ref<HTMLElement>()
@@ -33,9 +32,9 @@ const mount = (render: () => ReturnType<typeof h>) => {
         return () => h('div', { ref: root }, [render()])
       },
     }),
-  ).mount(host)
-  return host
-}
+  )
+
+afterEach(unmountAll)
 
 describe('useRuneText', () => {
   it('draws letters as shapes, keeping numbers, words with a digit and punctuation', () => {

@@ -4,6 +4,8 @@
  * construction, and a snapshot of everything a manager holds.
  */
 
+import { getAllAvailableTilesForTeam } from '@/lib/characters/character'
+import { executePlaceCharacter } from '@/lib/characters/place'
 import type { Grid } from '@/lib/grid'
 import {
   SkillManager,
@@ -11,7 +13,7 @@ import {
   type SkillContext,
   type SkillLookups,
 } from '@/lib/skills/skill'
-import type { Team } from '@/lib/types/team'
+import { Team } from '@/lib/types/team'
 
 // For skills that read no data-store fact; spread it to answer the one a test needs.
 export const NO_LOOKUPS: SkillLookups = {
@@ -24,6 +26,19 @@ export const ID_LOOKUPS: SkillLookups = {
   ...NO_LOOKUPS,
   factionOf: (id) => ['lightbearer', 'wilder', 'graveborn', 'mauler'][id % 4],
   classOf: (id) => ['tank', 'mage', 'warrior', 'support'][id % 4],
+}
+
+// Units with no skill of their own, for a board that needs enemies on it.
+export const ENEMY_SEEDS = [9001, 9002, 9004]
+
+// Spreads the enemy seeds across the enemy side, and says whether every one
+// was placed.
+export function seedEnemies(grid: Grid, sm: SkillManager): boolean {
+  const tiles = getAllAvailableTilesForTeam(grid, Team.ENEMY)
+  return ENEMY_SEEDS.map((id, i) => {
+    const tile = tiles[Math.floor((i * (tiles.length - 1)) / (ENEMY_SEEDS.length - 1))]!
+    return executePlaceCharacter(grid, sm, tile.hex.getId(), id, Team.ENEMY)
+  }).every(Boolean)
 }
 
 export interface ManagerSnapshot {

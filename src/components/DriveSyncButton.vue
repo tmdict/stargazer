@@ -2,18 +2,15 @@
 /* The Drive button: one press syncs saved teams and rosters with Google Drive
    wherever it shows, and while not connected it opens the Data popup's Drive
    card instead. A dot means a press is needed for the library the button sits
-   beside. Beside Import and Export it is the icon alone, so its hover note is
-   what names it. */
+   beside. It is the icon alone, so its hover note is what names it. */
 
 import IconGoogleDrive from '@/components/ui/IconGoogleDrive.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useDriveSync, type LibraryKey } from '@/composables/useDriveSync'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
-import { useI18nStore } from '@/stores/i18n'
 
-const { labelled = false } = defineProps<{ library: LibraryKey; labelled?: boolean }>()
+defineProps<{ library: LibraryKey }>()
 
-const i18n = useI18nStore()
 const { syncing, needsPress, tip, press, prepare } = useDriveSync()
 const { anchor: tipEl, onMouseEnter: showTip, onMouseLeave: hideTip } = useHoverTooltip()
 
@@ -26,8 +23,7 @@ const onPress = (): void => {
 <template>
   <button
     type="button"
-    class="control-btn compact secondary drive-btn"
-    :class="{ 'drive-btn-bare': !labelled }"
+    class="control-btn compact secondary drive-btn drive-dot-host"
     :aria-label="tip"
     :aria-busy="syncing"
     @pointerdown="prepare()"
@@ -36,8 +32,7 @@ const onPress = (): void => {
     @mouseleave="hideTip"
   >
     <IconGoogleDrive :size="14" class="btn-icon" />
-    <span v-if="labelled" class="btn-text">{{ i18n.t('app.sync') }}</span>
-    <span v-if="needsPress[library]" class="drive-dot drive-btn-dot" />
+    <span v-if="needsPress[library]" class="drive-dot drive-dot-corner" />
   </button>
   <TooltipPopup v-if="tipEl" :target-element="tipEl">
     <template #content>{{ tip }}</template>
@@ -45,16 +40,6 @@ const onPress = (): void => {
 </template>
 
 <style scoped>
-.drive-btn {
-  position: relative;
-}
-
-.drive-btn-dot {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-}
-
 .drive-btn[aria-busy='true'] .btn-icon {
   animation: drive-pulse 1s ease-in-out infinite;
 }
@@ -66,7 +51,7 @@ const onPress = (): void => {
 }
 
 @media (min-width: 769px) {
-  .drive-btn-bare {
+  .drive-btn {
     width: var(--control-height-compact);
     padding: 0;
     justify-content: center;

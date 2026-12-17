@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { createApp, defineComponent, h } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { runInSetup, unmountAll } from '../fixtures/mount'
 import { stubLocalStorage } from '../fixtures/storage'
 
 /* Storage seeding, hydration-safe adoption, and the
@@ -16,21 +16,8 @@ const importComposable = async () => await import('@/composables/useGridInfoPref
 
 type Composable = Awaited<ReturnType<typeof importComposable>>
 
-// Mounts a throwaway component so onMounted adoption runs (synchronous tree:
-// hooks flush before mount() returns).
-const mountPrefs = (mod: Composable) => {
-  let result!: ReturnType<Composable['useGridInfoPrefs']>
-  const app = createApp(
-    defineComponent({
-      setup() {
-        result = mod.useGridInfoPrefs()
-        return () => h('div')
-      },
-    }),
-  )
-  app.mount(document.createElement('div'))
-  return result
-}
+// Mounted, so that onMounted adoption runs.
+const mountPrefs = (mod: Composable) => runInSetup(mod.useGridInfoPrefs)
 
 describe('useGridInfoPrefs', () => {
   beforeEach(() => {
@@ -40,6 +27,7 @@ describe('useGridInfoPrefs', () => {
   })
 
   afterEach(() => {
+    unmountAll()
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })

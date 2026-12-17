@@ -5,20 +5,14 @@ import { useRosterImport, type RosterImportShot } from '@/composables/useRosterI
 import { ATTR_PARAGON } from '@/lib/characters/attributes'
 import type { FrameFamily, HeroReading } from '@/lib/import/card/types'
 import type { RosterSlot } from '@/lib/import/screens/roster/types'
-import { createImage } from '../fixtures/image'
+import { heroReading } from '../fixtures/heroReading'
 import { FakeWorker, file, stubImportBrowser } from '../fixtures/importBrowser'
 
 // A card the reader read as hero 7 without being sure, on a surely placed frame.
 const unsure = (descriptor: number): HeroReading => ({
-  candidates: [{ characterId: 7, score: 0.7, learned: false, costume: false }],
-  recognised: true,
-  sure: false,
+  ...heroReading(7, { sure: false, score: 0.7, paragon: 2 }),
   margin: 0.01,
-  box: { x: 0, y: 0, w: 1, h: 1 },
-  card: createImage(1, 1),
   descriptor: new Float32Array(1).fill(descriptor),
-  paragon: { level: 2, score: 0.8, runnerUp: 0.5, sure: true },
-  refinement: { level: 0, full: true, family: 'white', sure: true },
 })
 
 const slot = (col: number, cell: HeroReading, family: FrameFamily = 'paragon'): RosterSlot => ({

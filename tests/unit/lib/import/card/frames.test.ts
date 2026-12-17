@@ -2,19 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import { crestLevel, withCrest } from '@/lib/import/card/frames'
 import type { CrestReading, FrameFamilyReading, HeroReading } from '@/lib/import/card/types'
-import { createImage } from '../../../fixtures/image'
+import { heroReading } from '../../../fixtures/heroReading'
 
 // A card read at P0, P2 next by `lead`, with a sure star row at `refinement`.
 const card = (lead: number, refinement = 1): HeroReading => ({
-  candidates: [{ characterId: 1, score: 0.9, learned: false, costume: false }],
-  recognised: true,
-  margin: 0.2,
-  sure: true,
-  box: { x: 0, y: 0, w: 1, h: 1 },
-  card: createImage(1, 1),
-  descriptor: new Float32Array(1),
+  ...heroReading(1, { refinement }),
   paragon: { level: 0, score: 0.7, runnerUp: 0.7 - lead, sure: false },
-  refinement: { level: refinement, full: true, family: 'white', sure: true },
 })
 const levels = (lead: number) => [0.7, 0.4, 0.7 - lead, 0.4, 0.4]
 

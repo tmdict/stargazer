@@ -22,6 +22,7 @@ import {
   type TeamImportPlan,
 } from '@/lib/teams/teamImport'
 import { Team } from '@/lib/types/team'
+import { heroReading } from '../../fixtures/heroReading'
 
 // A plan with the inputs a test leaves out at their plain values.
 const planOf = (
@@ -40,17 +41,8 @@ const planOf = (
     ...inputs,
   })
 
-const hero = (characterId: number, paragon = 4, refinement = 0): HeroReading => ({
-  box: { x: 0, y: 0, w: 1, h: 1 },
-  card: { width: 1, height: 1, data: new Uint8ClampedArray(4) },
-  candidates: [{ characterId, score: 0.8, learned: false, costume: false }],
-  recognised: true,
-  margin: 0.3,
-  sure: true,
-  descriptor: new Float32Array(1),
-  paragon: { level: paragon, score: 0.7, runnerUp: 0.4, sure: true },
-  refinement: { level: refinement, full: true, family: 'white', sure: true },
-})
+const hero = (characterId: number, paragon = 4, refinement = 0): HeroReading =>
+  heroReading(characterId, { score: 0.8, paragon, refinement })
 
 const reading = (
   ally: number[],

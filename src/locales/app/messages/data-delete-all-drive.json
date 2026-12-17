@@ -1,6 +1,6 @@
 {
-  "en": "While Google Drive is connected, Delete all also removes them from Drive and from your other devices.",
-  "ja": "Google Driveに接続している間は、「すべて削除」を行うと、Driveとほかの端末からも削除されます。",
-  "ko": "Google Drive가 연결되어 있는 동안에는 '모두 삭제'를 누르면 Drive와 다른 기기에서도 삭제됩니다.",
-  "zh": "连接 Google Drive 期间，“全部删除”也会将它们从 Drive 和你的其他设备上删除。"
+  "en": "While Google Drive is connected, Delete also removes them from Drive and from your other devices.",
+  "ja": "Google Driveに接続している間は、「削除」を行うと、Driveとほかの端末からも削除されます。",
+  "ko": "Google Drive가 연결되어 있는 동안에는 '삭제'를 누르면 Drive와 다른 기기에서도 삭제됩니다.",
+  "zh": "连接 Google Drive 期间，“删除”也会将它们从 Drive 和你的其他设备上删除。"
 }

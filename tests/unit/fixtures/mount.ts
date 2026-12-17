@@ -1,9 +1,10 @@
-import { createApp, type Component, type Plugin } from 'vue'
+import { createApp, defineComponent, h, type Component, type Plugin } from 'vue'
 
 const mounted: (() => void)[] = []
 
-// Mounts a root component on a new element of the page, with the plugins given.
-export function mountInPage(root: Component, ...plugins: Plugin[]): void {
+// Mounts a root component on a new element of the page, with the plugins
+// given, and returns that element.
+export function mountInPage(root: Component, ...plugins: Plugin[]): HTMLElement {
   const host = document.createElement('div')
   document.body.append(host)
   const app = createApp(root)
@@ -13,6 +14,22 @@ export function mountInPage(root: Component, ...plugins: Plugin[]): void {
     app.unmount()
     host.remove()
   })
+  return host
+}
+
+// Runs a composable in a mounted component, so its lifecycle hooks run, and
+// returns what it gave. The tree is synchronous: onMounted has run on return.
+export function runInSetup<T>(composable: () => T): T {
+  let result!: T
+  mountInPage(
+    defineComponent({
+      setup() {
+        result = composable()
+        return () => h('div')
+      },
+    }),
+  )
+  return result
 }
 
 // Takes down everything mounted, for a test's afterEach.

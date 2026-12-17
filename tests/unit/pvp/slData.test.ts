@@ -1,13 +1,13 @@
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { deflateRawSync } from 'node:zlib'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { companionIdsOf } from '@/lib/characters/companion'
 import { toPhantimalId } from '@/lib/characters/phantimal'
 import { loadArtifacts, loadCharacters, loadPhantimals } from '@/lib/dataLoader'
 import { configTiles } from '@/lib/maps'
-import { decodeSlData, decodeSlFits, encodeSlFits, loadSlData } from '@/lib/pvp/data/codec'
+import { decodeSlData, decodeSlFits, encodeSlFits } from '@/lib/pvp/data/codec'
 import type { SlData, SlTeam, SlUnit } from '@/lib/pvp/data/types'
 import { chooseSlSet } from '@/lib/pvp/generator/chooser'
 import { slFit, type SlFit } from '@/lib/pvp/generator/fit'
@@ -18,16 +18,9 @@ import { readSlFile } from '@/lib/pvp/model/reader'
 import { CURRENT_SEASON } from '@/lib/seasonal'
 import { TEAM_VARIANTS } from '@/lib/teams/modes'
 import { Team } from '@/lib/types/team'
-import { fileTeam, wholeFit } from '../fixtures/slSeason'
+import { fileTeam, loadShippedSlData, seededRandom, wholeFit } from '../fixtures/slSeason'
 
-// The file a deploy ships. The page fetches the file the build emits, so the
-// test serves it the same bytes.
-vi.stubGlobal(
-  'fetch',
-  async () => new Response(readFileSync(new URL('../../../src/pack/pvp/pvp.bin', import.meta.url))),
-)
-const data = await loadSlData()
-vi.unstubAllGlobals()
+const data = await loadShippedSlData()
 const reader = readSlFile(data)
 const boards = slBoards(data, TEAM_VARIANTS.sl.maps)
 // One store of measured fits for every call, as the worker keeps for a visit.
@@ -320,8 +313,7 @@ describe('chooseSlSet on the shipped data', () => {
 // again with heroes no recorded team holds, each hero at random levels, and
 // every hero at P4 R4.
 describe('chooseSlSet on 251 seeded selections', () => {
-  let seed = 20261024
-  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const random = seededRandom(20261024)
   const level = () => Math.floor(random() * 5)
   const roster = [...heroes.values()]
   const held = new Set(named)

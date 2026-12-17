@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { createApp, defineComponent, h, type App } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { runInSetup, unmountAll } from '../fixtures/mount'
 import { stubLocalStorage } from '../fixtures/storage'
 
 /* The stored choice beside Grid Info's field of stargazer.prefs, another
@@ -11,7 +11,6 @@ import { stubLocalStorage } from '../fixtures/storage'
 const PREFS_KEY = 'stargazer.prefs'
 
 let storage: Map<string, string>
-let app: App | undefined
 
 // The device's light or dark setting; jsdom has no matchMedia.
 const device = {
@@ -25,17 +24,7 @@ const device = {
 
 const mountTheme = async () => {
   const { useTheme } = await import('@/composables/useTheme')
-  let result!: ReturnType<typeof useTheme>
-  app = createApp(
-    defineComponent({
-      setup() {
-        result = useTheme()
-        return () => h('div')
-      },
-    }),
-  )
-  app.mount(document.createElement('div'))
-  return result
+  return runInSetup(useTheme)
 }
 
 const look = () => document.documentElement.getAttribute('data-theme')
@@ -65,8 +54,7 @@ describe('useTheme', () => {
   // Unmounting removes the window listener, so an earlier test's module
   // never answers a later test's storage event.
   afterEach(() => {
-    app?.unmount()
-    app = undefined
+    unmountAll()
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })

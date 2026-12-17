@@ -449,6 +449,8 @@ describe('placement scoring', () => {
     expect(walledOff({ [DIONEL]: 14, [ALNA]: 1, ...rest })).toBeCloseTo(0)
   })
 
+  // Melee is a hero's own mark, not a range of 1. Read off the range, Korin, a
+  // melee hero at a range of 2, counts as ranged.
   it('counts Korin among the melee heroes, and Zorya, also at a range of 2, among the ranged', () => {
     const melee = PLACEMENT_LOOKUPS.heroesMatching({ range: 'melee' })
     expect(melee).toContain(KORIN)

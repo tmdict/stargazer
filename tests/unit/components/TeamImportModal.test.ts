@@ -7,6 +7,7 @@ import TeamImportModal from '@/components/modals/TeamImportModal.vue'
 import type { ImportShot } from '@/composables/useTeamImport'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import { useGameDataStore } from '@/stores/gameData'
+import { heroReading } from '../fixtures/heroReading'
 import { mountInPage, unmountAll } from '../fixtures/mount'
 import { holdTeamImport, leaveTeamImport, readyShot } from '../fixtures/teamImport'
 
@@ -21,15 +22,9 @@ const sample = (): ImportShot =>
     sides: {
       1: [
         {
-          box: { x: 0, y: 0, w: 1, h: 1 },
-          card: { width: 1, height: 1, data: new Uint8ClampedArray(4) },
-          descriptor: new Float32Array(1),
-          candidates: [{ characterId: 5, score: 0.4, learned: false, costume: false }],
-          recognised: true,
-          sure: false,
+          ...heroReading(5, { sure: false, score: 0.4 }),
           margin: 0.02,
           paragon: { level: 4, score: 0.4, runnerUp: 0.39, sure: false },
-          refinement: { level: 0, family: 'white', full: true, sure: true },
         },
       ],
       2: [],

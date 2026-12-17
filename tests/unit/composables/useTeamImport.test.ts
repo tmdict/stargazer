@@ -10,6 +10,7 @@ import { readLearnedIcons } from '@/lib/import/learned'
 import type { FormationReading } from '@/lib/import/screens/formation/types'
 import type { ReplayReading } from '@/lib/import/screens/replay/types'
 import { TEAM_VARIANTS } from '@/lib/teams/modes'
+import { heroReading } from '../fixtures/heroReading'
 import { FakeWorker, file, stubImportBrowser } from '../fixtures/importBrowser'
 import { stubLocalStorage } from '../fixtures/storage'
 import { holdTeamImport, leaveTeamImport, readyShot } from '../fixtures/teamImport'
@@ -31,19 +32,7 @@ const shot = (): ImportShot =>
       2: null,
     },
     sides: {
-      1: [
-        {
-          box: { x: 0, y: 0, w: 10, h: 10 },
-          card: { width: 1, height: 1, data: new Uint8ClampedArray(4) },
-          descriptor: new Float32Array(1),
-          candidates: [{ characterId: 5, score: 0.8, learned: false, costume: false }],
-          recognised: true,
-          sure: true,
-          margin: 0.3,
-          paragon: { level: 4, score: 0.8, runnerUp: 0.2, sure: true },
-          refinement: { level: 0, family: 'white', full: true, sure: true },
-        },
-      ],
+      1: [{ ...heroReading(5, { score: 0.8, paragon: 4 }), box: { x: 0, y: 0, w: 10, h: 10 } }],
       2: [],
     },
   })
@@ -96,7 +85,7 @@ describe('learning from corrections', () => {
     api.shots.value = [sample]
     api.setHero('sample', 1, 0, 7)
     cell.sure = false
-    cell.paragon = { ...cell.paragon, score: 0.45, sure: false }
+    cell.paragon = { ...cell.paragon, score: 0.45, runnerUp: 0.2, sure: false }
     api.setHero('sample', 1, 0, 9)
     expect(api.learnedCount.value).toBe(0)
   })

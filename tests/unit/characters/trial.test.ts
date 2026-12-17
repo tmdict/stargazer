@@ -29,19 +29,14 @@ import { BASE_TEAM_SIZE, Grid } from '@/lib/grid'
 import { SkillManager } from '@/lib/skills/skill'
 import { Team } from '@/lib/types/team'
 import { GUNNAR, PHRAESTO } from '../fixtures/characters'
-import { ID_LOOKUPS, skillSnapshot } from '../fixtures/skills'
+import { ENEMY_SEEDS, ID_LOOKUPS, seedEnemies, skillSnapshot } from '../fixtures/skills'
 
-const ENEMY_SEEDS = [9001, 9002, 9004]
 const COPIES = [1, 2, 3, 4, 5]
 
 const makeBoard = () => {
   const grid = new Grid()
   const sm = new SkillManager(ID_LOOKUPS)
-  const enemyTiles = getAllAvailableTilesForTeam(grid, Team.ENEMY)
-  ENEMY_SEEDS.forEach((id, i) => {
-    const tile = enemyTiles[Math.floor((i * (enemyTiles.length - 1)) / (ENEMY_SEEDS.length - 1))]!
-    executePlaceCharacter(grid, sm, tile.hex.getId(), id, Team.ENEMY)
-  })
+  seedEnemies(grid, sm)
   const freeTile = (team: Team) => getAllAvailableTilesForTeam(grid, team)[0]!.hex.getId()
   return { grid, sm, freeTile }
 }

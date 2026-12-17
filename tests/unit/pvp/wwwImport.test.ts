@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import type { HeroReading } from '@/lib/import/card/types'
 import type { MatchupPanel, MatchupTeam } from '@/lib/import/screens/matchup/types'
 import {
   buildWwwImportPlan,
@@ -8,26 +7,15 @@ import {
   shotToCheck,
   type WwwShotInput,
 } from '@/lib/pvp/www/wwwImport'
+import { heroReading } from '../fixtures/heroReading'
 import { createImage } from '../fixtures/image'
-
-const hero = (characterId: number, { sure = true, paragon = 0 } = {}): HeroReading => ({
-  candidates: [{ characterId, score: 0.9, learned: false, costume: false }],
-  recognised: true,
-  margin: 0.2,
-  sure,
-  box: { x: 0, y: 0, w: 1, h: 1 },
-  card: createImage(1, 1),
-  descriptor: new Float32Array(1),
-  paragon: { level: paragon, score: 0.8, runnerUp: 0.5, sure: true },
-  refinement: { level: 0, full: true, family: 'white', sure: true },
-})
 
 // Game g's left team fields heroes 10g+1 to 10g+5 and artifact 200+g, its right
 // team heroes 100+10g+1 to 100+10g+5 and artifact 300+g. A cut panel shows its
 // bars and artifacts but not its cards; `sure` is its artifacts' reading.
 const team = (first: number, artifact: number, cut: boolean, sure: boolean): MatchupTeam => ({
   bar: { x: 0, y: 0, w: 1, h: 1 },
-  cards: cut ? null : [1, 2, 3, 4, 5].map((k) => hero(first + k)),
+  cards: cut ? null : [1, 2, 3, 4, 5].map((k) => heroReading(first + k)),
   artifact: {
     card: createImage(1, 1),
     candidates: [{ artifactId: artifact, score: 0.9 }],
@@ -91,8 +79,8 @@ describe('buildWwwImportPlan', () => {
 
   it('lets a sure reading of a card stand over an unsure one, and asks when sure ones differ', () => {
     const again = game(1)
-    again.blue.cards![0] = hero(99, { sure: false })
-    again.blue.cards![1] = hero(12, { paragon: 3 })
+    again.blue.cards![0] = heroReading(99, { sure: false })
+    again.blue.cards![1] = heroReading(12, { paragon: 3 })
     const plan = buildWwwImportPlan([shot('one', [game(1)]), shot('two', [again])])
     expect(plan.numbers).toEqual({ one: [1], two: [1] })
     const [kept, differ] = plan.games[0]!.a.slots
@@ -103,7 +91,7 @@ describe('buildWwwImportPlan', () => {
 
   it('asks nothing about the levels of a card removed in every screenshot', () => {
     const again = game(1)
-    again.blue.cards![0] = hero(11, { paragon: 3 })
+    again.blue.cards![0] = heroReading(11, { paragon: 3 })
     const removed = { [cardKey(0, 'blue', 0)]: { characterId: null } }
     const plan = buildWwwImportPlan([
       { ...shot('one', [game(1)]), overrides: removed },
@@ -147,7 +135,7 @@ describe('shotToCheck', () => {
   it('counts each card left to check against every screenshot that shows it', () => {
     const doubtful = (g: number) => {
       const panel = game(g)
-      panel.blue.cards![0] = hero(10 * g + 1, { sure: false })
+      panel.blue.cards![0] = heroReading(10 * g + 1, { sure: false })
       return panel
     }
     const first = shot('first', [doubtful(1), game(2), doubtful(3), game(4)])

@@ -44,6 +44,8 @@ describe('kulu (Demolition Zone)', () => {
     }
   })
 
+  // Clearing the shared tiles with the first zone removed would unpaint the
+  // zone still active.
   it('keeps shared tiles painted while the other zone is active', () => {
     executePlaceCharacter(grid, skillManager, 1, KULU, Team.ALLY)
     executePlaceCharacter(grid, skillManager, 45, KULU, Team.ENEMY)

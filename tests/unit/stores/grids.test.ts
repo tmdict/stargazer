@@ -539,6 +539,8 @@ describe('useGrids roster picks', () => {
   })
 })
 
+// A drop within one board has to pass the uniqueness check a drop between
+// boards does, or a hero ends up twice on one team across the boards.
 describe('useGrids.routeDrop same-board uniqueness', () => {
   it('rejects a same-board cross-team move that would duplicate a character on a team', () => {
     const { grids, a, b } = setupBoards()

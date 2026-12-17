@@ -4,7 +4,7 @@ import { withCrest } from '@/lib/import/card/frames'
 import type { CrestReading, HeroReading, RefinementReading } from '@/lib/import/card/types'
 import { settleByOrder, type CardEvidence } from '@/lib/import/screens/roster/order'
 import type { RosterSlot } from '@/lib/import/screens/roster/types'
-import { createImage } from '../../../../fixtures/image'
+import { heroReading } from '../../../../fixtures/heroReading'
 
 const stars = (level: number, sure = true): RefinementReading => ({
   level,
@@ -14,13 +14,7 @@ const stars = (level: number, sure = true): RefinementReading => ({
 })
 
 const reading = (paragon: number, sure: boolean, refinement = stars(1)): HeroReading => ({
-  candidates: [{ characterId: 1, score: 0.9, learned: false, costume: false }],
-  recognised: true,
-  margin: 0.2,
-  sure: true,
-  box: { x: 0, y: 0, w: 1, h: 1 },
-  card: createImage(1, 1),
-  descriptor: new Float32Array(1),
+  ...heroReading(1),
   paragon: { level: paragon, score: 0.7, runnerUp: 0.69, sure },
   refinement,
 })

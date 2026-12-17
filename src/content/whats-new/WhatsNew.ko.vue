@@ -31,9 +31,9 @@ const editionDate = whatsNewEditionDate('ko')
       <h2>Google Drive 동기화</h2>
       <RunePicture><WhatsNewDrivePicture /></RunePicture>
       <p>
-        진형 페이지에서 <b>동기화</b>를 누른 뒤, 데이터 창에서 <b>Google Drive 연결</b>을
-        선택하세요. 그 뒤로는 <b>동기화</b>를 누를 때마다 저장한 진형과 로스터를 내 Drive에
-        백업하고, 다른 기기에서 바꾼 내용을 가져옵니다.
+        진형 페이지에서 <b>데이터</b>를 누른 뒤, 열리는 창에서 <b>Google Drive 연결</b>을
+        선택하세요. 그 뒤로는 같은 창의 <b>지금 동기화</b>를 누를 때마다 저장한 진형과 로스터를 내
+        Drive에 백업하고, 다른 기기에서 바꾼 내용을 가져옵니다.
       </p>
       <p>
         페이지 맨 위의 도움말 메뉴와 모든 페이지 하단에 있는 <b>데이터</b>에서 저장한 데이터를

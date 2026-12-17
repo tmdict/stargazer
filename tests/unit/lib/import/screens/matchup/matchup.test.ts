@@ -5,26 +5,12 @@ import { FRAME_NAMES, prepareFrameRefs } from '@/lib/import/card/frames'
 import { buildHeroTable } from '@/lib/import/card/heroes'
 import type { RgbaImage } from '@/lib/import/core/types'
 import { readMatchup } from '@/lib/import/screens/matchup/matchup'
-import { createImage } from '../../../../fixtures/image'
+import { createImage, fillRect } from '../../../../fixtures/image'
 
 const GROUND = [229, 225, 214] as const
 const WHITE = [254, 250, 245] as const
 const CARD = [90, 60, 40] as const
 const SLOT = [226, 226, 226] as const
-
-const fill = (
-  img: RgbaImage,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  rgb: readonly number[],
-) => {
-  for (let py = y; py < y + h; py++) {
-    for (let px = x; px < x + w; px++)
-      img.data.set([rgb[0]!, rgb[1]!, rgb[2]!, 255], (py * img.width + px) * 4)
-  }
-}
 
 // Two panels of a list 1000 px wide, team boxes 440 px wide under their bars:
 // cards from 64 to 189 px below the bar, the box's white foot under them to 210.
@@ -32,21 +18,21 @@ const fill = (
 // `empty` slots are flat grey.
 const list = (clip: number, empty: readonly number[] = []): RgbaImage => {
   const img = createImage(1000, 1400)
-  fill(img, 0, 0, 1000, 1400, GROUND)
+  fillRect(img, 0, 0, 1000, 1400, GROUND)
   for (const y of [300, 680]) {
     for (const [x, colour] of [
       [40, [45, 115, 230]],
       [520, [225, 55, 50]],
     ] as const) {
-      fill(img, x, y, 440, 10, colour)
-      fill(img, x, y + 10, 440, 200, WHITE)
+      fillRect(img, x, y, 440, 10, colour)
+      fillRect(img, x, y + 10, 440, 200, WHITE)
       for (let k = 0; k < 5; k++) {
         const slot = y === 300 && x === 40 && empty.includes(k)
-        fill(img, x + 8 + 84 * k, y + 64, 80, 125, slot ? SLOT : CARD)
+        fillRect(img, x + 8 + 84 * k, y + 64, 80, 125, slot ? SLOT : CARD)
       }
     }
   }
-  fill(img, 0, clip, 1000, 1400 - clip, GROUND)
+  fillRect(img, 0, clip, 1000, 1400 - clip, GROUND)
   return img
 }
 

@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { ATTR_PARAGON, ATTR_REFINEMENT } from '@/lib/characters/attributes'
 import { isBaseHeroId } from '@/lib/characters/character'
@@ -16,7 +15,6 @@ import { PLACEMENT_LOOKUPS } from '@/lib/placement/lookups'
 import { ruleUnit } from '@/lib/placement/reach'
 import { PlacementScorer } from '@/lib/placement/score'
 import type { PlacementTeam } from '@/lib/placement/types'
-import { loadSlData } from '@/lib/pvp/data/codec'
 import { lineupKey } from '@/lib/pvp/data/sides'
 import type { SlData, SlUnit } from '@/lib/pvp/data/types'
 import { nonSeasonalSet } from '@/lib/pvp/generator/artifacts'
@@ -40,15 +38,9 @@ import { decodeTeamData } from '@/lib/teams/codec'
 import { DEFAULT_VARIANT, matchVariant, TEAM_VARIANTS, variantMaps } from '@/lib/teams/modes'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
-import { fileTeam, wholeFit } from '../fixtures/slSeason'
+import { fileTeam, loadShippedSlData, wholeFit } from '../fixtures/slSeason'
 
-// The page fetches the file the build emits, so the test serves it the same bytes.
-vi.stubGlobal(
-  'fetch',
-  async () => new Response(readFileSync(new URL('../../../src/pack/pvp/pvp.bin', import.meta.url))),
-)
-const data = await loadSlData()
-vi.unstubAllGlobals()
+const data = await loadShippedSlData()
 const reader = readSlFile(data)
 const faction = new Map(loadCharacters().map((c) => [c.id, c.faction]))
 const mapTeams = data.maps.flatMap((m) => m.teams)

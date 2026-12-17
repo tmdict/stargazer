@@ -81,8 +81,9 @@ describe('createGridContext artifact arrows', () => {
 
 /* Paragon levels are keyed by team + character, and a move or swap can change a
  * unit's team (the destination zone decides), so the ctx wrappers must re-key
- * the level; the engine underneath is paragon-agnostic. arena1 enemy spawns
- * include hex 40. */
+ * the level; the engine underneath is paragon-agnostic. A drag that skips it
+ * leaves the level behind under the old team. arena1 enemy spawns include hex
+ * 40. */
 describe('createGridContext attr re-keying and clearing', () => {
   beforeEach(() => {
     setActivePinia(createPinia())

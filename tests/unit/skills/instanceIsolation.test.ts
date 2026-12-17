@@ -28,7 +28,13 @@ import { getRegisteredSkills } from '@/lib/skills/registry'
 import { SkillManager } from '@/lib/skills/skill'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
-import { ID_LOOKUPS, skillSnapshot, type ManagerSnapshot } from '../fixtures/skills'
+import {
+  ENEMY_SEEDS,
+  ID_LOOKUPS,
+  seedEnemies,
+  skillSnapshot,
+  type ManagerSnapshot,
+} from '../fixtures/skills'
 
 const hasEffect = (s: ManagerSnapshot): boolean =>
   s.targets.length +
@@ -46,7 +52,6 @@ const keyed = <T>(entries: [string, T][], id: number): [string, T][] =>
 // behind the hero, a mage and a support beside it, and a warrior in its row.
 // Enemies spread across their side.
 const ALLY_SEEDS = [9100, 9101, 9103, 9102]
-const ENEMY_SEEDS = [9001, 9002, 9004]
 const SEEDS = [...ENEMY_SEEDS, ...ALLY_SEEDS]
 
 // Free ally tile: the state flips to occupied while a unit stands on it.
@@ -76,11 +81,7 @@ const makeHarness = () => {
     const hexId = seedHexes[i]!.getId()
     expect(executePlaceCharacter(grid, sm, hexId, id, Team.ALLY)).toBe(true)
   })
-  const enemyTiles = getAllAvailableTilesForTeam(grid, Team.ENEMY)
-  ENEMY_SEEDS.forEach((id, i) => {
-    const tile = enemyTiles[Math.floor((i * (enemyTiles.length - 1)) / (ENEMY_SEEDS.length - 1))]!
-    expect(executePlaceCharacter(grid, sm, tile.hex.getId(), id, Team.ENEMY)).toBe(true)
-  })
+  expect(seedEnemies(grid, sm)).toBe(true)
   // The center while it is free, else any free ally tile.
   const freeAllyHex = () =>
     isAllyTile(grid, center)

@@ -28,8 +28,8 @@ const editionDate = whatsNewEditionDate('zh')
       <h2>Google Drive 同步</h2>
       <RunePicture><WhatsNewDrivePicture /></RunePicture>
       <p>
-        在阵容页面点击<b>同步</b>，然后在弹出的数据窗口中点击<b>连接 Google Drive</b
-        >。之后每点一次<b>同步</b>，保存的阵容和英雄池就会备份到你自己的
+        在阵容页面点击<b>数据</b>，然后在弹出的窗口中点击<b>连接 Google Drive</b
+        >。之后每点一次窗口中的<b>立即同步</b>，保存的阵容和英雄池就会备份到你自己的
         Drive，并带回你在其他设备上的改动。
       </p>
       <p>

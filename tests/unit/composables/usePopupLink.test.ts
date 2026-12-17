@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { createApp, defineComponent, h, nextTick, ref, watch } from 'vue'
+import { defineComponent, h, nextTick, ref, watch } from 'vue'
 import { createRouter, createWebHistory, RouterView, useRoute, type Router } from 'vue-router'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import { installPopupLinkGuard, usePopupLink } from '@/composables/usePopupLink'
+import { mountInPage, unmountAll } from '../fixtures/mount'
 
 const Page = defineComponent({ render: () => h('div') })
 
@@ -26,12 +27,7 @@ const goBack = (router: Router): Promise<void> =>
     router.back()
   })
 
-let teardown: (() => void) | undefined
-
-afterEach(() => {
-  teardown?.()
-  teardown = undefined
-})
+afterEach(unmountAll)
 
 // The App wiring: About closes when the page changes, as it does at the root.
 async function start(url: string) {
@@ -69,10 +65,7 @@ async function start(url: string) {
       return () => h(RouterView)
     },
   })
-  const app = createApp(Root)
-  app.use(router)
-  app.mount(document.createElement('div'))
-  teardown = () => app.unmount()
+  mountInPage(Root, router)
   await router.isReady()
   ready.value = true
   await settle()

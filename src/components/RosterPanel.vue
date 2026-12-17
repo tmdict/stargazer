@@ -73,6 +73,9 @@ const {
 </script>
 
 <template>
+  <!-- While it scrolls (`.panel-fill`, at the same width), the panel cuts off
+       whatever overhangs its edge, so it keeps room above its first row for the
+       Drive button's dot. -->
   <div v-scroll-chain class="roster-panel panel-min-height" :class="{ 'panel-fill': scrollable }">
     <div class="roster-bar">
       <span class="roster-info">
@@ -146,6 +149,13 @@ const {
   display: flex;
   flex-direction: column;
   gap: var(--picker-row-gap);
+}
+
+@media (min-width: 1220px) {
+  .roster-panel.panel-fill {
+    padding-top: var(--corner-dot-overhang);
+    margin-top: calc(-1 * var(--corner-dot-overhang));
+  }
 }
 
 .roster-bar {

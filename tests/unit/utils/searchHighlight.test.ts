@@ -29,6 +29,9 @@ describe('renderRichText', () => {
     ])
   })
 
+  // This test and the next two: the mark is placed on the text the search
+  // matched. Placed on the raw text, it lands unseen on a chip or misses a hit
+  // the result list showed.
   it('skips chip labels when matching, like the search corpus does', () => {
     const pieces = renderRichText('raises {atk} by [[5]], ATK up', 'atk')
     expect(pieces).toEqual([

@@ -19,6 +19,8 @@ describe('BaseModal outside clicks', () => {
     el.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   }
 
+  // A floating list sits outside the modal's DOM, so the modal would take a
+  // pick in it for a click outside and close.
   it('stays open for a pick in a floating dropdown list inside it', async () => {
     let closed = 0
     const picked: string[] = []
