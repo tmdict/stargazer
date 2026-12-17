@@ -51,8 +51,8 @@ export interface DisplayFlags {
   showSkills?: boolean
   teamView?: boolean
   inverted?: boolean
-  // The Teams boards break into rows, the default; false keeps them in one
-  // row. The Arena never sets it.
+  // The Teams boards break into rows; off keeps them in one row. The Arena
+  // never sets it.
   wrap?: boolean
 }
 
@@ -195,16 +195,16 @@ export function serializeGridState(
   return state
 }
 
-/* Pack the display toggles into one number. Bit 0: unused, 1: showSkills,
- * 2: showPerspective (!Flat), 3: inverted, 4: teamView, 5: one row (!wrap).
- * Bit 0 is never set and never read. */
+/* Pack the display toggles into one number, in the Teams control-row order.
+ * Bit 0: wrap, 1: showSkills, 2: showPerspective (!Flat), 3: inverted,
+ * 4: teamView */
 export function packDisplayFlags(flags: DisplayFlags): number {
   let packed = 0
+  if (flags.wrap) packed |= 1 << 0
   if (flags.showSkills) packed |= 1 << 1
   if (flags.showPerspective) packed |= 1 << 2
   if (flags.inverted) packed |= 1 << 3
   if (flags.teamView) packed |= 1 << 4
-  if (flags.wrap === false) packed |= 1 << 5
   return packed
 }
 
@@ -271,7 +271,7 @@ export function serializeMultiGridState(
 
 export function unpackDisplayFlags(packed: number): Required<DisplayFlags> {
   return {
-    wrap: !(packed & (1 << 5)),
+    wrap: !!(packed & (1 << 0)),
     showSkills: !!(packed & (1 << 1)),
     showPerspective: !!(packed & (1 << 2)),
     inverted: !!(packed & (1 << 3)),

@@ -22,9 +22,8 @@ All fields are written LSB-first. The board count comes from the mode, so it is 
 Envelope, once (14 bits)
   mode id          3                    wire registry
   active board     3                    0-based, clamped to the board count
-  display flags    8                    0 unused, 1 skills, 2 perspective,
-                                        3 inverted, 4 team view, 5 one row;
-                                        6-7 spare
+  display flags    8                    0 wrap, 1 skills, 2 perspective,
+                                        3 inverted, 4 team view; 5-7 spare
 
 Board header, once per board (14 bits)
   map id           6                    wire registry; 0 = no map
@@ -89,7 +88,7 @@ Contract tests fail when a mode, map or attr outgrows its field, including an at
 | ---------------------- | ---- | -------- | -------------------------------------------------- |
 | Mode id                | 3    | 8        | the Arena plus seven board counts                  |
 | Active board           | 3    | 8        | modes of up to 8 boards                            |
-| Display flags          | 8    | 8        | bit 0 unused, bits 6 and 7 spare                   |
+| Display flags          | 8    | 8        | bits 5 to 7 spare                                  |
 | Map id                 | 6    | 63       | 0 is no map; seasonal preset ids rotate            |
 | Section bitmap         | 8    | 8        | every bit in use                                   |
 | Hex id                 | 6    | 63       | the grid can grow to 63 hexes                      |

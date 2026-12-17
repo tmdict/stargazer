@@ -22,6 +22,8 @@
 
 Any new or changed data contract requires the owner's explicit approval before it is implemented, however small. This covers localStorage keys and every field or shape inside a stored value, export and import file formats, share-link formats, and the field names of `src/data/grid.json`, `maps.json` and `upgrades.json` and of the placement review's `landings.json`. A version field, a backup key or a default field counts. Present the exact keys and field-by-field shapes for approval, then document each one, with a complete example payload, in the doc of the feature that owns it, and list new keys in the key index under "Where state is stored" in [Architecture](./docs/ARCHITECTURE.md), in the same change. A data pack file's format is a data contract too, and a change to it needs the owner's approval.
 
+An existing key, field or bit keeps its meaning and its place: a change never moves it, inverts it, retires it or leaves it unused. A new default that should reach browsers with stored settings is a one-time step recorded in `stargazer.flags`, removed after a few days. A request for approval shows the format before and after, and says in plain words what a browser's stored data reads as afterwards.
+
 ### Outside Content
 
 The game's pictures, text and PvP files come from the data pack. Code, comments, docs, tests, script output and commit messages describe only what the app does with them.

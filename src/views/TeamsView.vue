@@ -47,6 +47,7 @@ import { useI18nStore } from '@/stores/i18n'
 import { useTeamLibrary } from '@/stores/teamLibrary'
 import { isNarrowBreakpoint } from '@/utils/breakpoints'
 import { setupTeamsContentMeta } from '@/utils/contentMeta'
+import { readFlag, writeFlag } from '@/utils/flags'
 import { getEncodedStateFromUrl } from '@/utils/linkState'
 
 const grids = useGrids()
@@ -97,6 +98,13 @@ grids.perspective = false
 // link).
 const storedPrefs = loadTeamsDisplayPrefs()
 if (storedPrefs) applyFlags(storedPrefs)
+// A stored Wrap that is off may never have been chosen, so each browser gets
+// Wrap turned on once.
+if (readFlag('wrapDefault') === null) {
+  wrapBoards.value = true
+  if (storedPrefs) saveTeamsDisplayPrefs(toFlags())
+  writeFlag('wrapDefault')
+}
 watch(toFlags, saveTeamsDisplayPrefs)
 
 const teamLibrary = useTeamLibrary()

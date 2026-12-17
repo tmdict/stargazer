@@ -122,13 +122,15 @@ The one `sessionStorage` key, `stargazer.chunk-recovery`, is covered in [Pre-Ren
 
 `stargazer.flags` holds every "has this happened" flag as one object, each entry a date as plain text such as `2026-11-06`. A reader takes only the entries `src/utils/flags.ts` lists, an entry that is not a date reads as unset, and a write drops everything else, so retiring a flag is removing its name from that list.
 
-| Entry      | Holds                                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `whatsNew` | The date of the What's New edition last opened, written when the popup opens. While it is missing or another date, the top bar's What's New tab shows a dot. |
+| Entry         | Holds                                                                                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `whatsNew`    | The date of the What's New edition last opened, written when the popup opens. While it is missing or another date, the top bar's What's New tab shows a dot. |
+| `wrapDefault` | The date the Teams page turned this browser's Wrap toggle on, which it does once, while the entry is missing.                                                |
 
 ```json
 {
-  "whatsNew": "2026-11-06"
+  "whatsNew": "2026-11-06",
+  "wrapDefault": "2026-12-17"
 }
 ```
 

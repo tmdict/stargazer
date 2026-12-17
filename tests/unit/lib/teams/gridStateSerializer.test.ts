@@ -107,16 +107,15 @@ describe('gridStateSerializer', () => {
       showSkills: false,
       teamView: false,
       inverted: false,
-      wrap: true,
+      wrap: false,
     }
 
     it.each([
-      [0b000001, off],
-      [0b000010, { ...off, showSkills: true }],
-      [0b000100, { ...off, showPerspective: true }],
-      [0b001000, { ...off, inverted: true }],
-      [0b010000, { ...off, teamView: true }],
-      [0b100000, { ...off, wrap: false }],
+      [0b00001, { ...off, wrap: true }],
+      [0b00010, { ...off, showSkills: true }],
+      [0b00100, { ...off, showPerspective: true }],
+      [0b01000, { ...off, inverted: true }],
+      [0b10000, { ...off, teamView: true }],
     ])('unpacks flags %i correctly', (flags, expected) => {
       expect(unpackDisplayFlags(flags)).toEqual(expected)
     })
@@ -128,7 +127,7 @@ describe('gridStateSerializer', () => {
         showSkills: false,
         teamView: true,
         inverted: true,
-        wrap: false,
+        wrap: true,
       }
       const packed = serializeGridState(tiles, null, null, original).d
       expect(unpackDisplayFlags(packed)).toEqual(original)
