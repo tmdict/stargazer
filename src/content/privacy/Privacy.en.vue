@@ -66,7 +66,7 @@ const { open: openData } = useDataPopup()
     <h2>Visits</h2>
     <p>
       The service that hosts the site may count visits and visitors in total. Nothing in those
-      totals points to a person. The site itself adds no tracking, ads or cookies.
+      totals points to a person. Apart from that, the site itself adds no tracking, ads or cookies.
     </p>
 
     <h2>Questions</h2>

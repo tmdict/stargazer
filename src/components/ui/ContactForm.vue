@@ -9,6 +9,9 @@ import { useToast } from '@/composables/useToast'
 import { useI18nStore } from '@/stores/i18n'
 
 const CONTACT_ENDPOINT = 'https://formsubmit.co/ajax/732e046a45752d1b51ca4fda51e1f045'
+// The delivery service can accept a request and never answer, which would
+// leave Send disabled with no message.
+const SEND_TIMEOUT_MS = 20000
 
 const { isOpen: open } = useContactForm()
 
@@ -44,6 +47,7 @@ const submit = async (): Promise<void> => {
         message: message.value.trim(),
         _subject: 'Stargazer contact',
       }).toString(),
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     })
     // FormSubmit answers 200 even when it turns a message away.
     const reply: { success?: string } = await res.json()
