@@ -351,8 +351,8 @@ describe('chooseSlSet on 251 seeded selections', () => {
     const kept = share()
     const picks = roster.filter(() => random() < kept).map((h) => pickOf(h, false))
     selections.push({ kind, picks })
-    // One in four again with every unrecorded hero.
-    if (i % 4 === 0)
+    // One in four again with every unrecorded hero, each kind in its turn.
+    if (i % 4 === Math.floor(i / 4) % 4)
       selections.push({
         kind,
         picks: [...picks, ...unrecorded.map((h) => pickOf(h, false))],
