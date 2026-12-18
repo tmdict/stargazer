@@ -28,4 +28,3 @@ src/pack/
 *.sw?
 
 *.tsbuildinfo
-.netlify/

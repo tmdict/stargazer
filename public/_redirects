@@ -1,5 +1,3 @@
-https://afkstargazer.netlify.app/* https://afkstargazer.com/:splat 301!
-https://stargazer.tmdict.com/* https://afkstargazer.com/:splat 301!
 # Retired paths; each guide page has one address, and a Chinese or Korean
 # link keeps its language through ?lang=. Each path is listed with and
 # without a closing slash, since a host may match a rule only as written.

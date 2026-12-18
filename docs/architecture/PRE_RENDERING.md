@@ -89,9 +89,9 @@ The Formation engine rules page and the Hero lists page (`virtual:formation-rule
 
 ## Hosting
 
-The host serves `dist/` as static files first and applies `public/_redirects` to the rest. The deploy subdomain redirects to the canonical host with a forced rule. Retired paths redirect to their current pages, and a retired Chinese or Korean guide address keeps its language as `?lang=`. There is no catch-all rule: an address with no file gets `dist/404.html` with status 404, which is the host's own handling of a `404.html` at the root. That file is the not-found page, and the router shows the same view for an unknown path reached inside the app.
+The host serves `dist/` as static files first and applies `public/_redirects` to the rest. Redirects between host names, such as `www` to the canonical host, are set at the host. Retired paths redirect to their current pages, and a retired Chinese or Korean guide address keeps its language as `?lang=`. There is no catch-all rule: an address with no file gets `dist/404.html` with status 404, which is the host's own handling of a `404.html` at the root. That file is the not-found page, and the router shows the same view for an unknown path reached inside the app.
 
-`public/_headers` caches `/assets/*` as `immutable` for a year, since hashed output never changes behind a URL. Unhashed files keep the host's revalidate default. `/site.webmanifest` gets an explicit `application/manifest+json` type, because the host has no mapping for that extension.
+`public/_headers` caches `/assets/*` as `immutable` for a year, since hashed output never changes behind a URL. Unhashed files keep the host's revalidate default. `/site.webmanifest` gets an explicit `application/manifest+json` type, so that it does not depend on the host's mapping for that extension.
 
 ## Related documentation
 
