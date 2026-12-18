@@ -9,7 +9,8 @@
    taken as the hero, unless two of them share a screenshot, where one must be
    someone else. Cards no hero is taken for come first, then the groups. A
    cell's name opens the hero picker with the reader's candidates pinned. Every
-   edit is emitted for the import's plan to apply. */
+   edit is emitted for the import's plan to apply. A card to check whose level
+   the pill changes keeps its hero to check for the rest of the review. */
 
 import { computed, ref } from 'vue'
 
@@ -24,7 +25,7 @@ import type { RosterImportShot } from '@/composables/useRosterImport'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import { compareCharacters } from '@/lib/filterOrder'
 import type { CellState, ReviewedCard, ReviewPart } from '@/lib/import/review'
-import type { EntryIssue, RosterImportPlan } from '@/lib/rosterImport'
+import type { EntryIssue, RosterEntry, RosterImportPlan } from '@/lib/rosterImport'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -52,6 +53,7 @@ interface CellView {
   refinement: number
   state: CellState
   doubtful: ReviewPart[]
+  asked: ReviewPart[]
   edited: boolean
   // The screenshot and slot, when the cell is one card of several.
   where: string | null
@@ -76,6 +78,8 @@ const doubtfulLevels = (cell: CellView) => LEVELS.filter((level) => cell.doubtfu
 const refs = (cards: readonly ReviewedCard[]): ShotRef[] =>
   cards.map(({ shotId, key }) => ({ shotId, key }))
 
+const cardKey = ({ shotId, key }: ShotRef): string => `${shotId}:${key}`
+
 const cardImage = (card: ReviewedCard): string =>
   shots.find((s) => s.id === card.shotId)?.cards[card.key] ?? ''
 
@@ -84,29 +88,31 @@ const shotName = (shotId: string): string => shots.find((s) => s.id === shotId)?
 // A cell per card, named by its screenshot and slot, for cards to be told apart.
 const cardCells = (cards: readonly ReviewedCard[]): CellView[] =>
   cards.map((card) => ({
-    key: `${card.shotId}:${card.key}`,
+    key: cardKey(card),
     cards: [card],
     characterId: card.characterId,
     paragon: card.paragon,
     refinement: card.refinement,
     state: card.state,
     doubtful: card.doubtful,
+    asked: card.asked,
     edited: card.edited,
     where: `${shotName(card.shotId)} · ${card.key.toUpperCase()}`,
   }))
 
 // One cell for all of a hero's cards, the first one shown, its state the first
-// left to check and its doubts those of any card.
+// left to check and its doubts and asked parts those of any card.
 const heroCell = (cards: ReviewedCard[]): CellView => {
   const first = cards[0]!
   return {
-    key: `${first.shotId}:${first.key}`,
+    key: cardKey(first),
     cards,
     characterId: first.characterId,
     paragon: first.paragon,
     refinement: first.refinement,
     state: cards.find((c) => c.state !== 'sure')?.state ?? 'sure',
     doubtful: PARTS.filter((part) => cards.some((c) => c.doubtful.includes(part))),
+    asked: PARTS.filter((part) => cards.some((c) => c.asked.includes(part))),
     edited: cards.some((c) => c.edited),
     where: null,
   }
@@ -131,13 +137,22 @@ const groups = computed(() =>
     unsure: e.issues.includes('twice') ? [] : e.cards.filter((c) => c.doubtful.includes('hero')),
   })),
 )
+
+/* The cards whose level the pill changed while their hero was to check. The
+   pill steps one level a press, and the first step settles the level's doubt,
+   so a hero filed under the ones read surely at once would leave before its
+   next step, which would land on the hero that took its place. */
+const stayed = ref(new Set<string>())
+const listedFirst = (e: RosterEntry): boolean =>
+  e.check || e.cards.some((c) => stayed.value.has(cardKey(c)))
+
 const toCheck = computed(() =>
-  byHeroOrder(plan.entries.filter((e) => e.check && !e.issues.length)).map((e) =>
+  byHeroOrder(plan.entries.filter((e) => listedFirst(e) && !e.issues.length)).map((e) =>
     heroCell(e.cards),
   ),
 )
 const sure = computed(() =>
-  byHeroOrder(plan.entries.filter((e) => !e.check)).map((e) => heroCell(e.cards)),
+  byHeroOrder(plan.entries.filter((e) => !listedFirst(e))).map((e) => heroCell(e.cards)),
 )
 
 const ISSUE_TAG: Record<EntryIssue, string> = {
@@ -195,15 +210,25 @@ const cellProps = (cell: CellView) => ({
   refinement: cell.refinement,
   state: cell.state,
   doubtful: cell.doubtful,
+  asked: cell.asked,
   edited: cell.edited,
   open: pickerCell.value?.key === cell.key,
 })
 
+// A confirm button gives the level the cell shows, the pill another one.
+const setLevel = (cell: CellView, field: (typeof LEVELS)[number], level: number): void => {
+  const checked = toCheck.value.some((c) => c.key === cell.key)
+  if (checked && level !== cell[field]) {
+    for (const card of cell.cards) stayed.value.add(cardKey(card))
+  }
+  emit('setLevel', refs(cell.cards), field, level)
+}
+
 const cellOn = (cell: CellView) => ({
   pick: (event: MouseEvent) => togglePicker(cell, event),
   hero: (characterId: number) => emit('setHero', refs(cell.cards), characterId),
-  paragon: (level: number) => emit('setLevel', refs(cell.cards), 'paragon', level),
-  refinement: (level: number) => emit('setLevel', refs(cell.cards), 'refinement', level),
+  paragon: (level: number) => setLevel(cell, 'paragon', level),
+  refinement: (level: number) => setLevel(cell, 'refinement', level),
 })
 
 // The modal stops clicks before they reach the document, where the popup's

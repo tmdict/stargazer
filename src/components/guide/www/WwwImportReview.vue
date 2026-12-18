@@ -222,6 +222,7 @@ const closePickers = (event: MouseEvent): void => {
                   :refinement="slot.refinement"
                   :state="slot.state"
                   :doubtful="slot.doubtful"
+                  :asked="slot.asked"
                   :edited="slot.edited"
                   :open="pickerSlot === slot"
                   @pick="togglePicker(slot, $event)"

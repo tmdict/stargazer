@@ -21,6 +21,9 @@ export interface SlChoiceTeam {
   // The group's [players, wins, losses] on the board's map, or the team's own
   // outside every group; null where the map has none.
   comp: SlRecord | null
+  // The group's games on every map together, or the team's own outside every
+  // group.
+  games: number
   artifact: number | null
   // Index into the team's placements: the board drawn.
   placement: number

@@ -85,8 +85,11 @@ describe('match import review', () => {
     expect(api.shots.value[0]!.overrides['1:0']).toEqual({ characterId: 5 })
     expect(document.querySelector('.cell.review .confirm-choice')).toBeNull()
     expect(document.querySelector('.selection-popup')).toBeNull()
-    const confirm = document.querySelector<HTMLButtonElement>('.cell.paragon .confirm-choice')!
-    expect(confirm.title).toBe('Paragon 4')
+    // The hero's button keeps its place, done, beside the paragon's.
+    expect(document.querySelector<HTMLButtonElement>('.cell.paragon .done')!.disabled).toBe(true)
+    const confirm = document.querySelector<HTMLButtonElement>(
+      '.cell.paragon .confirm-choice[aria-label="Confirm Paragon 4"]',
+    )!
     expect(document.querySelector('.shot-status')?.textContent).toContain('1 to review')
     confirm.click()
     await nextTick()

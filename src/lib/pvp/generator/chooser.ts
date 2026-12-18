@@ -326,8 +326,8 @@ function searcher(
   const position = new Map(data.order.map((id, i) => [id, i]))
   const before = (a: number, b: number): boolean => position.get(a)! < position.get(b)!
 
-  // The record under a board is its map's: a team drawn from the rows over
-  // every map shows its group's there, or its own there outside every group.
+  // A team's record on its board's map: a team drawn from the rows over every
+  // map takes its group's there, or its own there outside every group.
   const recordOn = (
     source: number | null,
     t: Pick<SlTeam, 'heroes' | 'family'>,
@@ -337,6 +337,18 @@ function searcher(
     if (t.family !== null) return map.records[t.family]!
     const lineup = t.heroes.join()
     return map.teams.find((o) => o.heroes.join() === lineup)?.record ?? null
+  }
+
+  const groupGames = data.families.map((_, family) =>
+    data.maps.reduce((sum, map) => {
+      const [, wins, losses] = map.records[family]!
+      return sum + wins + losses
+    }, 0),
+  )
+  const gamesOf = (t: Pick<SlTeam, 'heroes' | 'family'>): number => {
+    if (t.family !== null) return groupGames[t.family]!
+    const lineup = t.heroes.join()
+    return data.everyMap.find((o) => o.heroes.join() === lineup)?.decided ?? 0
   }
 
   const answer = (set: Found): SlChoice => ({
@@ -366,6 +378,7 @@ function searcher(
         family: t.family,
         chance: set.chances[i]!,
         comp: recordOn(source, t),
+        games: gamesOf(t),
         artifact,
         placement:
           t.source === null

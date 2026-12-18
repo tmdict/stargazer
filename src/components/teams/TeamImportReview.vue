@@ -21,7 +21,7 @@ import TeamImportUnits from '@/components/teams/TeamImportUnits.vue'
 import type { FormationUnits, ImportShot } from '@/composables/useTeamImport'
 import { getOpposingTeam } from '@/lib/characters/character'
 import type { HeroReading } from '@/lib/import/card/types'
-import { doubtfulParts, type CellState, type ReviewPart } from '@/lib/import/review'
+import { askedParts, doubtfulParts, type CellState, type ReviewPart } from '@/lib/import/review'
 import {
   artifactState,
   cellArtifactId,
@@ -79,6 +79,7 @@ interface CellView {
   refinement: number
   state: CellState
   doubtful: ReviewPart[]
+  asked: ReviewPart[]
   edited: boolean
   card: string
 }
@@ -90,6 +91,8 @@ const cells = (team: Team): CellView[] => {
   return reading.sides[team].map((cell, row) => {
     const key = overrideKey(team, row)
     const override = shot.overrides[key] ?? {}
+    // A hero picked twice is changed on one of its cells, not confirmed.
+    const confirmable = states[row] !== 'duplicate'
     return {
       key,
       row,
@@ -98,8 +101,8 @@ const cells = (team: Team): CellView[] => {
       paragon: override.paragon ?? cell.paragon.level,
       refinement: override.refinement ?? cell.refinement.level,
       state: states[row]!,
-      // A hero picked twice is changed on one of its cells, not confirmed.
-      doubtful: states[row] === 'duplicate' ? [] : doubtfulParts(cell, override),
+      doubtful: confirmable ? doubtfulParts(cell, override) : [],
+      asked: confirmable ? askedParts(cell, override) : [],
       edited: Object.keys(override).length > 0,
       card: shot.cards[key] ?? '',
     }
@@ -234,6 +237,7 @@ const closePickers = (event: MouseEvent): void => {
           :refinement="view.refinement"
           :state="view.state"
           :doubtful="view.doubtful"
+          :asked="view.asked"
           :edited="view.edited"
           :open="picker?.key === view.key"
           @pick="togglePicker(team, view.row, view.key, $event)"

@@ -214,6 +214,7 @@ const generate = async (): Promise<void> => {
           map: board.map,
           group: family && { name: family.name, core: family.core },
           comp: t.comp,
+          games: t.games,
           core: t.core,
           flex: t.flex,
           pairs: t.pairs,

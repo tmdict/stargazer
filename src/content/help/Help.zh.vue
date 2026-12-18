@@ -360,12 +360,8 @@ const SKILL = {
           会在本页打开同样的棋盘（地图编辑里的地图也可以）。
         </li>
         <li>
-          每张地图下方，四个竖条表示这支队伍背后有多少对局，<SlIcon
-            name="players"
-            class="inline-icon"
-          />
-          是在这张地图上用过这个阵容的玩家数，<SlIcon name="games" class="inline-icon" />
-          是这个阵容在这张地图上记录的对局数。
+          每张地图下方的<SlIcon name="games" class="inline-icon" />
+          是这个阵容在所有地图上有记录的对局总数。
         </li>
         <li>
           <SlIcon name="lock" class="inline-icon" />

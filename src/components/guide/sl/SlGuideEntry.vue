@@ -30,7 +30,6 @@ const maps = (example?.teams ?? []).map((team, index) => {
     board,
     team: {
       map: index,
-      comp: null,
       core: team.core,
       flex: flex ? [{ out: flex.out, options: flex.options.slice(0, OPTIONS) }] : [],
       pairs: !flex && pair ? [{ out: pair.out, options: pair.options.slice(0, 1) }] : [],
@@ -48,7 +47,7 @@ const maps = (example?.teams ?? []).map((team, index) => {
       <p class="guide-blurb">{{ appLabel('sl-blurb', lang) }}</p>
       <!-- In the generator's board colours, which its page keeps in both looks. -->
       <div v-if="maps.length" class="maps" data-theme="dark">
-        <SlMapColumn v-for="{ team, board } in maps" :key="team.map" :team :board :counts="false" />
+        <SlMapColumn v-for="{ team, board } in maps" :key="team.map" :team :board />
       </div>
     </section>
   </article>

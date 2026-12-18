@@ -10,6 +10,7 @@
 import type { ArtifactReading } from '@/lib/import/artifact/types'
 import type { HeroReading } from '@/lib/import/card/types'
 import {
+  askedOverride,
   PART_STATE,
   reviewedCard,
   type CellOverride,
@@ -53,6 +54,8 @@ export interface WwwSlot {
   refinement: number
   state: CellState
   doubtful: ReviewPart[]
+  // Every part the card asks about, those since settled included.
+  asked: ReviewPart[]
   edited: boolean
   issues: WwwIssue[]
 }
@@ -103,6 +106,20 @@ const inView = (panel: MatchupPanel): boolean =>
 
 const cardOf = (shot: WwwShotInput, key: string, cell: HeroReading): ReviewedCard =>
   reviewedCard(shot.id, key, cell, shot.overrides[key])
+
+/* A reading as it stood before the review settled any part of its card. A hero
+ * picked for a reading that recognised nobody stands in for it only while no
+ * other reading of the card names one (`named`): the card's question about its
+ * hero is then theirs, and the pick would answer it. */
+const askingOf = (
+  shot: WwwShotInput,
+  key: string,
+  cell: HeroReading,
+  named: boolean,
+): ReviewedCard => {
+  const override = askedOverride(cell, shot.overrides[key])
+  return reviewedCard(shot.id, key, cell, named && override.characterId !== null ? {} : override)
+}
 
 const badgeOf = (shot: WwwShotInput, panel: number, colour: BarColour): WwwBadge => {
   const key = teamKey(panel, colour)
@@ -219,25 +236,10 @@ function placeShots(shots: readonly WwwShotInput[]): { starts: number[]; fits: b
   return { starts, fits: fits && end <= WWW_GAMES }
 }
 
-/* A card's readings settled into one: for each part, the sure readings stand
- * over the unsure ones, and readings that still disagree are asked about. A
- * reading that recognised nothing says nothing while another names a hero. */
-function slotOf(cards: ReviewedCard[]): WwwSlot {
-  const edited = cards.some((c) => c.edited)
+/* The readings that name a hero settled part by part: the sure readings stand
+ * over the unsure ones, and readings that still disagree are asked about. */
+function settleParts(cards: ReviewedCard[]) {
   const named = cards.filter((c) => c.state !== 'none')
-  if (!named.length) {
-    const { characterId, paragon, refinement } = cards[0]!
-    return {
-      cards,
-      characterId,
-      paragon,
-      refinement,
-      state: 'none',
-      doubtful: [],
-      edited,
-      issues: [],
-    }
-  }
   const settle = (part: ReviewPart) => {
     const sure = named.filter((c) => !c.doubtful.includes(part))
     const from = sure.length ? sure : named
@@ -248,14 +250,38 @@ function slotOf(cards: ReviewedCard[]): WwwSlot {
   const hero = settled[0]!
   // A card every reading leaves without a hero has no levels to settle.
   const asked = hero.card.characterId === null && !hero.differ ? [hero] : settled
-  const doubtful = asked.filter((s) => s.doubtful).map((s) => s.part)
+  return { settled, asked, doubtful: asked.filter((s) => s.doubtful).map((s) => s.part) }
+}
+
+/* A card's readings settled into one. A reading that recognised nothing says
+ * nothing while another names a hero. `asking` is the same readings before the
+ * review settled any part. */
+function slotOf(cards: ReviewedCard[], asking: ReviewedCard[]): WwwSlot {
+  const edited = cards.some((c) => c.edited)
+  if (cards.every((c) => c.state === 'none')) {
+    const { characterId, paragon, refinement } = cards[0]!
+    return {
+      cards,
+      characterId,
+      paragon,
+      refinement,
+      state: 'none',
+      doubtful: [],
+      asked: [],
+      edited,
+      issues: [],
+    }
+  }
+  const { settled, asked, doubtful } = settleParts(cards)
+  const before = settleParts(asking).doubtful
   return {
     cards,
-    characterId: hero.card.characterId,
+    characterId: settled[0]!.card.characterId,
     paragon: settled[1]!.card.paragon,
     refinement: settled[2]!.card.refinement,
     state: doubtful.length ? PART_STATE[doubtful[0]!] : 'sure',
     doubtful,
+    asked: PARTS.filter((part) => doubtful.includes(part) || before.includes(part)),
     edited,
     issues: asked.some((s) => s.differ) ? ['differ'] : [],
   }
@@ -275,10 +301,15 @@ function teamOf(
   const settled = picked.length ? picked : badges.filter((b) => b.artifactId !== null)
   return {
     slots: (reads[0]?.cards ?? []).map((_, slot) => {
-      const cards = reads.flatMap(({ input, panel, cards }) =>
-        cards[slot] ? [cardOf(input, cardKey(panel, colour, slot), cards[slot])] : [],
+      const seen = reads.flatMap(({ input, panel, cards }) =>
+        cards[slot] ? [{ input, key: cardKey(panel, colour, slot), cell: cards[slot] }] : [],
       )
-      return cards.length ? slotOf(cards) : null
+      if (!seen.length) return null
+      const named = seen.some(({ cell }) => cell.recognised)
+      return slotOf(
+        seen.map(({ input, key, cell }) => cardOf(input, key, cell)),
+        seen.map(({ input, key, cell }) => askingOf(input, key, cell, named)),
+      )
     }),
     badges,
     artifactId: settled[0]?.artifactId ?? null,
@@ -321,6 +352,7 @@ function markRepeats(teams: readonly WwwTeamPlan[]): void {
   for (const slot of repeated(slots, (s) => s.characterId)) {
     slot.state = 'duplicate'
     slot.doubtful = []
+    slot.asked = []
     slot.issues.push('twice')
   }
   for (const team of repeated(teams, (t) => t.artifactId)) team.artifactIssues.push('twice')

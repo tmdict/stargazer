@@ -413,12 +413,8 @@ const SKILL = {
           を押すと、各盤面のマップを引き継いでPvP自動編成ツールが開きます。マップエディターで作ったマップも引き継がれます。
         </li>
         <li>
-          各マップの下にある4本のバーは、そのチームの集計のもとになった対戦数の目安です。<SlIcon
-            name="players"
-            class="inline-icon"
-          />
-          はそのマップでこの編成を使ったプレイヤー数、<SlIcon name="games" class="inline-icon" />
-          はそのマップで記録されたこの編成の対戦数です。
+          各マップの下にある<SlIcon name="games" class="inline-icon" />
+          は、チームが属する編成で記録された対戦数を全マップで合計したものです。
         </li>
         <li>
           <SlIcon name="lock" class="inline-icon" />

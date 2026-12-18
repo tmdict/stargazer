@@ -4,7 +4,7 @@
 import { SPARKLE_PATH } from '@/components/ui/IconSparkle.vue'
 
 const { name, label } = defineProps<{
-  name: 'players' | 'games' | 'lock' | 'swap' | 'arrow' | 'check' | 'sparkle'
+  name: 'games' | 'lock' | 'swap' | 'arrow' | 'check' | 'sparkle'
   label?: string
 }>()
 </script>
@@ -17,14 +17,8 @@ const { name, label } = defineProps<{
     :aria-label="label"
     :aria-hidden="label ? undefined : 'true'"
   >
-    <template v-if="name === 'players'">
-      <circle cx="9" cy="8" r="3.3" fill="currentColor" />
-      <path d="M2.8 19.5c0-3.6 2.8-6.1 6.2-6.1s6.2 2.5 6.2 6.1z" fill="currentColor" />
-      <circle cx="16.8" cy="9" r="2.7" fill="currentColor" />
-      <path d="M16.3 13.6c3.1-.3 5.4 2 5.4 5.9h-4.6c0-2.4-.3-4.2-.8-5.9z" fill="currentColor" />
-    </template>
     <g
-      v-else-if="name === 'games'"
+      v-if="name === 'games'"
       fill="none"
       stroke="currentColor"
       stroke-width="2.6"

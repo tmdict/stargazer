@@ -95,6 +95,11 @@ function holds(picks: SlPick[], chosen = choose(picks)): SlChoice {
     expect(t.artifact).not.toBeNull()
     expect(t.chance).toBeGreaterThan(0)
     expect(t.chance).toBeLessThan(1)
+    const group = t.family
+    if (group !== null) {
+      const games = data.maps.map((m) => m.records[group]![1] + m.records[group]![2])
+      expect(t.games).toBe(games.reduce((a, b) => a + b, 0))
+    }
     const placements = t.source === null ? 0 : data.maps[t.source]!.teams[t.team]!.placements.length
     expect(t.placement).toBeGreaterThanOrEqual(0)
     expect(t.placement).toBeLessThan(Math.max(placements, 1))
@@ -267,7 +272,7 @@ describe('chooseSlSet on the shipped data', () => {
 
   // Only a team outside every group carries a record, and a pack may hold none.
   it.runIf(mapTeams.some((t) => t.record))(
-    'shows a team outside every group its own record under its board',
+    'counts a team outside every group by its own record, on its map and on every map',
     () => {
       const keys = [...new Set([...TEAM_VARIANTS.sl.maps, 'arena1'])]
       const map = data.maps.find(
@@ -284,6 +289,11 @@ describe('chooseSlSet on the shipped data', () => {
       )
       expect(set?.teams[0]!.heroes).toEqual(team.heroes)
       expect(set?.teams[0]!.comp).toEqual(team.record)
+      const lineup = team.heroes.join()
+      const everywhere = data.maps
+        .flatMap((m) => m.teams.filter((t) => t.heroes.join() === lineup))
+        .reduce((sum, t) => sum + t.record![1] + t.record![2], 0)
+      expect(set?.teams[0]!.games).toBe(everywhere)
     },
   )
 

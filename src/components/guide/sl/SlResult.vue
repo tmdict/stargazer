@@ -8,7 +8,7 @@ import type { TeamModeKey, VariantMatch } from '@/lib/teams/modes'
 // A chosen team as the page shows it, read off the data file once, with its
 // board's formations.
 export interface SlShownTeam
-  extends Pick<SlChoiceTeam, 'comp' | 'core' | 'flex' | 'pairs' | 'chance'>, BoardDraw {
+  extends Pick<SlChoiceTeam, 'comp' | 'games' | 'core' | 'flex' | 'pairs' | 'chance'>, BoardDraw {
   // The map's place in the set's type's list.
   map: number
   group: Pick<SlFamily, 'name' | 'core'> | null

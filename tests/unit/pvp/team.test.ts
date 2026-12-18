@@ -380,6 +380,7 @@ describe('a recorded board', () => {
       family: t.family,
       chance: 0,
       comp: null,
+      games: 0,
       artifact: t.artifacts[0]?.[0] ?? null,
       placement: 0,
       core: [],

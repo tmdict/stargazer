@@ -116,6 +116,26 @@ describe('buildRosterImportPlan', () => {
     expect(plan.heroes).toEqual({ 7: {} })
   })
 
+  it('keeps a settled part among those a card asks about, the hero left out when nobody recognised the card', () => {
+    const faint = (cell: HeroReading): HeroReading => ({
+      ...cell,
+      paragon: { ...cell.paragon, sure: false },
+      refinement: { ...cell.refinement, sure: false },
+    })
+    const plan = buildRosterImportPlan([
+      shot('a', [card('1.1', faint(heroReading(7))), card('1.2', faint(heroReading(null)))], {
+        '1.1': { paragon: 2 },
+        '1.2': { characterId: 8, refinement: 1 },
+      }),
+    ])
+    expect(
+      plan.entries.map((e) => [e.characterId, e.cards[0]!.asked, e.cards[0]!.doubtful]),
+    ).toEqual([
+      [7, ['paragon', 'refinement'], ['refinement']],
+      [8, ['paragon', 'refinement'], ['paragon']],
+    ])
+  })
+
   it('gives the same plan whichever screenshot is read first', () => {
     const a = shot('a', [card('1.1', heroReading(7, { paragon: 1 })), card('1.2', heroReading(5))])
     const b = shot('b', [

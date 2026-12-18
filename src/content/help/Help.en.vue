@@ -425,10 +425,8 @@ const SKILL = {
           page on those grids, Map editor maps included.
         </li>
         <li>
-          Under each map, the four bars show how many games stand behind the team,
-          <SlIcon name="players" class="inline-icon" /> how many players used its comp on the map,
-          and <SlIcon name="games" class="inline-icon" /> how many of the comp's games were recorded
-          there.
+          Under each map, <SlIcon name="games" class="inline-icon" /> is how many recorded games the
+          team's comp has on all maps together.
         </li>
         <li>
           <SlIcon name="lock" class="inline-icon" /> marks the core heroes, which stay.

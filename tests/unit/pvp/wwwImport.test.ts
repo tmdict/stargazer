@@ -89,6 +89,47 @@ describe('buildWwwImportPlan', () => {
     expect(plan.blocked).toBe(true)
   })
 
+  it('keeps a part its screenshots read differently among those a card asks about once settled', () => {
+    const faint = (paragon: number) => {
+      const cell = heroReading(11, { paragon })
+      return { ...cell, refinement: { ...cell.refinement, sure: false } }
+    }
+    const one = game(1)
+    one.blue.cards![0] = faint(2)
+    const two = game(1)
+    two.blue.cards![0] = faint(3)
+    const settled = { [cardKey(0, 'blue', 0)]: { paragon: 3 } }
+    const plan = buildWwwImportPlan([
+      { ...shot('one', [one]), overrides: settled },
+      { ...shot('two', [two]), overrides: settled },
+    ])
+    expect(plan.games[0]!.a.slots[0]).toMatchObject({
+      doubtful: ['refinement'],
+      asked: ['paragon', 'refinement'],
+      issues: [],
+    })
+  })
+
+  it('keeps the hero among the parts a card asks about when it is confirmed on a reading that recognised nobody too', () => {
+    const faint = (characterId: number | null) => {
+      const cell = heroReading(characterId, { sure: false })
+      return { ...cell, refinement: { ...cell.refinement, sure: false } }
+    }
+    const one = game(1)
+    one.blue.cards![0] = faint(11)
+    const two = game(1)
+    two.blue.cards![0] = faint(null)
+    const confirmed = { [cardKey(0, 'blue', 0)]: { characterId: 11 } }
+    const plan = buildWwwImportPlan([
+      { ...shot('one', [one]), overrides: confirmed },
+      { ...shot('two', [two]), overrides: confirmed },
+    ])
+    expect(plan.games[0]!.a.slots[0]).toMatchObject({
+      doubtful: ['refinement'],
+      asked: ['hero', 'refinement'],
+    })
+  })
+
   it('asks nothing about the levels of a card removed in every screenshot', () => {
     const again = game(1)
     again.blue.cards![0] = heroReading(11, { paragon: 3 })

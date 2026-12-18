@@ -98,6 +98,7 @@ const doubtful = (state: CellState): ReviewPart[] => (state === 'review' ? ['her
               :refinement="cell.refinement"
               :state="cell.state"
               :doubtful="doubtful(cell.state)"
+              :asked="doubtful(cell.state)"
               :edited="false"
               :open="false"
             />

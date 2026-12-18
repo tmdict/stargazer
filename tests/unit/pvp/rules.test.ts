@@ -104,6 +104,7 @@ describe('the Non-Seasonal artifact', () => {
     family: data.maps[source]!.teams[0]!.family,
     chance: 0,
     comp: null,
+    games: 0,
     artifact: 8,
     placement: 0,
     core: [],

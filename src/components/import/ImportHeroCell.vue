@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /* One hero card in an import review: the card as the screenshot shows it
    beside the hero it is taken for, whose name opens the review's hero
-   picker, the paragon and refinement pills, and the card's state. Each
-   doubtful part of the reading has its own confirm button, and a card in
-   doubt on several has one more that confirms them all. Every edit is emitted
-   for the import's plan to apply. */
+   picker, the paragon and refinement pills, and the card's state. A card that
+   asks about one part of its reading has a button that confirms it. One that
+   asks about several has a button for each, a settled part's shown as done in
+   its place, and one more that confirms those left. Every edit is emitted for
+   the import's plan to apply. */
 
 import ImportCell from '@/components/import/ImportCell.vue'
 import ImportCellState from '@/components/import/ImportCellState.vue'
@@ -20,6 +21,8 @@ const props = defineProps<{
   refinement: number
   state: CellState
   doubtful: readonly ReviewPart[]
+  // Every part the card asks about, those since settled included.
+  asked: readonly ReviewPart[]
   edited: boolean
   // The review's hero picker is open on this card.
   open: boolean
@@ -66,7 +69,7 @@ const confirm = (part: ReviewPart): void => {
       <ImportCellState v-else-if="edited && !doubtful.length" state="edited" />
       <div v-if="doubtful.length" class="cell-confirm">
         <ImportCellState
-          v-if="doubtful.length === 1"
+          v-if="asked.length < 2"
           state="review"
           :reading="reading(doubtful[0]!)"
           @confirm="confirm(doubtful[0]!)"
@@ -76,9 +79,9 @@ const confirm = (part: ReviewPart): void => {
             {{ i18n.t('app.import-confirm-card') }}
           </ImportCellState>
           <ImportCellState
-            v-for="part in doubtful"
+            v-for="part in asked"
             :key="part"
-            state="review"
+            :state="doubtful.includes(part) ? 'review' : 'done'"
             :reading="reading(part)"
             compact
             @confirm="confirm(part)"

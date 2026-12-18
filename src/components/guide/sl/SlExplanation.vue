@@ -5,7 +5,6 @@
 import { computed } from 'vue'
 
 import SlIcon from './SlIcon.vue'
-import SlMeter, { METER_FROM } from './SlMeter.vue'
 import type { SlShown } from './SlResult.vue'
 import BaseModal from '@/components/modals/BaseModal.vue'
 import { winsNeeded } from '@/lib/pvp/model/odds'
@@ -43,32 +42,8 @@ const outcomes = computed(() =>
   }),
 )
 
-type Piece = { text: string } | { icon: 'players' | 'games' }
-
-// The text's {players} and {games} are the icons under each board.
-const iconLine = computed(() =>
-  i18n
-    .t('app.sl-explain-boards')
-    .split(/\{(players|games)\}/)
-    .map((piece, i): Piece =>
-      i % 2 ? { icon: piece === 'players' ? 'players' : 'games' } : { text: piece },
-    ),
-)
-
-// Each bar count leads the games it stands for, in the site language's list.
-const scale = computed(() => {
-  const ranges = METER_FROM.map((from, i) => {
-    const next = METER_FROM[i + 1]
-    return next
-      ? i18n.t('app.sl-meter-range', { from, to: next - 1 })
-      : i18n.t('app.sl-meter-from', { from })
-  })
-  let bar = 0
-  return new Intl.ListFormat(i18n.currentLocale, { type: 'conjunction' })
-    .formatToParts(ranges)
-    .map(({ type, value }) => ({ text: value, games: type === 'element' ? METER_FROM[bar++] : 0 }))
-})
-const meterLine = computed(() => i18n.t('app.sl-explain-meter').split('{scale}'))
+// The text's {games} is the icon under each board.
+const iconLine = computed(() => i18n.t('app.sl-explain-boards').split('{games}'))
 </script>
 
 <template>
@@ -81,18 +56,9 @@ const meterLine = computed(() => i18n.t('app.sl-explain-meter').split('{scale}')
 
     <h2>{{ i18n.t('app.sl-explain-boards-head') }}</h2>
     <p>
-      <template v-for="(piece, index) in iconLine" :key="index">
-        <SlIcon v-if="'icon' in piece" :name="piece.icon" class="inline-icon" />
-        <template v-else>{{ piece.text }}</template>
+      <template v-for="(text, index) in iconLine" :key="index">
+        <SlIcon v-if="index" name="games" class="inline-icon" />{{ text }}
       </template>
-    </p>
-    <p>
-      {{ meterLine[0]
-      }}<template v-for="(part, index) in scale" :key="index"
-        ><SlMeter v-if="part.games" :games="part.games" class="sl-inline-meter" />{{
-          part.text
-        }}</template
-      >{{ meterLine[1] }}
     </p>
 
     <h2>{{ i18n.t('app.sl-explain-chance-head') }}</h2>
@@ -152,11 +118,6 @@ const meterLine = computed(() => i18n.t('app.sl-explain-meter').split('{scale}')
 </template>
 
 <style scoped>
-.sl-inline-meter {
-  margin: 0 0.3em 0 0.2em;
-  vertical-align: -0.1em;
-}
-
 .sl-table-wrap {
   overflow-x: auto;
 }

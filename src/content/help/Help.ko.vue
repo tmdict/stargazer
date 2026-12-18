@@ -427,10 +427,8 @@ const SKILL = {
           에디터의 맵 포함)로 이 페이지를 엽니다.
         </li>
         <li>
-          각 맵 아래의 막대 네 개는 이 팀 뒤에 기록된 전투가 얼마나 있는지 보여 주고,
-          <SlIcon name="players" class="inline-icon" /> 숫자는 그 맵에서 이 팀의 조합을 쓴 플레이어
-          수, <SlIcon name="games" class="inline-icon" /> 숫자는 그 맵에서 기록된 이 조합의 전투
-          수입니다.
+          각 맵 아래의 <SlIcon name="games" class="inline-icon" /> 숫자는 모든 맵에서 기록된 이 팀
+          조합의 전투 수입니다.
         </li>
         <li>
           <SlIcon name="lock" class="inline-icon" /> 표시 옆의 영웅은 바뀌지 않는 핵심 영웅입니다.

@@ -1,13 +1,14 @@
 <script setup lang="ts">
-/* One map of the set: the board, its artifact on its cell, then how many
-   players and games of the comp the map has, the core heroes to keep and the
-   swaps recorded in place of one hero or two. The debug view adds the switch
-   between a board's two formations and the lineups its map does not take. Its
-   host sizes it:
+/* One map of the set: the board, its artifact on its cell, then the comp's
+   recorded games on every map, the core heroes to keep and the swaps recorded
+   in place of one hero or two. The games sit under the middle of the board's
+   bottom rows, half a tile left of the board's own middle. The debug view adds
+   the switch between a board's two formations and the lineups its map does not
+   take. Its host sizes it:
    --pt for the portraits, and --sl-unit, the length of one of the generator
    page's pixels, for the gaps and icons of the core and swap rows (1px there, a
-   share of its column's width on the guide index's card, which shows no
-   counts). */
+   share of its column's width on the guide index's card, whose teams carry no
+   games). */
 
 import { computed, ref, useTemplateRef, watch } from 'vue'
 
@@ -15,7 +16,6 @@ import SlCard from './SlCard.vue'
 import SlFormationSwitch from './SlFormationSwitch.vue'
 import SlIcon from './SlIcon.vue'
 import SlMapBoard from './SlMapBoard.vue'
-import SlMeter from './SlMeter.vue'
 import SlPortrait from './SlPortrait.vue'
 import type { SlShownTeam } from './SlResult.vue'
 import SlSwapCard from './SlSwapCard.vue'
@@ -33,16 +33,14 @@ const {
   buffTiles = [],
   engineOn = false,
   debug = false,
-  counts = true,
 } = defineProps<{
-  team: Pick<SlShownTeam, 'map' | 'comp' | 'core' | 'flex' | 'pairs'> &
-    Partial<Pick<SlShownTeam, 'trySwap' | 'played' | 'scores' | 'refused'>>
+  team: Pick<SlShownTeam, 'map' | 'core' | 'flex' | 'pairs'> &
+    Partial<Pick<SlShownTeam, 'games' | 'trySwap' | 'played' | 'scores' | 'refused'>>
   board: PreviewBoard | undefined
   buffTiles?: readonly number[]
   why?: PlacementExplanation | null
   engineOn?: boolean
   debug?: boolean
-  counts?: boolean
 }>()
 
 const emit = defineEmits<{ switch: [engineOn: boolean] }>()
@@ -106,9 +104,7 @@ watch(tried, async (swap) => {
   if (tried.value === swap) preview.value = found
 })
 
-// A map with no records, or none of a team outside every group, has no games.
-const players = computed(() => team.comp?.[0] ?? 0)
-const games = computed(() => (team.comp ? team.comp[1] + team.comp[2] : 0))
+const games = computed(() => new Intl.NumberFormat(i18n.currentLocale).format(team.games ?? 0))
 </script>
 
 <template>
@@ -129,30 +125,18 @@ const games = computed(() => (team.comp ? team.comp[1] + team.comp[2] : 0))
       :offset="6"
       v-bind="info"
     />
+    <span v-if="team.games !== undefined" class="sl-stat" v-on="sayOn('app.sl-games-tip')">
+      <SlIcon name="games" class="sl-small-icon" />
+      <b>{{ games }}</b>
+    </span>
     <!-- Two columns, the icons and what they lead. -->
     <div class="sl-aside">
       <div class="sl-aside-in">
-        <template v-if="counts">
-          <span />
-          <span class="sl-stats">
-            <span class="sl-stat">
-              <SlMeter :games />
-            </span>
-            <span class="sl-stat" v-on="sayOn('app.sl-players-tip')">
-              <SlIcon name="players" class="sl-small-icon" />
-              <b>{{ players }}</b>
-            </span>
-            <span class="sl-stat" v-on="sayOn('app.sl-games-tip')">
-              <SlIcon name="games" class="sl-small-icon" />
-              <b>{{ games }}</b>
-            </span>
-          </span>
-        </template>
         <template v-if="team.core.length">
-          <span class="sl-label" :class="{ start: counts }" v-on="sayOn('app.sl-core-tip')">
+          <span class="sl-label" v-on="sayOn('app.sl-core-tip')">
             <SlIcon name="lock" :label="i18n.t('app.sl-core')" />
           </span>
-          <span class="sl-faces" :class="{ start: counts }">
+          <span class="sl-faces">
             <SlPortrait
               v-for="id in team.core"
               :key="id"
@@ -168,14 +152,14 @@ const games = computed(() => (team.comp ? team.comp[1] + team.comp[2] : 0))
           <span
             v-else
             class="sl-label"
-            :class="{ start: counts || team.core.length, top: swap.out.length > 1 }"
+            :class="{ start: team.core.length, top: swap.out.length > 1 }"
             v-on="sayOn('app.sl-swaps-tip')"
           >
             <SlIcon name="swap" :label="i18n.t('app.sl-swaps')" />
           </span>
           <span
             class="sl-swap"
-            :class="{ start: !index && (counts || team.core.length), top: swap.out.length > 1 }"
+            :class="{ start: !index && team.core.length, top: swap.out.length > 1 }"
           >
             <span class="sl-from">
               <span class="sl-pair" v-on="heroesOn('app.sl-flex-heroes', swap.out)">
@@ -241,18 +225,20 @@ const games = computed(() => (team.comp ? team.comp[1] + team.comp[2] : 0))
   margin-top: calc(14 * var(--u));
 }
 
-.sl-stats {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15px;
-}
-
 .sl-stat {
   display: inline-flex;
   align-items: center;
+  position: relative;
+  right: calc(100% / 14);
+  align-self: center;
   gap: 5px;
+  margin-top: 16px;
+  font-size: 15px;
   white-space: nowrap;
+}
+
+.sl-stat + .sl-aside {
+  margin-top: calc(22 * var(--u));
 }
 
 .sl-stat b {

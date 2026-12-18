@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
 import SlIcon from '@/components/guide/sl/SlIcon.vue'
-import SlMeter from '@/components/guide/sl/SlMeter.vue'
 import SlPortrait from '@/components/guide/sl/SlPortrait.vue'
 import HelpBoard from '@/components/help/HelpBoard.vue'
 import HelpMock from '@/components/help/HelpMock.vue'
@@ -96,14 +95,11 @@ const characterId = (slug: string): number =>
       >
         <div class="help-sl-board">
           <HelpBoard :tokens="TEAM" />
+          <!-- Under the middle of the board's bottom row, a quarter tile left
+               of the board's own middle, as the page's sits under its board's. -->
+          <div class="help-sl-stat"><SlIcon name="games" class="help-sl-small" /><b>28</b></div>
         </div>
         <div class="help-sl-aside">
-          <span />
-          <span class="help-sl-stats">
-            <SlMeter :games="28" />
-            <span><SlIcon name="players" class="help-sl-small" /><b>14</b></span>
-            <span><SlIcon name="games" class="help-sl-small" /><b>28</b></span>
-          </span>
           <SlIcon name="lock" class="help-sl-label" />
           <span class="help-sl-faces">
             <SlPortrait v-for="slug in CORE" :id="characterId(slug)" :key="slug" />
@@ -130,7 +126,7 @@ const characterId = (slug: string): number =>
   margin: 4px auto 0;
 }
 
-.help-sl-board > * {
+.help-sl-board > .help-board {
   display: block;
   width: 100%;
 }
@@ -145,17 +141,15 @@ const characterId = (slug: string): number =>
   margin-top: 12px;
 }
 
-.help-sl-stats {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.9rem;
-}
-
-.help-sl-stats > span {
-  display: inline-flex;
+.help-sl-stat {
+  position: relative;
+  right: calc(100% / 22);
+  display: flex;
+  justify-content: center;
   align-items: center;
   gap: 4px;
+  margin-top: 12px;
+  font-size: 0.9rem;
 }
 
 .help-sl-small {

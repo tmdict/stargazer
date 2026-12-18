@@ -29,6 +29,20 @@ export const doubtfulParts = (cell: HeroReading, override: CellOverride = {}): R
   return parts
 }
 
+/* The correction a cell's asked parts are counted against: a removal, or a
+ * hero picked for a cell nobody recognised. Any other correction settles a part
+ * the reading left in doubt, which stays asked about. */
+export const askedOverride = (cell: HeroReading, override: CellOverride = {}): CellOverride =>
+  override.characterId === null || (override.characterId !== undefined && !cell.recognised)
+    ? { characterId: override.characterId }
+    : {}
+
+/* The parts a cell asks about, settled or not. A cell that asks about several
+ * keeps a confirm button for each, a settled one shown as done, so that no
+ * button moves or changes what it confirms while the cell is worked through. */
+export const askedParts = (cell: HeroReading, override: CellOverride = {}): ReviewPart[] =>
+  doubtfulParts(cell, askedOverride(cell, override))
+
 // The state a cell shows while a part is its first in doubt.
 export const PART_STATE: Record<ReviewPart, CellState> = {
   hero: 'review',
@@ -66,6 +80,7 @@ export interface ReviewedCard {
   refinement: number
   state: CellState
   doubtful: ReviewPart[]
+  asked: ReviewPart[]
   edited: boolean
 }
 
@@ -85,6 +100,7 @@ export const reviewedCard = (
     refinement: attrs[ATTR_REFINEMENT] ?? 0,
     state: cellState(cell, override),
     doubtful: doubtfulParts(cell, override),
+    asked: askedParts(cell, override),
     edited: Object.keys(override).length > 0,
   }
 }

@@ -2,7 +2,8 @@
 /* A reading's state in an import review: a button that confirms the reading,
    or a label saying it needs review, is not recognised, is picked twice or
    was edited. The default slot names a button that confirms several readings
-   at once. */
+   at once. A reading already settled is `done`: its button stays in its place,
+   disabled, so the buttons beside it do not move. */
 
 import { computed } from 'vue'
 
@@ -10,7 +11,7 @@ import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import { useI18nStore } from '@/stores/i18n'
 import { interpolate } from '@/utils/interpolate'
 
-type Shown = 'review' | 'none' | 'duplicate' | 'edited'
+type Shown = 'review' | 'none' | 'duplicate' | 'edited' | 'done'
 
 const props = defineProps<{
   state: Shown
@@ -34,6 +35,10 @@ const words = (text: string): string =>
 
 const confirm = computed(() => {
   if (props.reading === undefined) return undefined
+  if (props.state === 'done') {
+    const shown = `✓ ${props.reading}`
+    return { shown, title: words(props.reading), ariaLabel: words(shown) }
+  }
   const text = i18n.t('app.import-confirm', { value: props.reading })
   return {
     shown: props.compact ? `✓ ${props.reading}` : text,
@@ -42,7 +47,7 @@ const confirm = computed(() => {
   }
 })
 
-const LABEL: Record<Shown, string> = {
+const LABEL: Record<Exclude<Shown, 'done'>, string> = {
   review: 'app.import-review',
   none: 'app.import-unrecognised',
   duplicate: 'app.picked-twice',
@@ -56,13 +61,16 @@ const LABEL: Record<Shown, string> = {
     type="button"
     class="cell-state confirm-choice"
     :class="state"
+    :disabled="state === 'done'"
     :title="confirm?.title"
     :aria-label="confirm?.ariaLabel"
     @click="emit('confirm')"
   >
     <slot><UpgradeIconText v-if="confirm" :text="confirm.shown" /></slot>
   </button>
-  <span v-else class="cell-state" :class="state">{{ i18n.t(LABEL[state]) }}</span>
+  <span v-else-if="state !== 'done'" class="cell-state" :class="state">
+    {{ i18n.t(LABEL[state]) }}
+  </span>
 </template>
 
 <style scoped>
@@ -87,9 +95,14 @@ const LABEL: Record<Shown, string> = {
   cursor: pointer;
 }
 
-.confirm-choice:hover,
+.confirm-choice:enabled:hover,
 .confirm-choice:focus-visible {
   background: var(--import-warn-tint);
+}
+
+.confirm-choice.done {
+  border-color: transparent;
+  cursor: default;
 }
 
 .cell-state.none,
@@ -97,7 +110,8 @@ const LABEL: Record<Shown, string> = {
   color: var(--import-bad);
 }
 
-.cell-state.edited {
+.cell-state.edited,
+.cell-state.done {
   color: var(--color-accent);
 }
 
