@@ -19,7 +19,7 @@ const emit = defineEmits<{
   arenaSelected: [mapKey: string]
 }>()
 
-// The maps tab's square framing: the board centered in a 170px viewBox.
+// The maps list's square framing: the board centered in a 170px viewBox.
 const SIZE = 170
 const HEX_SIZE = 10
 

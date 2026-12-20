@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* A charm type on the Seasonal tab: its symbol on a chip, with its bonuses in
+/* A charm type in the Charms list: its symbol on a chip, with its bonuses in
    a hover card. */
 
 import { computed, ref } from 'vue'

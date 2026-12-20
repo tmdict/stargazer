@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* A season charm on the Seasonal tab: how many heroes share it and its newest
+/* A season charm in the Charms list: how many heroes share it and its newest
    heroes, with its text and every hero in a hover card. */
 
 import { computed, onMounted, onUnmounted, onUpdated, ref } from 'vue'

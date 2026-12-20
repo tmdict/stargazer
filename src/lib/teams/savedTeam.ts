@@ -165,7 +165,7 @@ export function holdsUnsavedWork(encoded: string, source: SavedTeam | undefined)
  * Rules: known mode; decodable data whose board count matches the mode. Map keys
  * are NOT checked against the map registry: the serialized `t` tile states are
  * authoritative (restore resets tiles and replays them), so a record referencing
- * a retired map still restores and previews correctly; only the Maps-tab
+ * a retired map still restores and previews correctly; only the maps list's
  * highlight has nothing to point at. */
 export function validateSavedTeam(record: unknown): SavedTeam | null {
   if (typeof record !== 'object' || record === null) return null

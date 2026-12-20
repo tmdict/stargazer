@@ -43,7 +43,7 @@ const mount = (open: Record<string, string>) => {
         { default: () => null },
       ),
   })
-  return { secondary }
+  return { active, secondary }
 }
 
 const openSecondary = (): string | undefined =>
@@ -78,6 +78,21 @@ it('opens a secondary tab at the top of the content, and keeps the scroll when t
   expect(content.scrollTop).toBe(120)
 
   await press('Charms')
+  expect(content.scrollTop).toBe(0)
+})
+
+// Guards a bug: a step through history can change the main tab and its
+// secondary tab together, which left the new one scrolled part-way down.
+it('opens a secondary tab at the top when it changes together with the main tab', async () => {
+  const { active, secondary } = mount({})
+  const content = document.querySelector<HTMLElement>('.tab-content')!
+  await press('Arena')
+  await press('Duel')
+
+  content.scrollTop = 120
+  secondary.value = { ...secondary.value, arena: 'charms' }
+  active.value = 'arena'
+  await nextTick()
   expect(content.scrollTop).toBe(0)
 })
 

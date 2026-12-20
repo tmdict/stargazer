@@ -36,9 +36,7 @@ afterEach(() => {
 })
 
 const mount = async (picker: Component, props: Record<string, unknown>): Promise<void> => {
-  mountInPage({ render: () => h(picker, props) }, pinia, {
-    install: (app) => app.directive('scroll-chain', {}),
-  })
+  mountInPage({ render: () => h(picker, props) }, pinia)
   await nextTick()
 }
 

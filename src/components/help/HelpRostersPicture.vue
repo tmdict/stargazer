@@ -90,7 +90,7 @@ const HEROES = [
     </template>
 
     <template #to>
-      <HelpMock :caption="label('characters')">
+      <HelpMock :caption="label('heroes')">
         <div class="help-mock-search">
           <IconSearch :size="11" />{{ label('search-heroes-placeholder') }}
         </div>

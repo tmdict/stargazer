@@ -1,19 +1,18 @@
 <script setup lang="ts">
 /* The Teams side panel: a separate card on desktop, a pull-up sheet over the
-   grids on mobile. The characters / seasonal / maps tabs act on the active board;
-   rosters manages the hero pools the picker draws from, and saved teams (the
-   default tab) manages the library. The mobile tap flow drives the
-   sheet, so the selection watches + sheet state live here alongside the
-   BottomSheet they control: a targeted cell opens it on Characters, an on-grid
-   artifact opens it on Seasonal, lifting a hero collapses it, and loading a saved
-   team collapses it so the loaded boards show. */
+   grids on mobile. The Arena tab's lists act on the active board; rosters
+   manages the hero pools the picker draws from, and saved teams (the default
+   tab) manages the library. The mobile tap flow drives the sheet, so the
+   selection watches + sheet state live here alongside the BottomSheet they
+   control: a targeted cell opens it on the heroes list, an on-grid artifact
+   opens it on the seasonal list, lifting a hero collapses it, and loading a
+   saved team collapses it so the loaded boards show. */
 
 import { computed, ref, watch } from 'vue'
 
-import CharacterSelection from '@/components/CharacterSelection.vue'
+import ArenaLists from '@/components/ArenaLists.vue'
 import ArenaPreviewGrid from '@/components/grid/ArenaPreviewGrid.vue'
 import RosterPanel from '@/components/RosterPanel.vue'
-import SeasonalSelection from '@/components/SeasonalSelection.vue'
 import SavedTeamsList from '@/components/teams/SavedTeamsList.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import TabView from '@/components/ui/TabView.vue'
@@ -25,6 +24,7 @@ import type { PhantimalType } from '@/lib/types/phantimal'
 import { useGridStore } from '@/stores/grid'
 import { useI18nStore } from '@/stores/i18n'
 import { useTeamLibrary } from '@/stores/teamLibrary'
+import { ARENA_TAB, arenaTab, type ArenaList } from '@/utils/arenaLists'
 
 defineProps<{
   characters: readonly CharacterType[]
@@ -42,10 +42,10 @@ const library = useTeamLibrary()
 const { targetHexId, tabRequest, liftedHexId, clearTargetHex, clearTargets } = useSelectionState()
 
 const activeTab = ref('saved')
+// The list on show in the Arena tab (the tab strip's secondary tabs).
+const openLists = ref<{ [ARENA_TAB]: ArenaList }>({ [ARENA_TAB]: 'characters' })
 const tabs = computed(() => [
-  { key: 'characters', label: i18n.t('app.characters'), shortLabel: i18n.t('app.heroes') },
-  { key: 'seasonal', label: i18n.t('app.seasonal') },
-  { key: 'maps', label: i18n.t('app.maps') },
+  arenaTab(i18n.currentLocale),
   { key: 'rosters', label: i18n.t('app.rosters') },
   {
     key: 'saved',
@@ -64,12 +64,18 @@ const handleLoadTeam = (team: SavedTeam) => {
   emit('loadTeam', team)
 }
 
-// Tapping a cell targets it: open the sheet on Characters; placing clears the
-// target and collapses it so the board result shows. An on-grid artifact tap
-// requests the Seasonal tab; lifting a hero collapses the sheet to free the board.
+// Opens a tab by name, or the Arena tab on the list of that name.
+const open = (name: ArenaList | 'rosters') => {
+  if (name !== 'rosters') openLists.value = { [ARENA_TAB]: name }
+  activeTab.value = name === 'rosters' ? name : ARENA_TAB
+}
+
+// Tapping a cell targets it: open the sheet on the heroes list; placing clears
+// the target and collapses it so the board result shows. An on-grid artifact tap
+// requests the seasonal list; lifting a hero collapses the sheet to free the board.
 watch(targetHexId, (id) => {
   if (id !== null) {
-    activeTab.value = 'characters'
+    open('characters')
     sheetExpanded.value = true
   } else {
     sheetExpanded.value = false
@@ -77,7 +83,7 @@ watch(targetHexId, (id) => {
 })
 watch(tabRequest, (req) => {
   if (!req) return
-  activeTab.value = req.tab
+  open(req.tab)
   sheetExpanded.value = true
 })
 watch(liftedHexId, (id) => {
@@ -94,17 +100,21 @@ const handleArenaSelected = (mapKey: string) => {
 
 <template>
   <BottomSheet v-model:expanded="sheetExpanded" :desktop-rail="false" flush @dismiss="clearTargets">
-    <TabView v-model="activeTab" :tabs fill eager>
-      <template #characters>
-        <CharacterSelection :characters :is-draggable="true" :scrollable="false" />
-      </template>
-      <template #seasonal>
-        <SeasonalSelection :artifacts :phantimals :is-draggable="true" :scrollable="false" />
-      </template>
-      <template #maps>
-        <div class="maps-tab">
-          <ArenaPreviewGrid @arena-selected="handleArenaSelected" />
-        </div>
+    <TabView v-model="activeTab" v-model:secondary="openLists" :tabs fill eager>
+      <template #arena>
+        <ArenaLists
+          :list="openLists[ARENA_TAB]"
+          :characters
+          :artifacts
+          :phantimals
+          :scrollable="false"
+        >
+          <template #maps>
+            <div class="maps-list">
+              <ArenaPreviewGrid @arena-selected="handleArenaSelected" />
+            </div>
+          </template>
+        </ArenaLists>
       </template>
       <template #rosters>
         <RosterPanel :scrollable="false" />
@@ -117,7 +127,7 @@ const handleArenaSelected = (mapKey: string) => {
 </template>
 
 <style scoped>
-.maps-tab {
+.maps-list {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -125,7 +135,7 @@ const handleArenaSelected = (mapKey: string) => {
 }
 
 @media (max-width: 768px) {
-  .maps-tab {
+  .maps-list {
     padding: 0 var(--panel-inset);
   }
 }

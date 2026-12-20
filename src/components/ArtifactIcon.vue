@@ -17,7 +17,7 @@ defineProps<{
   dimmed?: boolean
   showSimpleTooltip?: boolean
   // Right-click or hold opens the artifact's details, as on the board (the
-  // Seasonal tab).
+  // seasonal list).
   inspectable?: boolean
 }>()
 

@@ -1,4 +1,4 @@
-/* The steps a hero picker's click shares, on the Heroes tab and the Honor Duel
+/* The steps a hero picker's click shares, on the heroes list and the Honor Duel
  * tab alike: a tapped tile takes the pick, and otherwise the pick goes to the
  * first side with room. Whether a click on a placed hero takes it off is each
  * picker's own rule. */

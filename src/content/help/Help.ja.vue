@@ -323,7 +323,7 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span
-              >「アリーナ」ページで「<b>マップ</b>」タブを開き、「<b>マスを編集</b>」をオンにします。</span
+              >「アリーナ」ページで「<b>アリーナ</b>」タブの「<b>マップ</b>」リストを開き、「<b>マスを編集</b>」をオンにします。</span
             >
           </li>
           <li>
@@ -698,10 +698,14 @@ const SKILL = {
       <div>
         <h3 class="help-col-h">サイドパネルのタブ</h3>
         <div class="help-rows">
+          <span class="help-tab">アリーナ</span>
+          <p>「英雄」「シーズン」「魔法アクセ」「マップ」の4つのリスト</p>
           <span class="help-tab">英雄</span>
           <p>すべての英雄を勢力・職業・スキル効果で絞り込めます</p>
           <span class="help-tab">シーズン</span>
-          <p>今シーズンの幻霊、残響、魔法アクセ</p>
+          <p>今シーズンの幻霊と残響</p>
+          <span class="help-tab">魔法アクセ</span>
+          <p>今シーズンの魔法アクセと、ミシック魔法アクセのルーン</p>
           <span class="help-tab">マップ</span>
           <p>別のマップを選んだり、自分で描いたりできます</p>
           <span class="help-tab">手持ち</span>

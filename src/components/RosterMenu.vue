@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /* Picks the active roster: the picker's source of heroes, and the roster the
    Rosters tab edits. Each roster's row also renames and deletes it. The
-   Characters tab and the on-grid popup add a Manage entry that jumps to that
+   heroes list and the on-grid popup add a Manage entry that jumps to that
    tab; the popup uses the dark variant, whose list stays inside the popup so
    hovering it never trips the popup's mouse-leave dismissal. In the side
    panels the list floats, since a panel scrolls and can be shorter than the

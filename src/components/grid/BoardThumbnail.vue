@@ -184,7 +184,7 @@ const ARTIFACT_SIDES = [
 </script>
 
 <script setup lang="ts">
-/* Presentational SVG hex-board renderer shared by the maps-tab/Map Editor
+/* Presentational SVG hex-board renderer shared by the maps list's and Map Editor's
    previews (map only) and the saved-team thumbnails (map + unit portraits).
    Pure data → SVG: no live grid contexts, nothing captured from the DOM. */
 
@@ -211,7 +211,7 @@ const {
   units?: ThumbnailUnit[]
   artifacts?: { ally?: ThumbnailArtifact; enemy?: ThumbnailArtifact }
   hexSize?: number
-  // Square viewBox with a centered board (the maps tab's framing); omitted =
+  // Square viewBox with a centered board (the maps list's framing); omitted =
   // tight-fit bounds, the right default for card thumbnails.
   viewBoxSize?: number
   // The report's board style.

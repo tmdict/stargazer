@@ -333,7 +333,10 @@ const SKILL = {
         <p class="help-lead">아레나의 타일을 바꾸거나 나만의 맵을 직접 그려 보세요.</p>
         <ol class="help-steps">
           <li>
-            <span>아레나에서 <b>맵</b> 탭으로 이동해 <b>타일 편집</b>을 켜세요.</span>
+            <span
+              >아레나에서 <b>아레나</b> 탭의 <b>맵</b> 목록으로 이동해 <b>타일 편집</b>을
+              켜세요.</span
+            >
           </li>
           <li>
             <span>
@@ -715,10 +718,14 @@ const SKILL = {
       <div>
         <h3 class="help-col-h">사이드 패널 탭</h3>
         <div class="help-rows">
+          <span class="help-tab">아레나</span>
+          <p>영웅, 시즌, 주문석, 맵의 네 가지 목록</p>
           <span class="help-tab">영웅</span>
           <p>모든 영웅과 진영, 직업, 메커니즘 필터</p>
           <span class="help-tab">시즌</span>
-          <p>이번 시즌의 팬텀, 메아리, 주문석</p>
+          <p>이번 시즌의 팬텀과 메아리</p>
+          <span class="help-tab">주문석</span>
+          <p>이번 시즌의 주문석과 신화 주문석 룬</p>
           <span class="help-tab">맵</span>
           <p>다른 아레나를 선택하거나 직접 그립니다</p>
           <span class="help-tab">영웅 로스터</span>

@@ -1,36 +1,39 @@
 <script setup lang="ts">
-/* The Seasonal tab's charm part: the season's charms, then its charm types.
-   Names and text come from the skill text, so they show in the reader's skill
-   language once the app has fetched it. */
+/* The Arena tab's Charms list: the season's charms, then its charm types, with
+   a filter by tag. Names and text come from the skill text, so they show in
+   the reader's skill language once the app has fetched it. */
 
 import { computed } from 'vue'
 
 import CharmChip from './CharmChip.vue'
 import CharmTypeIcon from './CharmTypeIcon.vue'
+import TagFilterChips from '@/components/TagFilterChips.vue'
+import { useTagFilter } from '@/composables/useTagFilter'
+import { loadCharms } from '@/lib/dataLoader'
 import { oldestFirst } from '@/lib/heroAge'
 import { CURRENT_SEASON } from '@/lib/seasonal'
-import type { CharmData } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { getSkillLanguage } from '@/utils/skillLocale'
 
-const { charms, showTypes } = defineProps<{
-  charms: readonly CharmData[]
-  showTypes: boolean
-}>()
-
 const i18n = useI18nStore()
+
+// A charm's tags are keyed by tag, each with its tiers; the filter asks only
+// which tags it has.
+const tagged = loadCharms().map((charm) => ({ charm, tags: Object.keys(charm.tags ?? {}) }))
+const { picked, toggle, chips, shown } = useTagFilter(() => tagged)
 
 const lang = computed(() => i18n.effectiveSkillLocale)
 const language = computed(() => getSkillLanguage(lang.value))
 
+// A charm type has no tags, so a filter hides them all.
 const types = computed(() =>
-  showTypes
-    ? Object.entries(language.value?.charmTypes ?? {}).map(([type, text]) => ({ type, ...text }))
-    : [],
+  picked.value.length
+    ? []
+    : Object.entries(language.value?.charmTypes ?? {}).map(([type, text]) => ({ type, ...text })),
 )
 
 const rows = computed(() =>
-  charms.map((charm) => ({
+  shown(tagged).map(({ charm }) => ({
     charm,
     heroes: oldestFirst(charm.heroes),
     text: language.value?.charms?.charms[charm.id]?.at(-1),
@@ -42,7 +45,8 @@ const heading = (label: string): string =>
 </script>
 
 <template>
-  <div v-if="types.length || rows.length" class="charm-selection">
+  <div class="seasonal-list">
+    <TagFilterChips :chips :picked @toggle="toggle" />
     <section v-if="rows.length" class="charm-group">
       <h3 class="seasonal-title">{{ heading('app.charms') }}</h3>
       <div class="charm-chips">
@@ -69,12 +73,6 @@ const heading = (label: string): string =>
 </template>
 
 <style scoped>
-.charm-selection {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
-}
-
 .charm-group {
   display: flex;
   flex-direction: column;
@@ -95,10 +93,6 @@ const heading = (label: string): string =>
 }
 
 @media (max-width: 480px) {
-  .charm-selection {
-    gap: var(--spacing-md);
-  }
-
   .charm-chips {
     padding: var(--spacing-sm);
   }

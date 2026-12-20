@@ -171,6 +171,12 @@ li {
   white-space: nowrap;
 }
 
+.seasonal-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
 .seasonal-title {
   margin: 0;
   padding: 0 var(--spacing-lg);
@@ -237,6 +243,10 @@ li {
 }
 
 @media (max-width: 480px) {
+  .seasonal-list {
+    gap: var(--spacing-md);
+  }
+
   .seasonal-cells {
     padding: var(--spacing-sm);
   }

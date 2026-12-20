@@ -60,19 +60,24 @@ const uid = useId()
 // A secondary tab opens at its top: its switch sits outside the scrolling
 // content, so that content can be scrolled when the tab changes. By layout the
 // box that scrolls is this view's content or the pane's own root, so every box
-// from that root up to the content is reset. A change of main tab keeps the scroll.
+// from that root up to the content is reset. A change of main tab keeps the
+// scroll, unless the tab comes back on another secondary tab than it last showed.
 const content = useTemplateRef<HTMLElement>('content')
+const lastShown = new Map<string, string>()
 watch(
   () => [active.value, secondary.value?.open] as const,
-  ([tab, open], [tabBefore, openBefore]) => {
-    if (tab !== tabBefore || open === openBefore) return
+  ([tab, open]) => {
+    if (open === undefined) return
+    const before = lastShown.get(tab)
+    lastShown.set(tab, open)
+    if (before === undefined || before === open) return
     const pane = document.getElementById(`${uid}-panel-${tab}`)
     for (let el = pane?.firstElementChild ?? pane; el; el = el.parentElement) {
       el.scrollTop = 0
       if (el === content.value) break
     }
   },
-  { flush: 'post' },
+  { flush: 'post', immediate: true },
 )
 
 // Eager renders named slots only, so a renamed/typo'd key is a permanently blank

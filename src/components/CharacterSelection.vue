@@ -19,16 +19,9 @@ import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
 
-const {
-  characters,
-  isDraggable,
-  // Internal flex-fill + own scroll on wide screens (the Arena's height-capped
-  // column). Off when the picker flows in normal page height (5 v 5).
-  scrollable = true,
-} = defineProps<{
+const { characters, isDraggable } = defineProps<{
   characters: readonly CharacterType[]
   isDraggable?: boolean
-  scrollable?: boolean
 }>()
 
 const { requestTab } = useSelectionState()
@@ -114,11 +107,7 @@ const handleResultSelect = (slug: string) => {
 </script>
 
 <template>
-  <div
-    v-scroll-chain
-    class="character-selection panel-min-height"
-    :class="{ 'panel-fill': scrollable }"
-  >
+  <div class="character-selection">
     <PickerSearchRow>
       <SkillSearchTrigger :select="handleResultSelect" />
     </PickerSearchRow>

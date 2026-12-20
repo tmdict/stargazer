@@ -281,7 +281,9 @@ const SKILL = {
       <div class="help-side">
         <p class="help-lead">修改竞技场的格子，或者画一张自己的地图。</p>
         <ol class="help-steps">
-          <li><span>在竞技场打开<b>地图</b>标签页，勾选<b>编辑图块</b>。</span></li>
+          <li>
+            <span>在竞技场打开<b>竞技场</b>标签页下的<b>地图</b>列表，勾选<b>编辑图块</b>。</span>
+          </li>
           <li>
             <span>
               选择格子类型：<b>空格</b>、<b>友方格子</b>、<b>敌人格子</b>、<b>障碍</b>或<b>可摧毁</b>。
@@ -602,10 +604,14 @@ const SKILL = {
       <div>
         <h3 class="help-col-h">侧边栏标签页</h3>
         <div class="help-rows">
+          <span class="help-tab">竞技场</span>
+          <p>四个列表：英雄、赛季、魔法配饰和地图</p>
           <span class="help-tab">英雄</span>
           <p>所有英雄，可按阵营、职业和机制筛选</p>
           <span class="help-tab">赛季</span>
-          <p>本赛季的幻灵、神器和魔法配饰</p>
+          <p>本赛季的幻灵和神器</p>
+          <span class="help-tab">魔法配饰</span>
+          <p>本赛季的魔法配饰和神话魔饰符文</p>
           <span class="help-tab">地图</span>
           <p>换一张竞技场地图，或自己画一张</p>
           <span class="help-tab">英雄池</span>

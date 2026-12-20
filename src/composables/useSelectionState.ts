@@ -6,6 +6,7 @@ import { Team } from '@/lib/types/team'
 import { useArtifactStore } from '@/stores/artifact'
 import { useCharacterStore } from '@/stores/character'
 import { useGrids } from '@/stores/grids'
+import type { ArenaList } from '@/utils/arenaLists'
 
 // Mobile: the team whose artifact slot a tapped on-grid artifact cell targets, so
 // the seasonal sheet's pick lands on that cell's side instead of the default fill.
@@ -61,10 +62,12 @@ export function useLiftGuard(): void {
   )
 }
 
-// Mobile: a deep component asking HomeView to open the picker sheet on a given
-// tab (e.g. an on-grid artifact cell → Seasonal tab). A fresh object per call so
-// repeated requests for the same tab still fire the watcher.
-const tabRequest = ref<{ tab: string } | null>(null)
+// Mobile: a deep component asking the page to open the picker sheet on a tab
+// or on one of the Arena tab's lists (e.g. an on-grid artifact cell → the
+// seasonal list). A fresh object per call so repeated requests for the same
+// one still fire the watcher.
+type SheetTab = ArenaList | 'rosters'
+const tabRequest = ref<{ tab: SheetTab } | null>(null)
 
 export function useSelectionState() {
   const characterStore = useCharacterStore()
@@ -126,7 +129,7 @@ export function useSelectionState() {
     clearArtifactTarget()
   }
 
-  const requestTab = (tab: string) => {
+  const requestTab = (tab: SheetTab) => {
     tabRequest.value = { tab }
   }
 

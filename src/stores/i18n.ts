@@ -135,7 +135,7 @@ export const useI18nStore = defineStore('i18n', () => {
   // Getters
   const t = computed(() => {
     return (key: string, vars?: Record<string, string | number>): string => {
-      // Split key into category and name (e.g., "app.characters" -> ["app", "characters"])
+      // Split key into category and name (e.g., "app.heroes" -> ["app", "heroes"])
       const parts = key.split('.')
 
       if (parts.length !== 2) {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* A board's map in the import: a menu of every map drawn as the Maps tab
+/* A board's map in the import: a menu of every map drawn as the maps list
    draws it, since a map's name does not tell its layout. */
 
 import { computed } from 'vue'

@@ -81,7 +81,7 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
 </script>
 
 <template>
-  <div v-scroll-chain class="map-editor panel-min-height panel-fill">
+  <div class="map-editor">
     <section class="map-section">
       <h3 class="section-title">
         <span class="section-title-text">

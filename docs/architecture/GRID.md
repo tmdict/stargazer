@@ -143,7 +143,7 @@ Each board keeps one record per team and hero, keyed that way instead of by hex,
 
 ## Map editor
 
-The Arena's Maps tab paints straight onto the live board while its Edit Tiles toggle is on. The brush picked there is kept in `useMapEditorStore`, and it is a tile state or a buff. Only empty, ally, enemy, blocked and breakable states are paintable. Occupied states come only from placing units. A click in editor mode goes to the store's `paint` before any placement logic, so it never opens the unit picker.
+The Arena page's maps list paints straight onto the live board while its Edit Tiles toggle is on. The brush picked there is kept in `useMapEditorStore`, and it is a tile state or a buff. Only empty, ally, enemy, blocked and breakable states are paintable. Occupied states come only from placing units. A click in editor mode goes to the store's `paint` before any placement logic, so it never opens the unit picker.
 
 A tile state brush removes the occupant of an occupied tile first, since the tile's team may change under it. It then refreshes the board's skills, because terrain-aware skill paint (zones, blocked tiles) is not recomputed by a tile edit. Fill and Clear remove every unit before repainting, and Fill takes a tile state brush.
 

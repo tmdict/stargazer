@@ -12,7 +12,7 @@ What makes the page tricky is that the same team data enters from many places (t
 └──────────┬────────────────────────────────────┬────────────────┘
            ▼                                    ▼
 ┌─ TeamsBoards ──────────────┐    ┌─ TeamsPanel ─────────────────┐
-│ - GridControls + picker    │    │ - characters/seasonal/maps/  │
+│ - GridControls + picker    │    │ - the Arena tab's lists,     │
 │   and team save actions    │    │   rosters                    │
 │                            │    │ - SavedTeamsList (default)   │
 │ - BoardsRow → GridBoard ×N │    │   → TeamPreview thumbnails   │

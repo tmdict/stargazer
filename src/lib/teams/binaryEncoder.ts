@@ -276,7 +276,7 @@ function encodeBoard(writer: BitWriter, board: BoardState): void {
   if (board.m !== undefined) {
     const wireId = mapWireIdByKey(board.m)
     if (wireId === undefined) {
-      // The board still restores via its serialized tiles; only the Maps-tab
+      // The board still restores via its serialized tiles; only the maps list's
       // highlight goes stale for the recipient.
       console.warn(`Map key "${board.m}" has no wire id, encoding as none`)
     }

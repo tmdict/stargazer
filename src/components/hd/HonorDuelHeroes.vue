@@ -3,7 +3,7 @@
    narrows them: the shop's heroes, then what only a Trial Card brings, a group
    per card under a heading that says what its units are and names the card. A
    hero's click places its normal copy, which a second click takes off as on
-   the Heroes tab; the board changes a placed hero to a Trial copy. Every click
+   the heroes list; the board changes a placed hero to a Trial copy. Every click
    on a Trial pick adds one more copy while a side has room. */
 
 import { computed } from 'vue'

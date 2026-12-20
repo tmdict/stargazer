@@ -49,7 +49,7 @@ export function useArenaPick() {
     writeStorage(PICK_KEY, mode)
   }
 
-  // The board as a plain map: a Maps tab pick, a Map Editor change, a link
+  // The board as a plain map: a maps list pick, a Map Editor change, a link
   // opened, or a move off the map picked.
   const drop = (): void => {
     grids.arenaPick = null
@@ -82,7 +82,7 @@ export function useArenaMapSlots() {
   const { pick } = useArenaPick()
 
   // A slot stays picked while the board stays on its map; a board on a plain
-  // map (a Maps tab pick, an edited map, a link) holds none.
+  // map (a maps list pick, an edited map, a link) holds none.
   const held = computed(() => {
     const picked = grids.arenaPick
     if (!picked || grids.active?.currentMap !== picked.map) return undefined

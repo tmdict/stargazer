@@ -331,7 +331,10 @@ const SKILL = {
         <p class="help-lead">Change an arena's tiles, or draw a map of your own.</p>
         <ol class="help-steps">
           <li>
-            <span>In the Arena, go to the <b>Maps</b> tab and turn on <b>Edit Tiles</b>.</span>
+            <span
+              >In the Arena, open the <b>Maps</b> list under the <b>Arena</b> tab and turn on
+              <b>Edit Tiles</b>.</span
+            >
           </li>
           <li>
             <span>
@@ -724,10 +727,14 @@ const SKILL = {
       <div>
         <h3 class="help-col-h">Side panel tabs</h3>
         <div class="help-rows">
-          <span class="help-tab">Characters</span>
+          <span class="help-tab">Arena</span>
+          <p>Four lists: Heroes, Seasonal, Charms and Maps</p>
+          <span class="help-tab">Heroes</span>
           <p>All heroes, with filters for faction, class and mechanics</p>
           <span class="help-tab">Seasonal</span>
-          <p>This season's phantimals, artifacts and charms</p>
+          <p>This season's phantimals and artifacts</p>
+          <span class="help-tab">Charms</span>
+          <p>This season's charms and the Mythic charm types</p>
           <span class="help-tab">Maps</span>
           <p>Pick another arena, or draw your own</p>
           <span class="help-tab">Rosters</span>
