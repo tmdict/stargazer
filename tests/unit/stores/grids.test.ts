@@ -814,7 +814,6 @@ describe('useGrids hidden skills', () => {
     grids.setSkillsHidden([unitSkillKey(SILVINA, Team.ALLY)], true)
 
     expect(a.skillTargets.size).toBe(0)
-    // The Debug tab reads the engine directly.
     expect(a.skillManager.getAllSkillTargets().size).toBe(1)
   })
 })

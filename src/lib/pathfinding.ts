@@ -1,440 +1,141 @@
+import { decomposeUnitId } from './characters/unitBand'
 import type { GridTile } from './grid'
-import { Hex } from './hex'
-import { PriorityQueue } from './priorityQueue'
-import { State } from './types/state'
+import type { Hex } from './hex'
+import { isWall, State } from './types/state'
 import { Team } from './types/team'
 
-// A* Algorithm Types
-interface AStarNode {
-  hex: Hex
-  gCost: number // Actual cost from start to this node
-  hCost: number // Heuristic cost estimate to goal
-  fCost: number // Total cost (gCost + hCost)
-  parent: AStarNode | null
-}
+type GetTile = (hex: Hex) => GridTile | undefined
 
-interface RangedDistanceResult {
-  movementDistance: number
-  canReach: boolean
-  reachableTargets: Hex[]
-}
+const PICKS = new Map<
+  number,
+  { pick: 'nearest' | 'farthest'; range?: number; wallsBlock?: boolean }
+>([
+  [21, { pick: 'farthest', wallsBlock: true }],
+  [29, { pick: 'nearest' }],
+  [32, { pick: 'nearest' }],
+  [41, { pick: 'farthest', range: Infinity }],
+  [95, { pick: 'nearest' }],
+])
 
-interface TargetResult {
-  hexId: number
-  distance: number
-}
+const isFree = (tile: GridTile): boolean => tile.characterId === undefined
+const isSolid = (tile: GridTile): boolean => tile.state === State.BLOCKED
 
-interface TargetInfo {
-  enemyHexId?: number
-  allyHexId?: number
-  distance: number
-}
+// What a unit can walk over, each tried only when the one before reaches no
+// target. The last two are for a unit the others close in, which has no target
+// until they walk off: it gets the one it would have without them.
+const PASSAGES: ((tile: GridTile) => boolean)[] = [
+  (tile) => !isWall(tile.state) && isFree(tile),
+  (tile) => !isSolid(tile) && isFree(tile),
+  (tile) => !isWall(tile.state),
+  (tile) => !isSolid(tile),
+]
 
-/*
- * Core Pathfinding Algorithms
- */
-
-/*
- * A* pathfinding algorithm for hex grids.
- *
- * A* uses f(n) = g(n) + h(n) where:
- * - g(n) = actual cost from start to node n
- * - h(n) = heuristic estimate from node n to goal
- * - f(n) = estimated total cost of path through node n
- *
- * Returns array of hexes representing the optimal path, or null if no path exists.
- */
-export function findPathAStar(
+// The tiles with some target in range that take the fewest moves to reach: the
+// unit's own tile alone when one is in range already.
+function nearestStops(
   start: Hex,
-  goal: Hex,
-  getTile: (hex: Hex) => GridTile | undefined,
+  inRange: (hex: Hex) => boolean,
+  getTile: GetTile,
   canTraverse: (tile: GridTile) => boolean,
-): Hex[] | null {
-  // A* data structures
-  const openSet = new PriorityQueue<AStarNode>() // Nodes to be evaluated
-  const closedSet = new Set<string>() // Nodes already evaluated
-  const nodeMap = new Map<string, AStarNode>() // Quick node lookup
-  const MAX_NODES_EXPLORED = 1000 // Limit to prevent excessive memory usage
+): Hex[] {
+  const visited = new Set([start.toString()])
+  let reached = [start]
+  while (reached.length) {
+    const stops = reached.filter(inRange)
+    if (stops.length) return stops
 
-  // Initialize start node with A* costs
-  const startNode: AStarNode = {
-    hex: start,
-    gCost: 0,
-    hCost: start.distance(goal), // Heuristic: direct distance to goal
-    fCost: start.distance(goal), // f = g + h
-    parent: null,
+    const next: Hex[] = []
+    for (const hex of reached.flatMap((from) => from.getNeighbors())) {
+      const tile = getTile(hex)
+      if (!tile || !canTraverse(tile) || visited.has(hex.toString())) continue
+      visited.add(hex.toString())
+      next.push(tile.hex)
+    }
+    reached = next
   }
+  return []
+}
 
-  openSet.enqueue(startNode, startNode.fCost)
-  nodeMap.set(start.toString(), startNode)
+// Squared straight-line distance, which tells apart tiles the same number of
+// moves away.
+const straightDistance = (a: Hex, b: Hex): number =>
+  (a.q - b.q) ** 2 + (a.r - b.r) ** 2 + (a.s - b.s) ** 2
 
-  // A* main loop
-  while (!openSet.isEmpty()) {
-    // Get node with lowest f-cost
-    const currentNode = openSet.dequeue()
-    if (!currentNode) break
+/**
+ * The tile of the target a unit goes for as the battle starts: the one it needs
+ * the fewest moves to get in range of. The tie rules are in
+ * docs/architecture/PATHFINDING.md.
+ */
+export function findClosestTarget(
+  source: GridTile,
+  targets: GridTile[],
+  range: number,
+  getTile: GetTile,
+): number | null {
+  if (!targets.length) return null
 
-    // Prevent excessive memory usage on large grids
-    if (nodeMap.size > MAX_NODES_EXPLORED) {
-      console.warn(`A* search limit reached (${MAX_NODES_EXPLORED} nodes), aborting`)
-      return null
-    }
+  const own = PICKS.get(decomposeUnitId(source.characterId ?? 0).localId)
+  const reach = own?.range ?? range
+  const isOpen = (from: Hex, to: Hex) =>
+    !from.getNeighbors().some((hex) => {
+      const tile = getTile(hex)
+      return tile && isWall(tile.state) && hex.distance(to) < from.distance(to)
+    })
+  const reaches = (from: Hex, target: GridTile) =>
+    from.distance(target.hex) <= reach && (!own?.wallsBlock || isOpen(from, target.hex))
+  const inRange = (hex: Hex) => targets.some((target) => reaches(hex, target))
+  // Opposite ways round for the two teams, so that a turned board gives the
+  // turned arrows.
+  const byOrder = (a: Hex, b: Hex) =>
+    (source.team === Team.ENEMY ? -1 : 1) * (b.getId() - a.getId())
 
-    // Goal reached - reconstruct path
-    if (currentNode.hex.equals(goal)) {
-      const path: Hex[] = []
-      let node: AStarNode | null = currentNode
-      while (node) {
-        path.unshift(node.hex)
-        node = node.parent
-      }
-      return path
-    }
+  for (const canTraverse of PASSAGES) {
+    const stops = nearestStops(source.hex, inRange, getTile, canTraverse)
+    if (!stops.length) continue
 
-    // Move current node from open to closed set
-    closedSet.add(currentNode.hex.toString())
+    const walks = !stops[0]!.equals(source.hex)
+    const [target] = targets
+      .filter((candidate) => stops.some((stop) => reaches(stop, candidate)))
+      .sort(
+        (a, b) =>
+          (walks ? 0 : straightDistance(source.hex, a.hex) - straightDistance(source.hex, b.hex)) ||
+          byOrder(a.hex, b.hex),
+      )
+    if (!own) return target!.hex.getId()
 
-    // Evaluate all 6 hex neighbors
-    for (let direction = 0; direction < 6; direction++) {
-      const neighborHex = currentNode.hex.neighbor(direction)
-      const neighborKey = neighborHex.toString()
-
-      // Skip if already fully evaluated
-      if (closedSet.has(neighborKey)) {
-        continue
-      }
-
-      // Skip if not traversable
-      const tile = getTile(neighborHex)
-      if (!tile || !canTraverse(tile)) {
-        continue
-      }
-
-      // Calculate A* costs for this neighbor
-      const tentativeGCost = currentNode.gCost + 1 // Movement cost is always 1
-      const hCost = neighborHex.distance(goal) // Heuristic: direct distance
-      const tentativeFCost = tentativeGCost + hCost
-
-      // Check if neighbor is already in open set
-      let neighborNode = nodeMap.get(neighborKey)
-
-      if (!neighborNode) {
-        // New node - add to open set
-        neighborNode = {
-          hex: neighborHex,
-          gCost: tentativeGCost,
-          hCost: hCost,
-          fCost: tentativeFCost,
-          parent: currentNode,
-        }
-        nodeMap.set(neighborKey, neighborNode)
-        openSet.enqueue(neighborNode, neighborNode.fCost)
-      } else if (tentativeGCost < neighborNode.gCost) {
-        // Better path to existing node - update it
-        neighborNode.gCost = tentativeGCost
-        neighborNode.fCost = tentativeFCost
-        neighborNode.parent = currentNode
-        // Update priority in queue
-        openSet.updatePriority(neighborNode, neighborNode.fCost, (a, b) => a.hex.equals(b.hex))
-      }
-    }
+    const stop = stops
+      .filter((hex) => reaches(hex, target!))
+      .sort(
+        (a, b) =>
+          straightDistance(a, target!.hex) - straightDistance(b, target!.hex) || byOrder(a, b),
+      )[0]!
+    const sign = own.pick === 'nearest' ? 1 : -1
+    const [picked] = targets
+      .filter((candidate) => reaches(stop, candidate))
+      .sort((a, b) => sign * (stop.distance(a.hex) - stop.distance(b.hex)) || byOrder(b.hex, a.hex))
+    return picked!.hex.getId()
   }
-
   return null
 }
 
-/*
- * Calculate minimum movement distance to reach any target using BFS.
- * Returns the movement distance and all targets reachable at that distance.
- */
-function calculateRangedMovementDistance(
-  start: Hex,
-  targets: Hex[],
-  range: number,
-  getTile: (hex: Hex) => GridTile | undefined,
-  canTraverse: (tile: GridTile) => boolean,
-): RangedDistanceResult {
-  if (targets.length === 0) {
-    return { movementDistance: Infinity, canReach: false, reachableTargets: [] }
-  }
-
-  // First check if already within range of any target
-  const immediateTargets: Hex[] = []
-  for (const target of targets) {
-    const directDistance = start.distance(target)
-    if (directDistance <= range) {
-      immediateTargets.push(target)
-    }
-  }
-
-  if (immediateTargets.length > 0) {
-    return { movementDistance: 0, canReach: true, reachableTargets: immediateTargets }
-  }
-
-  // BFS to find minimum moves to get within range of any target
-  let currentMoves = 0
-  let currentQueue: Hex[] = [start]
-  let nextQueue: Hex[] = []
-  const visited = new Set<string>()
-  visited.add(start.toString())
-
-  const MAX_MOVEMENT_DISTANCE = 20 // Limit to prevent excessive searches
-
-  while (currentQueue.length > 0 && currentMoves < MAX_MOVEMENT_DISTANCE) {
-    const reachableAtThisDistance: Hex[] = []
-
-    // Process all positions at current movement distance
-    for (const currentHex of currentQueue) {
-      // Try all 6 directions from current position
-      for (let direction = 0; direction < 6; direction++) {
-        const neighbor = currentHex.neighbor(direction)
-        const neighborKey = neighbor.toString()
-
-        if (visited.has(neighborKey)) continue
-
-        const tile = getTile(neighbor)
-        if (!tile || !canTraverse(tile)) continue
-
-        visited.add(neighborKey)
-        nextQueue.push(neighbor)
-
-        // Check if from this new position, we can reach any target
-        for (const target of targets) {
-          const distanceToTarget = neighbor.distance(target)
-          if (distanceToTarget <= range) {
-            reachableAtThisDistance.push(target)
-          }
-        }
-      }
-    }
-
-    // If we found targets at this distance, return them all for tie-breaking
-    if (reachableAtThisDistance.length > 0) {
-      // Remove duplicates
-      const uniqueTargets = Array.from(
-        new Set(reachableAtThisDistance.map((h) => h.toString())),
-      ).map((str) => reachableAtThisDistance.find((h) => h.toString() === str)!)
-
-      return {
-        movementDistance: currentMoves + 1,
-        canReach: true,
-        reachableTargets: uniqueTargets,
-      }
-    }
-
-    // Move to next movement distance
-    currentQueue = nextQueue
-    nextQueue = []
-    currentMoves++
-  }
-
-  return { movementDistance: Infinity, canReach: false, reachableTargets: [] }
-}
-
-/*
- * Utility Functions
- */
-
-/*
- * Default traversal function - allows movement through all tiles except blocked ones.
- */
-export function defaultCanTraverse(tile: GridTile): boolean {
-  return tile.state !== State.BLOCKED && tile.state !== State.BLOCKED_BREAKABLE
-}
-
-// Internal helper for applying tie-breaking rules (see findClosestTarget for details)
-function applyTieBreakingRules(
-  candidates: GridTile[],
-  sourceHex: Hex,
-  sourceTeam?: Team,
-): GridTile {
-  if (candidates.length === 0) {
-    throw new Error('applyTieBreakingRules: No candidates provided')
-  }
-
-  if (candidates.length === 1) {
-    const first = candidates[0]
-    if (!first) {
-      console.error('pathfinding: Single candidate array has undefined first element', {
-        candidatesLength: candidates.length,
-      })
-      throw new Error('Invalid candidate array')
-    }
-    return first
-  }
-
-  const firstCandidate = candidates[0]
-  if (!firstCandidate) {
-    console.error('pathfinding: Candidates array has undefined first element', {
-      candidatesLength: candidates.length,
-    })
-    throw new Error('Empty candidates array')
-  }
-  let bestTarget = firstCandidate
-
-  for (let i = 1; i < candidates.length; i++) {
-    const candidate = candidates[i]
-    if (!candidate || !bestTarget) {
-      console.warn('pathfinding: Skipping undefined candidate or bestTarget in tie-breaking', {
-        i,
-        candidateUndefined: !candidate,
-        bestTargetUndefined: !bestTarget,
-      })
-      continue // Skip undefined entries
-    }
-
-    const candidateIsVertical = isVerticallyAligned(sourceHex, candidate.hex)
-    const bestIsVertical = isVerticallyAligned(sourceHex, bestTarget.hex)
-
-    if (candidateIsVertical && !bestIsVertical) {
-      // Rule 1: Prefer vertical alignment
-      bestTarget = candidate
-    } else if (!candidateIsVertical && bestIsVertical) {
-      // Keep current best (already vertical)
-      continue
-    } else if (candidate.hex.getDiagonal() === bestTarget.hex.getDiagonal()) {
-      // Rule 2: Same diagonal row - team-based ID preference
-      // ALLY to ENEMY: prefer larger ID, ENEMY to ALLY: prefer lower ID
-      const preferLowerId = sourceTeam === Team.ENEMY
-      const shouldUpdate = preferLowerId
-        ? candidate.hex.getId() < bestTarget.hex.getId()
-        : candidate.hex.getId() > bestTarget.hex.getId()
-      if (shouldUpdate) {
-        bestTarget = candidate
-      }
-    } else if (!candidateIsVertical && !bestIsVertical) {
-      // Rule 3: Neither vertical - use absolute distance as fallback
-      const candidateDirectDistance = sourceHex.distance(candidate.hex)
-      const bestDirectDistance = sourceHex.distance(bestTarget.hex)
-      if (candidateDirectDistance < bestDirectDistance) {
-        bestTarget = candidate
-      } else if (candidateDirectDistance === bestDirectDistance) {
-        // Final fallback: team-based ID preference
-        const preferLowerId = sourceTeam === Team.ENEMY
-        const shouldUpdate = preferLowerId
-          ? candidate.hex.getId() < bestTarget.hex.getId()
-          : candidate.hex.getId() > bestTarget.hex.getId()
-        if (shouldUpdate) {
-          bestTarget = candidate
-        }
-      }
-    }
-  }
-
-  return bestTarget
-}
-
-/*
- * Check if source and target hex are vertically aligned (same q coordinate).
- */
-export function isVerticallyAligned(sourceHex: Hex, targetHex: Hex): boolean {
-  return sourceHex.q === targetHex.q
-}
-
-/*
- * Target Selection and Tie-Breaking
- */
-
-/*
- * Find the closest reachable target from a source tile.
- *
- * Uses BFS to find the minimum movement distance required to engage any target.
- * Works for both melee and ranged units based on their attack range.
- *
- * Tie-breaking Rules (when multiple targets have same movement distance):
- * 1. Vertical alignment (same q coordinate) - straight-line movement preference
- * 2. Same diagonal row (equal q - r) - team-based ID preference
- * 3. Minimum direct distance - spatial proximity
- */
-export function findClosestTarget(
-  sourceTile: GridTile,
-  targetTiles: GridTile[],
-  sourceRange: number,
-  getTile: (hex: Hex) => GridTile | undefined,
-  canTraverse: (tile: GridTile) => boolean,
-): TargetResult | null {
-  if (targetTiles.length === 0) {
-    return null
-  }
-
-  // Use BFS to find minimum movement distance to any target
-  const targetHexes = targetTiles.map((tile) => tile.hex)
-  const bfsResult = calculateRangedMovementDistance(
-    sourceTile.hex,
-    targetHexes,
-    sourceRange,
-    getTile,
-    canTraverse,
-  )
-
-  if (!bfsResult.canReach || bfsResult.reachableTargets.length === 0) {
-    return null
-  }
-
-  // Convert reachable target hexes back to tiles for tie-breaking
-  const candidateTargets = targetTiles.filter((tile) =>
-    bfsResult.reachableTargets.some((reachableHex) => reachableHex.equals(tile.hex)),
-  )
-
-  if (candidateTargets.length === 0) {
-    return null
-  }
-
-  // Apply tie-breaking rules to select the best target
-  const bestTarget = applyTieBreakingRules(candidateTargets, sourceTile.hex, sourceTile.team)
-
-  return {
-    hexId: bestTarget.hex.getId(),
-    distance: bfsResult.movementDistance,
-  }
-}
-
-/*
- * High-Level Game APIs
- */
-
-/*
- * Calculate closest targets for characters of a specific team.
- * Returns map: source hex ID -> {target hex ID, distance}
+/**
+ * The closest target of every unit of a team, as hex id to hex id.
  */
 export function getClosestTargetMap(
   tilesWithCharacters: GridTile[],
   sourceTeam: Team,
   targetTeam: Team,
-  getTile: (hex: Hex) => GridTile | undefined,
+  getTile: GetTile,
   characterRanges: Map<number, number> = new Map(),
-): Map<number, TargetInfo> {
-  const result = new Map<number, TargetInfo>()
+): Map<number, number> {
+  const result = new Map<number, number>()
+  const targets = tilesWithCharacters.filter((tile) => tile.team === targetTeam)
 
-  // Get tiles for source and target teams
-  const sourceTiles = tilesWithCharacters.filter((tile) => tile.team === sourceTeam)
-  const targetTiles = tilesWithCharacters.filter((tile) => tile.team === targetTeam)
-
-  // For each source character, find closest target using shared pathfinding logic
-  for (const sourceTile of sourceTiles) {
-    const range = sourceTile.characterId ? (characterRanges.get(sourceTile.characterId) ?? 1) : 1
-    const closestTarget = findClosestTarget(
-      sourceTile,
-      targetTiles,
-      range,
-      getTile,
-      defaultCanTraverse,
-    )
-
-    if (closestTarget) {
-      // Create result with appropriate field name based on target team
-      const targetInfo: TargetInfo = {
-        distance: closestTarget.distance,
-      }
-
-      if (targetTeam === Team.ENEMY) {
-        targetInfo.enemyHexId = closestTarget.hexId
-      } else {
-        targetInfo.allyHexId = closestTarget.hexId
-      }
-
-      result.set(sourceTile.hex.getId(), targetInfo)
-    }
+  for (const source of tilesWithCharacters) {
+    if (source.team !== sourceTeam) continue
+    const range = source.characterId ? (characterRanges.get(source.characterId) ?? 1) : 1
+    const target = findClosestTarget(source, targets, range, getTile)
+    if (target !== null) result.set(source.hex.getId(), target)
   }
 
   return result

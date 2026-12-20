@@ -121,7 +121,6 @@ export function findAdjacentPriorityTarget(
       return {
         targetHexId: tile.hex.getId(),
         targetCharacterId: tile.characterId,
-        metadata: { sourceHexId: hexId, distance: 1 },
       }
     }
   }

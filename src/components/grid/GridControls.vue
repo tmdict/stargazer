@@ -30,10 +30,10 @@ const wrap = defineModel<boolean>('wrap')
 defineProps<{
   // The page Generate's link names to the generator page.
   generatorFrom: GeneratorFrom
-  // When true, the Team View toggle is shown but locked (Map Editor / Debug tabs,
-  // where team view doesn't apply).
+  // When true, the Team View toggle is shown but locked (the Map Editor, where
+  // team view doesn't apply).
   disableTeamView?: boolean
-  // Hides Generate and Clear (Map Editor / Debug don't place characters).
+  // Hides Generate and Clear (the Map Editor doesn't place characters).
   hideTeamControls?: boolean
   // Hides Generate alone (an Honor Duel board: formations come from Arena records).
   hideGenerate?: boolean

@@ -41,7 +41,7 @@ describe('a phantimal click', () => {
     const gridStore = useGridStore()
     const store = useCharacterStore()
     const tiles = (state: State) =>
-      gridStore.hexes.filter((hex) => gridStore.getTile(hex.getId()).state === state)
+      gridStore.getAllTiles.filter((tile) => tile.state === state).map((tile) => tile.hex)
     const allyTiles = tiles(State.AVAILABLE_ALLY)
     const enemyTiles = tiles(State.AVAILABLE_ENEMY)
     allyTiles.slice(0, 3).forEach((hex, i) => store.placeCharacterOnHex(hex.getId(), 1 + i))

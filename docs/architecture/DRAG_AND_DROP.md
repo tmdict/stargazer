@@ -17,8 +17,7 @@ GridManager                       click and hover handlers, drop handler, hex de
 ├── GridArtifacts                 artifact cells, own native drag
 ├── GridCharacters                HTML portraits, the drag sources
 ├── SkillTargeting                SVG overlay
-├── PathfindingDebug              Arena Debug tab only
-└── GridArrows                    last, above the debug lines
+└── GridArrows                    SVG overlay, under the skill overlay
 ```
 
 SVG has no z-index, so `GridTiles` stacks its layers by draw order. The visual polygons carry no handlers. The transparent event layer is drawn last and receives every hover, click, drag and drop on the tiles. Portraits sit above the whole SVG and keep `pointer-events: auto` so they can be dragged, which is why a drag over a portrait needs the position detection described below.

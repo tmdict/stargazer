@@ -698,12 +698,6 @@ const SKILL = {
           ><b>清除</b>会清空棋盘，但仍关联到你载入的阵容，<b>保存</b>依旧会更新它。</span
         >
       </li>
-      <li>
-        <IconChevronRight :size="18" /><span
-          >在竞技场页面的网址后面加上
-          <kbd>?tab=debug</kbd>，可以打开隐藏的<b>调试</b>标签页，查看每个英雄走向目标的路径。</span
-        >
-      </li>
     </ul>
   </section>
 

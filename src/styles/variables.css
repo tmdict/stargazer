@@ -146,8 +146,6 @@
   --color-warning: #f9a825;
   --color-warning-bg: #fff8e1;
   --color-info: #4a90e2;
-  --color-info-bg: #f0f8ff;
-  --color-info-text: #2c5aa0;
 
   --color-bg-page: #20232a;
   --color-bg-primary: #f7f2ec;
@@ -408,8 +406,6 @@
   --help-target-fill: color-mix(in srgb, var(--color-primary) 25%, var(--tile-fill-ally));
 
   --color-warning-bg: color-mix(in srgb, var(--color-warning) 15%, var(--color-bg-primary));
-  --color-info-bg: color-mix(in srgb, var(--color-info) 15%, var(--color-bg-primary));
-  --color-info-text: #7fb0ea;
 
   --color-bg-page: #0f1216;
   --color-bg-primary: #1b2026;

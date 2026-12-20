@@ -41,9 +41,6 @@ describe('Silvina symmetrical targeting', () => {
 
           const target = skillManager.getSkillTarget(SILVINA, Team.ALLY)
           expect(target?.targetHexId).toBe(expectedTarget)
-          // The direct symmetrical hit and the spiral fallback must agree
-          // with where the expected target actually sits
-          expect(target?.metadata?.isSymmetricalTarget).toBe(expectedTarget === symmetricalTile)
         })
       })
     })

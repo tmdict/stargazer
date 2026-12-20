@@ -74,7 +74,6 @@ export function createTargetingSkill(config: TargetingSkillConfig): Skill {
         ? {
             ...info,
             metadata: {
-              ...info.metadata,
               arrows: [{ fromHexId: ctx.hexId, toHexId: info.targetHexId, type: arrowType }],
             },
           }

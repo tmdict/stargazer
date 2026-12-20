@@ -51,7 +51,7 @@ The shared helpers cover orderings that run one way along a team's axis. A rule 
 
 ## Drawing the result
 
-`createTargetingSkill` runs the pick on activate and on every update, stores a hit with `setSkillTarget`, and clears a miss. With `arrowType` set, the factory draws one arrow from caster to target, and a hit needs a concrete `targetHexId`. With it omitted, the skill fills `metadata.arrows` itself (Ravion's two rearmost allies, Saida's two nearest, Aliceth's ally and enemy, Thane's three duels). `createTileHighlightSkill` paints the target tile instead and unpaints the previous target before repainting. The `is*Target` flags and `examinedTiles` in the metadata serve only the debug panel.
+`createTargetingSkill` runs the pick on activate and on every update, stores a hit with `setSkillTarget`, and clears a miss. With `arrowType` set, the factory draws one arrow from caster to target, and a hit needs a concrete `targetHexId`. With it omitted, the skill fills `metadata.arrows` itself (Ravion's two rearmost allies, Saida's two nearest, Aliceth's ally and enemy, Thane's three duels). `createTileHighlightSkill` paints the target tile instead and unpaints the previous target before repainting.
 
 ## Related documentation
 

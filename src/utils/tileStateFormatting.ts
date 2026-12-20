@@ -2,58 +2,18 @@ import type { Point } from '@/lib/layout'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
 
-interface StateFormat {
-  name: string
-  cssClass: string
-  fillColor: string
+const TILE_FILL_COLORS: Record<State, string> = {
+  [State.DEFAULT]: 'var(--tile-fill-default)',
+  [State.AVAILABLE_ALLY]: 'var(--tile-fill-ally)',
+  [State.AVAILABLE_ENEMY]: 'var(--tile-fill-enemy)',
+  [State.OCCUPIED_ALLY]: 'var(--tile-fill-ally)',
+  [State.OCCUPIED_ENEMY]: 'var(--tile-fill-enemy)',
+  [State.BLOCKED]: 'var(--tile-fill-blocked)',
+  [State.BLOCKED_BREAKABLE]: 'var(--tile-fill-breakable)',
 }
 
-const STATE_FORMATS: Record<State, StateFormat> = {
-  [State.DEFAULT]: {
-    name: 'Default',
-    cssClass: 'state-default',
-    fillColor: 'var(--tile-fill-default)',
-  },
-  [State.AVAILABLE_ALLY]: {
-    name: 'Available (Ally)',
-    cssClass: 'state-available-ally',
-    fillColor: 'var(--tile-fill-ally)',
-  },
-  [State.AVAILABLE_ENEMY]: {
-    name: 'Available (Enemy)',
-    cssClass: 'state-available-enemy',
-    fillColor: 'var(--tile-fill-enemy)',
-  },
-  [State.OCCUPIED_ALLY]: {
-    name: 'Occupied (Ally)',
-    cssClass: 'state-occupied-ally',
-    fillColor: 'var(--tile-fill-ally)',
-  },
-  [State.OCCUPIED_ENEMY]: {
-    name: 'Occupied (Enemy)',
-    cssClass: 'state-occupied-enemy',
-    fillColor: 'var(--tile-fill-enemy)',
-  },
-  [State.BLOCKED]: {
-    name: 'Blocked',
-    cssClass: 'state-blocked',
-    fillColor: 'var(--tile-fill-blocked)',
-  },
-  [State.BLOCKED_BREAKABLE]: {
-    name: 'Blocked (Breakable)',
-    cssClass: 'state-blocked-breakable',
-    fillColor: 'var(--tile-fill-breakable)',
-  },
-}
-
-const getStateFormat = (state: State): StateFormat =>
-  STATE_FORMATS[state] || STATE_FORMATS[State.DEFAULT]
-
-export const getStateName = (state: State): string => getStateFormat(state).name
-
-export const getStateClass = (state: State): string => getStateFormat(state).cssClass
-
-export const getTileFillColor = (state: State): string => getStateFormat(state).fillColor
+export const getTileFillColor = (state: State): string =>
+  TILE_FILL_COLORS[state] ?? TILE_FILL_COLORS[State.DEFAULT]
 
 // Team colours for SVG drawing, which takes a colour value rather than a CSS
 // token; the same as --color-ally and --color-enemy.

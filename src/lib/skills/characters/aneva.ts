@@ -25,7 +25,6 @@ function calculateTarget({ grid, team, hexId }: SkillContext): SkillTargetInfo |
   return {
     targetHexId: target!.hexId,
     targetCharacterId: target!.characterId,
-    metadata: { examinedTiles: units.map((c) => c.hexId) },
   }
 }
 

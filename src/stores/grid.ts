@@ -1,7 +1,7 @@
 /* Single-board view over the active grid context.
  *
  * Adapts the active board in useGrids to the grid API the Arena and its
- * components consume. Per-board state (grid, layout, map, crop) reads from the
+ * components consume. Per-board state (tiles, map) reads from the
  * active context; page-wide state (hex size, team view) reads from useGrids.
  */
 
@@ -18,13 +18,8 @@ export const useGridStore = defineStore('grid', () => {
   const grids = useGrids()
   const active = () => grids.active!
 
-  const grid = computed(() => active().grid)
-  const layout = computed(() => active().layout)
-  const hexes = computed(() => active().grid.keys())
   const currentMap = computed(() => active().currentMap)
   const getAllTiles = computed(() => active().grid.getAllTiles())
-
-  const gridOrigin = computed(() => active().layout.origin)
 
   const teamView = computed({
     get: () => grids.teamView,
@@ -64,10 +59,6 @@ export const useGridStore = defineStore('grid', () => {
   const getCurrentMapConfig = (): MapConfig | null => getMapByKey(active().currentMap) ?? null
 
   return {
-    grid,
-    layout,
-    hexes,
-    gridOrigin,
     currentMap,
     teamView,
     inverted,

@@ -30,7 +30,7 @@ import { isReplayReading } from '@/lib/import/screens/replay/types'
 import { MAPS } from '@/lib/maps'
 import type { SideLoadBoard } from '@/lib/teams/sideLoad'
 import { SIDES } from '@/lib/teams/teamImport'
-import { State } from '@/lib/types/state'
+import { isWall, State } from '@/lib/types/state'
 import { Team, teamLabelKey } from '@/lib/types/team'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -73,7 +73,7 @@ const tileKinds = computed(() => {
         ? 'ally'
         : type === State.AVAILABLE_ENEMY
           ? 'enemy'
-          : type === State.BLOCKED || type === State.BLOCKED_BREAKABLE
+          : isWall(type)
             ? 'blocked'
             : null
     if (kind) for (const id of hex) kinds.set(id, kind)

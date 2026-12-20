@@ -16,7 +16,7 @@ let gridStore: ReturnType<typeof useGridStore>
 let grids: ReturnType<typeof useGrids>
 
 const tilesByState = (state: State) =>
-  gridStore.hexes.filter((h) => gridStore.getTile(h.getId()).state === state)
+  gridStore.getAllTiles.filter((tile) => tile.state === state).map((tile) => tile.hex)
 
 beforeEach(() => {
   setActivePinia(createPinia())

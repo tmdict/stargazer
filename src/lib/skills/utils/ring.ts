@@ -44,9 +44,6 @@ export function spiralSearchFromTile(
   const candidateTileSet = new Set(candidates.map((c) => c.hexId))
   const candidateMap = new Map(candidates.map((c) => [c.hexId, c.characterId]))
 
-  // Track examined tiles for debug info
-  const examinedTiles: number[] = []
-
   // Find the maximum distance to any candidate
   let maxDistance = 0
   for (const candidate of candidates) {
@@ -99,16 +96,10 @@ export function spiralSearchFromTile(
 
     // Walk through tiles in spiral order and return the first target found
     for (const tile of ringTiles) {
-      examinedTiles.push(tile.hexId)
       if (candidateTileSet.has(tile.hexId)) {
         return {
           targetHexId: tile.hexId,
           targetCharacterId: candidateMap.get(tile.hexId)!,
-          metadata: {
-            symmetricalHexId: centerHexId,
-            isSymmetricalTarget: false,
-            examinedTiles: [...examinedTiles],
-          },
         }
       }
     }
@@ -164,12 +155,6 @@ export function searchByRow(
   return {
     targetHexId: target.hexId,
     targetCharacterId: target.characterId,
-    metadata: {
-      sourceHexId: hexId,
-      distance: target.distances.get(hexId),
-      isRowTarget: true,
-      examinedTiles: sameRowCandidates.map((c) => c.hexId),
-    },
   }
 }
 
@@ -243,19 +228,12 @@ export function rowScanOrder(ctx: SkillContext, options: RowScanOptions): Scanne
 
 /** The first unit `rowScanOrder` reaches, or null. */
 export function rowScan(ctx: SkillContext, options: RowScanOptions): SkillTargetInfo | null {
-  const ranked = rowScanOrder(ctx, options)
-  const target = ranked[0]
+  const target = rowScanOrder(ctx, options)[0]
   if (!target) return null
 
   return {
     targetHexId: target.hexId,
     targetCharacterId: target.characterId,
-    metadata: {
-      sourceHexId: ctx.hexId,
-      distance: target.distance,
-      isRowScanTarget: true,
-      examinedTiles: ranked.map((c) => c.hexId),
-    },
   }
 }
 
@@ -273,11 +251,6 @@ export function mirrorThenSpiralTarget(context: SkillContext): SkillTargetInfo |
     return {
       targetHexId: symmetricalHexId,
       targetCharacterId: symmetricalTile.characterId,
-      metadata: {
-        symmetricalHexId,
-        isSymmetricalTarget: true,
-        examinedTiles: [symmetricalHexId],
-      },
     }
   }
 

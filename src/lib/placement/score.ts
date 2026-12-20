@@ -5,11 +5,10 @@ import { performRemove } from '../characters/remove'
 import type { Grid } from '../grid'
 import type { Hex } from '../hex'
 import { configTiles } from '../maps'
-import { defaultCanTraverse } from '../pathfinding'
 import { getCharacterSkill, type SkillContext } from '../skills/skill'
 import { getSymmetricalHexId } from '../skills/utils/symmetry'
 import type { Rule, RuleGoal, RuleTeam } from '../types/rule'
-import { State } from '../types/state'
+import { isWall } from '../types/state'
 import { Team } from '../types/team'
 import { PlacementBoard } from './board'
 import { goalList, isHalfGoal, isHardRule, isStrikeGoal, readsSkill } from './goals'
@@ -92,9 +91,6 @@ interface Effect {
 const countsAllies = (goal: RuleGoal): boolean =>
   typeof goal === 'object' && 'most' in goal && goal.most === 'allies'
 
-const isWall = (state: State): boolean =>
-  state === State.BLOCKED || state === State.BLOCKED_BREAKABLE
-
 // Each tile a unit can walk to from the given tiles round the walls.
 function walkableFrom(grid: Grid, from: Iterable<number>): Set<number> {
   let frontier = [...from]
@@ -104,7 +100,7 @@ function walkableFrom(grid: Grid, from: Iterable<number>): Set<number> {
     for (const hexId of frontier) {
       for (const hex of grid.getHexById(hexId).getNeighbors()) {
         const tile = grid.getTileOrUndefined(hex)
-        if (!tile || !defaultCanTraverse(tile) || reached.has(tile.hex.getId())) continue
+        if (!tile || isWall(tile.state) || reached.has(tile.hex.getId())) continue
         reached.add(tile.hex.getId())
         next.push(tile.hex.getId())
       }

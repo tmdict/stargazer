@@ -120,7 +120,7 @@ Every page calls `decodeLinkFromUrl` and routes on the payload's mode. The Arena
 
 Display flags travel with every link, and a `?g=` restore applies them. A payload without `d` (canonical saved-team data) leaves the viewer's toggles alone.
 
-The Arena also reads `?tab=` for its side panel, as in `/?tab=charms`. `rosters`, `honorDuel` and `debug` each open a tab. `characters` (the default), `seasonal`, `charms` and `mapEditor` open the Arena tab on its heroes, seasonal, charms or maps list (`src/utils/arenaLists.ts`). Each switch of tab, or of the Arena tab's list, writes the value as a step for Back, and `?tab=skills` goes to `/skills`.
+The Arena also reads `?tab=` for its side panel, as in `/?tab=charms`. `rosters` and `honorDuel` each open a tab. `characters` (the default), `seasonal`, `charms` and `mapEditor` open the Arena tab on its heroes, seasonal, charms or maps list (`src/utils/arenaLists.ts`). Each switch of tab, or of the Arena tab's list, writes the value as a step for Back, and `?tab=skills` goes to `/skills`.
 
 ## Restoring a board
 

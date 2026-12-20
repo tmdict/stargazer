@@ -106,17 +106,9 @@ export function findTarget(
 
   if (!winner) return null
 
-  // Track examined tiles for debugging
-  const examinedTiles = candidates.map((c) => c.hexId)
-
   return {
     targetHexId: winner.hexId,
     targetCharacterId: winner.characterId,
-    metadata: {
-      sourceHexId: hexId,
-      distance: winner.distances.get(hexId),
-      examinedTiles,
-    },
   }
 }
 
@@ -174,7 +166,7 @@ export function findRearmostTarget(
   targetTeam: Team,
   excludeSelf: boolean = false,
 ): SkillTargetInfo | null {
-  const { grid, team, hexId, characterId } = context
+  const { grid, team, characterId } = context
 
   const candidates = getCandidates(
     grid,
@@ -187,11 +179,6 @@ export function findRearmostTarget(
   return {
     targetHexId: winner.hexId,
     targetCharacterId: winner.characterId,
-    metadata: {
-      sourceHexId: hexId,
-      examinedTiles: candidates.map((c) => c.hexId),
-      isRearmostTarget: true,
-    },
   }
 }
 
@@ -200,7 +187,7 @@ export function findRearmostTarget(
  * targets its own team.
  */
 function findFrontmostTarget(context: SkillContext, targetTeam: Team): SkillTargetInfo | null {
-  const { grid, team, hexId, characterId } = context
+  const { grid, team, characterId } = context
 
   const candidates = getCandidates(grid, targetTeam, targetTeam === team ? characterId : undefined)
   const winner = frontmostCandidate(candidates, targetTeam)
@@ -209,10 +196,5 @@ function findFrontmostTarget(context: SkillContext, targetTeam: Team): SkillTarg
   return {
     targetHexId: winner.hexId,
     targetCharacterId: winner.characterId,
-    metadata: {
-      sourceHexId: hexId,
-      examinedTiles: candidates.map((c) => c.hexId),
-      isFrontmostTarget: true,
-    },
   }
 }

@@ -12,8 +12,6 @@ interface Props {
   context: GridContext
   // Display toggle props
   info: GridInfoView
-  // Debug-tab-only: gates the PathfindingDebug svg (the Arena's Debug tab).
-  showDebug?: boolean
   showSkills: boolean
   // Map editor props
   isMapEditorMode?: boolean
@@ -148,7 +146,7 @@ const shiftStyle = computed(() => {
     <div ref="board" class="board" :style="squash.board">
       <div :style="clipStyle">
         <div :style="shiftStyle">
-          <GridManager :info :show-debug :show-skills :is-map-editor-mode :readonly :tap-mode />
+          <GridManager :info :show-skills :is-map-editor-mode :readonly :tap-mode />
         </div>
       </div>
     </div>

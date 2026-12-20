@@ -82,17 +82,8 @@ export interface SkillTargetInfo {
       toHexId: number
       type?: 'ally' | 'enemy'
     }>
-    sourceHexId?: number
     allyHexId?: number
     enemyHexId?: number
-    distance?: number
-    examinedTiles?: number[]
-    symmetricalHexId?: number
-    isSymmetricalTarget?: boolean
-    isRearmostTarget?: boolean
-    isFrontmostTarget?: boolean
-    isRowTarget?: boolean
-    isRowScanTarget?: boolean
   }
 }
 

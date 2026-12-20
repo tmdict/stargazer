@@ -11,6 +11,10 @@ export enum State {
   BLOCKED_BREAKABLE = 6, // Blocked by breakable obstacle
 }
 
+// A wall of either kind.
+export const isWall = (state: State): boolean =>
+  state === State.BLOCKED || state === State.BLOCKED_BREAKABLE
+
 // The side a tile belongs to, as a deployment tile or through the unit on it.
 export const getTeamFromTileState = (state: State): Team | null => {
   if (state === State.AVAILABLE_ALLY || state === State.OCCUPIED_ALLY) return Team.ALLY

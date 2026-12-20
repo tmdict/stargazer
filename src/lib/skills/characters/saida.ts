@@ -28,8 +28,6 @@ function calculateTarget(ctx: SkillContext): SkillTargetInfo | null {
         toHexId: unit.hexId,
         type: 'ally' as const,
       })),
-      examinedTiles: order.map((unit) => unit.hexId),
-      isRowScanTarget: true,
     },
   }
 }

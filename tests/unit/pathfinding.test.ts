@@ -1,151 +1,93 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { Grid } from '@/lib/grid'
-import { Hex } from '@/lib/hex'
-import {
-  defaultCanTraverse,
-  findClosestTarget,
-  findPathAStar,
-  getClosestTargetMap,
-} from '@/lib/pathfinding'
-import type { GridPreset } from '@/lib/types/grid'
+import type { Hex } from '@/lib/hex'
+import { findClosestTarget, getClosestTargetMap } from '@/lib/pathfinding'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
 
-// 7-hex grid; key geometry for the assertions below:
-// hex 7 shares q with hex 2 (vertically aligned); hexes 3 and 6 share the
-// q−r diagonal; from hex 1, hexes 3/5/6 are all direct distance 2
-const TEST_GRID: GridPreset = {
-  hex: [[4], [3, 5], [2, 6], [1, 7]],
-  qOffset: [0, -1, -1, -2],
-}
+// Around tile 9 on the full board: 16 is the only tile next to both 9 and 23,
+// and 13 is next to both 9 and 20. From 16, tiles 26, 27 and 30 are all two moves
+// away, and 30 is the furthest in a straight line.
+const AROUND_9 = [4, 6, 7, 12, 13, 16]
 
-const TEST_ARENA = {
-  id: 1,
-  name: 'Test',
-  grid: [
-    { type: State.AVAILABLE_ALLY, hex: [1, 2] },
-    { type: State.AVAILABLE_ENEMY, hex: [6, 7] },
-    { type: State.BLOCKED, hex: [4] },
-    { type: State.DEFAULT, hex: [3, 5] },
-  ],
-}
+const DUMMY = 600
 
 describe('pathfinding', () => {
   let grid: Grid
-  let getTile: (hex: Hex) => ReturnType<Grid['getTileOrUndefined']>
+  const getTile = (hex: Hex) => grid.getTileOrUndefined(hex)
 
   beforeEach(() => {
-    grid = new Grid(TEST_GRID, TEST_ARENA)
-    getTile = (hex: Hex) => grid.getTileOrUndefined(hex)
+    grid = new Grid()
   })
 
-  const pathIds = (path: Hex[]) => path.map((h) => grid.getTile(h).hex.getId())
+  const opposing = (team: Team) => (team === Team.ALLY ? Team.ENEMY : Team.ALLY)
 
-  const occupy = (hexId: number, team: Team, characterId?: number) => {
+  const occupy = (hexId: number, team: Team) => {
     const tile = grid.getTileById(hexId)
     tile.team = team
-    if (characterId) tile.characterId = characterId
+    tile.characterId = DUMMY
     return tile
   }
 
-  describe('findPathAStar', () => {
-    it('finds the optimal path when unobstructed', () => {
-      const path = findPathAStar(
-        grid.getHexById(1),
-        grid.getHexById(5),
-        getTile,
-        defaultCanTraverse,
-      )
-
-      expect(path).not.toBeNull()
-      expect(pathIds(path!)).toEqual([1, 2, 5])
-    })
-
-    it('routes around blocked tiles', () => {
-      // Hex 2 is the only direct step from 1 toward 5; blocking it forces
-      // the unique detour through 7 and 6, one longer than the optimum
-      grid.getTileById(2).state = State.BLOCKED
-
-      const path = findPathAStar(
-        grid.getHexById(1),
-        grid.getHexById(5),
-        getTile,
-        defaultCanTraverse,
-      )
-
-      expect(path).not.toBeNull()
-      expect(pathIds(path!)).toEqual([1, 7, 6, 5])
-    })
-  })
+  const closest = (from: number, targets: number[], { range = 1, team = Team.ALLY } = {}) =>
+    findClosestTarget(
+      occupy(from, team),
+      targets.map((hexId) => occupy(hexId, opposing(team))),
+      range,
+      getTile,
+    )
 
   describe('findClosestTarget', () => {
-    describe('tie-breaking between equally distant targets', () => {
-      it('Rule 1: prefers the vertically aligned target', () => {
-        // From hex 2, hexes 6 and 7 are both reachable without moving;
-        // hex 7 shares q with the source
-        const sourceTile = occupy(2, Team.ALLY)
-        const targets = [occupy(6, Team.ENEMY, 100), occupy(7, Team.ENEMY, 101)]
+    it('picks the straight-line nearest of the targets in range from the start', () => {
+      expect(closest(16, [27, 30], { range: 2 })).toBe(27)
+    })
 
-        const result = findClosestTarget(sourceTile, targets, 1, getTile, defaultCanTraverse)
+    it('settles a full tie by hex id, the other way round for each team', () => {
+      expect(closest(16, [26, 27], { range: 2 })).toBe(27)
+      expect(closest(16, [26, 27], { range: 2, team: Team.ENEMY })).toBe(26)
+    })
 
-        expect(result!.hexId).toBe(7)
-      })
+    it('settles equal walks by hex id too, whatever the straight-line distance', () => {
+      expect(closest(16, [27, 30])).toBe(30)
+      expect(closest(9, [20, 23], { team: Team.ENEMY })).toBe(20)
+    })
 
-      it('Rule 2: same diagonal — ally prefers the higher hex ID', () => {
-        // Hexes 3 and 6 share the q−r diagonal and are both one move from hex 1
-        const sourceTile = occupy(1, Team.ALLY)
-        const targets = [occupy(3, Team.ENEMY, 100), occupy(6, Team.ENEMY, 101)]
+    it('walks round the other units', () => {
+      occupy(16, Team.ALLY)
+      expect(closest(9, [20, 23])).toBe(20)
+    })
 
-        const result = findClosestTarget(sourceTile, targets, 1, getTile, defaultCanTraverse)
+    it('crosses a breakable wall only when there is no way round', () => {
+      grid.getTileById(16).state = State.BLOCKED_BREAKABLE
+      expect(closest(9, [20, 23])).toBe(20)
 
-        expect(result!.hexId).toBe(6)
-      })
+      for (const hexId of AROUND_9) {
+        if (hexId !== 16) grid.getTileById(hexId).state = State.BLOCKED
+      }
+      expect(closest(9, [20, 23])).toBe(23)
+    })
 
-      it('Rule 2: same diagonal — enemy prefers the lower hex ID', () => {
-        const sourceTile = occupy(1, Team.ENEMY)
-        const targets = [occupy(3, Team.ALLY, 100), occupy(6, Team.ALLY, 101)]
+    it('breaks a wall before it looks past the units around it', () => {
+      for (const hexId of AROUND_9) if (hexId !== 13) occupy(hexId, Team.ALLY)
+      grid.getTileById(13).state = State.BLOCKED_BREAKABLE
+      expect(closest(9, [20, 23])).toBe(20)
+    })
 
-        const result = findClosestTarget(sourceTile, targets, 1, getTile, defaultCanTraverse)
-
-        expect(result!.hexId).toBe(3)
-      })
-
-      it('Rule 3 fallback: equal direct distance resolves by team ID preference', () => {
-        // Hexes 5 and 6 sit on different diagonals, neither vertical with
-        // hex 1, both direct distance 2 and one move away
-        const allySource = occupy(1, Team.ALLY)
-        const targets = [occupy(5, Team.ENEMY, 100), occupy(6, Team.ENEMY, 101)]
-
-        const allyResult = findClosestTarget(allySource, targets, 1, getTile, defaultCanTraverse)
-        expect(allyResult!.hexId).toBe(6)
-
-        allySource.team = Team.ENEMY
-        const enemyResult = findClosestTarget(allySource, targets, 1, getTile, defaultCanTraverse)
-        expect(enemyResult!.hexId).toBe(5)
-      })
+    it('gives a unit its own team closes in the target it has without them', () => {
+      for (const hexId of AROUND_9) occupy(hexId, Team.ALLY)
+      expect(closest(9, [20, 23])).toBe(23)
     })
   })
 
   describe('getClosestTargetMap', () => {
     it('consults custom ranges instead of the default melee range', () => {
-      const ally = occupy(1, Team.ALLY, 1)
-      const enemy = occupy(5, Team.ENEMY, 100)
-      const tilesWithCharacters = [ally, enemy]
+      const tiles = [occupy(16, Team.ALLY), occupy(27, Team.ENEMY), occupy(30, Team.ENEMY)]
+      const mapWith = (ranges?: Map<number, number>) =>
+        getClosestTargetMap(tiles, Team.ALLY, Team.ENEMY, getTile, ranges)
 
-      // Hex 5 is direct distance 2: melee range needs one move
-      const melee = getClosestTargetMap(tilesWithCharacters, Team.ALLY, Team.ENEMY, getTile)
-      expect(melee.get(1)).toMatchObject({ enemyHexId: 5, distance: 1 })
-
-      // Range 5 covers it from the starting tile
-      const ranged = getClosestTargetMap(
-        tilesWithCharacters,
-        Team.ALLY,
-        Team.ENEMY,
-        getTile,
-        new Map([[1, 5]]),
-      )
-      expect(ranged.get(1)).toMatchObject({ enemyHexId: 5, distance: 0 })
+      expect(mapWith().get(16)).toBe(30)
+      expect(mapWith(new Map([[DUMMY, 2]])).get(16)).toBe(27)
     })
   })
 })

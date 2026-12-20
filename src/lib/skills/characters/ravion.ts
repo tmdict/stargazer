@@ -27,8 +27,6 @@ function calculateTarget(context: SkillContext): SkillTargetInfo | null {
         toHexId: target.hexId,
         type: 'ally' as const,
       })),
-      examinedTiles: candidates.map((c) => c.hexId),
-      isRearmostTarget: true,
     },
   }
 }

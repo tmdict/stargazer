@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 
 import ArenaLists from '@/components/ArenaLists.vue'
-import DebugPanel from '@/components/debug/DebugPanel.vue'
 import DragDropProvider from '@/components/DragDropProvider.vue'
 import ArenaMapButtons from '@/components/grid/ArenaMapButtons.vue'
 import ArenaMapMenu from '@/components/grid/ArenaMapMenu.vue'
@@ -84,7 +83,7 @@ const shareLink = useShareLink()
 
 // Tab state management. The `?tab=` value names a tab of the side panel, or
 // one of the Arena tab's lists by a value of its own.
-const ownTabs = ['rosters', 'honorDuel', 'debug']
+const ownTabs = ['rosters', 'honorDuel']
 
 // The `?tab=skills` query param resolves to the dedicated /skills route.
 if (route.query.tab === 'skills') {
@@ -122,8 +121,6 @@ const openLists = computed({
   },
 })
 
-// Side panel tabs. Debug has no entry point on the page: `?tab=debug` opens it,
-// and its tab is in the strip only while it is open.
 const tabs = computed(() => [
   arenaTab(i18nStore.currentLocale),
   { key: 'rosters', label: i18nStore.t('app.rosters') },
@@ -136,7 +133,6 @@ const tabs = computed(() => [
         },
       ]
     : []),
-  ...(activeTab.value === 'debug' ? [{ key: 'debug', label: i18nStore.t('app.debug') }] : []),
 ])
 
 // Mobile: the side panel is a pull-up bottom sheet over the grid.
@@ -170,11 +166,6 @@ watch(tabRequest, (req) => {
 watch(liftedHexId, (id) => {
   if (id !== null) sheetExpanded.value = false
 })
-
-// Debug visualization is active iff the user is on the Debug tab. Derived rather
-// than its own ref so tab is the single source of truth (browser refresh on the
-// Debug tab keeps debug on, switching away turns it off).
-const showDebug = computed(() => activeTab.value === 'debug')
 
 const { showSkills, showPerspective, currentBreakpoint, toFlags, applyFlags } = useDisplayFlags()
 
@@ -210,15 +201,6 @@ const info = computed(() => {
   return duelShown.value ? duelGridInfoView(view) : view
 })
 
-// Debug shows the full grid, so team view (which crops to ally tiles) doesn't apply.
-const resetForDebug = () => {
-  gridStore.teamView = false
-}
-
-const applyTabResets = (tab: string) => {
-  if (tab === 'debug') resetForDebug()
-}
-
 // A pick in the tab strip. The Arena tab opens on its list.
 const handleTabOpen = (tab: string) =>
   handleTabChange(tab === ARENA_TAB ? tabOfArenaList(arenaList.value) : tab)
@@ -237,8 +219,6 @@ const handleTabChange = (tab: string) => {
       tab,
     },
   })
-
-  applyTabResets(tab)
 }
 
 const arenaPick = useArenaPick()
@@ -266,9 +246,7 @@ watch(
 watch(
   () => route.query.tab,
   (newTab) => {
-    const tab = isValidTab(newTab) ? newTab : 'characters'
-    activeTab.value = tab
-    applyTabResets(tab)
+    activeTab.value = isValidTab(newTab) ? newTab : 'characters'
   },
 )
 
@@ -321,11 +299,6 @@ if (duelLink) {
 // is read on mount.
 if (!sharedLinkRestored && activeTab.value === 'honorDuel') duelBoard.open(null)
 
-// The initial tab comes straight from ?tab= without passing through handleTabChange,
-// so enforce its display resets here, after a restore, which can introduce the
-// conflicting flags (e.g. team view in a share link while ?tab=debug).
-applyTabResets(activeTab.value)
-
 // No restored share link: restore the stored board of the tab the page opened
 // on. Done on mount because localStorage is unavailable during SSG, so the first
 // client render matches the pre-rendered empty grid. Autosave starts after the
@@ -333,10 +306,7 @@ applyTabResets(activeTab.value)
 onMounted(() => {
   if (!sharedLinkRestored && gameDataStore.dataLoaded) {
     const flags = duelShown.value ? boards.openDuel() : boards.openArena()
-    if (flags) {
-      applyFlags(flags)
-      applyTabResets(activeTab.value)
-    }
+    if (flags) applyFlags(flags)
   }
   boards.startAutosave()
 })
@@ -373,7 +343,6 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
           <GridContainer
             :context="activeContext"
             :info
-            :show-debug
             :show-skills
             :is-map-editor-mode="mapEditorActive"
             :tap-mode="isNarrowBreakpoint(currentBreakpoint)"
@@ -388,11 +357,11 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
             v-model:show-perspective="showPerspective"
             v-model:show-skills="showSkills"
             v-model:team-view="gridStore.teamView"
-            :disable-team-view="mapEditorActive || activeTab === 'debug'"
-            :hide-team-controls="mapEditorActive || activeTab === 'debug'"
+            :disable-team-view="mapEditorActive"
+            :hide-team-controls="mapEditorActive"
             :hide-generate="duelShown"
             :hide-grid-info="mapEditorActive"
-            :show-format-menu="!mapEditorActive && activeTab !== 'debug' && !duelShown"
+            :show-format-menu="!mapEditorActive && !duelShown"
             @copy-link="handleCopyLink"
             @copy-image="handleCopyImage"
             @download="handleDownload"
@@ -429,9 +398,6 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
             </template>
             <template #rosters>
               <RosterPanel />
-            </template>
-            <template #debug>
-              <DebugPanel />
             </template>
             <template #actions>
               <DuelMapMenu v-if="duelShown" />

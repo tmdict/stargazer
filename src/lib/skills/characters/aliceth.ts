@@ -44,11 +44,7 @@ function calculateTarget(context: SkillContext): SkillTargetInfo | null {
   return {
     targetHexId: null,
     targetCharacterId: null,
-    metadata: {
-      ...(allyTarget?.metadata || {}),
-      ...(enemyTarget?.metadata || {}),
-      arrows,
-    },
+    metadata: { arrows },
   }
 }
 

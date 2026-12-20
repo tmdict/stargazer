@@ -38,7 +38,6 @@ describe('distance targeting', () => {
 
       expect(result?.targetHexId).toBe(10)
       expect(result?.targetCharacterId).toBe(200)
-      expect(result?.metadata?.distance).toBe(3)
     })
 
     it('excludes self when specified', () => {
@@ -82,7 +81,6 @@ describe('distance targeting', () => {
       })
 
       expect(result?.targetHexId).toBe(5)
-      expect(result?.metadata?.distance).toBe(2)
     })
 
     it('breaks ties toward the higher hex ID for enemy casters', () => {
@@ -94,7 +92,6 @@ describe('distance targeting', () => {
       })
 
       expect(result?.targetHexId).toBe(9)
-      expect(result?.metadata?.distance).toBe(2)
     })
   })
 
@@ -112,7 +109,6 @@ describe('distance targeting', () => {
       const result = findRearmostTarget(context, Team.ENEMY)
 
       expect(result?.targetHexId).toBe(13)
-      expect(result?.metadata?.isRearmostTarget).toBe(true)
     })
   })
 
@@ -130,7 +126,6 @@ describe('distance targeting', () => {
       const sameTeam = frontmost(makeSkillContext(grid, 1, Team.ALLY, 100), Team.ALLY)
       expect(sameTeam?.targetHexId).toBe(3)
       expect(sameTeam?.targetCharacterId).toBe(101)
-      expect(sameTeam?.metadata?.isFrontmostTarget).toBe(true)
 
       const crossTeam = frontmost(makeSkillContext(grid, 11, Team.ENEMY, 200), Team.ALLY)
       expect(crossTeam?.targetHexId).toBe(3)
@@ -141,13 +136,10 @@ describe('distance targeting', () => {
       const sameTeam = frontmost(makeSkillContext(grid, 13, Team.ENEMY, 201), Team.ENEMY)
       expect(sameTeam?.targetHexId).toBe(11)
       expect(sameTeam?.targetCharacterId).toBe(200)
-      expect(sameTeam?.metadata?.isFrontmostTarget).toBe(true)
 
       const crossTeam = frontmost(makeSkillContext(grid, 1, Team.ALLY, 100), Team.ENEMY)
       expect(crossTeam?.targetHexId).toBe(11)
       expect(crossTeam?.targetCharacterId).toBe(200)
-      expect(crossTeam?.metadata?.examinedTiles).toContain(11)
-      expect(crossTeam?.metadata?.examinedTiles).toContain(13)
     })
 
     it('excludes self when targeting same team', () => {

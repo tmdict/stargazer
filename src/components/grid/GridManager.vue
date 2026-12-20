@@ -7,7 +7,6 @@ import GridArtifacts from './GridArtifacts.vue'
 import GridCharacters from './GridCharacters.vue'
 import GridTiles from './GridTiles.vue'
 import CharacterSelectionPopup from '@/components/CharacterSelectionPopup.vue'
-import PathfindingDebug from '@/components/debug/PathfindingDebug.vue'
 import SlPlacementCard from '@/components/guide/sl/SlPlacementCard.vue'
 import SkillTargeting from '@/components/SkillTargeting.vue'
 import { useDragDrop, useDragDropRegistration } from '@/composables/useDragDrop'
@@ -18,7 +17,6 @@ import { usePlacementTips } from '@/composables/usePlacementTips'
 import { useSelectionState } from '@/composables/useSelectionState'
 import { hasCharacter, teamHasOpenSlot } from '@/lib/characters/character'
 import type { Hex } from '@/lib/hex'
-import { BOARD_SIZE } from '@/lib/layout'
 import { buffAt } from '@/lib/mapModeLists'
 import { getTeamFromTileState } from '@/lib/types/state'
 import { useGrids } from '@/stores/grids'
@@ -31,8 +29,6 @@ import { isTouchClick } from '@/utils/pointer'
 interface Props {
   // Display toggle props
   info: GridInfoView
-  // Debug-tab-only: gates the PathfindingDebug svg (the Arena's Debug tab).
-  showDebug?: boolean
   showSkills: boolean
   // Map editor props
   isMapEditorMode: boolean
@@ -313,21 +309,6 @@ onUnmounted(() => {
 
     <SkillTargeting v-if="showSkills" />
 
-    <!-- Debug layer (Debug tab only). Capped like the tiles layer, or it
-         widens the page on a screen narrower than the board. -->
-    <svg
-      v-if="showDebug"
-      :width="BOARD_SIZE * ctx.hexScale"
-      :height="BOARD_SIZE * ctx.hexScale"
-      style="position: absolute; max-width: 100%; pointer-events: none"
-    >
-      <g>
-        <PathfindingDebug />
-      </g>
-    </svg>
-
-    <!-- Closest-target arrows: last in the stack so they stay readable over
-         the pathfinding debug lines when the Debug tab shows both. -->
     <GridArrows v-if="info.targeting" />
   </div>
 

@@ -86,8 +86,8 @@ const {
 const rosters = useRosters()
 const library = useTeamLibrary()
 const router = useRouter()
-// The debug view (?tab=debug, as the Arena's Debug tab) puts a switch between a
-// board's two formations on every board that has both, with their scores.
+// The debug view (?tab=debug) puts a switch between a board's two formations on
+// every board that has both, with their scores.
 const route = useRoute()
 const debug = computed(() => route.query.tab === 'debug')
 const { show } = useToast()

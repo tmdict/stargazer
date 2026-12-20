@@ -15,15 +15,13 @@ describe('spiralSearchFromTile', () => {
     placeOnTile(grid, 11, 200, Team.ENEMY)
   })
 
-  it('expands ring by ring, examining each full ring before the next', () => {
+  it('goes past an empty ring to the next', () => {
     placeOnTile(grid, 5, 101, Team.ALLY)
 
     const result = spiralSearchFromTile(grid, 7, Team.ALLY, Team.ENEMY)
 
-    // Ring 1 around hex 7 is [8, 6] in enemy walk order; the hit at hex 5
-    // (distance 2) is only reached after the whole inner ring is examined
+    // Ring 1 around hex 7 is 8 and 6, both empty; hex 5 is at distance 2.
     expect(result?.targetHexId).toBe(5)
-    expect(result?.metadata?.examinedTiles).toEqual([8, 6, 5])
   })
 
   it('walks clockwise for ally casters and counter-clockwise for enemy casters', () => {
@@ -114,9 +112,7 @@ describe('rowScan (diagonal-row scan)', () => {
     placeOnTile(grid, 1, 101, Team.ALLY) // distance 2
     const scan = { team: Team.ALLY, rowDirection: REAR, withinRowDirection: REAR }
 
-    const result = rowScan(ally(), scan)
-    expect(result?.targetHexId).toBe(1)
-    expect(result?.metadata?.distance).toBe(2)
+    expect(rowScan(ally(), scan)?.targetHexId).toBe(1)
     expect(rowScan(ally(), { ...scan, maxDistance: 1 })).toBeNull()
   })
 

@@ -18,7 +18,7 @@ const NEIGHBOUR_ORDER: Record<Team, number[]> = {
 }
 
 // The first adjacent ally, in neighbour order, whose symmetrical tile holds an
-// enemy. The target carries the pair for the Debug tab.
+// enemy. The target carries the pair for the painting half.
 function calculateTarget({ grid, hexId, team }: SkillContext): SkillTargetInfo | null {
   const neighbors = grid.getHexById(hexId).getNeighbors()
   const enemyTeam = getOpposingTeam(team)
