@@ -219,6 +219,7 @@
 
   --tab-font-size: 0.85rem;
   --tab-letter-spacing: 0.05em;
+  --tab-row-height: 45px;
   --tab-bar-inset: var(--spacing-md);
   --tab-label-inset: var(--spacing-lg);
   --tab-secondary-active-background: var(--color-primary-tint-soft);
@@ -278,6 +279,9 @@
   --dropdown-list-padding: var(--spacing-sm);
   --dropdown-row-radius: var(--radius-small);
   --dropdown-row-hover: var(--color-bg-secondary);
+
+  --float-dark-background: rgb(32, 32, 32);
+  --float-dark-border-color: rgba(255, 255, 255, 0.15);
 
   --picker-row-gap: var(--spacing-lg);
   --picker-scrollbar-inset: var(--spacing-lg);

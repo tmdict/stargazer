@@ -16,6 +16,7 @@ import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSavePlus from '@/components/ui/IconSavePlus.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
+import IconTiles from '@/components/ui/IconTiles.vue'
 import { HELP_TEAM_BOARDS } from '@/components/help/teamBoards'
 import { useHelpLocale } from '@/composables/useHelpLocale'
 import { appLabel, curatedHeroName } from '@/utils/skillLabels'
@@ -77,7 +78,10 @@ const searchPicks = computed(() => [
             :class="{ active: i === 0 }"
           >
             <HelpBoard :tokens />
-            <span class="help-round"><IconSwap :size="11" /></span>
+            <span class="help-rounds">
+              <span class="help-round neutral"><IconTiles :size="14" /></span>
+              <span class="help-round"><IconSwap :size="11" /></span>
+            </span>
           </span>
         </div>
       </HelpMock>
@@ -155,6 +159,11 @@ const searchPicks = computed(() => [
   width: 100%;
 }
 
+.help-rounds {
+  display: flex;
+  gap: 6px;
+}
+
 .help-round {
   display: grid;
   place-items: center;
@@ -163,6 +172,10 @@ const searchPicks = computed(() => [
   border-radius: 50%;
   background: var(--color-primary);
   color: #fff;
+}
+
+.help-round.neutral {
+  background: var(--color-neutral);
 }
 
 .help-card {

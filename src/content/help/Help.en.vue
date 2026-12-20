@@ -25,6 +25,7 @@ import IconLink from '@/components/ui/IconLink.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
+import IconTiles from '@/components/ui/IconTiles.vue'
 import UpgradeDock from '@/components/ui/UpgradeDock.vue'
 import UpgradeIcon from '@/components/ui/UpgradeIcon.vue'
 import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
@@ -141,7 +142,8 @@ const SKILL = {
           </li>
           <li>
             <span>
-              Set up each grid like in the Arena.
+              Set up each grid like in the Arena. To change a grid's map, press
+              <span class="help-inline-btn round neutral"><IconTiles :size="12" /></span> under it.
               <span class="help-mouse">
                 To swap two grids, drag
                 <span class="help-inline-btn round"><IconSwap :size="10" /></span> onto the other

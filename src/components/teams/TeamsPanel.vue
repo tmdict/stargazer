@@ -5,8 +5,9 @@
    tab) manages the library. The mobile tap flow drives the sheet, so the
    selection watches + sheet state live here alongside the BottomSheet they
    control: a targeted cell opens it on the heroes list, an on-grid artifact
-   opens it on the seasonal list, lifting a hero collapses it, and loading a
-   saved team collapses it so the loaded boards show. */
+   opens it on the seasonal list and a board's map chip on the maps list;
+   lifting a hero, picking a map or loading a saved team collapses it so the
+   boards show. */
 
 import { computed, ref, watch } from 'vue'
 
@@ -95,6 +96,8 @@ const handleArenaSelected = (mapKey: string) => {
   gridStore.moveToMap(mapKey)
   // A tile tapped before may be another side's on the new map, or hold a unit.
   clearTargetHex()
+  // As placing a hero does, so the board shows on its new map.
+  sheetExpanded.value = false
 }
 </script>
 

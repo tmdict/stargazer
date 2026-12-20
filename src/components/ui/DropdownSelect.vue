@@ -730,8 +730,8 @@ const pressSegment = (): void => {
 .list.dark,
 .list.icon,
 .list.nav {
-  background: rgb(32, 32, 32);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: var(--float-dark-background);
+  border-color: var(--float-dark-border-color);
 }
 
 .dark .item,

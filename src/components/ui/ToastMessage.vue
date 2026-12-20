@@ -62,7 +62,7 @@ const ICONS: Record<ToastItem['type'], Component> = {
 .toast-success,
 .toast-error,
 .toast-info {
-  background-color: rgba(20, 20, 20, 0.95);
+  background-color: var(--float-dark-background);
   color: white;
 }
 

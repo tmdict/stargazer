@@ -1,25 +1,31 @@
 <script setup lang="ts">
 /* One board on the Teams page: the active-ring chrome around a reused
-   GridContainer, plus a per-board clear. Interacting with the board (anywhere)
-   makes it the active board, which is what picker clicks and the Maps preset
-   target. GridContainer provides the board's context to its descendants. */
+   GridContainer, plus the board's own controls: its map, swap, copy, download
+   and clear. Interacting with the board (anywhere) makes it the active board,
+   which is what picker clicks and the maps list target. GridContainer
+   provides the board's context to its descendants. */
 
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
+import ArenaPreviewGrid from '@/components/grid/ArenaPreviewGrid.vue'
 import GridContainer from '@/components/grid/GridContainer.vue'
 import TeamPowerDock from '@/components/grid/TeamPowerDock.vue'
 import TeamPowerPanel from '@/components/grid/TeamPowerPanel.vue'
 import IconCopy from '@/components/ui/IconCopy.vue'
 import IconDownload from '@/components/ui/IconDownload.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
+import IconTiles from '@/components/ui/IconTiles.vue'
 import IconTrash from '@/components/ui/IconTrash.vue'
+import SelectionPopup from '@/components/ui/SelectionPopup.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useGridExport } from '@/composables/useGridExport'
 import type { GridInfoView } from '@/composables/useGridInfoPrefs'
 import { useGridSwap } from '@/composables/useGridSwap'
+import { useSelectionState } from '@/composables/useSelectionState'
 import type { GridContext } from '@/stores/gridContext'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
+import { VIEWPORT_MARGIN, viewportHeight } from '@/utils/viewport'
 
 const { context, info, showSkills, tapMode } = defineProps<{
   context: GridContext
@@ -42,6 +48,7 @@ const {
   clearOverlayPress,
 } = useGridSwap()
 const { copyToClipboard, downloadAsImage } = useGridExport()
+const { requestTab, clearTargetHex } = useSelectionState()
 
 const isActive = computed(() => grids.activeId === context.id)
 const isSwapSource = computed(() => sourceId.value === context.id)
@@ -56,6 +63,45 @@ const boardImageOptions = () => ({
 })
 const handleCopyImage = () => copyToClipboard(boardImageOptions())
 const handleDownloadImage = () => downloadAsImage(boardImageOptions())
+
+// The board's map, picked as a hero is: on the sheet layout from the bottom
+// sheet's maps list, which acts on the active board, and elsewhere from a popup
+// of every map's picture. The popup stays on the roomier side of its chip, so
+// that a second press on the chip closes it instead of landing on a map.
+const MAP_POPUP_GAP = 4
+const mapPopup = ref<{
+  position: { x: number; y: number }
+  above: boolean
+  maxHeight: string
+} | null>(null)
+const closeMapPopup = (): void => {
+  mapPopup.value = null
+}
+const toggleMapPopup = (e: MouseEvent): void => {
+  if (tapMode) {
+    // A key press on the chip sends no pointerdown to make its board active.
+    grids.setActive(context.id)
+    requestTab('maps')
+    return
+  }
+  if (mapPopup.value) return closeMapPopup()
+  const chip = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  const roomAbove = chip.top - MAP_POPUP_GAP - VIEWPORT_MARGIN
+  const roomBelow = viewportHeight() - chip.bottom - MAP_POPUP_GAP - VIEWPORT_MARGIN
+  const above = roomAbove > roomBelow
+  mapPopup.value = {
+    position: { x: chip.left, y: above ? chip.top - MAP_POPUP_GAP : chip.bottom + MAP_POPUP_GAP },
+    above,
+    maxHeight: `${Math.max(roomAbove, roomBelow)}px`,
+  }
+}
+const handleMap = (map: string): void => {
+  closeMapPopup()
+  // A tile tapped before may be another side's on the new map, or hold a unit.
+  if (grids.moveToMap(context, map)) clearTargetHex()
+}
+// The popup is wider than a phone, and a turned screen can change the layout.
+watch(() => tapMode, closeMapPopup)
 
 const { armed, confirm } = useArmedConfirm()
 const clearLabel = computed(() => i18n.t(armed.value !== null ? 'app.confirm' : 'app.clear'))
@@ -79,6 +125,18 @@ const handleClear = (): void => {
     </template>
 
     <div class="board-actions capture-exclude">
+      <!-- These clicks reach the document, where an open popup closes on a
+           press outside it. -->
+      <button
+        type="button"
+        class="board-action board-map"
+        :title="i18n.t('app.map')"
+        :aria-label="i18n.t('app.map')"
+        :aria-expanded="mapPopup !== null"
+        @click="toggleMapPopup"
+      >
+        <IconTiles :size="20" />
+      </button>
       <button
         type="button"
         class="board-action board-swap"
@@ -94,7 +152,7 @@ const handleClear = (): void => {
         class="board-action board-copy"
         :title="i18n.t('app.copy')"
         :aria-label="i18n.t('app.copy')"
-        @click.stop="handleCopyImage"
+        @click="handleCopyImage"
       >
         <IconCopy :size="16" />
       </button>
@@ -103,7 +161,7 @@ const handleClear = (): void => {
         class="board-action board-download"
         :title="i18n.t('app.download')"
         :aria-label="i18n.t('app.download')"
-        @click.stop="handleDownloadImage"
+        @click="handleDownloadImage"
       >
         <IconDownload :size="16" />
       </button>
@@ -113,11 +171,30 @@ const handleClear = (): void => {
         :class="{ 'confirm-armed': armed !== null }"
         :title="clearLabel"
         :aria-label="clearLabel"
-        @click.stop="handleClear"
+        @click="handleClear"
       >
         <IconTrash :size="16" />
       </button>
     </div>
+
+    <Teleport to="body">
+      <SelectionPopup
+        v-if="mapPopup"
+        class="board-map-popup"
+        :style="{ '--selection-popup-max-height': mapPopup.maxHeight }"
+        :label="i18n.t('app.map')"
+        :position="mapPopup.position"
+        :above="mapPopup.above"
+        @close="closeMapPopup"
+      >
+        <ArenaPreviewGrid
+          class="board-map-maps"
+          bare
+          :selected="context.currentMap"
+          @arena-selected="handleMap"
+        />
+      </SelectionPopup>
+    </Teleport>
 
     <!-- A pickable overlay over every board during a swap (source = cancel zone, others
          = targets) that also blocks cell input. Resolving on a tap rather than a press
@@ -164,6 +241,8 @@ const handleClear = (): void => {
 }
 
 .board-actions {
+  position: relative;
+  right: calc(100% / 28);
   display: flex;
   gap: var(--spacing-md);
   margin-top: var(--spacing-sm);
@@ -203,13 +282,28 @@ const handleClear = (): void => {
 }
 
 .board-copy,
-.board-download {
+.board-download,
+.board-map {
   background: var(--color-neutral);
 }
 
 .board-copy:hover,
-.board-download:hover {
+.board-download:hover,
+.board-map:hover {
   background: var(--color-neutral-hover);
+}
+
+.board-map-popup {
+  --selection-popup-max-width: none;
+}
+
+.board-map-maps {
+  --arena-thumbnail-size: 116px;
+  width: 43.75rem;
+  min-height: 0;
+  margin-top: -2px;
+  padding-top: 2px;
+  overflow-y: auto;
 }
 
 .board-swap-overlay {

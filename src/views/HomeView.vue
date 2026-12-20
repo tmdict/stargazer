@@ -248,6 +248,8 @@ const handleMapChange = (mapKey: string) => {
   arenaPick.drop()
   // A tile tapped before may be another side's on the new map, or hold a unit.
   clearTargetHex()
+  // As placing a hero does, so the board shows on its new map.
+  sheetExpanded.value = false
 }
 
 // A board moved off the map picked, by a saved team loaded on another map, is

@@ -8,6 +8,8 @@ import { useContactForm } from '@/composables/useContactForm'
 import { useToast } from '@/composables/useToast'
 import { useI18nStore } from '@/stores/i18n'
 
+import '@/styles/content.css'
+
 const CONTACT_ENDPOINT = 'https://formsubmit.co/ajax/732e046a45752d1b51ca4fda51e1f045'
 // The delivery service can accept a request and never answer, which would
 // leave Send disabled with no message.
@@ -91,7 +93,7 @@ onUnmounted(() => {
     <div
       v-if="open"
       ref="panelEl"
-      class="contact-panel"
+      class="contact-panel glass-panel"
       role="dialog"
       :aria-label="i18n.t('app.contact')"
     >
@@ -125,13 +127,6 @@ onUnmounted(() => {
   transform: translate(-50%, -50%);
   width: min(420px, calc(100vw - 32px));
   z-index: 9998;
-  background: rgba(20, 20, 20, 0.78);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-large);
-  box-shadow:
-    var(--shadow-float),
-    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
   padding: 22px 24px;
   color: #fff;
 }

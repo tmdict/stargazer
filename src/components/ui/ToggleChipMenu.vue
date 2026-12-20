@@ -306,9 +306,8 @@ const panelShift = usePanelClamp(
 }
 
 .toggle-chip-menu.share .panel {
-  background: rgba(20, 20, 20, 0.92);
-  backdrop-filter: blur(10px);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--float-dark-background);
+  border-color: var(--float-dark-border-color);
 }
 
 .toggle-chip-menu.share .row {

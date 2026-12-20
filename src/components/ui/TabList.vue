@@ -163,8 +163,10 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
     display: inline-grid;
     --tab-lead: minmax(9px, var(--tab-label-inset));
     grid-template-columns: var(--tab-lead) auto auto minmax(9px, var(--tab-label-inset));
+    align-content: center;
+    height: var(--tab-row-height);
     border-bottom: 2.5px solid transparent;
-    padding: var(--spacing-lg) 0 var(--spacing-md);
+    padding: calc(var(--spacing-lg) - var(--spacing-md)) 0 0;
   }
 
   .tab-btn:first-child {

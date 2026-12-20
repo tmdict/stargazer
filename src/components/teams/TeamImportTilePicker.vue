@@ -101,7 +101,7 @@ const { unitName, unitImage } = useUnitLabels()
   padding: 8px;
   border: 1px solid var(--import-border-strong);
   border-radius: var(--radius-medium);
-  background: rgba(20, 22, 28, 0.96);
+  background: var(--float-dark-background);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 

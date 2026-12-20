@@ -95,6 +95,10 @@ onMounted(() => {
   color: #fff;
 }
 
+.help :deep(.help-inline-btn.neutral) {
+  background: var(--color-neutral);
+}
+
 .help :deep(.help-tab) {
   padding: 2px 1px 4px;
   border-bottom: 2px solid var(--color-accent);

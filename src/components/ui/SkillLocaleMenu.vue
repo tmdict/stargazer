@@ -145,8 +145,8 @@ const pickSelect = (locale: SkillLocale) => {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb-on-dark) transparent;
   padding: 6px;
-  background: #15171c;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--float-dark-background);
+  border: 1px solid var(--float-dark-border-color);
   border-radius: 10px;
   box-shadow: var(--shadow-float);
   z-index: 20;

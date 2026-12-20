@@ -4,6 +4,8 @@ import { onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useOverlay } from '@/composables/useOverlay'
 import { clampX, clampY, VIEWPORT_MARGIN, viewportHeight, viewportWidth } from '@/utils/viewport'
 
+import '@/styles/content.css'
+
 // Shared chrome for the selection popups (the on-grid character / artifact
 // pickers and the import review's): a fixed-positioned, click-outside-dismissing
 // panel. Consumers supply the grid of selectable items via the default slot.
@@ -23,6 +25,9 @@ const props = defineProps<{
   // Sit in the middle of the screen instead of at the anchor: a popup that
   // nearly fills a phone screen leaves an even margin to tap outside.
   centered?: boolean
+  // The position is the popup's bottom left corner: it opens above what the
+  // caller anchors it to.
+  above?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -49,7 +54,7 @@ const reposition = () => {
   }
   coords.value = {
     x: clampX(props.position.x, width, VIEWPORT_MARGIN),
-    y: clampY(props.position.y, height, VIEWPORT_MARGIN),
+    y: clampY(props.position.y - (props.above ? height : 0), height, VIEWPORT_MARGIN),
   }
 }
 
@@ -107,7 +112,7 @@ watch(() => [props.position, props.centered], reposition)
 <template>
   <div
     ref="popupRef"
-    class="selection-popup"
+    class="selection-popup glass-panel"
     :class="{ 'over-modal': overModal }"
     :style="{ left: `${coords.x}px`, top: `${coords.y}px`, minHeight: `${minHeight}px` }"
     role="dialog"
@@ -123,14 +128,7 @@ watch(() => [props.position, props.centered], reposition)
 <style scoped>
 .selection-popup {
   position: fixed;
-  background: rgba(20, 20, 20, 0.8);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
   padding: 10px;
-  box-shadow:
-    var(--shadow-float),
-    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
   z-index: 1000;
   max-width: var(--selection-popup-max-width, 320px);
   max-height: var(--selection-popup-max-height, 380px);

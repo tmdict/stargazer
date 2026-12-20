@@ -25,6 +25,7 @@ import IconLink from '@/components/ui/IconLink.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
+import IconTiles from '@/components/ui/IconTiles.vue'
 import UpgradeDock from '@/components/ui/UpgradeDock.vue'
 import UpgradeIcon from '@/components/ui/UpgradeIcon.vue'
 import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
@@ -136,7 +137,10 @@ const SKILL = {
           </li>
           <li>
             <span
-              >各盤面は、「アリーナ」ページと同じ要領で編成します。<span class="help-mouse"
+              >各盤面は、「アリーナ」ページと同じ要領で編成します。マップを変更するには、盤面の下にある<span
+                class="help-inline-btn round neutral"
+                ><IconTiles :size="12" /></span
+              >を押します。<span class="help-mouse"
                 >2つの盤面を入れ替えるには、<span class="help-inline-btn round"
                   ><IconSwap :size="10"
                 /></span>

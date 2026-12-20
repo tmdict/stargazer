@@ -61,9 +61,9 @@ const active = defineModel<string>({ required: true })
   --label-step: var(--spacing-xs);
   display: flex;
   flex: none;
-  align-items: center;
-  gap: 2px;
-  height: 42px;
+  align-items: stretch;
+  gap: var(--spacing-sm);
+  height: var(--tab-row-height);
   padding: 0
     calc(var(--tab-bar-inset) + var(--tab-label-inset) + var(--label-step) - var(--chip-inset));
   border-bottom: 1px solid var(--color-border-light);
@@ -109,7 +109,7 @@ const active = defineModel<string>({ required: true })
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 28px;
+  height: 32px;
   padding: 0 var(--chip-inset);
   border-radius: var(--radius-large);
   transition: background var(--transition-fast);
@@ -131,9 +131,8 @@ const active = defineModel<string>({ required: true })
 @media (max-width: 768px) {
   .tab-secondary.dock {
     order: 1;
-    align-items: stretch;
     gap: 0;
-    height: 46px;
+    height: 50px;
     padding: 0;
     border-top: 1px solid var(--color-border-primary);
     border-bottom: none;
@@ -147,7 +146,7 @@ const active = defineModel<string>({ required: true })
 
   .dock .tab-secondary-label {
     height: auto;
-    padding: 7px var(--spacing-lg);
+    padding: 9px var(--spacing-lg);
   }
 }
 </style>

@@ -25,6 +25,7 @@ import IconLink from '@/components/ui/IconLink.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
+import IconTiles from '@/components/ui/IconTiles.vue'
 import UpgradeDock from '@/components/ui/UpgradeDock.vue'
 import UpgradeIcon from '@/components/ui/UpgradeIcon.vue'
 import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
@@ -131,12 +132,17 @@ const SKILL = {
           </li>
           <li>
             <span class="help-mouse"
-              >像在竞技场里一样布置每个棋盘。想交换两个棋盘，把<span class="help-inline-btn round"
-                ><IconSwap :size="10" /></span
+              >像在竞技场里一样布置每个棋盘。想更换某个棋盘的地图，点它下方的<span
+                class="help-inline-btn round neutral"
+                ><IconTiles :size="12" /></span
+              >。想交换两个棋盘，把<span class="help-inline-btn round"><IconSwap :size="10" /></span
               >拖到另一个棋盘上。</span
             >
             <span class="help-touch"
-              >像在竞技场里一样布置每个棋盘。想交换两个棋盘，先点<span class="help-inline-btn round"
+              >像在竞技场里一样布置每个棋盘。想更换某个棋盘的地图，点它下方的<span
+                class="help-inline-btn round neutral"
+                ><IconTiles :size="12" /></span
+              >。想交换两个棋盘，先点<span class="help-inline-btn round"
                 ><IconSwap :size="10" /></span
               >，再点另一个棋盘。如果显示<b>再次点击交换</b>，再点一次即可。</span
             >

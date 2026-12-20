@@ -13,6 +13,10 @@ const gridStore = useGridStore()
 defineProps<{
   // The map marked as chosen; the active board's when the owner names none.
   selected?: string
+  // Pictures alone, for a dark surface: each board in the report's style and
+  // fitted to its cell, with no card and no name. The names are the site's
+  // own, and a player knows a map by its shape.
+  bare?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -36,22 +40,24 @@ const handleArenaClick = (mapKey: string) => {
 </script>
 
 <template>
-  <div class="arena-preset-grid">
+  <div class="arena-preset-grid" :class="{ bare }">
     <div class="arena-presets">
       <button
         v-for="arena in arenas"
         :key="arena.key"
         class="arena-thumbnail"
         :class="{ active: (selected ?? gridStore.currentMap) === arena.key }"
+        :aria-label="bare ? arena.label : undefined"
         @click="handleArenaClick(arena.key)"
       >
         <BoardThumbnail
           class="arena-svg"
           :map-key="arena.key"
           :hex-size="HEX_SIZE"
-          :view-box-size="SIZE"
+          :view-box-size="bare ? undefined : SIZE"
+          :crisp="bare"
         />
-        <span class="arena-name">{{ arena.label }}</span>
+        <span v-if="!bare" class="arena-name">{{ arena.label }}</span>
       </button>
     </div>
   </div>
@@ -102,6 +108,19 @@ const handleArenaClick = (mapKey: string) => {
   text-align: center;
   line-height: 1.2;
   letter-spacing: 0.02em;
+}
+
+.bare {
+  --color-contrast: #fff;
+}
+
+.bare .arena-thumbnail {
+  padding: 0.375rem;
+}
+
+.bare .arena-thumbnail:not(:hover, .active) {
+  border-color: transparent;
+  background: none;
 }
 
 @media (max-width: 768px) {

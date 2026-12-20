@@ -25,6 +25,7 @@ import IconLink from '@/components/ui/IconLink.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
+import IconTiles from '@/components/ui/IconTiles.vue'
 import UpgradeDock from '@/components/ui/UpgradeDock.vue'
 import UpgradeIcon from '@/components/ui/UpgradeIcon.vue'
 import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
@@ -140,7 +141,9 @@ const SKILL = {
           </li>
           <li>
             <span>
-              아레나에서처럼 각 맵을 구성하세요.
+              아레나에서처럼 각 맵을 구성하세요. 다른 맵으로 바꾸려면 맵 아래의
+              <span class="help-inline-btn round neutral"><IconTiles :size="12" /></span> 버튼을
+              누르세요.
               <span class="help-mouse">
                 두 맵을 서로 바꾸려면
                 <span class="help-inline-btn round"><IconSwap :size="10" /></span> 버튼을 다른 맵
