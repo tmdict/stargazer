@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 
 import {
   SHEET_EXPANDED_FRACTION,
   SHEET_PEEK_PX,
   useBottomSheet,
+  useTapOutsideBottomSheet,
 } from '@/composables/useBottomSheet'
 import { closeDropdowns } from '@/composables/useDropdown'
 import { useScrollLock } from '@/composables/useScrollLock'
@@ -72,9 +73,11 @@ watch(sheetExpanded, (v) => (expanded.value = v))
 watch(expanded, (v) => (sheetExpanded.value = !!v), { immediate: true })
 
 // A collapsing sheet carries its dropdowns' triggers off screen, and the tap
-// or drag that collapsed it is no click outside them.
+// or drag that collapsed it is no click outside them. Only its own: the tap on
+// the site header that collapses it may be opening a header menu.
+const sheet = useTemplateRef<HTMLElement>('sheet')
 watch(sheetExpanded, (open) => {
-  if (!open && narrow.value) closeDropdowns()
+  if (!open && narrow.value && sheet.value) closeDropdowns(sheet.value)
 })
 
 // Lock the page behind while the sheet is expanded on mobile, so dragging
@@ -82,13 +85,19 @@ watch(sheetExpanded, (open) => {
 // where the sheet is a static column.
 useScrollLock(computed(() => narrow.value && expanded.value))
 
+const dismiss = () => {
+  if (!narrow.value || !sheetExpanded.value) return
+  sheetExpanded.value = false
+  emit('dismiss')
+}
+useTapOutsideBottomSheet(dismiss)
+
 // The release that expanded the sheet can land its synthesized click on the
 // backdrop before the glide reaches the finger, which would dismiss the sheet
 // it just opened.
 const onBackdropClick = () => {
   if (justToggled()) return
-  sheetExpanded.value = false
-  emit('dismiss')
+  dismiss()
 }
 
 // Imperative open for "tap the empty content to reveal the panel": a no-op on
@@ -124,6 +133,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
 <template>
   <div v-if="expanded && narrow" class="sheet-backdrop" @click="onBackdropClick" />
   <div
+    ref="sheet"
     class="bottom-sheet page-panel page-panel-primary"
     :class="{
       flush,
@@ -203,7 +213,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 799;
+  z-index: calc(var(--z-site-header) - 1);
 }
 
 @media (max-width: 768px) {
@@ -218,7 +228,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
     --tabview-radius: 0;
     border-radius: var(--radius-large) var(--radius-large) 0 0;
     box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
-    z-index: 800;
+    z-index: var(--z-sheet);
     overflow: hidden;
     transform: translateY(calc(var(--sheet-expanded) - var(--sheet-peek)));
     transition: transform 0.5s var(--ease-sheet);
@@ -229,6 +239,9 @@ const onSheetClickCapture = (e: MouseEvent) => {
   }
   .bottom-sheet.is-collapsed {
     touch-action: none;
+  }
+  .bottom-sheet.is-collapsed:not(.is-dragging) {
+    z-index: calc(var(--z-site-header) - 1);
   }
 
   .sheet-handle-area {

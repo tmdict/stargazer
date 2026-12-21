@@ -8,6 +8,20 @@ export const SHEET_PEEK_PX = 56
 /** Expanded visible height, as a fraction of the viewport. */
 export const SHEET_EXPANDED_FRACTION = 0.8
 
+// A sheet's backdrop catches the taps outside it, except on the site header,
+// which sits above the backdrop so that its controls answer the first tap.
+// The header passes its taps on here instead.
+const outsideTapHandlers = new Set<() => void>()
+
+export function tapOutsideBottomSheets(): void {
+  for (const handler of outsideTapHandlers) handler()
+}
+
+export function useTapOutsideBottomSheet(handler: () => void): void {
+  onMounted(() => outsideTapHandlers.add(handler))
+  onBeforeUnmount(() => outsideTapHandlers.delete(handler))
+}
+
 interface Options {
   /** Start expanded (vs. peek) when first mounted on a narrow viewport. */
   initialExpanded?: boolean

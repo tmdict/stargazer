@@ -241,7 +241,7 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
   .tab-btn {
     flex: 1 0 var(--tabview-tab-basis, auto);
     justify-content: center;
-    margin: 0 -1px -1px 0;
+    margin: 0 -1px 0 0;
     padding: var(--spacing-sm) 1px;
     line-height: 1.2;
     border-right: 1px solid var(--color-border-primary);

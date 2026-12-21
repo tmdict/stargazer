@@ -321,6 +321,8 @@
 
   --z-arrows: 15;
   --z-board-controls: calc(var(--z-arrows) + 1);
+  --z-site-header: 799;
+  --z-sheet: calc(var(--z-site-header) + 1);
   --z-dropdown: 9999;
 }
 

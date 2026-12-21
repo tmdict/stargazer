@@ -17,6 +17,7 @@ import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import ToastContainer from '@/components/ui/ToastContainer.vue'
 import rowanGif from '@/assets/rowan.gif'
 import rowanSvg from '@/assets/rowan.svg'
+import { tapOutsideBottomSheets } from '@/composables/useBottomSheet'
 import { useContactForm } from '@/composables/useContactForm'
 import { useDataPopup } from '@/composables/useDataPopup'
 import { useLocaleSwitch } from '@/composables/useLocaleSwitch'
@@ -141,7 +142,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header>
+  <header @click.capture="tapOutsideBottomSheets">
     <nav>
       <RouterLink
         to="/"
@@ -395,6 +396,11 @@ nav {
 }
 
 @media (max-width: 768px) {
+  header {
+    position: relative;
+    z-index: var(--z-site-header);
+  }
+
   nav {
     align-items: center;
     padding: 0.4rem 1rem 0;
