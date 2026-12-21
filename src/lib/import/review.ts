@@ -4,6 +4,7 @@
 
 import { ATTR_PARAGON, ATTR_REFINEMENT, type AttrRecord } from '@/lib/characters/attributes'
 import {
+  changedKinds,
   fitLevels,
   hasWeapon,
   levelName,
@@ -67,6 +68,12 @@ export const askedParts = (cell: HeroReading, override: CellOverride = {}): Revi
   if (stars && hasWeapon(override.paragon ?? cell.paragon.level)) parts.push('refinement')
   return parts
 }
+
+/* The one level a pick in a cell's pill answers: the tier when the pick changed
+ * it, else the stars. The stars the picker fits to a tier picked are no answer,
+ * and stay asked wherever the reading does not settle them. */
+export const answeredKind = (shown: UpgradeLevels, next: UpgradeLevels): UpgradeKind | undefined =>
+  changedKinds(shown, next)[0]
 
 /* A level as a confirm button names it: the upgrade's icon and number from S+ and
  * R0 up, below them the tier's name or the star count. */

@@ -26,14 +26,10 @@ import UpgradePill from '@/components/ui/UpgradePill.vue'
 import type { ShotRef } from '@/composables/useImportShotList'
 import type { RosterImportShot } from '@/composables/useRosterImport'
 import { useUnitLabels } from '@/composables/useUnitLabels'
-import {
-  changedKinds,
-  UPGRADE_KINDS,
-  type UpgradeKind,
-  type UpgradeLevels,
-} from '@/lib/characters/upgradeLevels'
+import { UPGRADE_KINDS, type UpgradeKind, type UpgradeLevels } from '@/lib/characters/upgradeLevels'
 import { compareCharacters } from '@/lib/filterOrder'
 import {
+  answeredKind,
   levelReading,
   type CellState,
   type ReviewedCard,
@@ -270,10 +266,8 @@ const cellProps = (cell: CellView) => ({
   open: pickerCell.value?.key === cell.key,
 })
 
-// A tier picked is the one answer: the stars the picker fits to it are no answer,
-// and stay asked wherever the reading does not settle them.
 const setCellLevels = (cell: CellView, next: UpgradeLevels): void => {
-  const [kind] = changedKinds(cell, next)
+  const kind = answeredKind(cell, next)
   if (kind) emit('setLevel', refs(cell.cards), kind, next[kind])
 }
 

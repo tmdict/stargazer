@@ -12,7 +12,7 @@ import ImportCellState from '@/components/import/ImportCellState.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import type { UpgradeKind, UpgradeLevels } from '@/lib/characters/upgradeLevels'
-import { levelReading, type CellState, type ReviewPart } from '@/lib/import/review'
+import { answeredKind, levelReading, type CellState, type ReviewPart } from '@/lib/import/review'
 import { useI18nStore } from '@/stores/i18n'
 
 const props = defineProps<{
@@ -36,11 +36,10 @@ const emit = defineEmits<{
   refinement: [level: number]
 }>()
 
-// A tier picked is the one answer: the stars the picker fits to it are no answer,
-// and stay asked wherever the reading does not settle them.
 const setLevels = (next: UpgradeLevels): void => {
-  if (next.paragon !== props.paragon) emit('paragon', next.paragon)
-  else if (next.refinement !== props.refinement) emit('refinement', next.refinement)
+  const kind = answeredKind(props, next)
+  if (kind === 'paragon') emit('paragon', next.paragon)
+  else if (kind === 'refinement') emit('refinement', next.refinement)
 }
 
 const i18n = useI18nStore()
