@@ -1,6 +1,6 @@
 {
   "en": "Left out: {count} heroes below {paragon}{level} or with fewer than 3 EX stars.",
-  "ja": "対象外：{paragon}{level}未満、または専用装備が星3未満の英雄{count}体",
+  "ja": "対象外：{paragon}{level}未満、または専用装備が星3未満の英雄{count}体。",
   "ko": "제외: {paragon}{level} 미만이거나 전용 장비가 3성 미만인 영웅 {count}명.",
   "zh": "未纳入：{count} 名低于{paragon}{level}或专属装备不足3星的英雄。"
 }

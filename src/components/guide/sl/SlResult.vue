@@ -36,6 +36,13 @@ export interface SlShown {
   // the page draws it and Open in Teams opens it.
   encode: (formations: readonly Pick<BoardFormation, 'units'>[]) => string
 }
+
+// The sentence on the heroes a Generate left out, empty when it left none.
+export const leftOutSentence = (
+  t: (key: string, vars?: Record<string, number>) => string,
+  { count, paragon }: SlShown['leftOut'],
+): string =>
+  count ? t(count === 1 ? 'app.sl-left-out-one' : 'app.sl-left-out', { count, level: paragon }) : ''
 </script>
 
 <script setup lang="ts">
@@ -44,15 +51,16 @@ export interface SlShown {
 import { computed, ref } from 'vue'
 
 import SlExplanation from './SlExplanation.vue'
-import SlLeftOut from './SlLeftOut.vue'
 import SlMapColumn from './SlMapColumn.vue'
 import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import IconArrowUpRight from '@/components/ui/IconArrowUpRight.vue'
 import IconHelpSmall from '@/components/ui/IconHelpSmall.vue'
+import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import { buffTilesOf, isModeListKey, modeBuffs } from '@/lib/mapModeLists'
 import { shownFormation } from '@/lib/pvp/generator/formation'
 import { teamPreviewBoards } from '@/lib/teams/preview'
 import { useI18nStore } from '@/stores/i18n'
+import { textGap } from '@/utils/skillLabels'
 
 // data: the set encoded with each board as drawn. debug: every board with two
 // formations gets the switch between them.
@@ -90,6 +98,12 @@ const switchBoard = (index: number, on: boolean): void => {
 }
 const explaining = ref(false)
 const oneBoard = computed(() => shown.teams.length === 1)
+
+const dataLine = computed(() =>
+  [i18n.t('app.sl-data-limit'), leftOutSentence(i18n.t, shown.leftOut)]
+    .filter(Boolean)
+    .join(textGap(i18n.currentLocale)),
+)
 </script>
 
 <template>
@@ -111,10 +125,7 @@ const oneBoard = computed(() => shown.teams.length === 1)
           <ConfirmLabel :armed="openArmed" :label="i18n.t('app.sl-open-in')" />
         </button>
       </span>
-      <p class="sl-line sl-data-limit">
-        {{ i18n.t('app.sl-data-limit') }}
-        <SlLeftOut v-bind="shown.leftOut" />
-      </p>
+      <p class="sl-line sl-data-limit"><UpgradeIconText :text="dataLine" /></p>
     </div>
     <div class="sl-maps-box" :class="{ one: oneBoard }">
       <div class="sl-maps">

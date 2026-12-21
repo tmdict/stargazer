@@ -23,8 +23,11 @@ import { useRoute, useRouter } from 'vue-router'
 import SlAbout from '@/components/guide/sl/SlAbout.vue'
 import SlBar, { type MapsChoice } from '@/components/guide/sl/SlBar.vue'
 import SlHead from '@/components/guide/sl/SlHead.vue'
-import SlLeftOut from '@/components/guide/sl/SlLeftOut.vue'
-import SlResult, { type SlShown, type SlShownTeam } from '@/components/guide/sl/SlResult.vue'
+import SlResult, {
+  leftOutSentence,
+  type SlShown,
+  type SlShownTeam,
+} from '@/components/guide/sl/SlResult.vue'
 import RosterEditor from '@/components/RosterEditor.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -65,6 +68,7 @@ import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
 import { useTeamLibrary } from '@/stores/teamLibrary'
 import { setupSlContentMeta } from '@/utils/contentMeta'
+import { textGap } from '@/utils/skillLabels'
 
 import '@/components/guide/sl/sl.css'
 import '@/styles/content.css'
@@ -195,6 +199,19 @@ const noSet = ref<{
   leftOut: SlShown['leftOut']
   lowerHelps: boolean
 } | null>(null)
+const noSetLine = computed(() => {
+  const none = noSet.value
+  return (
+    none &&
+    [
+      none.teams === 1 ? i18n.t('app.sl-no-team') : i18n.t('app.sl-no-set', { count: none.teams }),
+      leftOutSentence(i18n.t, none.leftOut),
+      none.lowerHelps ? i18n.t('app.sl-lower-paragon') : '',
+    ]
+      .filter(Boolean)
+      .join(textGap(i18n.currentLocale))
+  )
+})
 // Said once each time the page opens: a Supreme League map has no recorded
 // teams yet.
 let newMapsTold = false
@@ -379,14 +396,8 @@ const emptyTip = computed(() =>
         :open-armed
         @open="open"
       />
-      <p v-else-if="noSet" class="sl-line page-text" :class="{ 'sl-outdated': busy }">
-        {{
-          noSet.teams === 1
-            ? i18n.t('app.sl-no-team')
-            : i18n.t('app.sl-no-set', { count: noSet.teams })
-        }}
-        <SlLeftOut v-bind="noSet.leftOut" />
-        <UpgradeIconText v-if="noSet.lowerHelps" :text="i18n.t('app.sl-lower-paragon')" />
+      <p v-else-if="noSetLine" class="sl-line page-text" :class="{ 'sl-outdated': busy }">
+        <UpgradeIconText :text="noSetLine" />
       </p>
     </div>
 
