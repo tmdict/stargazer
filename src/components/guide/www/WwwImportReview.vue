@@ -220,6 +220,7 @@ const closePickers = (event: MouseEvent): void => {
                   :character-id="slot.characterId"
                   :paragon="slot.paragon"
                   :refinement="slot.refinement"
+                  :lower-levels="false"
                   :state="slot.state"
                   :doubtful="slot.doubtful"
                   :asked="slot.asked"

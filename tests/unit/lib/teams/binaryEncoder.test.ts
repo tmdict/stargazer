@@ -105,6 +105,39 @@ describe('binaryEncoder', () => {
       expect(decodeLink(bytes)).toBeNull()
     })
 
+    // An upgrade row on its own: team ally, character 11, then id and value.
+    const upgradeRows = (rows: [attrId: number, value: number][]) =>
+      v2Bytes((push) => {
+        push(0, 3) // arena
+        push(0, 3)
+        push(0, 8)
+        push(0, 6)
+        push(0x20, 8) // upgrades section present
+        push(rows.length, 6)
+        for (const [attrId, value] of rows) {
+          push(0, 1)
+          push(11, 16)
+          push(attrId, 6)
+          push(value, 4)
+        }
+      })
+
+    // The writer sends a level below zero as how far below, under id 4 or 5,
+    // and never as 0, past the lowest level, or beside the level's own row.
+    it('rejects a level below zero the writer never sends', () => {
+      expect(decodeLink(upgradeRows([[4, 12]]))!.boards[0]!.u).toEqual([[1, 11, 1, -12]])
+      expect(decodeLink(upgradeRows([[4, 0]]))).toBeNull()
+      expect(decodeLink(upgradeRows([[5, 6]]))).toBeNull()
+      expect(
+        decodeLink(
+          upgradeRows([
+            [1, 2],
+            [4, 1],
+          ]),
+        ),
+      ).toBeNull()
+    })
+
     it('rejects an arena board carrying a map id', () => {
       const bytes = v2Bytes((push) => {
         push(0, 3) // arena

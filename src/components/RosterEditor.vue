@@ -28,19 +28,27 @@ import UpgradeDockDivider from '@/components/ui/UpgradeDockDivider.vue'
 import UpgradeDockLabel from '@/components/ui/UpgradeDockLabel.vue'
 import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
-import UpgradeLevelChips from '@/components/ui/UpgradeLevelChips.vue'
+import UpgradeLevelPicker from '@/components/ui/UpgradeLevelPicker.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import type { useArmedConfirm } from '@/composables/useArmedConfirm'
 import type { AttrLayerChoice } from '@/composables/useAttrLayerSelection'
 import { useCharacterFilters } from '@/composables/useCharacterFilters'
 import {
   ATTR_PARAGON,
-  ATTR_REFINEMENT,
-  attrDefault,
-  attrMax,
+  kindOfAttr,
   UPGRADE_ATTRS,
+  upgradeLevels,
+  withUpgradeLevels,
   type AttrRecord,
 } from '@/lib/characters/attributes'
+import {
+  applyAction,
+  changedKinds,
+  withPick,
+  type LevelAction,
+  type UpgradeKind,
+  type UpgradeLevels,
+} from '@/lib/characters/upgradeLevels'
 import type { CharacterType, LockedHeroes } from '@/lib/types/character'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -52,6 +60,8 @@ const props = defineProps<{
   armedConfirm: ReturnType<typeof useArmedConfirm>
   hideMechanics?: boolean
   locked?: LockedHeroes
+  // Why the page leaves an owned hero at these levels out, if it does.
+  outNote?: (levels: UpgradeLevels) => string | undefined
 }>()
 
 const emit = defineEmits<{
@@ -83,8 +93,11 @@ const editHeroes = (changes: Record<string, AttrRecord | null>): void => {
 const toggle = (character: CharacterType): void =>
   editHeroes({ [character.id]: levelsOf(character) ? null : {} })
 
-const setLevel = (character: CharacterType, attrId: number, level: number): void =>
-  editHeroes({ [character.id]: { ...levelsOf(character), [attrId]: level } })
+// A picker still open after a roster switch never adds the hero to the new roster.
+const setLevels = (character: CharacterType, next: UpgradeLevels): void => {
+  const levels = levelsOf(character)
+  if (levels) editHeroes({ [character.id]: withUpgradeLevels(levels, next) })
+}
 
 // ---- Dock ----
 
@@ -111,45 +124,22 @@ const removeShown = (): void => {
 }
 
 const layer = ref<AttrLayerChoice>(ATTR_PARAGON)
-const editLayers = computed(() => (layer.value === 'all' ? UPGRADE_ATTRS : [layer.value]))
-
-const levelOf = (levels: AttrRecord, attrId: number): number =>
-  levels[attrId] ?? attrDefault(attrId)
-
-const canRaise = computed(() =>
-  shownLevels.value.some(({ levels }) =>
-    editLayers.value.some((attrId) => levelOf(levels, attrId) < attrMax(attrId)),
-  ),
+const editKinds = computed(() =>
+  (layer.value === 'all' ? UPGRADE_ATTRS : [layer.value]).flatMap((id) => kindOfAttr(id) ?? []),
 )
 
-const canReset = computed(() =>
-  shownLevels.value.some(({ levels }) =>
-    editLayers.value.some((attrId) => levelOf(levels, attrId) > 0),
-  ),
-)
+// The shown heroes Reset, Raise or Max would change, with their new records.
+const actionChanges = (action: LevelAction): [number, AttrRecord][] =>
+  shownLevels.value.flatMap(({ id, levels }) => {
+    const before = upgradeLevels(levels)
+    const next = applyAction(before, action, editKinds.value)
+    return changedKinds(before, next).length ? [[id, withUpgradeLevels(levels, next)]] : []
+  })
 
-// Levels clamp on write, so a raise past max stays at max.
-const editLevels = (
-  targets: readonly { id: number; levels: AttrRecord }[],
-  attrIds: readonly number[],
-  next: (level: number, attrId: number) => number,
-): void =>
-  editHeroes(
-    Object.fromEntries(
-      targets.map(({ id, levels }) => [
-        id,
-        {
-          ...levels,
-          ...Object.fromEntries(
-            attrIds.map((attrId) => [attrId, next(levelOf(levels, attrId), attrId)]),
-          ),
-        },
-      ]),
-    ),
-  )
-
-const editShown = (next: (level: number, attrId: number) => number): void =>
-  editLevels(shownLevels.value, editLayers.value, next)
+const canRaise = computed(() => actionChanges('raise').length > 0)
+const canReset = computed(() => actionChanges('reset').length > 0)
+const runAction = (action: LevelAction): void =>
+  editHeroes(Object.fromEntries(actionChanges(action)))
 
 // ---- Selection ----
 
@@ -198,17 +188,25 @@ const tick = (id: number, extend: boolean): void => {
   anchorId = id
 }
 
-// A level chip is lit when every ticked hero already has that level.
-const sharedLevel = (attrId: number): number | null => {
-  const [first, ...rest] = tickedLevels.value
-  if (!first) return null
-  const level = levelOf(first.levels, attrId)
-  return rest.every(({ levels }) => levelOf(levels, attrId) === level) ? level : null
-}
+const tickedPairs = computed(() => tickedLevels.value.map(({ levels }) => upgradeLevels(levels)))
 
-const setTicked = (attrId: number, level: number): void => {
-  editLevels(tickedLevels.value, [attrId], () => level)
-}
+// Set level's picker, under its button.
+const setLevelAnchor = ref<HTMLElement>()
+const bulkPicking = ref(false)
+watch([selecting, () => tickedLevels.value.length], ([on, count]) => {
+  if (!on || !count) bulkPicking.value = false
+})
+
+// Every ticked hero takes the pick as far as its tier allows.
+const pickTicked = (kind: UpgradeKind, level: number): void =>
+  editHeroes(
+    Object.fromEntries(
+      tickedLevels.value.map(({ id, levels }) => [
+        id,
+        withUpgradeLevels(levels, withPick(upgradeLevels(levels), kind, level)),
+      ]),
+    ),
+  )
 
 // Esc leaves selecting unless a modal is open: the modal takes the key, and
 // one closed by it stays in the document until the next render.
@@ -238,7 +236,7 @@ const onPress = (character: CharacterType, event: MouseEvent): void => {
   stroke = null
   if (event.button !== 0 || isLocked(character)) return
   const owned = !!levelsOf(character)
-  // Outside select mode a pill press steps a level.
+  // Outside select mode a pill press opens the level picker.
   if (selecting.value ? !owned : (event.target as Element).closest('.pill-slot')) return
   const on = selecting.value ? !ticked.value.has(character.id) : !owned
   stroke = { on, from: character, crossed: new Set(), held: true, edited: false }
@@ -310,9 +308,9 @@ const onPortrait = (character: CharacterType, event: MouseEvent): void => {
   else if (levelsOf(character)) tick(character.id, event.shiftKey)
 }
 
-// While selecting, a pill click ticks the hero instead of stepping a level.
-// The styles keep the mouse off the pill's buttons; stopping the click here
-// keeps the keyboard off them too.
+// While selecting, a pill click ticks the hero instead of opening the level
+// picker. The styles keep the mouse off the pill; stopping the click here
+// keeps the keyboard off it too.
 const onPillClick = (character: CharacterType, event: MouseEvent): void => {
   if (!selecting.value) return
   event.stopPropagation()
@@ -349,29 +347,23 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
         </span>
         <UpgradeDockDivider />
         <span class="dock-group">
-          <UpgradeDockLabel class="level-label">{{ i18n.t('app.paragon') }}</UpgradeDockLabel>
-          <span class="dock-controls">
-            <UpgradeLevelChips
-              :attr-id="ATTR_PARAGON"
-              :lit="sharedLevel(ATTR_PARAGON)"
+          <span ref="setLevelAnchor" class="dock-controls set-level">
+            <UpgradeDockChip
+              text
               :disabled="tickedLevels.length === 0"
-              @pick="setTicked(ATTR_PARAGON, $event)"
-            />
+              :tip="i18n.t('app.tooltip-set-level')"
+              @click="bulkPicking = !bulkPicking"
+            >
+              {{ i18n.t('app.set-level') }}
+            </UpgradeDockChip>
           </span>
-        </span>
-        <UpgradeDockDivider />
-        <span class="dock-group">
-          <UpgradeDockLabel class="level-label">
-            {{ i18n.t('app.refinement') }}
-          </UpgradeDockLabel>
-          <span class="dock-controls">
-            <UpgradeLevelChips
-              :attr-id="ATTR_REFINEMENT"
-              :lit="sharedLevel(ATTR_REFINEMENT)"
-              :disabled="tickedLevels.length === 0"
-              @pick="setTicked(ATTR_REFINEMENT, $event)"
-            />
-          </span>
+          <UpgradeLevelPicker
+            v-if="bulkPicking && setLevelAnchor"
+            :heroes="tickedPairs"
+            :toggle="setLevelAnchor"
+            @pick="pickTicked"
+            @close="bulkPicking = false"
+          />
         </span>
         <span class="done-slot">
           <UpgradeDockChip
@@ -426,9 +418,9 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
             <UpgradeBulkActions
               :can-reset
               :can-raise
-              @reset="editShown(() => 0)"
-              @raise="editShown((level) => level + 1)"
-              @max="editShown((_, attrId) => attrMax(attrId))"
+              @reset="runAction('reset')"
+              @raise="runAction('raise')"
+              @max="runAction('max')"
             />
           </span>
         </span>
@@ -459,6 +451,7 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
         :tickable="selecting && !!levelsOf(character)"
         :ticked="ticked.has(character.id)"
         :locked-note="isLocked(character) ? locked?.note : undefined"
+        :out-note="levelsOf(character) && outNote?.(upgradeLevels(levelsOf(character)))"
         @character-click="onPortrait"
         @mousedown="onPress(character, $event)"
         @mouseenter="onCross(character, $event)"
@@ -473,11 +466,9 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
           >
             <UpgradePill
               :reserved="!levelsOf(character)"
-              :paragon="levelsOf(character)?.[ATTR_PARAGON] ?? 0"
-              :refinement="levelsOf(character)?.[ATTR_REFINEMENT] ?? 0"
+              v-bind="upgradeLevels(levelsOf(character))"
               editable
-              @paragon="setLevel(character, ATTR_PARAGON, $event)"
-              @refinement="setLevel(character, ATTR_REFINEMENT, $event)"
+              @levels="setLevels(character, $event)"
             />
           </span>
         </template>
@@ -516,24 +507,20 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
   gap: var(--control-group-gap);
 }
 
-.level-label {
-  display: none;
-}
-
 @container roster-dock (max-width: 580px) {
-  .dock-rows {
+  .dock-rows:not(.select-rows) {
     display: grid;
     grid-template-columns: auto 1fr;
   }
-  .dock-group {
+  .dock-rows:not(.select-rows) > .dock-group {
     display: contents;
   }
-  .dock-divider {
+  .dock-rows:not(.select-rows) > .dock-divider {
     display: none;
   }
 }
 
-@container roster-dock (max-width: 665px) {
+@container roster-dock (max-width: 420px) {
   .select-rows {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -555,8 +542,9 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
   .done-slot {
     justify-self: end;
   }
-  .level-label {
-    display: inline;
+  .set-level {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }
 

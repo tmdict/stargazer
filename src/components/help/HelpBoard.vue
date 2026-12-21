@@ -161,7 +161,7 @@ const arrowKinds = computed(() => [...new Set(arrows.map((a) => a.kind))])
           v-for="[color, at] in BACKDROP_STOPS[tier]"
           :key="at"
           :offset="`${at}%`"
-          :stop-color="color"
+          :style="{ stopColor: color }"
         />
       </linearGradient>
       <filter

@@ -2,7 +2,7 @@
 /* Per-board edit dock for hero upgrade attrs: per-team clear and bulk actions
    flank a centered layer selector. Every board mounts its own dock (actions
    stay adjacent to the heroes they change), while the ALL / P / R choice is
-   one page-global value (useAttrLayerSelection) shared by all docks and panels. */
+   one page-global value (useAttrLayerSelection) shared by all docks. */
 
 import { computed } from 'vue'
 
@@ -16,8 +16,14 @@ import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useAttrLayerSelection } from '@/composables/useAttrLayerSelection'
 import { useSelectionState } from '@/composables/useSelectionState'
-import { attrMax, UPGRADE_ATTRS } from '@/lib/characters/attributes'
+import {
+  kindOfAttr,
+  UPGRADE_ATTRS,
+  upgradeLevels,
+  withUpgradeLevels,
+} from '@/lib/characters/attributes'
 import { getTilesWithCharactersByTeam, isHeroUnit } from '@/lib/characters/character'
+import { applyAction, changedKinds, type LevelAction } from '@/lib/characters/upgradeLevels'
 import { Team } from '@/lib/types/team'
 import type { GridContext } from '@/stores/gridContext'
 import { artifactSlot } from '@/stores/grids'
@@ -62,34 +68,26 @@ const sides = computed(() => {
   return props.context.teamView ? all.filter((side) => side.team === Team.ALLY) : all
 })
 
-const canRaise = (heroIds: number[], team: Team): boolean =>
-  heroIds.some((id) =>
-    editLayers.value.some((attrId) => props.context.getAttr(team, id, attrId) < attrMax(attrId)),
-  )
+const editKinds = computed(() => editLayers.value.flatMap((id) => kindOfAttr(id) ?? []))
 
-const canReset = (heroIds: number[], team: Team): boolean =>
-  heroIds.some((id) =>
-    editLayers.value.some((attrId) => props.context.getAttr(team, id, attrId) > 0),
-  )
+// The heroes of a side Reset, Raise or Max would change, with their new
+// records, the skill mode kept.
+const actionChanges = (action: LevelAction, team: Team, heroIds: number[]) =>
+  heroIds.flatMap((id) => {
+    const record = props.context.getAttrs(team, id)
+    const before = upgradeLevels(record)
+    const next = applyAction(before, action, editKinds.value)
+    return changedKinds(before, next).length
+      ? [{ id, record: withUpgradeLevels(record, next) }]
+      : []
+  })
 
-const resetAll = (team: Team, heroIds: number[]): void => {
-  for (const id of heroIds) {
-    for (const attrId of editLayers.value) props.context.setAttr(team, id, attrId, 0)
-  }
-}
+const can = (action: LevelAction, team: Team, heroIds: number[]): boolean =>
+  actionChanges(action, team, heroIds).length > 0
 
-const maxAll = (team: Team, heroIds: number[]): void => {
-  for (const id of heroIds) {
-    for (const attrId of editLayers.value) props.context.setAttr(team, id, attrId, attrMax(attrId))
-  }
-}
-
-// Clamped, unlike the per-hero cycle: a batch wrap would zero a maxed team.
-const raiseAll = (team: Team, heroIds: number[]): void => {
-  for (const id of heroIds) {
-    for (const attrId of editLayers.value) {
-      props.context.setAttr(team, id, attrId, props.context.getAttr(team, id, attrId) + 1)
-    }
+const run = (action: LevelAction, team: Team, heroIds: number[]): void => {
+  for (const { id, record } of actionChanges(action, team, heroIds)) {
+    props.context.setAttrs(team, id, record)
   }
 }
 
@@ -122,11 +120,11 @@ const clearTeam = (team: Team): void => {
       <UpgradeDockLabel>{{ side.label }}</UpgradeDockLabel>
       <UpgradeBulkActions
         v-if="editLayers.length > 0"
-        :can-reset="canReset(side.heroIds, side.team)"
-        :can-raise="canRaise(side.heroIds, side.team)"
-        @reset="resetAll(side.team, side.heroIds)"
-        @raise="raiseAll(side.team, side.heroIds)"
-        @max="maxAll(side.team, side.heroIds)"
+        :can-reset="can('reset', side.team, side.heroIds)"
+        :can-raise="can('raise', side.team, side.heroIds)"
+        @reset="run('reset', side.team, side.heroIds)"
+        @raise="run('raise', side.team, side.heroIds)"
+        @max="run('max', side.team, side.heroIds)"
       />
     </div>
 

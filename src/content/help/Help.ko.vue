@@ -685,15 +685,8 @@ const SKILL = {
         <div class="help-rows">
           <UpgradePill :paragon="2" :refinement="1" />
           <p>
-            <span class="help-mouse"
-              ><UpgradeIcon kind="paragon" /> 또는 <UpgradeIcon kind="refinement" />을 클릭하면
-              올라갑니다.</span
-            >
-            <span class="help-touch"
-              ><UpgradeIcon kind="paragon" /> 또는 <UpgradeIcon kind="refinement" />을 누르면
-              올라갑니다.</span
-            >
-            4 다음에는 0으로 돌아갑니다.
+            <span class="help-mouse">레벨을 클릭하면 다른 레벨을 고를 수 있습니다.</span>
+            <span class="help-touch">레벨을 누르면 다른 레벨을 고를 수 있습니다.</span>
           </p>
           <span inert
             ><UpgradeDock><UpgradeLayerChips :lit="ATTR_PARAGON" /></UpgradeDock

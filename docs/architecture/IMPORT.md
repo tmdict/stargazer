@@ -134,7 +134,7 @@ The prefix and names persist in `stargazer.import.names`: `prefix`, then `left` 
 
 ## The roster import
 
-A whole roster takes several screenshots, taken any way as long as each hero shows whole in at least one. The reader finds the grid from the cream ground and fits a comb of six columns to its gutters. A row the scroll cuts is skipped, since its cards are whole in another screenshot. Heroes below S+ have no paragon frame, and Stargazer does not use them, so the import takes them as P0, R0.
+A whole roster takes several screenshots, taken any way as long as each hero shows whole in at least one. The reader finds the grid from the cream ground and fits a comb of six columns to its gutters. A row the scroll cuts is skipped, since its cards are whole in another screenshot. Heroes below S+ have no paragon frame, and the reader reads no tier or stars for them, so the import takes them as P0, R0.
 
 A roster holds a hero once, so the plan merges every screenshot's cards into one entry per hero. Cards that disagree on a hero's levels, or a hero read twice in one screenshot, hold back Save. Save creates the roster with its name and heroes in one write and makes it the active roster ([Teams](./TEAMS.md#rosters)).
 

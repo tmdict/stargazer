@@ -23,6 +23,7 @@ import UpgradePill from '@/components/ui/UpgradePill.vue'
 import type { ShotRef } from '@/composables/useImportShotList'
 import type { RosterImportShot } from '@/composables/useRosterImport'
 import { useUnitLabels } from '@/composables/useUnitLabels'
+import { changedKinds, type UpgradeLevels } from '@/lib/characters/upgradeLevels'
 import { compareCharacters } from '@/lib/filterOrder'
 import type { CellState, ReviewedCard, ReviewPart } from '@/lib/import/review'
 import type { EntryIssue, RosterEntry, RosterImportPlan } from '@/lib/rosterImport'
@@ -215,6 +216,10 @@ const cellProps = (cell: CellView) => ({
   open: pickerCell.value?.key === cell.key,
 })
 
+const setCellLevels = (cell: CellView, next: UpgradeLevels): void => {
+  for (const kind of changedKinds(cell, next)) emit('setLevel', refs(cell.cards), kind, next[kind])
+}
+
 // A confirm button gives the level the cell shows, the pill another one.
 const setLevel = (cell: CellView, field: (typeof LEVELS)[number], level: number): void => {
   const checked = toCheck.value.some((c) => c.key === cell.key)
@@ -301,8 +306,8 @@ const closePicker = (event: MouseEvent): void => {
                 :paragon="cell.paragon"
                 :refinement="cell.refinement"
                 editable
-                @paragon="emit('setLevel', refs(cell.cards), 'paragon', $event)"
-                @refinement="emit('setLevel', refs(cell.cards), 'refinement', $event)"
+                keep-on-leave
+                @levels="setCellLevels(cell, $event)"
               />
               <ImportCellState v-if="cell.doubtful.includes('hero')" state="review" />
               <ImportCellState v-else-if="cell.edited && !cell.doubtful.length" state="edited" />

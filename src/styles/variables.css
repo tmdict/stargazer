@@ -29,10 +29,41 @@
   --nav-pill-bg: rgba(255, 255, 255, 0.1);
   --nav-pill-bg-hover: rgba(255, 255, 255, 0.18);
 
-  --color-tier-1: #b995e2;
-  --color-tier-2: #dd9c60;
-  --color-tier-3: #dd7a6c;
-  --color-tier-4: #b3c9e2;
+  /* The tiers' colours, one list: a tier's text colour, the colours of its
+     backdrop behind portraits and Honor Duel tiers, top to bottom (placed by
+     utils/tierBackdrop.ts), and its fill on the level pill, a pale shade of
+     the backdrop. Supreme's pill fill is its backdrop. */
+  --tier-rare-text: #5b9be6;
+  --tier-elite-text: #b995e2;
+  --tier-epic-text: #dd9c60;
+  --tier-legendary-text: #dd7a6c;
+  --tier-mythic-text: #b3c9e2;
+  --tier-supreme-text: #f0d98a;
+  --tier-rare-backdrop-1: #626e8c;
+  --tier-rare-backdrop-2: #7985af;
+  --tier-elite-backdrop-1: #745087;
+  --tier-elite-backdrop-2: #8465af;
+  --tier-elite-backdrop-3: #a57ad3;
+  --tier-epic-backdrop-1: #dd8c3a;
+  --tier-epic-backdrop-2: #f4b749;
+  --tier-epic-backdrop-3: #fcce5e;
+  --tier-legendary-backdrop-1: #b9232b;
+  --tier-legendary-backdrop-2: #b44742;
+  --tier-legendary-backdrop-3: #cf6450;
+  --tier-mythic-backdrop-1: #f3edef;
+  --tier-mythic-backdrop-2: #fcf8f8;
+  --tier-mythic-backdrop-3: #ececfc;
+  --tier-supreme-backdrop-1: #c4fbeb;
+  --tier-supreme-backdrop-2: #b9e1fa;
+  --tier-supreme-backdrop-3: #ddc7fa;
+  --tier-supreme-backdrop-4: #fee9da;
+  --tier-supreme-backdrop-5: #fff8de;
+  --tier-common-fill: #c2e0dc;
+  --tier-rare-fill: #bec3d3;
+  --tier-elite-fill: #cabada;
+  --tier-epic-fill: #f8dcae;
+  --tier-legendary-fill: #e2aba9;
+  --tier-mythic-fill: #faf8fb;
 
   --upgrade-pill-gray: #cfc8bb;
   --upgrade-pill-gray-text: #4a463d;

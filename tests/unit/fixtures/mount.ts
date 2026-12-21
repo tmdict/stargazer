@@ -2,9 +2,19 @@ import { createApp, defineComponent, h, type Component, type Plugin } from 'vue'
 
 const mounted: (() => void)[] = []
 
+// jsdom has no matchMedia, which the site reads to lay out for a phone or a
+// narrow screen: a page mounted here is a computer's, unless a test stubs its own.
+const computerScreen = ((media: string) => ({
+  matches: false,
+  media,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+})) as unknown as typeof window.matchMedia
+
 // Mounts a root component on a new element of the page, with the plugins
 // given, and returns that element.
 export function mountInPage(root: Component, ...plugins: Plugin[]): HTMLElement {
+  window.matchMedia ??= computerScreen
   const host = document.createElement('div')
   document.body.append(host)
   const app = createApp(root)

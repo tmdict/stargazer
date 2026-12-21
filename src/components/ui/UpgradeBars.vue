@@ -1,7 +1,9 @@
 <script setup lang="ts">
+/* A hero's levels above Supreme+ and six stars as segments under its portrait:
+   a level below them fills none, and the label names it. */
 import { computed } from 'vue'
 
-import { ATTR_PARAGON, ATTR_REFINEMENT, attrMax } from '@/lib/characters/attributes'
+import { LEVEL_RANGE, levelsName, type UpgradeKind } from '@/lib/characters/upgradeLevels'
 import { pillFill } from '@/lib/characters/upgradeStats'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -16,9 +18,9 @@ const {
 }>()
 
 const i18n = useI18nStore()
-const tracks = computed(() => [
-  { attrId: ATTR_PARAGON, level: paragon },
-  { attrId: ATTR_REFINEMENT, level: refinement },
+const tracks = computed((): { kind: UpgradeKind; level: number }[] => [
+  { kind: 'paragon', level: paragon },
+  { kind: 'refinement', level: refinement },
 ])
 </script>
 
@@ -27,17 +29,17 @@ const tracks = computed(() => [
     class="upgrade-bars"
     :class="{ empty: reserved || (paragon === 0 && refinement === 0) }"
     role="img"
-    :aria-label="`${i18n.t('app.paragon')} ${paragon}, ${i18n.t('app.refinement')} ${refinement}`"
+    :aria-label="levelsName({ paragon, refinement }, i18n.t)"
     :aria-hidden="reserved || undefined"
   >
     <span
       v-for="track in tracks"
-      :key="track.attrId"
+      :key="track.kind"
       class="track"
-      :style="{ '--upgrade-fill': pillFill(track.attrId, track.level) }"
+      :style="{ '--upgrade-fill': pillFill(track.kind, track.level) }"
     >
       <span
-        v-for="step in attrMax(track.attrId)"
+        v-for="step in LEVEL_RANGE[track.kind].max"
         :key="step"
         class="segment"
         :class="{ filled: step <= track.level }"

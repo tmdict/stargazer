@@ -7,10 +7,17 @@
  * boards keep (lib/characters/attributes), so a new upgrade attribute needs no
  * roster change. A key present means the hero is owned; `{}` is owned at
  * default levels. Records are canonical (ids ascending, attributes other than
- * UPGRADE_ATTRS dropped, levels clamped, defaults omitted), so equal content
- * is byte-equal. A skill mode is board state, so a roster never holds one. */
+ * UPGRADE_ATTRS dropped, levels clamped and fitted as the game allows the
+ * pair, defaults omitted), so equal content is byte-equal. A skill mode is
+ * board state, so a roster never holds one. */
 
-import { attrDefault, clampAttr, UPGRADE_ATTRS, type AttrRecord } from './characters/attributes'
+import {
+  attrDefault,
+  clampAttr,
+  fitRecord,
+  UPGRADE_ATTRS,
+  type AttrRecord,
+} from './characters/attributes'
 import { isRealHeroId } from './characters/character'
 import { mergeImport, readExportFile, type MergeResult } from './exportFile'
 import { sanitizeName } from './names'
@@ -41,7 +48,7 @@ export function canonicalLevels(heroId: number, raw: unknown): AttrRecord {
     const clamped = clampAttr(attrId, value, heroId)
     if (clamped !== attrDefault(attrId)) levels[attrId] = clamped
   }
-  return levels
+  return fitRecord(levels)
 }
 
 // Integer-like keys enumerate in ascending order, so rebuilding the object is

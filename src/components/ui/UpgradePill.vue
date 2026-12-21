@@ -1,14 +1,22 @@
 <script setup lang="ts">
-/* The paragon / refinement pill, board-free: levels in, taps out. It lets the
-   import review and the Rosters tab edit levels off the board, and shows levels
-   read-only in the picker and under the board panel's portraits (whose taps the
-   panel handles through the grid context). One component, so a level reads the
-   same everywhere. */
+/* The paragon / refinement pill, board-free: levels in, picks out. It lets the
+   import reviews, Who Would Win? and the Rosters tab edit levels off the board,
+   where a tap opens the level picker, and shows levels read-only in the picker
+   and under the board panel's portraits (whose taps the panel handles through
+   the grid context). One component, so a level reads the same everywhere. */
 
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import UpgradeLevelLabel from '@/components/ui/UpgradeLevelLabel.vue'
-import { ATTR_PARAGON, ATTR_REFINEMENT, attrMax } from '@/lib/characters/attributes'
+import UpgradeLevelPicker from '@/components/ui/UpgradeLevelPicker.vue'
+import {
+  hasWeapon,
+  LEVEL_RANGE,
+  levelsName,
+  withPick,
+  type UpgradeKind,
+  type UpgradeLevels,
+} from '@/lib/characters/upgradeLevels'
 import { pillBackground } from '@/lib/characters/upgradeStats'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -18,72 +26,94 @@ const {
   editable = false,
   reserved = false,
   nested = false,
+  lowerLevels = true,
+  keepOnLeave = false,
 } = defineProps<{
   paragon: number
   refinement: number
   editable?: boolean
+  // Whether the picker offers the levels below Supreme+ and six stars.
+  lowerLevels?: boolean
+  // Whether the picker stays when the mouse leaves it (an import review's).
+  keepOnLeave?: boolean
   // Invisible but still sized, so showing it doesn't reflow a hero grid.
   reserved?: boolean
-  // Inside another control (the board panel's hero button): the halves are plain
-  // spans, since a button can't hold buttons and a disabled one would swallow the
-  // host's taps.
+  // Inside another control (the board panel's hero button): a plain span, since
+  // a button can't hold a button, and the host labels and handles it.
   nested?: boolean
 }>()
 
-const emit = defineEmits<{
-  paragon: [level: number]
-  refinement: [level: number]
-}>()
+// Both levels at once, since a pick can change both: a host that rebuilt the
+// hero's record from its props once per level would lose the first.
+const emit = defineEmits<{ levels: [next: UpgradeLevels] }>()
 
 const i18n = useI18nStore()
 
-const MAX_PARAGON = attrMax(ATTR_PARAGON)
-const MAX_REFINEMENT = attrMax(ATTR_REFINEMENT)
 const background = computed(() => pillBackground(paragon, refinement))
-const segment = computed(() => (nested ? 'span' : 'button'))
-const segmentAttrs = computed(() => (nested ? {} : { type: 'button', disabled: !editable }))
+const live = computed(() => editable && !nested)
+const label = computed(() => (nested ? undefined : levelsName({ paragon, refinement }, i18n.t)))
+// A tier with no EX weapon shows a dash on the weapon's half.
+const weapon = computed(() => (hasWeapon(paragon) ? refinement : null))
+// A crystal or a hollow star tells a level only roughly, so hovering names it.
+const title = computed(() => (paragon < 0 || refinement < 0 ? label.value : undefined))
 
-const next = (level: number, max: number): number => (level >= max ? 0 : level + 1)
+const pickerToggle = ref<HTMLElement | null>(null)
+const togglePicker = (event: MouseEvent): void => {
+  pickerToggle.value = pickerToggle.value ? null : (event.currentTarget as HTMLElement)
+}
+
+const pick = (kind: UpgradeKind, level: number): void => {
+  const next = withPick({ paragon, refinement }, kind, level)
+  if (next.paragon !== paragon || next.refinement !== refinement) emit('levels', next)
+}
 </script>
 
 <template>
-  <span
+  <component
+    :is="live ? 'button' : 'span'"
+    :type="live ? 'button' : undefined"
     class="upill"
-    :class="{ editable, reserved, nested }"
+    :class="{ editable: live, reserved, nested }"
     :style="{ background }"
+    :role="live || nested ? undefined : 'img'"
+    :aria-label="label"
+    :title
+    :aria-haspopup="live ? 'dialog' : undefined"
+    :aria-expanded="live ? !!pickerToggle : undefined"
     :aria-hidden="reserved || undefined"
+    @click="live && togglePicker($event)"
   >
-    <component
-      :is="segment"
-      v-bind="segmentAttrs"
-      class="useg"
-      :class="{ max: paragon >= MAX_PARAGON }"
-      :aria-label="nested ? undefined : `${i18n.t('app.paragon')} ${paragon}`"
-      @click="editable && emit('paragon', next(paragon, MAX_PARAGON))"
-    >
+    <span class="useg" :class="{ max: paragon >= LEVEL_RANGE.paragon.max }">
       <UpgradeLevelLabel kind="paragon" :level="paragon" />
-    </component>
-    <component
-      :is="segment"
-      v-bind="segmentAttrs"
-      class="useg"
-      :class="{ max: refinement >= MAX_REFINEMENT }"
-      :aria-label="nested ? undefined : `${i18n.t('app.refinement')} ${refinement}`"
-      @click="editable && emit('refinement', next(refinement, MAX_REFINEMENT))"
-    >
-      <UpgradeLevelLabel kind="refinement" :level="refinement" />
-    </component>
-  </span>
+    </span>
+    <span class="useg" :class="{ max: refinement >= LEVEL_RANGE.refinement.max }">
+      <UpgradeLevelLabel kind="refinement" :level="weapon" />
+    </span>
+    <!-- Teleported to the page's end; inside the pill only so the pill stays
+         one element for the class a host gives it. -->
+    <UpgradeLevelPicker
+      v-if="pickerToggle"
+      :heroes="[{ paragon, refinement }]"
+      :toggle="pickerToggle"
+      :lower-levels
+      :keep-on-leave
+      @pick="pick"
+      @close="pickerToggle = null"
+    />
+  </component>
 </template>
 
 <style scoped>
 .upill {
   display: inline-flex;
+  padding: 0;
+  border: none;
   border-radius: 999px;
   overflow: hidden;
   box-shadow:
     var(--upgrade-pill-rim),
     0 1px 3px rgba(0, 0, 0, 0.22);
+  font: inherit;
   font-size: var(--upill-font-size, 10px);
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -93,18 +123,14 @@ const next = (level: number, max: number): number => (level >= max ? 0 : level +
   flex: 1 1 0;
   min-width: var(--upill-min-width, 24px);
   padding: var(--upill-pad-block, 2.5px) var(--upill-pad-inline, 5px);
-  border: none;
-  background: transparent;
-  font: inherit;
   color: var(--upgrade-pill-gray-text);
-  cursor: default;
 }
 
-.editable .useg {
+.editable {
   cursor: pointer;
 }
 
-.nested .useg {
+.nested {
   cursor: inherit;
 }
 
@@ -118,14 +144,11 @@ const next = (level: number, max: number): number => (level >= max ? 0 : level +
 
 @media (pointer: coarse) {
   .editable {
+    position: relative;
     overflow: visible;
   }
 
-  .editable .useg {
-    position: relative;
-  }
-
-  .editable .useg::after {
+  .editable::after {
     content: '';
     position: absolute;
     inset: 0 0 -8px;

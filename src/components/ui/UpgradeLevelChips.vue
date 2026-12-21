@@ -7,6 +7,7 @@ import { computed } from 'vue'
 
 import UpgradeLevelLabel from './UpgradeLevelLabel.vue'
 import { ATTR_PARAGON, attrMax } from '@/lib/characters/attributes'
+import type { UpgradeKind } from '@/lib/characters/upgradeLevels'
 import { pillFill } from '@/lib/characters/upgradeStats'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -24,7 +25,7 @@ const emit = defineEmits<{ pick: [level: number] }>()
 
 const i18n = useI18nStore()
 
-const kind = computed(() => (attrId === ATTR_PARAGON ? 'paragon' : 'refinement'))
+const kind = computed<UpgradeKind>(() => (attrId === ATTR_PARAGON ? 'paragon' : 'refinement'))
 const max = computed(() => attrMax(attrId))
 const levels = computed(() => Array.from({ length: max.value + 1 }, (_, level) => level))
 </script>
@@ -37,7 +38,7 @@ const levels = computed(() => Array.from({ length: max.value + 1 }, (_, level) =
       type="button"
       class="level-chip"
       :class="{ lit: lit === level, max: level >= max }"
-      :style="{ background: pillFill(attrId, level) }"
+      :style="{ background: pillFill(kind, level) }"
       :disabled
       :aria-pressed="lit === level"
       :aria-label="`${i18n.t(`app.${kind}`)} ${level}`"

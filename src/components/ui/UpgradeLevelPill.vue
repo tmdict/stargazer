@@ -1,22 +1,18 @@
 <script setup lang="ts">
 /* One upgrade level (P2, R4) in the portrait pill's look. */
 
-import { computed } from 'vue'
-
 import UpgradeLevelLabel from '@/components/ui/UpgradeLevelLabel.vue'
-import { ATTR_PARAGON, ATTR_REFINEMENT, attrMax } from '@/lib/characters/attributes'
+import { LEVEL_RANGE, type UpgradeKind } from '@/lib/characters/upgradeLevels'
 import { pillFill } from '@/lib/characters/upgradeStats'
 
-const { kind, level } = defineProps<{ kind: 'paragon' | 'refinement'; level: number }>()
-
-const attrId = computed(() => (kind === 'paragon' ? ATTR_PARAGON : ATTR_REFINEMENT))
+const { kind, level } = defineProps<{ kind: UpgradeKind; level: number }>()
 </script>
 
 <template>
   <span
     class="lvl"
-    :class="{ max: level >= attrMax(attrId) }"
-    :style="{ background: pillFill(attrId, level) }"
+    :class="{ max: level >= LEVEL_RANGE[kind].max }"
+    :style="{ background: pillFill(kind, level) }"
   >
     <UpgradeLevelLabel :kind :level />
   </span>

@@ -1,13 +1,25 @@
 <script setup lang="ts">
+/* A level as the pill writes it: the crown or star and its number from
+   Supreme+ and six stars up; below them a crystal with a + for a "+" tier, or
+   a hollow star with its count; a dash where the tier has no EX weapon. */
 import UpgradeIcon from '@/components/ui/UpgradeIcon.vue'
+import { starsOf, tierOf, type UpgradeKind } from '@/lib/characters/upgradeLevels'
 
-defineProps<{ kind: 'paragon' | 'refinement'; level: number }>()
+// null: the tier has no EX weapon.
+defineProps<{ kind: UpgradeKind; level: number | null }>()
 </script>
 
 <template>
   <span class="upgrade-level-label">
-    <UpgradeIcon :kind before-level />
-    <span>{{ level }}</span>
+    <span v-if="level === null">–</span>
+    <template v-else-if="level < 0 && kind === 'paragon'">
+      <UpgradeIcon :kind below :before-level="tierOf(level)?.plus" />
+      <span v-if="tierOf(level)?.plus">+</span>
+    </template>
+    <template v-else>
+      <UpgradeIcon :kind :below="level < 0" before-level />
+      <span>{{ level < 0 ? starsOf(level) : level }}</span>
+    </template>
   </span>
 </template>
 

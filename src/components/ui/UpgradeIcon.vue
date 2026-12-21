@@ -12,6 +12,9 @@ defineProps<{
   kind: 'paragon' | 'refinement'
   // A level's number follows, set apart by the room this icon needs.
   beforeLevel?: boolean
+  // Below zero: a crystal for a tier under Supreme+, a hollow star for fewer
+  // than six stars.
+  below?: boolean
 }>()
 
 const i18n = useI18nStore()
@@ -26,19 +29,28 @@ const SHAPES = {
     d: 'M10 0.6 L12.94 6.55 L19.51 7.51 L14.76 12.15 L15.88 18.69 L10 15.6 L4.12 18.69 L5.24 12.15 L0.49 7.51 L7.06 6.55 Z',
   },
 } as const
+
+// The hollow star's box leaves room for its stroke outside the filled star's.
+const BELOW = {
+  paragon: { viewBox: '0 0 10 16', d: 'M5 0 L10 8 L5 16 L0 8 Z' },
+  refinement: { viewBox: '-1 -1 22 22', d: SHAPES.refinement.d },
+} as const
 </script>
 
 <template>
   <svg
     class="upgrade-icon"
-    :class="[kind, { 'before-level': beforeLevel }]"
-    :viewBox="SHAPES[kind].viewBox"
-    fill="currentColor"
+    :class="[kind, { 'before-level': beforeLevel, below }]"
+    :viewBox="(below ? BELOW : SHAPES)[kind].viewBox"
+    :fill="below && kind === 'refinement' ? 'none' : 'currentColor'"
+    :stroke="below && kind === 'refinement' ? 'currentColor' : undefined"
+    :stroke-width="below && kind === 'refinement' ? 2.4 : undefined"
+    stroke-linejoin="round"
     role="img"
     :aria-label="i18n.t(`app.${kind}`)"
     xmlns="http://www.w3.org/2000/svg"
   >
-    <path :d="SHAPES[kind].d" />
+    <path :d="(below ? BELOW : SHAPES)[kind].d" />
   </svg>
 </template>
 
@@ -63,5 +75,15 @@ const SHAPES = {
 
 .upgrade-icon.paragon.before-level {
   margin-right: 0.14em;
+}
+
+.upgrade-icon.paragon.below {
+  height: 0.84em;
+  vertical-align: -0.07em;
+  translate: none;
+}
+
+.upgrade-icon.paragon.below.before-level {
+  margin-right: 0.04em;
 }
 </style>

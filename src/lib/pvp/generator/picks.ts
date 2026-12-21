@@ -1,13 +1,10 @@
 /* The heroes a set is chosen from: each hero the levels hold, at those levels,
- * but those kept off teams (withheldHeroes), so the generator page and
- * Generate on the Arena and Teams choose from the same heroes. */
+ * but those kept off teams (withheldHeroes) and those the generator can't use
+ * (pvpBlock), so the generator page and Generate on the Arena and Teams choose
+ * from the same heroes. */
 
-import {
-  ATTR_PARAGON,
-  ATTR_REFINEMENT,
-  TOP_LEVELS,
-  type AttrRecord,
-} from '@/lib/characters/attributes'
+import { TOP_LEVELS, upgradeLevels, type AttrRecord } from '@/lib/characters/attributes'
+import { pvpBlock } from '@/lib/characters/upgradeLevels'
 import { withheldHeroes } from '@/lib/pvp/data/sides'
 import type { CharacterType } from '@/lib/types/character'
 import type { SlPick } from './types'
@@ -20,16 +17,10 @@ export const slPicks = (
   Object.entries(levels).flatMap(([key, record]) => {
     const id = Number(key)
     const faction = factionOf(id)
-    return faction === undefined || locked.has(id)
+    const heroLevels = upgradeLevels(record)
+    return faction === undefined || locked.has(id) || pvpBlock(heroLevels)
       ? []
-      : [
-          {
-            id,
-            faction,
-            paragon: record[ATTR_PARAGON] ?? 0,
-            refinement: record[ATTR_REFINEMENT] ?? 0,
-          },
-        ]
+      : [{ id, faction, ...heroLevels }]
   })
 
 /* The picks of a roster's levels, or of every hero at the top levels where

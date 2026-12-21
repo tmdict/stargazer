@@ -43,6 +43,9 @@ const props = defineProps<{
   // Greyed and never picked: hovering, a click or a tap shows this line under
   // the hero's name instead.
   lockedNote?: string
+  // Greys the portrait and shows on hover, while the hero still takes clicks:
+  // one a page leaves out but keeps editable.
+  outNote?: string
   // The name that describes the portrait, and stands in for a missing one, in
   // place of the site-language name, and the language it is written in: a link
   // holding only the portrait is read out and indexed by it.
@@ -79,7 +82,9 @@ const handleClick = (event: MouseEvent) => {
 }
 
 const tooltipShown = computed(() =>
-  props.lockedNote ? !!noteAnchor.value : showTooltip.value && !props.hideTooltip,
+  props.lockedNote
+    ? !!noteAnchor.value
+    : showTooltip.value && (!props.hideTooltip || !!props.outNote),
 )
 const handleMouseEnter = (event: MouseEvent) =>
   props.lockedNote ? openNote(event) : onMouseEnter(event)
@@ -158,7 +163,7 @@ const handleDragEnd = (event: DragEvent) => {
         :class="{
           draggable: isDraggable,
           dimmed,
-          'greyed-out': dimmed || lockedNote,
+          'greyed-out': dimmed || lockedNote || outNote,
           locked: lockedNote,
           selected: isSelected,
           ticked: tickable && ticked,
@@ -218,9 +223,9 @@ const handleDragEnd = (event: DragEvent) => {
       v-if="tooltipShown && characterElement"
       :character
       :target-element="characterElement"
-      :variant="showSimpleTooltip || lockedNote ? 'simple' : 'detailed'"
+      :variant="showSimpleTooltip || lockedNote || outNote ? 'simple' : 'detailed'"
       :hint="inspectTarget ? i18n.t('app.hold-for-skills') : undefined"
-      :note="lockedNote"
+      :note="lockedNote ?? outNote"
     />
   </div>
 </template>

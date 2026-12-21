@@ -37,6 +37,7 @@ import { useSlFile } from '@/components/guide/sl/useSlFile'
 import { useWwwGames, type WwwSlotAt } from '@/components/guide/www/useWwwGames'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
+import { useToast } from '@/composables/useToast'
 import { compareCharacters } from '@/lib/filterOrder'
 import type { Point } from '@/lib/layout'
 import { WWW_GAMES, type WwwGame as WwwGameState } from '@/lib/pvp/www/match'
@@ -78,6 +79,7 @@ const {
   removeGame,
   selectSlot,
   toggleHero,
+  unrecorded,
   setLevel,
   setTeamLevel,
   setArtifact,
@@ -115,8 +117,13 @@ const pickSlot = (at: WwwSlotAt, under: Point): void => {
   sheetExpanded.value = true
 }
 
+const { show: toast } = useToast()
+
 const pickHero = (character: CharacterType): void => {
-  if (toggleHero(character.id)) sheetExpanded.value = false
+  const side = target.value?.side
+  if (!toggleHero(character.id)) return
+  sheetExpanded.value = false
+  if (side && unrecorded(side, character.id)) toast(i18n.t('app.www-unrecorded'), 'info', 6000)
 }
 
 // The picker stays open while its team has an open slot.

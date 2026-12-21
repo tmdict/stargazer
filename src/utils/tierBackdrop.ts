@@ -1,5 +1,7 @@
 /* The backdrop behind a picture of a rarity tier, a top-to-bottom gradient.
-   The stops are data, so a style and an SVG gradient draw the same one. */
+   Its colours are variables.css's tier list; the stops place them, so a style
+   and an SVG gradient (whose stops take the colour as a style) draw the same
+   one. */
 
 import { duelPickTier } from '@/lib/hd/units'
 import type { CharacterType } from '@/lib/types/character'
@@ -9,38 +11,16 @@ type BackdropTier = 'rare' | 'elite' | 'epic' | 'legendary' | 'mythic' | 'suprem
 // A colour and where it sits, in percent from the top.
 type BackdropStop = readonly [color: string, at: number]
 
+const stops = (tier: BackdropTier, at: readonly number[]): readonly BackdropStop[] =>
+  at.map((offset, i) => [`var(--tier-${tier}-backdrop-${i + 1})`, offset])
+
 export const BACKDROP_STOPS: Record<BackdropTier, readonly BackdropStop[]> = {
-  rare: [
-    ['#626e8c', 50],
-    ['#7985af', 100],
-  ],
-  elite: [
-    ['#745087', 0],
-    ['#8465af', 50],
-    ['#a57ad3', 100],
-  ],
-  epic: [
-    ['#dd8c3a', 0],
-    ['#f4b749', 50],
-    ['#fcce5e', 100],
-  ],
-  legendary: [
-    ['#b9232b', 0],
-    ['#b44742', 50],
-    ['#cf6450', 100],
-  ],
-  mythic: [
-    ['#f3edef', 0],
-    ['#fcf8f8', 50],
-    ['#ececfc', 100],
-  ],
-  supreme: [
-    ['#c4fbeb', 0],
-    ['#b9e1fa', 25],
-    ['#ddc7fa', 50],
-    ['#fee9da', 75],
-    ['#fff8de', 100],
-  ],
+  rare: stops('rare', [50, 100]),
+  elite: stops('elite', [0, 50, 100]),
+  epic: stops('epic', [0, 50, 100]),
+  legendary: stops('legendary', [0, 50, 100]),
+  mythic: stops('mythic', [0, 50, 100]),
+  supreme: stops('supreme', [0, 25, 50, 75, 100]),
 }
 
 // The two pale tiers, where text set on the backdrop has to be dark.

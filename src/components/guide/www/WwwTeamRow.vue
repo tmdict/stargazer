@@ -19,6 +19,7 @@ import ArtifactImage from '@/components/ArtifactImage.vue'
 import SlPortrait from '@/components/guide/sl/SlPortrait.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { lineupQualifies } from '@/lib/characters/phantimalFaction'
+import { changedKinds, type UpgradeLevels } from '@/lib/characters/upgradeLevels'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { localizedDisplayName, phantimalDisplayName } from '@/utils/nameFormatting'
@@ -38,6 +39,10 @@ const emit = defineEmits<{
   artifact: [under: Point]
   level: [index: number, attr: WwwLevelAttr, level: number]
 }>()
+
+const setLevels = (index: number, hero: UpgradeLevels, next: UpgradeLevels): void => {
+  for (const kind of changedKinds(hero, next)) emit('level', index, kind, next[kind])
+}
 
 const gameData = useGameDataStore()
 const i18n = useI18nStore()
@@ -114,8 +119,8 @@ const heroName = (id: number): string =>
           :refinement="hero?.refinement ?? 0"
           :reserved="!hero"
           :editable="!!hero"
-          @paragon="emit('level', index, 'paragon', $event)"
-          @refinement="emit('level', index, 'refinement', $event)"
+          :lower-levels="false"
+          @levels="hero && setLevels(index, hero, $event)"
         />
       </div>
     </div>

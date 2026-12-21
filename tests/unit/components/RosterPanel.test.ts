@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { h, nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import RosterPanel from '@/components/RosterPanel.vue'
 import { useToast } from '@/composables/useToast'
@@ -14,16 +14,6 @@ import { mountInPage, unmountAll } from '../fixtures/mount'
 
 /* Select mode on the Rosters tab: which heroes a level chip reaches. Dragging
  * across heroes: which heroes a stroke changes. */
-
-// jsdom has no matchMedia, which useNarrowViewport reads.
-beforeAll(() => {
-  window.matchMedia ??= ((media: string) => ({
-    matches: false,
-    media,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  })) as never
-})
 
 afterEach(() => {
   unmountAll()
@@ -55,8 +45,8 @@ const button = (selector: string, label: string): HTMLButtonElement =>
     (el) => el.textContent?.trim() === label,
   )!
 
-const levelChip = (name: string): HTMLButtonElement =>
-  document.querySelector<HTMLButtonElement>(`.level-chip[aria-label="${name}"]`)!
+const levelChoice = (name: string): HTMLButtonElement =>
+  document.querySelector<HTMLButtonElement>(`.level-choice[aria-label="${name}"]`)!
 
 const heroIds = (): number[] => {
   const gameData = useGameDataStore()
@@ -92,6 +82,28 @@ const drag = async (indices: number[]): Promise<void> => {
 const tickedCount = (): string | undefined =>
   document.querySelector('.tick-count')?.textContent?.trim()
 
+describe('RosterPanel level picker', () => {
+  // Guards a bug where a pick that changed both levels reached the roster as
+  // two edits, each built from the hero's levels before the pick, so the
+  // second undid the first and a hero at P4 R4 picked to P1 kept P4.
+  it('gives a hero both levels a pick changes, in one edit', async () => {
+    const rosters = await mountPanel()
+    const ids = heroIds()
+    const index = ids.findIndex((id) => rosters.active!.heroes[id])
+    const pills = document.querySelectorAll<HTMLButtonElement>('.pill-slot .upill')
+    pills[index]!.click()
+    await nextTick()
+    for (const name of ['Paragon 4', 'Refinement 4', 'Paragon 1']) {
+      levelChoice(name).click()
+      await nextTick()
+    }
+    expect(rosters.active!.heroes[ids[index]!]).toMatchObject({
+      [ATTR_PARAGON]: 1,
+      [ATTR_REFINEMENT]: 1,
+    })
+  })
+})
+
 describe('RosterPanel select mode', () => {
   it('sets a level on the ticked heroes only, with Shift ticking a range', async () => {
     const rosters = await mountPanel()
@@ -108,7 +120,9 @@ describe('RosterPanel select mode', () => {
     await tap(unowned)
     expect(tickedCount()).toBe('5 selected')
 
-    levelChip('Paragon 3').click()
+    button('.dock-chip', 'Set level').click()
+    await nextTick()
+    levelChoice('Paragon 3').click()
     await nextTick()
     const ticked = [owned[0]!, ...owned.slice(2, 6)].map((i) => ids[i]!)
     const withTicked = (levels: AttrRecord): Record<number, AttrRecord> => ({
@@ -116,9 +130,9 @@ describe('RosterPanel select mode', () => {
       ...Object.fromEntries(ticked.map((id) => [id, { ...before[id], ...levels }])),
     })
     expect(rosters.active!.heroes).toEqual(withTicked({ [ATTR_PARAGON]: 3 }))
-    expect(levelChip('Paragon 3').classList.contains('lit')).toBe(true)
+    expect(levelChoice('Paragon 3').classList.contains('lit')).toBe(true)
 
-    levelChip('Refinement 2').click()
+    levelChoice('Refinement 2').click()
     await nextTick()
     expect(rosters.active!.heroes).toEqual(withTicked({ [ATTR_PARAGON]: 3, [ATTR_REFINEMENT]: 2 }))
   })

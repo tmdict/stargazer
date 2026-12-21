@@ -1,25 +1,25 @@
 .shop-tier-rare {
-  --shop-tier: #5b9be6;
+  --shop-tier: var(--tier-rare-text);
 }
 
 .shop-tier-elite {
-  --shop-tier: var(--color-tier-1);
+  --shop-tier: var(--tier-elite-text);
 }
 
 .shop-tier-epic {
-  --shop-tier: var(--color-tier-2);
+  --shop-tier: var(--tier-epic-text);
 }
 
 .shop-tier-legendary {
-  --shop-tier: var(--color-tier-3);
+  --shop-tier: var(--tier-legendary-text);
 }
 
 .shop-tier-mythic {
-  --shop-tier: var(--color-tier-4);
+  --shop-tier: var(--tier-mythic-text);
 }
 
 .shop-tier-supreme {
-  --shop-tier: #f0d98a;
+  --shop-tier: var(--tier-supreme-text);
 }
 
 .shop-page :is(.shop-layout, .shop-text) {

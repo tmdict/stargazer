@@ -1,6 +1,7 @@
 import { computed, readonly, ref } from 'vue'
 
-import { ATTR_PARAGON, ATTR_REFINEMENT, TOP_LEVELS } from '@/lib/characters/attributes'
+import { TOP_LEVELS, upgradeLevels } from '@/lib/characters/attributes'
+import { pvpBlock, withPick } from '@/lib/characters/upgradeLevels'
 import { BASE_TEAM_SIZE } from '@/lib/grid'
 import {
   WWW_GAMES,
@@ -32,7 +33,9 @@ const other = (side: TeamSide): TeamSide => (side === 'a' ? 'b' : 'a')
  * games, as a player does in a match, so its pickers leave out what it fields
  * in its other games. A hero added to Team A starts at the active roster's
  * levels and one added to Team B at the top levels, as the generator treats a
- * visitor and their opponents. The games live in the page alone. */
+ * visitor and their opponents. The page has no records of heroes the generator
+ * leaves out (pvpBlock), so such a roster hero comes in at Supreme+ with six
+ * stars, and the page says so. The games live in the page alone. */
 export function useWwwGames() {
   const rosters = useRosters()
   const games = ref<WwwGame[]>([emptyGame()])
@@ -60,10 +63,14 @@ export function useWwwGames() {
     }
   }
 
-  const startLevels = (side: TeamSide, id: number): Omit<WwwSlotHero, 'id'> => {
-    const record = side === 'a' && rosters.active ? (rosters.active.heroes[id] ?? {}) : TOP_LEVELS
-    return { paragon: record[ATTR_PARAGON] ?? 0, refinement: record[ATTR_REFINEMENT] ?? 0 }
-  }
+  const rosterLevels = (side: TeamSide, id: number) =>
+    upgradeLevels(side === 'a' && rosters.active ? rosters.active.heroes[id] : TOP_LEVELS)
+
+  // Whether the hero would come in raised to Supreme+ with six stars.
+  const unrecorded = (side: TeamSide, id: number): boolean => !!pvpBlock(rosterLevels(side, id))
+
+  const startLevels = (side: TeamSide, id: number): Omit<WwwSlotHero, 'id'> =>
+    unrecorded(side, id) ? { paragon: 0, refinement: 0 } : rosterLevels(side, id)
 
   // The next empty slot after `from` on its team, then the first on its game's
   // other team, then in the games after it.
@@ -134,9 +141,11 @@ export function useWwwGames() {
     if (hero) hero[attr] = level
   }
 
+  // Each hero takes the level as far as its paragon allows, as one pick would.
   const setTeamLevel = (side: TeamSide, attr: WwwLevelAttr, level: number): void => {
     for (const game of games.value) {
-      for (const hero of game[side].heroes) if (hero) hero[attr] = level
+      for (const hero of game[side].heroes)
+        if (hero) Object.assign(hero, withPick(hero, attr, level))
     }
   }
 
@@ -165,6 +174,7 @@ export function useWwwGames() {
     target: readonly(target),
     fielded,
     heroIds,
+    unrecorded,
     elsewhere,
     addGame,
     removeGame,

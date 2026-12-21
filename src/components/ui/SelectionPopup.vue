@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { useOverlay } from '@/composables/useOverlay'
 import { clampX, clampY, VIEWPORT_MARGIN, viewportHeight, viewportWidth } from '@/utils/viewport'
@@ -28,6 +28,10 @@ const props = defineProps<{
   // The position is the popup's bottom left corner: it opens above what the
   // caller anchors it to.
   above?: boolean
+  // The button that opened the popup and toggles it. A press on it is the
+  // button's own, so the popup can hear outside presses before a surface
+  // around it (a modal's container, a floating menu) stops them.
+  toggle?: HTMLElement | null
 }>()
 
 const emit = defineEmits<{
@@ -74,8 +78,10 @@ const contentObserver =
 
 useOverlay({
   elementRef: popupRef,
+  detachedRef: computed(() => props.toggle),
   onClose: () => emit('close'),
   clickOutsideDelay: 100,
+  capture: !!props.toggle,
 })
 
 // A window resize can lower the height cap below the remembered minimum,

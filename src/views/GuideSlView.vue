@@ -32,7 +32,8 @@ import { useSlRoster } from '@/components/guide/sl/useSlRoster'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { readSavedBoards, readTeamsSlot } from '@/composables/useGridPersistence'
 import { useToast } from '@/composables/useToast'
-import type { AttrRecord } from '@/lib/characters/attributes'
+import { upgradeLevels, type AttrRecord } from '@/lib/characters/attributes'
+import { pvpBlock, type UpgradeLevels } from '@/lib/characters/upgradeLevels'
 import { tilesLayout } from '@/lib/mapLookup'
 import { isModeListKey, modeLayout } from '@/lib/mapModeLists'
 import type { MapLayout } from '@/lib/maps'
@@ -190,6 +191,21 @@ const noSet = ref(0)
 // teams yet.
 let newMapsTold = false
 const resultEl = useTemplateRef<HTMLElement>('result')
+
+// The heroes the picks leave out at their levels stay owned and editable:
+// raised to the line, they are back in.
+const outNote = (heroLevels: UpgradeLevels): string | undefined => {
+  const block = pvpBlock(heroLevels)
+  if (block === 'tier') return i18n.t('app.pvp-below-supreme-plus')
+  if (block === 'stars') return i18n.t('app.pvp-fewer-stars')
+  return undefined
+}
+const leftOut = computed(
+  () =>
+    Object.entries(levels.value).filter(
+      ([id, record]) => !locked.value.ids.has(Number(id)) && pvpBlock(upgradeLevels(record)),
+    ).length,
+)
 
 const picksOf = (levels: Record<string, AttrRecord>): SlPick[] =>
   slPicks(levels, (id) => gameData.getCharacterById(id)?.faction, locked.value.ids)
@@ -394,12 +410,16 @@ const emptyTip = computed(() =>
           @generate="generate"
           @save-roster="saveRoster"
         />
+        <p v-if="leftOut" class="sl-left-out">
+          {{ i18n.t('app.sl-left-out', { count: leftOut }) }}
+        </p>
         <RosterEditor
           :heroes
           :levels
           :source-key="rosters.activeId"
           :armed-confirm
           :locked
+          :out-note
           hide-mechanics
           @edit="edit"
           @settle="rosters.active && report()"
@@ -433,6 +453,12 @@ const emptyTip = computed(() =>
   flex-direction: column;
   gap: 14px;
   padding: 14px 16px 16px;
+}
+
+.sl-left-out {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
 }
 
 @media (max-width: 768px) {

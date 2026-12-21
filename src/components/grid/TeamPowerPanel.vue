@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import HoldRing from '@/components/ui/HoldRing.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
+import UpgradeLevelPicker from '@/components/ui/UpgradeLevelPicker.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
-import { useAttrLayerSelection } from '@/composables/useAttrLayerSelection'
 import { useInfoTip } from '@/composables/useInfoTip'
 import { heroInspectTarget, useInspect, type InspectTarget } from '@/composables/useInspect'
 import { useLongPress } from '@/composables/useLongPress'
-import { ATTR_PARAGON, ATTR_REFINEMENT, attrMax, UPGRADE_ATTRS } from '@/lib/characters/attributes'
+import { upgradeLevels, withUpgradeLevels } from '@/lib/characters/attributes'
 import { getTilesWithCharactersByTeam, isHeroUnit, toBaseHeroId } from '@/lib/characters/character'
 import { teamPowerNet } from '@/lib/characters/paragon'
+import { levelsName, withPick, type UpgradeKind } from '@/lib/characters/upgradeLevels'
 import { Team } from '@/lib/types/team'
 import { useGameDataStore } from '@/stores/gameData'
 import type { GridContext } from '@/stores/gridContext'
@@ -19,9 +20,9 @@ import { localizedDisplayName } from '@/utils/nameFormatting'
 
 const props = defineProps<{
   context: GridContext
-  // Pill display, both layers together (one Grid Info toggle governs them);
-  // the layer choice (useAttrLayerSelection) decides which layers portrait
-  // taps edit. Off, the panel is portraits and names.
+  // Pill display, both layers together (one Grid Info toggle governs them).
+  // On, a portrait tap opens the level picker; off, the panel is portraits
+  // and names.
   showUpgrades: boolean
   readonly?: boolean
 }>()
@@ -39,7 +40,6 @@ const grouped = computed(() => !!slots.pill || !!slots.controls)
 
 const gameData = useGameDataStore()
 const i18n = useI18nStore()
-const { effectiveLayers } = useAttrLayerSelection()
 
 interface PanelHero {
   characterId: number
@@ -63,8 +63,7 @@ const heroesFor = (team: Team): PanelHero[] =>
         characterId,
         name: localizedDisplayName(i18n.t, 'character', canonicalName),
         image: gameData.getCharacterImage(canonicalName),
-        paragon: props.context.getAttr(team, characterId, ATTR_PARAGON),
-        refinement: props.context.getAttr(team, characterId, ATTR_REFINEMENT),
+        ...upgradeLevels(props.context.getAttrs(team, characterId)),
         faction: character?.faction,
         inspectTarget: character ? heroInspectTarget(character) : null,
       }
@@ -82,13 +81,7 @@ const allyRivalryStat = computed(() =>
   ),
 )
 
-const visibleAttrIds = computed(() => (props.showUpgrades ? UPGRADE_ATTRS : []))
-
-// A hidden layer is never edited: taps act on the chosen layer restricted to
-// the visible ones (falling back to the visible layers), and with no layer
-// visible they no-op.
-const editLayers = computed(() => (props.readonly ? [] : effectiveLayers(visibleAttrIds.value)))
-const canEdit = computed(() => editLayers.value.length > 0)
+const canEdit = computed(() => !props.readonly && props.showUpgrades)
 
 const sides = computed(() => [
   { team: Team.ALLY, klass: 'ally', heroes: allyHeroes.value, rivalryStat: allyRivalryStat.value },
@@ -107,24 +100,37 @@ const visibleSides = computed(() => {
   return props.context.teamView ? populated.filter((side) => side.team === Team.ALLY) : populated
 })
 
-// One layer cycles with wrap. ALL: +1 clamped so counters at different values
-// can't desync — except when every layer is already maxed, when the tap wraps
-// them all to 0 together.
-const cycle = (team: Team, hero: PanelHero): void => {
-  const layers = editLayers.value
-  if (layers.length === 1) {
-    const attrId = layers[0]!
-    const current = props.context.getAttr(team, hero.characterId, attrId)
-    props.context.setAttr(team, hero.characterId, attrId, (current + 1) % (attrMax(attrId) + 1))
-    return
-  }
-  const values = layers.map(
-    (attrId) => [attrId, props.context.getAttr(team, hero.characterId, attrId)] as const,
-  )
-  const allMaxed = values.every(([attrId, value]) => value >= attrMax(attrId))
-  for (const [attrId, value] of values) {
-    props.context.setAttr(team, hero.characterId, attrId, allMaxed ? 0 : value + 1)
-  }
+// The hero the level picker is open for, and the hero's button.
+const picking = ref<{ team: Team; characterId: number; toggle: HTMLElement } | null>(null)
+const togglePicker = (event: MouseEvent, team: Team, hero: PanelHero): void => {
+  const open = picking.value
+  picking.value =
+    open?.team === team && open.characterId === hero.characterId
+      ? null
+      : { team, characterId: hero.characterId, toggle: event.currentTarget as HTMLElement }
+}
+const pickedHero = computed(() => {
+  const open = picking.value
+  return open
+    ? (sides.value
+        .find((side) => side.team === open.team)
+        ?.heroes.find((hero) => hero.characterId === open.characterId) ?? null)
+    : null
+})
+// A hero taken off the board, or a panel that stops editing, takes the
+// picker with it.
+watch([pickedHero, canEdit], ([hero, editing]) => {
+  if (!hero || !editing) picking.value = null
+})
+
+// Both levels in one write, so one pick is one step to undo.
+const pick = (kind: UpgradeKind, level: number): void => {
+  const open = picking.value
+  const hero = pickedHero.value
+  if (!open || !hero) return
+  const next = withPick(hero, kind, level)
+  const record = props.context.getAttrs(open.team, hero.characterId)
+  props.context.setAttrs(open.team, hero.characterId, withUpgradeLevels(record, next))
 }
 
 // Right-click or hold opens the hero's skills, as on the board. Not gated on
@@ -140,10 +146,7 @@ const {
 
 const heroAria = (hero: PanelHero): string => {
   const parts = [hero.name]
-  if (props.showUpgrades) {
-    parts.push(`${i18n.t('app.paragon')} ${hero.paragon}`)
-    parts.push(`${i18n.t('app.refinement')} ${hero.refinement}`)
-  }
+  if (props.showUpgrades) parts.push(levelsName(hero, i18n.t))
   return parts.join(', ')
 }
 
@@ -209,8 +212,9 @@ const hoveredStat = computed(
           class="hero inspectable"
           :class="{ static: !canEdit }"
           :aria-label="heroAria(hero)"
-          :title="canEdit ? i18n.t('app.upgrade-cycle') : undefined"
-          @click="canEdit && cycle(side.team, hero)"
+          :title="canEdit ? i18n.t('app.upgrade-set') : undefined"
+          :aria-haspopup="canEdit ? 'dialog' : undefined"
+          @click="canEdit && togglePicker($event, side.team, hero)"
           @pointerdown="hero.inspectTarget && startHold($event, hero)"
           @contextmenu="hero.inspectTarget && onContextMenu($event, hero)"
         >
@@ -252,6 +256,14 @@ const hoveredStat = computed(
     >
       <template #content>{{ rivalryStatInfo(hoveredStat) }}</template>
     </TooltipPopup>
+    <UpgradeLevelPicker
+      v-if="picking && pickedHero"
+      :key="`${picking.team}-${picking.characterId}`"
+      :heroes="[pickedHero]"
+      :toggle="picking.toggle"
+      @pick="pick"
+      @close="picking = null"
+    />
   </div>
 </template>
 

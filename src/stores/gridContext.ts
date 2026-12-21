@@ -268,7 +268,7 @@ export function createGridContext(
     const clamped = attrRules.clamp(attrId, value, characterId)
     if (clamped !== attrRules.defaultOf(attrId, characterId)) record[attrId] = clamped
     else delete record[attrId]
-    storeAttrs(key, record)
+    storeAttrs(key, attrRules.fit?.(record) ?? record)
   }
   const setAttrs = (team: Team, characterId: number, record: AttrRecord): void => {
     if (!holdsAttrs(team, characterId)) return
@@ -278,7 +278,7 @@ export function createGridContext(
       const clamped = attrRules.clamp(attrId, value, characterId)
       if (clamped !== attrRules.defaultOf(attrId, characterId)) next[attrId] = clamped
     }
-    storeAttrs(attrKey(team, characterId), next)
+    storeAttrs(attrKey(team, characterId), attrRules.fit?.(next) ?? next)
   }
 
   const leavingSide = (record: AttrRecord): AttrRecord =>

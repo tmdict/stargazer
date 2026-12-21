@@ -161,8 +161,9 @@ const isSeasons = (value: unknown, live: unknown): boolean =>
 
 /* The shape the reader, the generator and the pages rely on: a file of another
  * shape (one written for other code, or a page the host served in its place)
- * is refused whole. The levels' prices must cover every level Stargazer
- * offers, and every map it names must be one of Stargazer's, once. */
+ * is refused whole. The levels' prices must cover every level from P0 and R0
+ * up, where a lower level is priced, and every map it names must be one of
+ * Stargazer's, once. */
 function isSlData(value: unknown): value is SlData {
   if (!isObject(value) || !Array.isArray(value.families) || !value.families.every(isFamily)) {
     return false

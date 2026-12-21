@@ -65,3 +65,13 @@ export const charmTypeImages = byName(
     import: 'default',
   }),
 )
+
+// The game's tier badges and weapon stars for the level picker, shown about
+// 20px tall.
+export const upgradeImages = byName(
+  import.meta.glob<string>('@/pack/images/upgrade/*.png', {
+    query: { format: 'webp', quality: 80, h: 48 },
+    eager: true,
+    import: 'default',
+  }),
+)

@@ -8,6 +8,8 @@ import {
   clampAttr,
   compareAttrRows,
   HERO_ATTRS,
+  LINK_PARAGON_BELOW,
+  LINK_REFINEMENT_BELOW,
   type AttrRow,
 } from '@/lib/characters/attributes'
 import { toSynergyId } from '@/lib/characters/synergy'
@@ -24,13 +26,15 @@ import { Team } from '@/lib/types/team'
 describe('HERO_ATTRS contract', () => {
   it('pins the registered attrs exactly', () => {
     expect(HERO_ATTRS).toEqual([
-      { id: 1, name: 'paragon', max: 4, default: 0 },
-      { id: 2, name: 'refinement', max: 4, default: 0 },
-      { id: 3, name: 'skill-mode', max: 15, default: 0 },
+      { id: 1, name: 'paragon', min: -12, max: 4, default: 0 },
+      { id: 2, name: 'refinement', min: -5, max: 4, default: 0 },
+      { id: 3, name: 'skill-mode', min: 0, max: 15, default: 0 },
     ])
     expect(ATTR_PARAGON).toBe(1)
     expect(ATTR_REFINEMENT).toBe(2)
     expect(ATTR_SKILL_MODE).toBe(3)
+    expect(LINK_PARAGON_BELOW).toBe(4)
+    expect(LINK_REFINEMENT_BELOW).toBe(5)
   })
 
   // A stored skill mode is a position in its hero's list, so the lists are
@@ -52,12 +56,15 @@ describe('HERO_ATTRS contract', () => {
     }
   })
 
-  it('every attr fits the binary codec fields (attrId 1-63, max 0-15)', () => {
+  // A level below zero travels as how far below, in the same field.
+  it('every attr fits the binary codec fields (attrId 1-63, max and -min 0-15)', () => {
     for (const attr of HERO_ATTRS) {
       expect(attr.id).toBeGreaterThanOrEqual(1)
       expect(attr.id).toBeLessThanOrEqual(63)
       expect(attr.max).toBeGreaterThanOrEqual(0)
       expect(attr.max).toBeLessThanOrEqual(15)
+      expect(-attr.min).toBeGreaterThanOrEqual(0)
+      expect(-attr.min).toBeLessThanOrEqual(15)
       expect(attr.default).toBeGreaterThanOrEqual(0)
       expect(attr.default).toBeLessThanOrEqual(attr.max)
     }
@@ -67,7 +74,7 @@ describe('HERO_ATTRS contract', () => {
 describe('clampAttr', () => {
   it('clamps into the attr range and zeroes unknown or non-finite input', () => {
     expect(clampAttr(ATTR_PARAGON, 7, 43)).toBe(4)
-    expect(clampAttr(ATTR_PARAGON, -2, 43)).toBe(0)
+    expect(clampAttr(ATTR_PARAGON, -13, 43)).toBe(-12)
     expect(clampAttr(ATTR_REFINEMENT, 2.6, 43)).toBe(3)
     expect(clampAttr(99, 3, 43)).toBe(0)
     expect(clampAttr(ATTR_PARAGON, Number.NaN, 43)).toBe(0)
@@ -128,5 +135,30 @@ describe('collapseAttrRows', () => {
     const link = decodeLink(encodeLink({ mode: 'arena', d: 0, boards: [{ u: rows }] }))!
     expect(saved.boards[0]!.u).toEqual(expected)
     expect(link.boards[0]!.u).toEqual(expected)
+  })
+
+  // A tier below Supreme+ cuts the weapon, which can add a row or drop one, and
+  // a link carries the levels below zero under their own ids.
+  it('fits each hero pair and keeps levels below zero, in saved teams and links', () => {
+    const below: AttrRow[] = [
+      [Team.ALLY, 21, ATTR_PARAGON, -1],
+      [Team.ALLY, 22, ATTR_PARAGON, -7],
+      [Team.ALLY, 22, ATTR_REFINEMENT, -3],
+      [Team.ENEMY, 23, ATTR_REFINEMENT, -5],
+      [Team.ENEMY, 23, ATTR_PARAGON, -2],
+      [Team.ENEMY, 24, ATTR_PARAGON, -20],
+    ]
+    const fitted: AttrRow[] = [
+      [Team.ALLY, 21, ATTR_PARAGON, -1],
+      [Team.ALLY, 21, ATTR_REFINEMENT, -2],
+      [Team.ALLY, 22, ATTR_PARAGON, -7],
+      [Team.ENEMY, 23, ATTR_PARAGON, -2],
+      [Team.ENEMY, 23, ATTR_REFINEMENT, -5],
+      [Team.ENEMY, 24, ATTR_PARAGON, -12],
+    ]
+    const saved = decodeTeamData(canonicalTeamData(encodeTeamData({ boards: [{ u: below }] }))!)!
+    const link = decodeLink(encodeLink({ mode: 'arena', d: 0, boards: [{ u: below }] }))!
+    expect(saved.boards[0]!.u).toEqual(fitted)
+    expect(link.boards[0]!.u).toEqual(fitted)
   })
 })

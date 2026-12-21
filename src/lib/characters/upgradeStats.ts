@@ -10,7 +10,9 @@
 
 import upgrades from '@/data/upgrades.json'
 import { FACTION_ORDER } from '@/lib/filterOrder'
-import { ATTR_PARAGON, ATTR_REFINEMENT, attrMax, HERO_ATTRS } from './attributes'
+import { tierBackdrop } from '@/utils/tierBackdrop'
+import { attrMax } from './attributes'
+import { LEVEL_RANGE, tierOf, type UpgradeKind } from './upgradeLevels'
 
 export type ParagonGroup = 'standard' | 'celestialHypogean'
 
@@ -69,14 +71,20 @@ export const rampValue = (ramp: StatRamp, level: number): number => ramp.base + 
 export const rampValues = (ramp: StatRamp, attrId: number): number[] =>
   Array.from({ length: attrMax(attrId) + 1 }, (_, level) => rampValue(ramp, level))
 
-/* Reads the variables.css tokens named after the attribute:
- * --upgrade-pill-<name>-<level>, and -max at the top level. */
-export const pillFill = (attrId: number, level: number): string => {
+/* From 1 up, a level reads the variables.css tokens named after its upgrade,
+ * --upgrade-pill-<kind>-<level> and -max at the top. A tier below Supreme+
+ * takes its fill from the tier list, Supreme its backdrop's soft rainbow; the
+ * rest is the pill's grey. */
+export const pillFill = (kind: UpgradeKind, level: number): string => {
+  const tier = kind === 'paragon' ? tierOf(level) : undefined
+  if (tier) {
+    return tier.family === 'supreme' ? tierBackdrop('supreme') : `var(--tier-${tier.family}-fill)`
+  }
   if (level <= 0) return 'var(--upgrade-pill-gray)'
-  const name = HERO_ATTRS.find((attr) => attr.id === attrId)?.name
-  return `var(--upgrade-pill-${name}-${level >= attrMax(attrId) ? 'max' : level})`
+  return `var(--upgrade-pill-${kind}-${level >= LEVEL_RANGE[kind].max ? 'max' : level})`
 }
 
-// The white sliver keeps the slanted split visible when both halves share a fill.
+/* The split is laid over the paragon's fill, which can be a gradient. The
+ * white sliver keeps it visible when both halves share a fill. */
 export const pillBackground = (paragon: number, refinement: number): string =>
-  `linear-gradient(112deg, ${pillFill(ATTR_PARAGON, paragon)} 48.6%, #fff 49.4%, #fff 50.6%, ${pillFill(ATTR_REFINEMENT, refinement)} 51.4%)`
+  `linear-gradient(112deg, transparent 48.6%, #fff 49.4%, #fff 50.6%, ${pillFill('refinement', refinement)} 51.4%), ${pillFill('paragon', paragon)}`

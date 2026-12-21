@@ -85,19 +85,19 @@ const rows = computed(() =>
 }
 
 .tier-elite {
-  color: var(--color-tier-1);
+  color: var(--tier-elite-text);
 }
 
 .tier-epic {
-  color: var(--color-tier-2);
+  color: var(--tier-epic-text);
 }
 
 .tier-legendary {
-  color: var(--color-tier-3);
+  color: var(--tier-legendary-text);
 }
 
 .tier-mythic {
-  color: var(--color-tier-4);
+  color: var(--tier-mythic-text);
 }
 
 .charm-tier-desc {

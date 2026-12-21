@@ -583,10 +583,7 @@ const SKILL = {
         <h3 class="help-col-h">英雄等级</h3>
         <div class="help-rows">
           <UpgradePill :paragon="2" :refinement="1" />
-          <p>
-            点 <UpgradeIcon kind="paragon" /> 或 <UpgradeIcon kind="refinement" /> 升一级，超过 4
-            级会回到 0。
-          </p>
+          <p>点等级即可另选。</p>
           <span inert
             ><UpgradeDock><UpgradeLayerChips :lit="ATTR_PARAGON" /></UpgradeDock
           ></span>

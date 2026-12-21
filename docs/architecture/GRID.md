@@ -135,11 +135,13 @@ Image export (`useGridExport`) trims every image to what it draws. The trim cuts
 
 ## Hero upgrade attributes
 
-`src/lib/characters/attributes.ts` defines every per-hero attribute: the levelled upgrades (paragon, EX refinement) and the skill mode ([Skills](./SKILLS.md#skill-modes)). Attribute ids are append-only because saved teams and links carry them. The link codec's 4-bit value field caps `max` at 15, and character id 0 is reserved for future team-wide rows.
+`src/lib/characters/attributes.ts` defines every per-hero attribute: the levelled upgrades (paragon, EX refinement) and the skill mode ([Skills](./SKILLS.md#skill-modes)). Attribute ids are append-only because saved teams and links carry them. The link codec's 4-bit value field caps `max` at 15, and character id 0 is reserved for future team-wide rows. Ids 4 and 5 are link-only: a link carries a paragon or refinement below zero under them ([URL serialization](./URL_SERIALIZATION.md)).
+
+`src/lib/characters/upgradeLevels.ts` says what each level means. Paragon runs from -12 to 4: 1 to 4 are Paragon 1 to 4, 0 is Supreme+, and below zero the tiers count down from Supreme (-1) to Common (-12). Refinement runs from -5 to 4: 1 to 4 are R1 to R4, 0 is six stars, and below zero the EX weapon's stars count down from five (-1) to one (-5). A tier below Mythic+ has no EX weapon. `fitLevels` gives the pair the game allows: below Supreme+ the refinement is cut to what the tier allows (four stars at Supreme, three at Mythic+, 0 below), and from Supreme+ up a refinement above its paragon is kept, since rosters made before the level picker hold such pairs.
 
 Each board keeps one record per team and hero, keyed that way instead of by hex, so levels follow a hero across moves and each team tracks its copy separately. Records are sparse: a default value deletes its key, so an untouched board stores nothing. A record exists only while its real hero (`isRealHeroId`) stands on that side of the board, and every operation that can take a hero off the board prunes afterwards, so a hero that comes back starts at defaults. Companions, phantimals and placeholders never hold a record.
 
-`clampAttr` runs wherever values enter: `setAttr`, the link decoder and saved-team canonicalization. All three drop unknown attribute ids. Rows are sorted by `compareAttrRows` everywhere they are emitted, because unsaved-change checks and import dedupe compare bytes.
+`clampAttr` runs wherever values are stored or written: `setAttr`, through which a decoded link reaches a board, the link writer and saved-team canonicalization. All three drop unknown attribute ids, and all three fit a hero's two levels with `fitLevels`. Rows are sorted by `compareAttrRows` everywhere they are emitted, because unsaved-change checks and import dedupe compare bytes.
 
 ## Map editor
 

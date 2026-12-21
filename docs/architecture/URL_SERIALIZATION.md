@@ -43,7 +43,7 @@ Sections, in bitmap-bit order
   buff tiles       count 6 + 12 each    hex 6, buff id 6
 ```
 
-Teams are written as `team - 1` and read back with `+ 1`. The flags byte is always present: the encoder requires `d`, so every link carries its sender's display flags. Grid Info visibility is a device preference (`useGridInfoPrefs`) and never travels in a link.
+Teams are written as `team - 1` and read back with `+ 1`. An upgrade's value field holds 0 to 15, so a paragon or refinement below zero goes under a link-only attribute id as how far below zero it is: 4 for a paragon of -1 to -12 (written 1 to 12) and 5 for a refinement of -1 to -5 (written 1 to 5). The decoder turns them back and rejects the link when one holds 0 or a value past the lowest level, or when a hero carries one of its levels both ways. A version without these ids skips them, so it opens the link with those heroes at P0 and R0. The encoder throws rather than write a value outside 0 to 15. The flags byte is always present: the encoder requires `d`, so every link carries its sender's display flags. Grid Info visibility is a device preference (`useGridInfoPrefs`) and never travels in a link.
 
 A board list that disagrees with the mode's board count is trimmed or padded with empty boards, because the decoder takes the count from the mode. A map key that names no registered map encodes as 0: the board still restores from its tiles. `decodeLink` returns null without logging, because old and mangled links are ordinary input. The bytes become text in a base64 variant (alphabet `A-Za-z0-9-_`, no padding) that the JSON format shares.
 
@@ -170,15 +170,15 @@ The payload is url-safe base64 (the same alphabet as links, no padding) of UTF-8
 | `mode`   | the team mode key                                                               |
 | `season` | the season the content came from, 0 to 9999 ([Seasonal Content](./SEASONAL.md)) |
 
-| Board field | Rows                                 | Holds                                                                                  |
-| ----------- | ------------------------------------ | -------------------------------------------------------------------------------------- |
-| `t`         | `[hexId, state]`                     | tiles whose state differs from the map's default (`State` in `src/lib/types/state.ts`) |
-| `c`         | `[hexId, characterId, team]`         | heroes and their skill companions; team 1 is ally, 2 is enemy                          |
-| `s`         | `[hexId, localId, team]`             | phantimals (local id L) and their companions (`N × 10000 + L`)                         |
-| `y`         | `[hexId, localId, team]`             | the synergy hero and its companions, ids as in `c`                                     |
-| `u`         | `[team, characterId, attrId, value]` | hero attributes (1 paragon, 2 EX refinement, 3 skill mode), sorted, defaults left out  |
-| `a`         | `[allyArtifact, enemyArtifact]`      | artifact ids, `null` for none                                                          |
-| `m`         | a string                             | the board's map key                                                                    |
+| Board field | Rows                                 | Holds                                                                                                                                                                               |
+| ----------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `t`         | `[hexId, state]`                     | tiles whose state differs from the map's default (`State` in `src/lib/types/state.ts`)                                                                                              |
+| `c`         | `[hexId, characterId, team]`         | heroes and their skill companions; team 1 is ally, 2 is enemy                                                                                                                       |
+| `s`         | `[hexId, localId, team]`             | phantimals (local id L) and their companions (`N × 10000 + L`)                                                                                                                      |
+| `y`         | `[hexId, localId, team]`             | the synergy hero and its companions, ids as in `c`                                                                                                                                  |
+| `u`         | `[team, characterId, attrId, value]` | hero attributes (1 paragon, 2 EX refinement, 3 skill mode), sorted, defaults left out; a level below zero keeps its own number here, and only the binary link moves it to id 4 or 5 |
+| `a`         | `[allyArtifact, enemyArtifact]`      | artifact ids, `null` for none                                                                                                                                                       |
+| `m`         | a string                             | the board's map key                                                                                                                                                                 |
 
 Buff tiles (`b`) are not part of this format. `decodeTeamData` drops a `b` from every board it reads, so one in an imported file is ignored.
 

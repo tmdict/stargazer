@@ -1,9 +1,9 @@
 /* Page-global upgrade-layer choice for the edit docks: which upgrade layer
- * (paragon, refinement, or all of them) portrait taps and bulk actions edit.
- * State is a module-level singleton (like useSelectionState / useDragDrop) so
- * every board's dock and panel share one choice — a chip picked on any dock
- * flips them all. Unlike useSelectionState it references no boards or hexes,
- * so it needs no route-change or rebuild reset; session-only by design.
+ * (paragon, refinement, or all of them) the bulk actions edit. State is a
+ * module-level singleton (like useSelectionState / useDragDrop) so every
+ * board's dock shares one choice: a chip picked on any dock flips them all.
+ * Unlike useSelectionState it references no boards or hexes, so it needs no
+ * route-change or rebuild reset; session-only by design.
  *
  * The chips are mutually exclusive, with ALL as its own choice rather than a
  * lit pair: paragon and refinement are usually edited separately, and one tap
@@ -38,7 +38,7 @@ export function useAttrLayerSelection(): {
   }
 
   // The lit chip follows the effective set, not the raw choice, so a hidden
-  // choice's fallback lights exactly what taps will edit.
+  // choice's fallback lights exactly what the bulk actions will edit.
   const litChoice = (visible: readonly number[]): AttrLayerChoice | null => {
     const effective = effectiveLayers(visible)
     if (effective.length === 0) return null

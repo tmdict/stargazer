@@ -1,4 +1,13 @@
-import { collapseAttrRows, isKnownAttrId, type AttrRow } from '@/lib/characters/attributes'
+import {
+  ATTR_PARAGON,
+  ATTR_REFINEMENT,
+  attrMin,
+  collapseAttrRows,
+  isKnownAttrId,
+  LINK_PARAGON_BELOW,
+  LINK_REFINEMENT_BELOW,
+  type AttrRow,
+} from '@/lib/characters/attributes'
 import { joinPhantimalBandLocal, splitPhantimalBandLocal } from '@/lib/characters/phantimal'
 import {
   buffKeyByWireId,
@@ -39,7 +48,9 @@ import type { BoardState, GridState } from './gridStateSerializer'
  * - phantimals: count (4) + 11 bits/entry — hexId 6 · local id 4 · team 1
  * - synergy:    count (4) + 23 bits/entry — hexId 6 · local id 16 · team 1
  * - upgrades:   count (6) + 27 bits/entry — team 1 · characterId 16 (0 =
- *   team-scope sentinel) · attrId 6 · value 4
+ *   team-scope sentinel) · attrId 6 · value 4. A paragon or refinement below
+ *   zero goes under its link-only id (4 or 5) as how far below, 1 to 12 or 1
+ *   to 5; a version without those ids skips the row and reads 0.
  * - phantimal companions: count (4) + 13 bits/entry: hexId 6 · owner local
  *   id 4 · companion index N 2 · team 1
  * - buff tiles: count (6) + 12 bits/entry: hexId 6 · buff id 6 (wire
@@ -98,6 +109,7 @@ const UPGRADE_COUNT_BITS = 6
 const MAX_UPGRADE_COUNT = (1 << UPGRADE_COUNT_BITS) - 1 // 63
 const ATTR_ID_BITS = 6 // Supports attrIds 1-63
 const ATTR_VALUE_BITS = 4 // Supports values 0-15; registry maxes must fit
+const MAX_ATTR_VALUE = (1 << ATTR_VALUE_BITS) - 1
 const BUFF_ID_BITS = 6 // Supports buff ids 1-63
 const BUFF_COUNT_BITS = 6
 const MAX_BUFF_COUNT = (1 << BUFF_COUNT_BITS) - 1 // 63
@@ -269,6 +281,51 @@ function validateGridState(state: GridState): GridState {
   return validated
 }
 
+const BELOW_ID: Readonly<Record<number, number>> = {
+  [ATTR_PARAGON]: LINK_PARAGON_BELOW,
+  [ATTR_REFINEMENT]: LINK_REFINEMENT_BELOW,
+}
+const LEVEL_OF_BELOW_ID: Readonly<Record<number, number>> = {
+  [LINK_PARAGON_BELOW]: ATTR_PARAGON,
+  [LINK_REFINEMENT_BELOW]: ATTR_REFINEMENT,
+}
+
+// Throws rather than write a value the 4-bit field would wrap: -1 written as
+// is reads back as 15.
+const toLinkRow = ([team, characterId, attrId, value]: AttrRow): AttrRow => {
+  const below = BELOW_ID[attrId]
+  const row: AttrRow =
+    below !== undefined && value < 0
+      ? [team, characterId, below, -value]
+      : [team, characterId, attrId, value]
+  if (!inRange(row[3], 0, MAX_ATTR_VALUE)) {
+    throw new RangeError(`Upgrade value ${value} does not fit the link`)
+  }
+  return row
+}
+
+/* The rows as boards hold them, or null for rows the writer never makes: a
+ * level below zero by 0 or past the lowest level, or one level of a hero sent
+ * both as itself and as below zero. */
+const fromLinkRows = (rows: readonly AttrRow[]): AttrRow[] | null => {
+  const plain = new Set<string>()
+  const below = new Set<string>()
+  const out: AttrRow[] = []
+  for (const [team, characterId, linkId, value] of rows) {
+    const levelId = LEVEL_OF_BELOW_ID[linkId]
+    if (levelId === undefined) {
+      plain.add(`${team}:${characterId}:${linkId}`)
+      out.push([team, characterId, linkId, value])
+      continue
+    }
+    if (value === 0 || value > -attrMin(levelId)) return null
+    below.add(`${team}:${characterId}:${levelId}`)
+    out.push([team, characterId, levelId, -value])
+  }
+  for (const key of below) if (plain.has(key)) return null
+  return out
+}
+
 function encodeBoard(writer: BitWriter, board: BoardState): void {
   const state = validateGridState(board)
 
@@ -342,10 +399,11 @@ function encodeBoard(writer: BitWriter, board: BoardState): void {
   if (state.u) {
     writer.writeBits(state.u.length, UPGRADE_COUNT_BITS)
     for (const entry of state.u) {
-      writer.writeBits(entry[0]! - 1, TEAM_BITS)
-      writer.writeBits(entry[1]!, CHARACTER_ID_BITS)
-      writer.writeBits(entry[2]!, ATTR_ID_BITS)
-      writer.writeBits(entry[3]!, ATTR_VALUE_BITS)
+      const [team, characterId, attrId, value] = toLinkRow(entry as AttrRow)
+      writer.writeBits(team - 1, TEAM_BITS)
+      writer.writeBits(characterId, CHARACTER_ID_BITS)
+      writer.writeBits(attrId, ATTR_ID_BITS)
+      writer.writeBits(value, ATTR_VALUE_BITS)
     }
   }
 
@@ -473,15 +531,18 @@ function decodeBoard(reader: BitReader): BoardState | null {
   if (bitmap & SECTION_UPGRADES) {
     const count = reader.readBits(UPGRADE_COUNT_BITS)
     if (count === 0) return null
-    board.u = []
+    const rows: AttrRow[] = []
     for (let i = 0; i < count; i++) {
-      board.u.push([
+      rows.push([
         reader.readBits(TEAM_BITS) + 1,
         reader.readBits(CHARACTER_ID_BITS),
         reader.readBits(ATTR_ID_BITS),
         reader.readBits(ATTR_VALUE_BITS),
       ])
     }
+    const u = fromLinkRows(rows)
+    if (!u) return null
+    board.u = u
   }
 
   if (bitmap & SECTION_PHANTIMAL_COMPANIONS) {
