@@ -212,6 +212,13 @@ function createDriveSync() {
     } else {
       const kind = error instanceof DriveError ? error.kind : 'failed'
       if (kind === 'closed') return
+      // Not kept as a problem: the next press finds the script loaded. Its
+      // arrival also settles a failed load from an earlier press.
+      if (kind === 'loading') {
+        if (problem.value?.kind === 'unreachable') problem.value = null
+        if (announce) toast.error(i18n.t('app.drive-still-loading'), 6000)
+        return
+      }
       if (kind === 'expired') {
         hold(null)
         return
@@ -465,10 +472,10 @@ function createDriveSync() {
     else openCard()
   }
 
-  // Called as a press begins on a control that may open Google's window. A
-  // Drive button opens it only once connected, and Connect always does.
-  const prepare = (connecting = false): void => {
-    if (!livePass() && (connecting || connection.value)) prepareSignIn()
+  // Called when a control that may open Google's window shows, from watchers
+  // that also run in the site build.
+  const prepare = (): void => {
+    if (inBrowser && !livePass() && connection.value) prepareSignIn()
   }
 
   if (inBrowser) {

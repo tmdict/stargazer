@@ -4,6 +4,8 @@
    card instead. A dot means a press is needed for the library the button sits
    beside. It is the icon alone, so its hover note is what names it. */
 
+import { watch } from 'vue'
+
 import IconGoogleDrive from '@/components/ui/IconGoogleDrive.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useDriveSync, type LibraryKey } from '@/composables/useDriveSync'
@@ -11,8 +13,11 @@ import { useHoverTooltip } from '@/composables/useHoverTooltip'
 
 defineProps<{ library: LibraryKey }>()
 
-const { syncing, needsPress, tip, press, prepare } = useDriveSync()
+const { account, syncing, needsPress, tip, press, prepare } = useDriveSync()
 const { anchor: tipEl, onMouseEnter: showTip, onMouseLeave: hideTip } = useHoverTooltip()
+
+// Again when another tab connects while the button shows.
+watch(account, () => prepare(), { immediate: true })
 
 const onPress = (): void => {
   hideTip()
@@ -26,7 +31,6 @@ const onPress = (): void => {
     class="control-btn compact secondary drive-btn drive-dot-host"
     :aria-label="tip"
     :aria-busy="syncing"
-    @pointerdown="prepare()"
     @click="onPress"
     @mouseenter="showTip"
     @mouseleave="hideTip"

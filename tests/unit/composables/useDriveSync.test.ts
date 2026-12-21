@@ -15,6 +15,9 @@ import { stubLocalStorage } from '../fixtures/storage'
 const google = vi.hoisted(() => ({
   account: '',
   lookupFails: false,
+  // How Google's window ends, when it gives no pass.
+  passFailure: null as string | null,
+  passRequests: 0,
   folders: new Map<string, Map<string, string>>(),
 }))
 
@@ -23,12 +26,21 @@ vi.mock('@/utils/googleDrive', () => {
     if (!google.folders.has(account)) google.folders.set(account, new Map())
     return google.folders.get(account)!
   }
+  class DriveError extends Error {
+    constructor(readonly kind: string) {
+      super(kind)
+    }
+  }
   return {
-    DriveError: class DriveError extends Error {},
+    DriveError,
     prepareSignIn: () => {},
     revokePass: () => Promise.resolve(),
-    requestPass: () =>
-      Promise.resolve({ token: google.account, expiresAt: Date.now() + 3_600_000 }),
+    requestPass: () => {
+      google.passRequests++
+      return google.passFailure
+        ? Promise.reject(new DriveError(google.passFailure))
+        : Promise.resolve({ token: google.account, expiresAt: Date.now() + 3_600_000 })
+    },
     driveWith: ({ token }: { token: string }) => {
       const folder = folderOf(token)
       const fileOf = (name: string) => {
@@ -100,6 +112,8 @@ beforeEach(() => {
   setActivePinia(createPinia())
   google.folders.clear()
   google.lookupFails = false
+  google.passFailure = null
+  google.passRequests = 0
 })
 
 afterEach(() => {
@@ -174,6 +188,31 @@ describe('useDriveSync', () => {
 
     useTeamLibrary().saveAsNew('1v1', team('x', 11).data)
     expect(drive.needsPress.value).toEqual({ teams: true, rosters: false })
+  })
+
+  /* Guards a bug seen on iPhone Safari, which opens Google's window only while
+   * it handles the press: anything awaited before the pass is asked for made
+   * the first press after a reload fail. */
+  it("asks for Google's window before the press waits for anything", async () => {
+    storage.set('stargazer.sync', connectedRecord('first@example.com'))
+    const { useDriveSync } = await import('@/composables/useDriveSync')
+    const syncing = useDriveSync().sync()
+    expect(google.passRequests).toBe(1)
+    await syncing
+  })
+
+  // A sign-in script that arrives late shows that Google can be reached again.
+  it('drops a failed load once a later press finds the sign-in script arriving', async () => {
+    storage.set('stargazer.sync', connectedRecord('first@example.com'))
+    const { useDriveSync } = await import('@/composables/useDriveSync')
+    const drive = useDriveSync()
+    google.passFailure = 'unreachable'
+    await drive.sync()
+    expect(drive.needsPress.value).toEqual({ teams: true, rosters: true })
+
+    google.passFailure = 'loading'
+    await drive.sync()
+    expect(drive.needsPress.value).toEqual({ teams: false, rosters: false })
   })
 
   // No roster waits here, so the roster dot comes from the stopped sync alone.

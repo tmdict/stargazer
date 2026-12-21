@@ -106,8 +106,10 @@ const { armed, confirm, disarm } = useArmedConfirm()
 watch(
   () => show,
   (open) => {
-    if (!open) disarm()
+    if (open) drive.prepare()
+    else disarm()
   },
+  { immediate: true },
 )
 
 const confirmed = (key: string, action: () => void): void => {
@@ -195,7 +197,6 @@ const clearData = (): void => {
             type="button"
             class="solid-btn data-btn"
             :disabled="syncing"
-            @pointerdown="drive.prepare()"
             @click="drive.sync()"
           >
             {{ i18n.t('app.sync-now') }}
@@ -213,7 +214,6 @@ const clearData = (): void => {
             class="solid-btn danger data-btn"
             :class="{ 'confirm-armed': armed === 'drive' }"
             :disabled="syncing"
-            @pointerdown="drive.prepare()"
             @click="confirmed('drive', drive.deleteCopy)"
           >
             <IconTrash :size="14" aria-hidden="true" />
@@ -225,7 +225,6 @@ const clearData = (): void => {
           type="button"
           class="solid-btn data-btn"
           :disabled="syncing"
-          @pointerdown="drive.prepare(true)"
           @click="drive.sync()"
         >
           {{ i18n.t('app.connect-google-drive') }}
