@@ -175,6 +175,13 @@ const dataLine = computed(() =>
   text-align: right;
 }
 
+@media (max-width: 768px) {
+  .sl-band-head .sl-data-limit {
+    margin-left: 0;
+    text-align: left;
+  }
+}
+
 .sl-actions {
   display: inline-flex;
   flex-wrap: wrap;

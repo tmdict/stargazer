@@ -31,6 +31,7 @@ import SlResult, {
 import RosterEditor from '@/components/RosterEditor.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import IconAlertSmall from '@/components/ui/IconAlertSmall.vue'
 import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import { useSlFile } from '@/components/guide/sl/useSlFile'
 import { useSlRoster } from '@/components/guide/sl/useSlRoster'
@@ -199,17 +200,22 @@ const noSet = ref<{
   leftOut: SlShown['leftOut']
   lowerHelps: boolean
 } | null>(null)
-const noSetLine = computed(() => {
+// What the notice says: that no teams came out, then why and what would help.
+const noSetNotice = computed(() => {
   const none = noSet.value
   return (
-    none &&
-    [
-      none.teams === 1 ? i18n.t('app.sl-no-team') : i18n.t('app.sl-no-set', { count: none.teams }),
-      leftOutSentence(i18n.t, none.leftOut),
-      none.lowerHelps ? i18n.t('app.sl-lower-paragon') : '',
-    ]
-      .filter(Boolean)
-      .join(textGap(i18n.currentLocale))
+    none && {
+      title:
+        none.teams === 1
+          ? i18n.t('app.sl-no-team')
+          : i18n.t('app.sl-no-set', { count: none.teams }),
+      detail: [
+        leftOutSentence(i18n.t, none.leftOut),
+        none.lowerHelps ? i18n.t('app.sl-lower-paragon') : '',
+      ]
+        .filter(Boolean)
+        .join(textGap(i18n.currentLocale)),
+    }
   )
 })
 // Said once each time the page opens: a Supreme League map has no recorded
@@ -396,9 +402,17 @@ const emptyTip = computed(() =>
         :open-armed
         @open="open"
       />
-      <p v-else-if="noSetLine" class="sl-line page-text" :class="{ 'sl-outdated': busy }">
-        <UpgradeIconText :text="noSetLine" />
-      </p>
+      <div v-else-if="noSetNotice" class="page-text" :class="{ 'sl-outdated': busy }">
+        <div class="sl-none" role="status">
+          <IconAlertSmall :size="20" class="sl-none-mark" aria-hidden="true" />
+          <div>
+            <p class="sl-none-title">{{ noSetNotice.title }}</p>
+            <p v-if="noSetNotice.detail" class="sl-none-detail">
+              <UpgradeIconText :text="noSetNotice.detail" />
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Phones only: on wider screens the roster sits on the page, so an empty
@@ -460,6 +474,36 @@ const emptyTip = computed(() =>
 
 .sl-result-slot:empty {
   display: none;
+}
+
+.sl-none {
+  display: flex;
+  gap: var(--spacing-md);
+  align-items: flex-start;
+  padding: var(--spacing-md) var(--spacing-lg);
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-medium);
+  line-height: 1.5;
+}
+
+.sl-none-mark {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-warning);
+}
+
+.sl-none-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.sl-none-detail {
+  margin: var(--spacing-xs) 0 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
 }
 
 @media (min-width: 769px) {

@@ -92,8 +92,8 @@ const COUNT_ROWS = 9
 // pitch either side, on both halves of the row (a place's contrast). The middle's
 // contrast less the inner pair's decides an odd count from an even one, by
 // `parity` either way; each further pair of stars is there from `five`, `four` or
-// `six` and missing up to `three` or `two` (`notSix` for a fourth pair after a
-// third). Stars beside the middle one that stand out by less than `on` but hold
+// `six` and missing up to `three` or `two` (`notSix` for a third pair after a
+// second). Stars beside the middle one that stand out by less than `on` but hold
 // `beside` star pixels are there, blurred: a lone star's neighbours hold none. A
 // count is sure only when its stars stand out by `clear` and the pairs that settle
 // it are on the right side of their bounds. On roster, result, team and knockout
@@ -110,6 +110,10 @@ const COUNT_ROWS = 9
 // below those rows beyond what the inner stars hold. On result and team cards a
 // true row's outer stars hold at most 2 more; pale art beside a row of two has held
 // 4 more.
+// Such art can also end where a star does and stand out as far, yet hold fewer star
+// pixels than a star. On result cards the outer stars of a row of four hold 15 to 20
+// each, and pale art beside a row of two has held 13, so a count of four is sure only
+// when both of its outer stars hold `whole`.
 const TINTED = 10
 const COUNT = {
   parity: 8,
@@ -123,6 +127,7 @@ const COUNT = {
   six: 8,
   notSix: 0,
   spread: 2,
+  whole: 15,
 } as const
 // The rows looked at above and below the rows counted.
 const SPILL_ROWS = [-2, -1, COUNT_ROWS, COUNT_ROWS + 1, COUNT_ROWS + 2] as const
@@ -235,14 +240,17 @@ const isStarPixel = ([h, s, v]: [number, number, number]): boolean =>
   (s < STAR_PIXEL.grey || (h >= STAR_PIXEL.blue[0] && h <= STAR_PIXEL.blue[1]))
 
 /* The number of stars in a row, and whether that count is sure; null where the
- * places do not show a row. A count of six only checks a full row. `tinted` is
- * whether the places a full row adds to an even count hold stars of another
- * colour. */
+ * places do not show a row. A count of six only checks a full row. `notFull` is
+ * whether the row surely holds fewer than six, which a count can tell while its
+ * number is in doubt: its own stars stand out and the pairs that settle it are
+ * on the right side of their bounds, or neither outermost place holds a star.
+ * `tinted` is whether the places a full row adds to an even count hold stars of
+ * another colour. */
 export function countStars(
   shot: RgbaImage,
   box: Rect,
   row: StarRow,
-): { stars: number | null; sure: boolean; tinted: boolean } {
+): { stars: number | null; sure: boolean; notFull: boolean; tinted: boolean } {
   const centre = box.x + box.w / 2 - row.left
   const top = starRowTop(box, row) - 1
   const lit = new Map<number, number>()
@@ -297,9 +305,10 @@ export function countStars(
     const outer = places.pop()!
     return spill(outer) - Math.max(...places.map(spill)) <= COUNT.spread
   }
-  const result = (stars: number | null, sure: boolean, tinted = false) => ({
+  const result = (stars: number | null, sure: boolean, tinted = false, notFull = sure) => ({
     stars,
     sure: sure && (stars === null || stars < 3 || contained(stars)),
+    notFull: notFull && stars !== null && stars < 6,
     tinted,
   })
   const parity = c[0]! - c[1]!
@@ -312,22 +321,26 @@ export function countStars(
       return result(lone ? 1 : outer, false)
     }
     const clear = Math.min(c[0]!, c[2]!) >= COUNT.clear
-    if (c[4]! >= COUNT.five) return result(5, clear && c[4]! >= COUNT.clear)
-    if (c[4]! <= COUNT.three) return result(3, clear && neither(4, COUNT.five, COUNT.three))
+    if (c[4]! >= COUNT.five) return result(5, clear)
+    if (c[4]! <= COUNT.three)
+      return result(3, clear && neither(4, COUNT.five, COUNT.three), false, clear)
     return result(outer, false)
   }
   if (parity <= -COUNT.parity) {
     if (c[1]! < COUNT.on) return result(null, false)
     const clear = c[1]! >= COUNT.clear
     if (c[5]! >= COUNT.six) return result(6, clear && c[3]! >= COUNT.four)
-    const four = c[3]! >= COUNT.four || (c[3]! > COUNT.two && c[3]! >= (COUNT.four + COUNT.two) / 2)
-    const sure = four
-      ? clear &&
-        c[3]! >= COUNT.clear &&
-        c[5]! <= COUNT.notSix &&
-        neither(5, COUNT.six, COUNT.notSix)
-      : clear && c[3]! <= COUNT.two && neither(3, COUNT.four, COUNT.two)
-    return four ? result(4, sure, tintedAt(5)) : result(2, sure, tintedAt(3, 5))
+    const four = c[3]! >= (COUNT.four + COUNT.two) / 2
+    const settled = four ? c[3]! >= COUNT.clear && c[5]! <= COUNT.notSix : c[3]! <= COUNT.two
+    const noSixth = neither(5, COUNT.six, COUNT.notSix)
+    const whole = Math.min(lit.get(3)!, lit.get(-3)!) >= COUNT.whole
+    const sure = clear && settled && (four ? noSixth && whole : neither(3, COUNT.four, COUNT.two))
+    return result(
+      four ? 4 : 2,
+      sure,
+      four ? tintedAt(5) : tintedAt(3, 5),
+      clear && (settled || noSixth),
+    )
   }
   return result(null, false)
 }
@@ -403,12 +416,12 @@ export function readStars(shot: RgbaImage, box: Rect, row: StarRow): RefinementR
     const level = short ? count.stars! - 6 : -1
     return { level, full, family, sure: short && count.sure && !refined && !fadedR4 }
   }
-  // A full row the count finds surely short has two checks at odds: the count's
-  // number, in doubt. On such cards the count was right each time. Stars of
-  // another colour where the count finds none are a full row's, tinted. A count in
-  // doubt says nothing against a full row: it comes out short on most rows of six.
-  if (short && count.sure && !count.tinted)
-    return { level: count.stars! - 6, full, family, sure: false }
+  // A full row the count finds surely short of six has two checks at odds: the
+  // count's number, in doubt. On such cards the count was right each time. Stars of
+  // another colour where the count finds none are a full row's, tinted. Any other
+  // count in doubt says nothing against a full row: it comes out short on most rows
+  // of six.
+  if (count.notFull && !count.tinted) return { level: count.stars! - 6, full, family, sure: false }
   return {
     level,
     full,

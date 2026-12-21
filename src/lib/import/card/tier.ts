@@ -1,7 +1,7 @@
-/* The tier of a card below S+, from its plate and its stars. Epic and lower tiers
- * have no frame: the card is a plate in the tier's colour (orange Epic, red
- * Legendary, purple Elite, blue Rare), and a "+" tier adds the next tier's colour
- * to the plate's top-right corner. Mythic+ and Supreme cards have a frame and a star
+/* The tier of a card below S+, from its plate and its stars. Mythic and lower tiers
+ * have no frame: the card is a plate in the tier's colour (lilac Mythic, red
+ * Legendary, orange Epic, purple Elite, blue Rare), and a "+" tier adds the next
+ * tier's colour to the plate's top-right corner. Mythic+ and Supreme cards have a frame and a star
  * row: Mythic+ allows up to three stars and Supreme four, and the frame's top-right
  * corner is dark gold only on Supreme. The plate's colour is read on its sides,
  * where the hero's art covers least of it.

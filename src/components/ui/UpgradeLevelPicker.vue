@@ -107,6 +107,12 @@ const choose = (event: MouseEvent, kind: UpgradeKind, choice: Choice): void => {
   if (choice.off) toggleTip(event, choice.tip)
   else emit('pick', kind, choice.level)
 }
+
+// A star count reads off its picture, so only a tier and a greyed level are
+// named on hover.
+const hover = (event: MouseEvent, kind: UpgradeKind, choice: Choice): void => {
+  if (kind === 'paragon' || choice.off) hoverOpen(event, choice.tip)
+}
 </script>
 
 <template>
@@ -138,7 +144,7 @@ const choose = (event: MouseEvent, kind: UpgradeKind, choice: Choice): void => {
               :aria-disabled="choice.off || undefined"
               :aria-label="choice.tip"
               @click="choose($event, row.kind, choice)"
-              @mouseenter="hoverOpen($event, choice.tip)"
+              @mouseenter="hover($event, row.kind, choice)"
               @mouseleave="hoverClose"
             >
               <template v-if="choice.art">

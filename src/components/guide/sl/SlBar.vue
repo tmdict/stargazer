@@ -176,9 +176,6 @@ const save = (): void => {
 }
 
 @media (max-width: 768px) {
-  .sl-bar {
-    justify-content: center;
-  }
   .sl-bar-roster {
     flex: 1;
     flex-wrap: nowrap;

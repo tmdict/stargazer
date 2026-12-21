@@ -9,6 +9,7 @@ import {
   levelName,
   weaponTop,
   type UpgradeKind,
+  type UpgradeLevels,
 } from '@/lib/characters/upgradeLevels'
 import type { HeroReading } from './card/types'
 
@@ -55,8 +56,17 @@ export const askedOverride = (cell: HeroReading, override: CellOverride = {}): C
 /* The parts a cell asks about, settled or not. A cell that asks about several
  * keeps a confirm button for each, a settled one shown as done, so that no
  * button moves or changes what it confirms while the cell is worked through. */
-export const askedParts = (cell: HeroReading, override: CellOverride = {}): ReviewPart[] =>
-  doubtfulParts(cell, askedOverride(cell, override))
+export const askedParts = (cell: HeroReading, override: CellOverride = {}): ReviewPart[] => {
+  const counted = askedOverride(cell, override)
+  const read = doubtfulParts(cell, counted)
+  // A tier answered can put stars read surely in doubt, and one with no EX weapon
+  // leaves no stars to ask.
+  const answered = doubtfulParts(cell, { ...counted, paragon: override.paragon })
+  const parts: ReviewPart[] = read.filter((part) => part !== 'refinement')
+  const stars = read.includes('refinement') || answered.includes('refinement')
+  if (stars && hasWeapon(override.paragon ?? cell.paragon.level)) parts.push('refinement')
+  return parts
+}
 
 /* A level as a confirm button names it: the upgrade's icon and number from S+ and
  * R0 up, below them the tier's name or the star count. */
@@ -113,14 +123,12 @@ export const reviewedCard = (
   cell: HeroReading,
   override: CellOverride = {},
 ): ReviewedCard => {
-  const attrs = reviewedAttrs(cell, override)
   return {
     shotId,
     key,
     cell,
     characterId: reviewedCharacterId(cell, override),
-    paragon: attrs[ATTR_PARAGON] ?? 0,
-    refinement: attrs[ATTR_REFINEMENT] ?? 0,
+    ...reviewedLevels(cell, override),
     state: cellState(cell, override),
     doubtful: doubtfulParts(cell, override),
     asked: askedParts(cell, override),
@@ -130,15 +138,22 @@ export const reviewedCard = (
 
 /* The levels a cell contributes, each the override when one was made, else
  * the reading, as a pair the game allows. */
+export const reviewedLevels = (
+  cell: HeroReading | undefined,
+  override: CellOverride = {},
+): UpgradeLevels =>
+  fitLevels({
+    paragon: override.paragon ?? cell?.paragon.level ?? 0,
+    refinement: override.refinement ?? cell?.refinement.level ?? 0,
+  })
+
+// Those levels as a saved hero's attributes, which leave out a level of 0.
 export const reviewedAttrs = (
   cell: HeroReading | undefined,
   override: CellOverride = {},
 ): AttrRecord => {
   const attrs: AttrRecord = {}
-  const { paragon, refinement } = fitLevels({
-    paragon: override.paragon ?? cell?.paragon.level ?? 0,
-    refinement: override.refinement ?? cell?.refinement.level ?? 0,
-  })
+  const { paragon, refinement } = reviewedLevels(cell, override)
   if (paragon) attrs[ATTR_PARAGON] = paragon
   if (refinement) attrs[ATTR_REFINEMENT] = refinement
   return attrs

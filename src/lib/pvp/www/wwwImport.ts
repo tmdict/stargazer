@@ -249,7 +249,7 @@ function settleParts(cards: ReviewedCard[]) {
   const named = cards.filter((c) => c.state !== 'none')
   const settle = (part: ReviewPart, from: ReviewedCard[] = named) => {
     const sure = from.filter((c) => !c.doubtful.includes(part))
-    const said = sure.length ? sure : from.length ? from : named
+    const said = sure.length ? sure : from
     const differ = new Set(said.map((c) => (part === 'hero' ? c.characterId : c[part]))).size > 1
     return { part, card: said[0]!, doubtful: !sure.length || differ, differ }
   }

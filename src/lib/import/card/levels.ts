@@ -65,8 +65,8 @@ export const withTierBelow = (cell: HeroReading, tier: TierReading): HeroReading
 }
 
 /* A card's levels as its family and its crest have them, where the crest shows. A card
- * whose frame leans to S+ but is in doubt is still S+ when its row holds five stars or
- * more, which no lower tier allows, and P0 when its crest is sure of it. One that leans
+ * whose frame leans to S+ but is in doubt is P0 when its crest is sure of it and its
+ * row surely holds five or six plain stars, which no lower tier allows. One that leans
  * below S+ is not: a row of white sparkles on the hero's headwear can read as a full
  * row. */
 export const withCrest = (

@@ -21,7 +21,13 @@ import TeamImportUnits from '@/components/teams/TeamImportUnits.vue'
 import type { FormationUnits, ImportShot } from '@/composables/useTeamImport'
 import { getOpposingTeam } from '@/lib/characters/character'
 import type { HeroReading } from '@/lib/import/card/types'
-import { askedParts, doubtfulParts, type CellState, type ReviewPart } from '@/lib/import/review'
+import {
+  askedParts,
+  doubtfulParts,
+  reviewedLevels,
+  type CellState,
+  type ReviewPart,
+} from '@/lib/import/review'
 import {
   artifactState,
   cellArtifactId,
@@ -98,8 +104,7 @@ const cells = (team: Team): CellView[] => {
       row,
       cell,
       characterId: cellCharacterId(reading, team, row, shot.overrides),
-      paragon: override.paragon ?? cell.paragon.level,
-      refinement: override.refinement ?? cell.refinement.level,
+      ...reviewedLevels(cell, override),
       state: states[row]!,
       doubtful: confirmable ? doubtfulParts(cell, override) : [],
       asked: confirmable ? askedParts(cell, override) : [],

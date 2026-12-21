@@ -73,7 +73,8 @@ export interface RefinementReading {
   // The row holds six stars, which a refinement of R0 or more needs.
   full: boolean
   family: StarFamily
-  // The level's colour evidence is strong enough; for R0, the row has no pink tint.
+  // The level's colour evidence is strong enough; for R0, the row has no pink tint;
+  // for a short row, its stars are counted surely.
   sure: boolean
 }
 

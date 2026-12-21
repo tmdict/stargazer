@@ -514,11 +514,13 @@ const exportTip = computed((): string =>
   background: var(--color-bg-primary);
 }
 
+/* In the phone's sheet the controls scroll away with the teams, as every other
+   tab of the sheet does: stuck, they would fill most of it. */
 @media (max-width: 768px) {
   .library-controls {
-    margin-top: 0;
-    padding-top: 0;
-    box-shadow: 0 calc(-1 * var(--spacing-lg)) 0 var(--color-bg-primary);
+    position: static;
+    margin: 0;
+    padding: 0;
   }
 }
 
@@ -615,6 +617,7 @@ const exportTip = computed((): string =>
 
 @media (max-width: 768px) {
   .library-bar {
+    justify-content: flex-start;
     column-gap: var(--spacing-sm);
   }
   .library-info {
@@ -625,9 +628,6 @@ const exportTip = computed((): string =>
     flex-basis: 100%;
     max-width: none;
     margin-left: 0;
-  }
-  .library-actions {
-    margin-left: auto;
   }
 }
 

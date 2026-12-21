@@ -1,6 +1,6 @@
 {
-  "en": "Teams use only heroes at the paragon you pick or higher. Heroes below it are left out, even when a top team uses them. If you don't have enough heroes at that level, no set can be made. At {paragon}0+, only heroes below Supreme+ or with fewer than 3 EX stars are left out, as always.",
-  "ja": "選んだグランド以上の英雄だけでチームを組みます。それ未満の英雄は、上位のチームに入っていても対象外になります。そのレベルの英雄が足りないと、必要な数のチームを組めません。{paragon}0+では、いつもどおりミラクル+未満、または専用装備が星3未満の英雄だけが対象外になります。",
-  "ko": "선택한 파라곤 이상인 영웅만으로 팀을 꾸립니다. 그보다 낮은 영웅은 상위 팀에 들어 있더라도 제외됩니다. 그 레벨의 영웅이 부족하면 필요한 팀을 모두 꾸릴 수 없습니다. {paragon}0+에서는 평소처럼 챔피언+ 미만이거나 전용 장비가 3성 미만인 영웅만 제외됩니다.",
-  "zh": "只用你所选冠阶及以上的英雄组队。低于该冠阶的英雄即使出现在强势阵容中，也会被排除。该等级的英雄不够时，就组不成所需的全部队伍。在{paragon}0+时，和平常一样，只排除低于巅峰+或专属装备不足3星的英雄。"
+  "en": "Teams use only heroes at the paragon you pick or higher. Heroes below it are left out, even when a top team uses them. If you don't have enough heroes at that level, no set can be made. Heroes below Supreme+ or with fewer than 3 EX stars are left out at every level.",
+  "ja": "選んだグランド以上の英雄だけでチームを組みます。それ未満の英雄は、上位のチームに入っていても対象外になります。そのレベルの英雄が足りないと、必要な数のチームを組めません。ミラクル+未満、または専用装備が星3未満の英雄は、どのレベルを選んでも対象外になります。",
+  "ko": "선택한 파라곤 이상인 영웅만으로 팀을 꾸립니다. 그보다 낮은 영웅은 상위 팀에 들어 있더라도 제외됩니다. 그 레벨의 영웅이 부족하면 필요한 팀을 모두 꾸릴 수 없습니다. 챔피언+ 미만이거나 전용 장비가 3성 미만인 영웅은 어떤 레벨을 선택해도 제외됩니다.",
+  "zh": "只用你所选冠阶及以上的英雄组队。低于该冠阶的英雄即使出现在强势阵容中，也会被排除。该等级的英雄不够时，就组不成所需的全部队伍。低于巅峰+或专属装备不足3星的英雄，无论选择哪个等级都会被排除。"
 }

@@ -185,6 +185,34 @@ describe('readStars', () => {
     expect(readStars(...args(f))).toMatchObject({ level: -2, sure: false })
   })
 
+  // Found on result cards: pale art where a row of four puts its outer stars, beside
+  // a row of two and ending where a star does, read as a sure row of four. It holds
+  // fewer star pixels than a star.
+  it('leaves a count of four in doubt when its outer stars hold less than a star', () => {
+    const white: Rgb = [225, 240, 250]
+    const f = frameWithStars(2, white)
+    const centre = f.box.x + f.box.w / 2 - ROW.left
+    const top = f.box.y + Math.round(f.box.h / 2) - ROW.above + 1
+    for (const side of [-1.5, 1.5])
+      fillRect(f.shot, Math.round(centre + side * ROW.pitch) - 3, top, 7, 4, white)
+    expect(readStars(...args(f))).toMatchObject({ level: -2, sure: false })
+  })
+
+  // Found on a roster card: a row of two read as a sure row of six. Bright warm art
+  // lit every place of a full row, and pale art stood out at one place beside the
+  // stars, which left the count's number in doubt but not that the row is short.
+  it('holds a count that is surely short of six against the full test, its number in doubt', () => {
+    const f = frameWithStars(2, [225, 240, 250])
+    const centre = f.box.x + f.box.w / 2 - ROW.left
+    const top = f.box.y + Math.round(f.box.h / 2) - ROW.above
+    for (let y = top - 1; y < top + 8; y++)
+      for (let x = Math.round(centre + 1.25 * ROW.pitch); x <= f.box.x + f.box.w; x++)
+        for (const xx of [x, Math.round(2 * centre) - x])
+          f.shot.data.set([245, 215, 160], (y * f.shot.width + xx) * 4)
+    fillRect(f.shot, Math.round(centre + 1.5 * ROW.pitch), top + 1, 2, 5, [225, 240, 250])
+    expect(readStars(...args(f))).toMatchObject({ full: true, level: -4, sure: false })
+  })
+
   // Found on a roster screenshot cut one pixel row shorter: a row of five whose one
   // outer star stood out and whose other did not read as a sure row of three.
   it('leaves a count in doubt when one outer star shows and its twin does not', () => {

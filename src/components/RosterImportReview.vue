@@ -158,9 +158,9 @@ const groups = computed(() =>
 )
 
 /* The cards whose level the pill changed while their hero was to check. The
-   pill steps one level a press, and the first step settles the level's doubt,
-   so a hero filed under the ones read surely at once would leave before its
-   next step, which would land on the hero that took its place. */
+   pill's picker stays open for a second pick, and the first settles the level's
+   doubt, so a hero filed under the ones read surely at once would leave with
+   its picker, which closes when the card moves. */
 const stayed = ref(new Set<string>())
 const listedFirst = (e: RosterEntry): boolean =>
   e.check || e.cards.some((c) => stayed.value.has(cardKey(c)))

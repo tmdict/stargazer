@@ -74,10 +74,14 @@ watch(expanded, (v) => (sheetExpanded.value = !!v), { immediate: true })
 
 // A collapsing sheet carries its dropdowns' triggers off screen, and the tap
 // or drag that collapsed it is no click outside them. Only its own: the tap on
-// the site header that collapses it may be opening a header menu.
+// the site header that collapses it may be opening a header menu. Its content
+// goes back to the top, which is what the peek shows; the scrolling part is the
+// page's own, somewhere in the slot.
 const sheet = useTemplateRef<HTMLElement>('sheet')
 watch(sheetExpanded, (open) => {
-  if (!open && narrow.value && sheet.value) closeDropdowns(sheet.value)
+  if (open || !narrow.value || !sheet.value) return
+  closeDropdowns(sheet.value)
+  for (const part of sheet.value.querySelectorAll('*')) if (part.scrollTop > 0) part.scrollTop = 0
 })
 
 // Lock the page behind while the sheet is expanded on mobile, so dragging

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { ATTR_PARAGON, ATTR_REFINEMENT } from '@/lib/characters/attributes'
-import { doubtfulParts, reviewedAttrs } from '@/lib/import/review'
+import { askedParts, doubtfulParts, reviewedAttrs } from '@/lib/import/review'
 import { heroReading } from '../../fixtures/heroReading'
 
 describe('doubtfulParts', () => {
@@ -22,6 +22,18 @@ describe('doubtfulParts', () => {
     expect(doubtfulParts(epic)).toEqual([])
     expect(doubtfulParts(epic, { paragon: 0 })).toEqual(['refinement'])
     expect(doubtfulParts(epic, { paragon: 0, refinement: -1 })).toEqual([])
+  })
+})
+
+describe('askedParts', () => {
+  // Found when a tier answered put a sure star row in doubt: the cell kept a button
+  // for the hero and the tier and none that named the stars.
+  it('keeps the stars a tier answer puts in doubt among the parts asked, answered or not', () => {
+    const fourStars = heroReading(1, { sure: false, paragon: -1, refinement: -2 })
+    expect(askedParts(fourStars)).toEqual(['hero'])
+    expect(askedParts(fourStars, { paragon: -2 })).toEqual(['hero', 'refinement'])
+    expect(askedParts(fourStars, { paragon: -2, refinement: -3 })).toEqual(['hero', 'refinement'])
+    expect(askedParts(fourStars, { paragon: -7 })).toEqual(['hero'])
   })
 })
 
