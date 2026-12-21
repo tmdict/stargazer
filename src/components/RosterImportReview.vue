@@ -277,6 +277,11 @@ const setCellLevels = (cell: CellView, next: UpgradeLevels): void => {
   if (kind) emit('setLevel', refs(cell.cards), kind, next[kind])
 }
 
+// The level a cell shows, picked in its pill's picker, confirms it when asked.
+const confirmHeld = (cell: CellView, kind: UpgradeKind): void => {
+  if (cell.doubtful.includes(kind)) emit('setLevel', refs(cell.cards), kind, cell[kind])
+}
+
 // A confirm button gives the level the cell shows, the pill another one.
 const setLevel = (cell: CellView, field: UpgradeKind, level: number): void => {
   const checked = toCheck.value.some((c) => c.key === cell.key)
@@ -365,6 +370,7 @@ const closePicker = (event: MouseEvent): void => {
                 editable
                 keep-on-leave
                 @levels="setCellLevels(cell, $event)"
+                @held="confirmHeld(cell, $event)"
               />
               <ImportCellState v-if="cell.doubtful.includes('hero')" state="review" />
               <ImportCellState v-else-if="cell.edited && !cell.doubtful.length" state="edited" />

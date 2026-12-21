@@ -11,7 +11,7 @@ import ImportCell from '@/components/import/ImportCell.vue'
 import ImportCellState from '@/components/import/ImportCellState.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useUnitLabels } from '@/composables/useUnitLabels'
-import type { UpgradeLevels } from '@/lib/characters/upgradeLevels'
+import type { UpgradeKind, UpgradeLevels } from '@/lib/characters/upgradeLevels'
 import { levelReading, type CellState, type ReviewPart } from '@/lib/import/review'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -56,6 +56,11 @@ const confirm = (part: ReviewPart): void => {
   else if (part === 'refinement') emit('refinement', props.refinement)
   else if (props.characterId !== null) emit('hero', props.characterId)
 }
+
+// The level the cell shows, picked in the pill's picker, confirms it when asked.
+const confirmHeld = (kind: UpgradeKind): void => {
+  if (props.doubtful.includes(kind)) confirm(kind)
+}
 </script>
 
 <template>
@@ -66,7 +71,14 @@ const confirm = (part: ReviewPart): void => {
       </button>
     </template>
     <template #meta>
-      <UpgradePill :paragon :refinement editable keep-on-leave @levels="setLevels" />
+      <UpgradePill
+        :paragon
+        :refinement
+        editable
+        keep-on-leave
+        @levels="setLevels"
+        @held="confirmHeld"
+      />
       <ImportCellState v-if="state === 'none' || state === 'duplicate'" :state />
       <ImportCellState v-else-if="edited && !doubtful.length" state="edited" />
       <div v-if="doubtful.length" class="cell-confirm">

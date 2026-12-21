@@ -44,8 +44,10 @@ const {
 }>()
 
 // Both levels at once, since a pick can change both: a host that rebuilt the
-// hero's record from its props once per level would lose the first.
-const emit = defineEmits<{ levels: [next: UpgradeLevels] }>()
+// hero's record from its props once per level would lose the first. A pick of
+// the level already held changes nothing and is told apart, since an import's
+// review takes it as the answer to its question.
+const emit = defineEmits<{ levels: [next: UpgradeLevels]; held: [kind: UpgradeKind] }>()
 
 const i18n = useI18nStore()
 
@@ -65,6 +67,7 @@ const togglePicker = (event: MouseEvent): void => {
 const pick = (kind: UpgradeKind, level: number): void => {
   const next = withPick({ paragon, refinement }, kind, level)
   if (next.paragon !== paragon || next.refinement !== refinement) emit('levels', next)
+  else emit('held', kind)
 }
 </script>
 
