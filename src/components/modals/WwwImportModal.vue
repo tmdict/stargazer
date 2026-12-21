@@ -32,7 +32,7 @@ const emit = defineEmits<{
 }>()
 
 const i18n = useI18nStore()
-const { error } = useToast()
+const { error, show: toast } = useToast()
 const {
   shots,
   referenceStatus,
@@ -99,6 +99,8 @@ const blocked = computed(() => progress.value !== null || plan.value.blocked || 
 
 const handleSave = (): void => {
   if (blocked.value) return
+  const { raised } = plan.value
+  if (raised) toast(i18n.t('app.www-unrecorded-imported', { count: raised }), 'info', 6000)
   emit('fill', plan.value.fill)
 }
 

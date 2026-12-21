@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { HeroReading } from '@/lib/import/card/types'
 import type { MatchupPanel, MatchupTeam } from '@/lib/import/screens/matchup/types'
 import {
   buildWwwImportPlan,
@@ -89,6 +90,28 @@ describe('buildWwwImportPlan', () => {
     expect(plan.blocked).toBe(true)
   })
 
+  // Found when one screenshot read a hero at a tier with no EX weapon, in doubt, and
+  // another at P2 with three stars: the first one's lack of stars stood as a sure R0.
+  it('takes no stars from a reading at a tier with no EX weapon', () => {
+    const tierOf = (card: HeroReading, sure: boolean) => ({
+      ...card,
+      paragon: { ...card.paragon, sure },
+    })
+    const starsOf = (card: HeroReading, sure: boolean) => ({
+      ...card,
+      refinement: { ...card.refinement, sure },
+    })
+    const [guess, read] = [game(1), game(1)]
+    guess.blue.cards![0] = tierOf(heroReading(11, { paragon: -7 }), false)
+    guess.blue.cards![1] = tierOf(heroReading(12, { paragon: -7 }), false)
+    read.blue.cards![0] = starsOf(heroReading(11, { paragon: 2, refinement: -3 }), false)
+    read.blue.cards![1] = heroReading(12, { paragon: 2, refinement: -3 })
+    const plan = buildWwwImportPlan([shot('one', [guess]), shot('two', [read])])
+    const [asked, settled] = plan.games[0]!.a.slots
+    expect(asked).toMatchObject({ paragon: 2, refinement: -3, doubtful: ['refinement'] })
+    expect(settled).toMatchObject({ paragon: 2, refinement: -3, state: 'sure', issues: [] })
+  })
+
   it('keeps a part its screenshots read differently among those a card asks about once settled', () => {
     const faint = (paragon: number) => {
       const cell = heroReading(11, { paragon })
@@ -140,6 +163,19 @@ describe('buildWwwImportPlan', () => {
     ])
     expect(plan.games[0]!.a.slots[0]).toMatchObject({ characterId: null, issues: [] })
     expect(plan.blocked).toBe(false)
+  })
+
+  it('puts a hero read below Supreme+ in at Supreme+ with six stars, and counts it', () => {
+    const below = game(1)
+    below.blue.cards![0] = heroReading(11, { paragon: -7 })
+    below.blue.cards![1] = heroReading(12, { paragon: -1, refinement: -4 })
+    below.blue.cards![2] = heroReading(13, { paragon: 2, refinement: 1 })
+    const plan = buildWwwImportPlan([shot('s', [below])])
+    const [first, second, third] = plan.fill[0]!.a.heroes
+    expect(first).toEqual({ id: 11, paragon: 0, refinement: 0 })
+    expect(second).toEqual({ id: 12, paragon: 0, refinement: 0 })
+    expect(third).toEqual({ id: 13, paragon: 2, refinement: 1 })
+    expect(plan.raised).toBe(2)
   })
 
   it('leaves an empty slot empty, with nothing to check', () => {

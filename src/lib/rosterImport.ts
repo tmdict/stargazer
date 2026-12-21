@@ -7,7 +7,13 @@
  * so the screenshots give the same plan whichever is read first. */
 
 import { ATTR_PARAGON, ATTR_REFINEMENT, type AttrRecord } from './characters/attributes'
-import { reviewedCard, type CellOverride, type ReviewedCard } from './import/review'
+import { UPGRADE_KINDS, type UpgradeKind } from './characters/upgradeLevels'
+import {
+  reviewedCard,
+  type CellOverride,
+  type ReviewedCard,
+  type ReviewPart,
+} from './import/review'
 import type { RosterReading, Slot } from './import/screens/roster/types'
 
 /* A slot's key: h1 to h5 for the Hands of Resonance, row.col down the grid. */
@@ -57,6 +63,31 @@ const BLOCKING: readonly EntryIssue[] = ['levels', 'twice']
 export const shotToCheck = (plan: RosterImportPlan, shotId: string): number =>
   plan.entries.filter((e) => e.check && e.cards.some((c) => c.shotId === shotId)).length +
   plan.unnamed.filter((c) => c.shotId === shotId).length
+
+// Heroes that ask the same about their levels, as the review asks them at once.
+export interface LevelQuestion {
+  key: string
+  parts: UpgradeKind[]
+  entries: RosterEntry[]
+}
+
+/* The one question two or more of `entries` make when they ask only about their
+ * levels and ask the same. A hero with an issue or whose hero is in doubt, one that
+ * asks nothing, and one that alone asks what it asks are in no question. */
+export const levelQuestions = (entries: readonly RosterEntry[]): LevelQuestion[] => {
+  const questions = new Map<string, LevelQuestion>()
+  for (const entry of entries) {
+    const asks = (part: ReviewPart): boolean => entry.cards.some((c) => c.doubtful.includes(part))
+    if (entry.issues.length || asks('hero')) continue
+    const parts = UPGRADE_KINDS.filter(asks)
+    if (!parts.length) continue
+    const key = parts.map((part) => `${part}:${entry.cards[0]![part]}`).join(' ')
+    const question = questions.get(key) ?? { key, parts, entries: [] }
+    question.entries.push(entry)
+    questions.set(key, question)
+  }
+  return [...questions.values()].filter((q) => q.entries.length > 1)
+}
 
 const cardsOf = (shot: RosterShotInput): ReviewedCard[] =>
   shot.reading.slots.flatMap((slot) => {

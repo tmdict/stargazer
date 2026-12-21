@@ -1,25 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { crestLevel, withCrest } from '@/lib/import/card/frames'
-import type { CrestReading, FrameFamilyReading, HeroReading } from '@/lib/import/card/types'
-import { heroReading } from '../../../fixtures/heroReading'
-
-// A card read at P0, P2 next by `lead`, with a sure star row at `refinement`.
-const card = (lead: number, refinement = 1): HeroReading => ({
-  ...heroReading(1, { refinement }),
-  paragon: { level: 0, score: 0.7, runnerUp: 0.7 - lead, sure: false },
-})
-const levels = (lead: number) => [0.7, 0.4, 0.7 - lead, 0.4, 0.4]
-
-const PARAGON: FrameFamilyReading = { family: 'paragon', sure: true }
-const IN_DOUBT: FrameFamilyReading = { family: 'paragon', sure: false }
-
-// A card's levels as "P2 R1", with ? on each one in doubt.
-const levelsOf = ({ paragon, refinement }: HeroReading): string =>
-  `P${paragon.level}${paragon.sure ? '' : '?'} R${refinement.level}${refinement.sure ? '' : '?'}`
-
-const read = (lead: number, crest: CrestReading, frame = PARAGON, refinement = 1): string =>
-  levelsOf(withCrest(card(lead, refinement), frame, crest, levels(lead)))
+import { crestLevel } from '@/lib/import/card/frames'
 
 describe('crestLevel', () => {
   it('takes P4, then P1, then a crown, each step sure only clear of its cut', () => {
@@ -30,25 +11,5 @@ describe('crestLevel', () => {
     expect(crestLevel({ ...plain, p2: 23 })).toEqual({ level: 2, sure: false })
     expect(crestLevel({ ...plain, p1Tint: -20, p2: 10 })).toEqual({ level: 1, sure: true })
     expect(crestLevel({ ...plain, p4Tint: -1, p1Tint: -20 })).toEqual({ level: 4, sure: false })
-  })
-})
-
-describe('withCrest', () => {
-  it('settles a level the frame match and crest agree on when either is clear', () => {
-    expect(read(0.05, { level: 0, sure: false })).toBe('P0 R1')
-    expect(read(0.01, { level: 0, sure: true })).toBe('P0 R1')
-    expect(read(0.01, { level: 0, sure: false })).toBe('P0? R1')
-  })
-
-  it('takes a sure crest over a close match and leaves any other disagreement in doubt', () => {
-    expect(read(0.01, { level: 2, sure: true })).toBe('P2 R1')
-    expect(read(0.05, { level: 2, sure: true })).toBe('P0? R1')
-    expect(read(0.05, { level: 2, sure: false })).toBe('P0? R1')
-  })
-
-  it('gives a card in doubt of its family P0, R0 only when both families would', () => {
-    expect(read(0.05, { level: 0, sure: true }, IN_DOUBT, 0)).toBe('P0 R0')
-    expect(read(0.05, { level: 1, sure: true }, IN_DOUBT, 0)).toBe('P0? R0?')
-    expect(read(0.05, { level: 0, sure: true }, IN_DOUBT, 1)).toBe('P0? R1?')
   })
 })

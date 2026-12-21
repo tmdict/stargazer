@@ -2,18 +2,14 @@
  * matched by alpha-masked correlation. A frame match does two jobs: it names
  * the paragon level and it pins the card's exact box, which every other
  * per-card region is measured from. The frame's crest, its top half compared
- * part by part, tells the levels apart where the whole-frame match cannot. */
+ * part by part, tells the levels apart where the whole-frame match cannot.
+ *
+ * The data scripts load this file with no `@/` alias, so it and what it imports
+ * use relative paths only. */
 
 import { cropResize, maskedNcc, PAINT_ALPHA } from '../core/image'
 import type { Rect, RgbaImage } from '../core/types'
-import type {
-  Crest,
-  CrestReading,
-  FrameFamilyReading,
-  FrameRef,
-  HeroReading,
-  ParagonReading,
-} from './types'
+import type { Crest, CrestReading, FrameFamilyReading, FrameRef, ParagonReading } from './types'
 
 export const FRAME_NAMES = ['p0', 'p1', 'p2', 'p3', 'p4', 'p4-crown'] as const
 const FRAME_LEVELS = [0, 1, 2, 3, 4, 4] as const
@@ -37,8 +33,10 @@ const SURE_FLOOR = 0.5
 const SURE_GAP = 0.05
 const LEVEL_LEAD = 0.02
 
-const leadsNext = ({ score, runnerUp }: Pick<ParagonReading, 'score' | 'runnerUp'>): boolean =>
-  score - runnerUp >= LEVEL_LEAD
+export const leadsNext = ({
+  score,
+  runnerUp,
+}: Pick<ParagonReading, 'score' | 'runnerUp'>): boolean => score - runnerUp >= LEVEL_LEAD
 
 export function prepareFrameRefs(images: readonly RgbaImage[]): FrameRef[] {
   if (images.length === 0) throw new Error('no frame references')
@@ -157,23 +155,6 @@ export const frameFamily = ({ level, score, runnerUp }: ParagonReading): FrameFa
 export const familyTrusted = ({ family, sure }: FrameFamilyReading): boolean =>
   family === 'paragon' && sure
 
-/* A card's levels as its family has them: P0, R0 by rule below S+, and in doubt
- * whenever the family is. */
-export const withFamily = (cell: HeroReading, frame: FrameFamilyReading): HeroReading => {
-  if (frame.family === 'below') {
-    return {
-      ...cell,
-      paragon: { ...cell.paragon, level: 0, sure: frame.sure },
-      refinement: { ...cell.refinement, level: 0, sure: frame.sure },
-    }
-  }
-  return {
-    ...cell,
-    paragon: { ...cell.paragon, sure: frame.sure && leadsNext(cell.paragon) },
-    refinement: { ...cell.refinement, sure: frame.sure && cell.refinement.sure },
-  }
-}
-
 // Two paints differ by more than this, averaged over the channels.
 const REPAINT = 60
 
@@ -285,26 +266,4 @@ export function levelBetween(
   const clear = !next || leadsNext({ score: best!.score, runnerUp: next.score })
   if (!inside || crest.level === best!.level) return clear || crest.sure ? best!.level : null
   return crest.sure && !clear ? crest.level : null
-}
-
-/* A card's levels as its family and its crest have them, where the crest shows. A card
- * whose family is in doubt still has sure levels when both families give the same
- * ones: an S+ crest and a sure R0 row are P0, R0 either way. */
-export const withCrest = (
-  cell: HeroReading,
-  frame: FrameFamilyReading,
-  crest: CrestReading | null,
-  levels: readonly number[],
-): HeroReading => {
-  const read = withFamily(cell, frame)
-  if (!crest) return read
-  if (!frame.sure) {
-    const { refinement } = cell
-    const bare = crest.sure && crest.level === 0 && refinement.level === 0 && refinement.sure
-    return bare ? { ...read, paragon: atLevel(levels, 0, true), refinement } : read
-  }
-  if (frame.family === 'below') return read
-  const level = levelBetween(levels, crest, 0, levels.length - 1)
-  const paragon = level === null ? { ...read.paragon, sure: false } : atLevel(levels, level, true)
-  return { ...read, paragon }
 }

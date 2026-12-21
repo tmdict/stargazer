@@ -1,0 +1,6 @@
+{
+  "en": "No records for heroes below Supreme+ or with fewer than 3 EX stars, so the import raises {count} to Supreme+ with six stars.",
+  "ja": "ミラクル+未満、または専用装備が星3未満の英雄は記録がないため、取り込んだ{count}体をミラクル+・星6として扱います。",
+  "ko": "챔피언+ 미만이거나 전용 장비가 3성 미만인 영웅은 기록이 없어, 가져온 영웅 {count}명을 챔피언+·6성으로 계산합니다.",
+  "zh": "低于巅峰+或专属装备不足3星的英雄没有记录，因此导入的 {count} 名英雄按巅峰+、6星计算。"
+}

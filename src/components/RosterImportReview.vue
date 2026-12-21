@@ -10,7 +10,9 @@
    someone else. Cards no hero is taken for come first, then the groups. A
    cell's name opens the hero picker with the reader's candidates pinned. Every
    edit is emitted for the import's plan to apply. A card to check whose level
-   the pill changes keeps its hero to check for the rest of the review. */
+   the pill changes keeps its hero to check for the rest of the review. Heroes
+   to check that ask only the same levels are one question, answered for all of
+   them at once, or opened to be answered one by one. */
 
 import { computed, ref } from 'vue'
 
@@ -19,14 +21,30 @@ import ImportCellPlaced from '@/components/import/ImportCellPlaced.vue'
 import ImportCellState from '@/components/import/ImportCellState.vue'
 import ImportHeroCell from '@/components/import/ImportHeroCell.vue'
 import ImportHeroPicker from '@/components/import/ImportHeroPicker.vue'
+import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import type { ShotRef } from '@/composables/useImportShotList'
 import type { RosterImportShot } from '@/composables/useRosterImport'
 import { useUnitLabels } from '@/composables/useUnitLabels'
-import { changedKinds, type UpgradeLevels } from '@/lib/characters/upgradeLevels'
+import {
+  changedKinds,
+  UPGRADE_KINDS,
+  type UpgradeKind,
+  type UpgradeLevels,
+} from '@/lib/characters/upgradeLevels'
 import { compareCharacters } from '@/lib/filterOrder'
-import type { CellState, ReviewedCard, ReviewPart } from '@/lib/import/review'
-import type { EntryIssue, RosterEntry, RosterImportPlan } from '@/lib/rosterImport'
+import {
+  levelReading,
+  type CellState,
+  type ReviewedCard,
+  type ReviewPart,
+} from '@/lib/import/review'
+import {
+  levelQuestions,
+  type EntryIssue,
+  type RosterEntry,
+  type RosterImportPlan,
+} from '@/lib/rosterImport'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -72,9 +90,9 @@ interface GroupView {
 }
 
 const PARTS: readonly ReviewPart[] = ['hero', 'paragon', 'refinement']
-const LEVELS = ['paragon', 'refinement'] as const
 
-const doubtfulLevels = (cell: CellView) => LEVELS.filter((level) => cell.doubtful.includes(level))
+const doubtfulLevels = (cell: CellView) =>
+  UPGRADE_KINDS.filter((level) => cell.doubtful.includes(level))
 
 const refs = (cards: readonly ReviewedCard[]): ShotRef[] =>
   cards.map(({ shotId, key }) => ({ shotId, key }))
@@ -147,14 +165,50 @@ const stayed = ref(new Set<string>())
 const listedFirst = (e: RosterEntry): boolean =>
   e.check || e.cards.some((c) => stayed.value.has(cardKey(c)))
 
-const toCheck = computed(() =>
-  byHeroOrder(plan.entries.filter((e) => listedFirst(e) && !e.issues.length)).map((e) =>
-    heroCell(e.cards),
-  ),
+const checked = computed(() =>
+  byHeroOrder(plan.entries.filter((e) => listedFirst(e) && !e.issues.length)),
 )
+const toCheck = computed(() => checked.value.map((e) => heroCell(e.cards)))
 const sure = computed(() =>
   byHeroOrder(plan.entries.filter((e) => !listedFirst(e))).map((e) => heroCell(e.cards)),
 )
+
+// Heroes to check that ask the same about their levels, as one question. "No"
+// opens a question's heroes to be answered one by one: those heroes stay out of
+// every question, and heroes a later screenshot adds are asked together.
+interface QuestionView {
+  key: string
+  parts: UpgradeKind[]
+  cells: CellView[]
+}
+
+const opened = ref(new Set<number>())
+
+const questions = computed((): QuestionView[] =>
+  levelQuestions(checked.value.filter((e) => !opened.value.has(e.characterId))).map(
+    ({ key, parts, entries }) => ({ key, parts, cells: entries.map((e) => heroCell(e.cards)) }),
+  ),
+)
+
+const openQuestion = ({ cells }: QuestionView): void => {
+  for (const cell of cells) if (cell.characterId !== null) opened.value.add(cell.characterId)
+}
+
+const unasked = computed(() => {
+  const asked = new Set(questions.value.flatMap((q) => q.cells.map((cell) => cell.key)))
+  return toCheck.value.filter((cell) => !asked.has(cell.key))
+})
+
+const questionText = ({ parts, cells }: QuestionView): string =>
+  i18n.t('app.roster-import-all-these', {
+    count: cells.length,
+    levels: parts.map((part) => levelReading(part, cells[0]![part], i18n.t)).join(', '),
+  })
+
+const answerAll = ({ parts, cells }: QuestionView): void => {
+  for (const cell of cells)
+    for (const part of parts) emit('setLevel', refs(cell.cards), part, cell[part])
+}
 
 const ISSUE_TAG: Record<EntryIssue, string> = {
   repeat: 'app.roster-import-same-hero',
@@ -216,12 +270,15 @@ const cellProps = (cell: CellView) => ({
   open: pickerCell.value?.key === cell.key,
 })
 
+// A tier picked is the one answer: the stars the picker fits to it are no answer,
+// and stay asked wherever the reading does not settle them.
 const setCellLevels = (cell: CellView, next: UpgradeLevels): void => {
-  for (const kind of changedKinds(cell, next)) emit('setLevel', refs(cell.cards), kind, next[kind])
+  const [kind] = changedKinds(cell, next)
+  if (kind) emit('setLevel', refs(cell.cards), kind, next[kind])
 }
 
 // A confirm button gives the level the cell shows, the pill another one.
-const setLevel = (cell: CellView, field: (typeof LEVELS)[number], level: number): void => {
+const setLevel = (cell: CellView, field: UpgradeKind, level: number): void => {
   const checked = toCheck.value.some((c) => c.key === cell.key)
   if (checked && level !== cell[field]) {
     for (const card of cell.cards) stayed.value.add(cardKey(card))
@@ -315,7 +372,7 @@ const closePicker = (event: MouseEvent): void => {
                 v-for="part in doubtfulLevels(cell)"
                 :key="part"
                 state="review"
-                :reading="`{${part}}${cell[part]}`"
+                :reading="levelReading(part, cell[part], i18n.t)"
                 compact
                 @confirm="emit('setLevel', refs(cell.cards), part, cell[part])"
               />
@@ -331,9 +388,28 @@ const closePicker = (event: MouseEvent): void => {
           </div>
         </ImportCellGrid>
       </section>
-      <ImportCellGrid v-if="toCheck.length">
+      <section v-for="question in questions" :key="question.key" class="hero-group">
+        <div class="hero-group-head">
+          <span class="hero-group-text hero-group-name">
+            <UpgradeIconText :text="questionText(question)" />
+          </span>
+          <ImportCellState state="review" @confirm="answerAll(question)">
+            {{ i18n.t('app.roster-import-yes-all', { count: question.cells.length }) }}
+          </ImportCellState>
+          <button type="button" class="question-open" @click="openQuestion(question)">
+            {{ i18n.t('app.roster-import-one-by-one') }}
+          </button>
+        </div>
+        <ImportCellGrid>
+          <div v-for="cell in question.cells" :key="cell.key" class="group-card">
+            <img class="group-card-image" :src="cardImage(cell.cards[0]!)" alt="" />
+            <span class="where">{{ heroName(cell.characterId) }}</span>
+          </div>
+        </ImportCellGrid>
+      </section>
+      <ImportCellGrid v-if="unasked.length">
         <ImportHeroCell
-          v-for="cell in toCheck"
+          v-for="cell in unasked"
           :key="cell.key"
           v-bind="cellProps(cell)"
           v-on="cellOn(cell)"
@@ -418,6 +494,26 @@ const closePicker = (event: MouseEvent): void => {
 
 .hero-group-name {
   font-weight: 700;
+}
+
+.question-open {
+  padding: 4px 10px;
+  border: 1px solid var(--import-border);
+  border-radius: var(--radius-medium);
+  background: var(--import-surface);
+  color: var(--import-text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.question-open:hover,
+.question-open:focus-visible {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .group-card {

@@ -27,7 +27,7 @@ Recognition is pure TypeScript over RGBA buffers (`src/lib/import/`), so it runs
 
 Landmarks come before templates. Each reader first finds its screen's own landmark: the result screen's Ally and Enemy tabs, the formation panel's board outline, the replay's arena, the roster's cream gutters, or the matchup list's blue and red team bars. Template matching then only settles exact positions and identities. A screen therefore reads from any crop and any device.
 
-Each field of a reading comes from its own signal: the hero from the face, the paragon level from the card's frame, the refinement from the star row above the face, and the artifact from its icon. Each field carries its own sure flag, so a doubt about a frame never hides behind a sure hero, and a correction to one field never moves another.
+Each field of a reading comes from its own signal: the hero from the face, the paragon level from the card's frame, the refinement from the star row above the face, and the artifact from its icon. A card with no paragon frame is below S+: its tier comes from the colours of its plate and, for the two tiers that have a frame of their own, from the frame's corner and the stars. A row of one to five stars is counted star by star. Each field carries its own sure flag, so a doubt about a frame never hides behind a sure hero, and a correction to one field never moves another.
 
 A reading never changes once made. A correction is an override stored beside it, so the review can show each reading's confidence and undo any edit. The plan is worked out again from the readings and overrides on every change, so it comes out the same whichever screenshot reads first, and removing a screenshot drops its corrections with it. A plan is plain data built with no store access, and the page that owns the data applies it with its own placement code.
 
@@ -134,7 +134,7 @@ The prefix and names persist in `stargazer.import.names`: `prefix`, then `left` 
 
 ## The roster import
 
-A whole roster takes several screenshots, taken any way as long as each hero shows whole in at least one. The reader finds the grid from the cream ground and fits a comb of six columns to its gutters. A row the scroll cuts is skipped, since its cards are whole in another screenshot. Heroes below S+ have no paragon frame, and the reader reads no tier or stars for them, so the import takes them as P0, R0.
+A whole roster takes several screenshots, taken any way as long as each hero shows whole in at least one. The reader finds the grid from the cream ground and fits a comb of six columns to its gutters. A row the scroll cuts is skipped, since its cards are whole in another screenshot. A hero below S+ comes in at the tier and stars its card shows, and the review asks about a tier the reader is not sure of. Heroes to check that ask the same about their levels are one question, answered for all of them at once or opened to be answered one by one.
 
 A roster holds a hero once, so the plan merges every screenshot's cards into one entry per hero. Cards that disagree on a hero's levels, or a hero read twice in one screenshot, hold back Save. Save creates the roster with its name and heroes in one write and makes it the active roster ([Teams](./TEAMS.md#rosters)).
 
@@ -144,7 +144,7 @@ Players take the knockout list in one or two screenshots. Each game's panel is f
 
 The plan puts the panels together into games. A screenshot's panels are consecutive games, and two panels of different screenshots are one game when a side's settled heroes overlap, since a player fields each hero once in a match. For each part of a card the sure readings stand over the unsure ones. An artifact not read surely is left empty, so another season's artifact, whose icon the app does not have, never goes in as a wrong one.
 
-A card or artifact its screenshots read differently, or that its side fields in two games, holds back Save. Save replaces the page's games with five, and a game the screenshots do not show becomes an empty one.
+A card or artifact its screenshots read differently, or that its side fields in two games, holds back Save. Save replaces the page's games with five, and a game the screenshots do not show becomes an empty one. A hero read below S+ or with fewer than three stars goes in at S+ with six stars, as one from a roster does, and Save says how many.
 
 ## Limits
 

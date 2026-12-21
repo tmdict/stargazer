@@ -7,6 +7,7 @@
  * places them against each other. The plan is worked out again from the
  * readings and corrections on every change. */
 
+import { hasWeapon } from '@/lib/characters/upgradeLevels'
 import type { ArtifactReading } from '@/lib/import/artifact/types'
 import type { HeroReading } from '@/lib/import/card/types'
 import {
@@ -19,6 +20,7 @@ import {
   type ReviewPart,
 } from '@/lib/import/review'
 import type { BarColour, MatchupPanel, MatchupReading } from '@/lib/import/screens/matchup/types'
+import { isLeftOut, PVP_RULES } from '@/lib/pvp/leaveOut'
 import { WWW_GAMES, type WwwGame, type WwwTeamState } from './match'
 import type { Pair, TeamSide } from './panel'
 
@@ -98,6 +100,9 @@ export interface WwwImportPlan {
   confirmable: WwwSlot[]
   // What Save puts in: five games, null for those not shown.
   fill: (WwwGame | null)[]
+  // The heroes Save raises to Supreme+ with six stars, as the page has no records
+  // for their levels.
+  raised: number
   blocked: boolean
 }
 
@@ -237,17 +242,26 @@ function placeShots(shots: readonly WwwShotInput[]): { starts: number[]; fits: b
 }
 
 /* The readings that name a hero settled part by part: the sure readings stand
- * over the unsure ones, and readings that still disagree are asked about. */
+ * over the unsure ones, and readings that still disagree are asked about. A reading
+ * at a tier with no EX weapon says nothing of the stars: it asks nothing about them
+ * and holds none, so it settles them only where the tier settled has none either. */
 function settleParts(cards: ReviewedCard[]) {
   const named = cards.filter((c) => c.state !== 'none')
-  const settle = (part: ReviewPart) => {
-    const sure = named.filter((c) => !c.doubtful.includes(part))
-    const from = sure.length ? sure : named
-    const differ = new Set(from.map((c) => (part === 'hero' ? c.characterId : c[part]))).size > 1
-    return { part, card: from[0]!, doubtful: !sure.length || differ, differ }
+  const settle = (part: ReviewPart, from: ReviewedCard[] = named) => {
+    const sure = from.filter((c) => !c.doubtful.includes(part))
+    const said = sure.length ? sure : from.length ? from : named
+    const differ = new Set(said.map((c) => (part === 'hero' ? c.characterId : c[part]))).size > 1
+    return { part, card: said[0]!, doubtful: !sure.length || differ, differ }
   }
-  const settled = PARTS.map(settle)
-  const hero = settled[0]!
+  const hero = settle('hero')
+  const paragon = settle('paragon')
+  const refinement = hasWeapon(paragon.card.paragon)
+    ? settle(
+        'refinement',
+        named.filter((c) => hasWeapon(c.paragon)),
+      )
+    : { part: 'refinement' as const, card: paragon.card, doubtful: false, differ: false }
+  const settled = [hero, paragon, refinement]
   // A card every reading leaves without a hero has no levels to settle.
   const asked = hero.card.characterId === null && !hero.differ ? [hero] : settled
   return { settled, asked, doubtful: asked.filter((s) => s.doubtful).map((s) => s.part) }
@@ -358,12 +372,16 @@ function markRepeats(teams: readonly WwwTeamPlan[]): void {
   for (const team of repeated(teams, (t) => t.artifactId)) team.artifactIssues.push('twice')
 }
 
+// A hero the page has no records for comes in at Supreme+ with six stars, as one
+// from a roster does.
+const raises = (slot: WwwSlot): boolean => isLeftOut(slot, PVP_RULES)
+
 const fillTeam = (team: WwwTeamPlan): WwwTeamState => ({
-  heroes: team.slots.map((slot) =>
-    slot && slot.characterId !== null
-      ? { id: slot.characterId, paragon: slot.paragon, refinement: slot.refinement }
-      : null,
-  ),
+  heroes: team.slots.map((slot) => {
+    if (!slot || slot.characterId === null) return null
+    const levels = raises(slot) ? { paragon: 0, refinement: 0 } : slot
+    return { id: slot.characterId, paragon: levels.paragon, refinement: levels.refinement }
+  }),
   artifact: team.artifactId,
 })
 
@@ -395,16 +413,19 @@ export function buildWwwImportPlan(shots: readonly WwwShotInput[]): WwwImportPla
 
   const teams = games.flatMap((game) => (game ? [game.a, game.b] : []))
   const slots = teams.flatMap(filledSlots)
+  const shown = games.slice(0, WWW_GAMES)
   return {
     numbers,
     games,
-    missing: games.slice(0, WWW_GAMES).flatMap((game, g) => (game ? [] : [g + 1])),
+    missing: shown.flatMap((game, g) => (game ? [] : [g + 1])),
     otherMatch: !fits,
     toCheck: slots.filter(toCheckSlot).length + teams.filter((t) => t.artifactIssues.length).length,
     confirmable: slots.filter((s) => s.doubtful.length && !s.issues.length),
-    fill: games
-      .slice(0, WWW_GAMES)
-      .map((game) => game && { a: fillTeam(game.a), b: fillTeam(game.b) }),
+    fill: shown.map((game) => game && { a: fillTeam(game.a), b: fillTeam(game.b) }),
+    raised: shown
+      .flatMap((game) => (game ? [game.a, game.b] : []))
+      .flatMap(filledSlots)
+      .filter((slot) => slot.characterId !== null && raises(slot)).length,
     blocked:
       !fits || slots.some((s) => s.issues.length) || teams.some((t) => t.artifactIssues.length),
   }

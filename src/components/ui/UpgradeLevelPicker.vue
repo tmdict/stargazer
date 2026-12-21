@@ -72,7 +72,10 @@ interface Choice {
 }
 
 const choice = (kind: UpgradeKind, level: number): Choice => {
-  const off = heroes.length === 1 && !allowsLevel(heroes[0]!, kind, level)
+  // A hero can hold a pair its tier does not allow, which saved data keeps
+  // (fitLevels): the level it holds is never greyed.
+  const [hero] = heroes
+  const off = heroes.length === 1 && hero![kind] !== level && !allowsLevel(hero!, kind, level)
   const tier = kind === 'paragon' ? tierOf(level) : undefined
   return {
     level,

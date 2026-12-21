@@ -1,6 +1,7 @@
 /* A hero card read: its frame pins the card's box and names the paragon level,
  * the face inside it is ranked against the hero table, and the star row above
- * the face gives the refinement. Each card is read on its own, then the cards
+ * the face gives the refinement. The plate gives the tier, for a card the
+ * screen finds below S+. Each card is read on its own, then the cards
  * a screen shows together are settled against each other. */
 
 import { cropResize, resample } from '../core/image'
@@ -15,8 +16,17 @@ import {
   readCrest,
 } from './frames'
 import { assignUnique, FACE_ASPECT, heroDescriptor, rankHeroes, type Rivals } from './heroes'
+import { withTierBelow } from './levels'
 import { readStars, type StarRow } from './stars'
-import type { CardReferences, Crest, HeroCandidate, HeroIdentity, HeroReading } from './types'
+import { readTier } from './tier'
+import type {
+  CardReferences,
+  Crest,
+  HeroCandidate,
+  HeroIdentity,
+  HeroReading,
+  TierReading,
+} from './types'
 
 // The face inside a matched frame: fractions of the frame box. Only the upper
 // part of the art is used, since the badges and the frame's white swirl
@@ -56,6 +66,7 @@ export interface CardRead {
   // The frame match's best score at each paragon level (index = level).
   levels: number[]
   crest: Crest | null
+  tier: TierReading
 }
 
 /* One card from where it is expected (its frame's top-left): its frame pins
@@ -91,6 +102,7 @@ export const readCard = (
     ranking: trusted ? rankHeroes(refs.heroes, alignments) : [],
     levels: match.perLevel,
     crest: readCrest(shot, refs.frames, match.box),
+    tier: readTier(shot, match.box, stars),
   }
 }
 
@@ -108,16 +120,19 @@ export const settleCards = (
 }
 
 /* Cards shown together (a side's five, a formation's row), each read from
- * where it is expected and then settled. Without a trusted placement the boxes
- * are guesses, so the cells are offered empty for the picker rather than with a
- * stranger's face. */
+ * where it is expected and then settled, a card below S+ at its tier. Without a
+ * trusted placement the boxes are guesses, so the cells are offered empty for the
+ * picker rather than with a stranger's face. */
 export const readCards = (
   shot: RgbaImage,
   refs: CardReferences,
   seeds: readonly { x: number; y: number }[],
   trusted: boolean,
   stars: StarRow,
-): HeroReading[] => settleCards(seeds.map((seed) => readCard(shot, refs, seed, trusted, stars)))
+): HeroReading[] => {
+  const reads = seeds.map((seed) => readCard(shot, refs, seed, trusted, stars))
+  return settleCards(reads).map((cell, i) => withTierBelow(cell, reads[i]!.tier))
+}
 
 // A screen's rough card boxes are off by a few percent; the frames settle the
 // template's width among these factors of the boxes' width.

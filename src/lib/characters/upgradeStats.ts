@@ -10,7 +10,6 @@
 
 import upgrades from '@/data/upgrades.json'
 import { FACTION_ORDER } from '@/lib/filterOrder'
-import { tierBackdrop } from '@/utils/tierBackdrop'
 import { attrMax } from './attributes'
 import { LEVEL_RANGE, tierOf, type UpgradeKind } from './upgradeLevels'
 
@@ -73,13 +72,11 @@ export const rampValues = (ramp: StatRamp, attrId: number): number[] =>
 
 /* From 1 up, a level reads the variables.css tokens named after its upgrade,
  * --upgrade-pill-<kind>-<level> and -max at the top. A tier below Supreme+
- * takes its fill from the tier list, Supreme its backdrop's soft rainbow; the
- * rest is the pill's grey. */
+ * takes its fill from the tier list, Supreme's being its backdrop's soft
+ * rainbow; the rest is the pill's grey. */
 export const pillFill = (kind: UpgradeKind, level: number): string => {
   const tier = kind === 'paragon' ? tierOf(level) : undefined
-  if (tier) {
-    return tier.family === 'supreme' ? tierBackdrop('supreme') : `var(--tier-${tier.family}-fill)`
-  }
+  if (tier) return `var(--tier-${tier.family}-fill)`
   if (level <= 0) return 'var(--upgrade-pill-gray)'
   return `var(--upgrade-pill-${kind}-${level >= LEVEL_RANGE[kind].max ? 'max' : level})`
 }

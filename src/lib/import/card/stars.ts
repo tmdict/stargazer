@@ -1,17 +1,19 @@
 /* Refinement from the star row above the face. The row sits a fixed distance
  * above the card box's centre, and a full row's six stars sit at fixed places
  * across the card. A row gains a star every five exclusive-weapon levels, and
- * refinement starts only once it holds six, so a short row is R0. A short row
- * is centred too: an odd count puts its stars in the gaps between the six
- * places, an even count leaves the outer places empty. The row is full when its
- * inner places are brighter than the gaps between them and every place about as
- * bright as the inner ones. Bright blobs are not counted: beside a short row the
- * frame's side pieces and gold arcs and the hero's headwear are as bright as
- * stars, and they can light the outer places on their own. The colour family
- * comes from the bright pixels over the six places. A short row waits for
- * review when a refined family's colour is strong, as a full row's outer stars
- * can hide on a blurred capture, and when it is faintly pink and a pixel or two
- * to the side would make it full: a faded R4 row read off its places.
+ * refinement starts only once it holds six; a short row of one to five stars is
+ * refinement -5 to -1. A short row is centred too: an odd count puts its stars
+ * in the gaps between the six places, an even count leaves the outer places
+ * empty. The row is full when its inner places are brighter than the gaps
+ * between them and every place about as bright as the inner ones. A short row
+ * is counted star by star, outwards from the middle (countStars). Bright blobs
+ * are not counted: beside a short row the frame's side pieces and gold arcs and
+ * the hero's headwear are as bright as stars, and they can light the outer
+ * places on their own. The colour family comes from the bright pixels over the
+ * six places. A short row waits for review when a refined family's colour is
+ * strong, as a full row's outer stars can hide on a blurred capture, and when it
+ * is faintly pink and a pixel or two to the side would make it full: a faded R4
+ * row read off its places.
  *
  * Bright headwear beside an unrefined row (a hat, a crown, coloured hair)
  * can tint the colour toward a refined family, so a refined reading is sure
@@ -79,6 +81,52 @@ const RAINBOW = { warm: 0.2, blue: 0.6 } as const
 // `mixed` do without it.
 const PURPLE = { r1: 0.4, mixed: 0.2, starWarm: 0.04 } as const
 
+// A star's pixels are bright and white or blue: unrefined stars, the only ones a
+// short row has. The roster's cream plate and much art behind a row are as bright
+// but warmer.
+const STAR_PIXEL = { value: 0.85, grey: 0.2, blue: [170, 250] } as const
+// Rows from one above the star row's top: a short row's stars sit higher on some
+// screens than a full row's band reaches.
+const COUNT_ROWS = 9
+// A place holds a star when its star pixels outnumber those of the places half a
+// pitch either side, on both halves of the row (a place's contrast). The middle's
+// contrast less the inner pair's decides an odd count from an even one, by
+// `parity` either way; each further pair of stars is there from `five`, `four` or
+// `six` and missing up to `three` or `two` (`notSix` for a fourth pair after a
+// third). Stars beside the middle one that stand out by less than `on` but hold
+// `beside` star pixels are there, blurred: a lone star's neighbours hold none. A
+// count is sure only when its stars stand out by `clear` and the pairs that settle
+// it are on the right side of their bounds. On roster, result, team and knockout
+// cards every sure count is right; a 5-star row on a blurred capture, whose stars
+// stand out by 4 and 6, reads as 3 below a `clear` of 6. No card without a row is
+// counted sure, and no full row is counted surely short.
+// A full row's outer stars under a gold frame arc are bright but not white, so the
+// count misses them. A star there still stands out from the places beside it in
+// bright pixels of any colour, by about 15 where an arc covers it whole; the places
+// a full row would add to a short row stand out by 7 at most.
+// Pale art can sit where a row's outer stars would and pass for them. A star ends
+// within the rows counted and such art runs on, so a count of three or more is
+// sure only when its outer stars hold no more than `spread` star pixels above and
+// below those rows beyond what the inner stars hold. On result and team cards a
+// true row's outer stars hold at most 2 more; pale art beside a row of two has held
+// 4 more.
+const TINTED = 10
+const COUNT = {
+  parity: 8,
+  on: 4,
+  beside: 10,
+  clear: 6,
+  five: 8,
+  three: 0,
+  four: 5,
+  two: 1,
+  six: 8,
+  notSix: 0,
+  spread: 2,
+} as const
+// The rows looked at above and below the rows counted.
+const SPILL_ROWS = [-2, -1, COUNT_ROWS, COUNT_ROWS + 1, COUNT_ROWS + 2] as const
+
 /* Where a screen's cards hold their star row, measured from the card's box: the
  * row's top `above` pixels over the box's centre, and a full row's six stars
  * `pitch` apart, centred `left` pixels left of the box's middle. Each screen
@@ -89,7 +137,8 @@ export interface StarRow {
   left: number
 }
 
-/* The highest pixel row the star reader looks at for a card's box. */
+/* The top pixel row of the star band of a card's box. The count of a short row
+ * looks up to three rows above it. */
 export const starRowTop = (box: Rect, row: StarRow): number =>
   box.y + Math.round(box.h / 2) - row.above
 
@@ -181,6 +230,108 @@ const starTints = (
   return { pinkStars: pink / places.length, bluest, leastWarm }
 }
 
+const isStarPixel = ([h, s, v]: [number, number, number]): boolean =>
+  v > STAR_PIXEL.value &&
+  (s < STAR_PIXEL.grey || (h >= STAR_PIXEL.blue[0] && h <= STAR_PIXEL.blue[1]))
+
+/* The number of stars in a row, and whether that count is sure; null where the
+ * places do not show a row. A count of six only checks a full row. `tinted` is
+ * whether the places a full row adds to an even count hold stars of another
+ * colour. */
+export function countStars(
+  shot: RgbaImage,
+  box: Rect,
+  row: StarRow,
+): { stars: number | null; sure: boolean; tinted: boolean } {
+  const centre = box.x + box.w / 2 - row.left
+  const top = starRowTop(box, row) - 1
+  const lit = new Map<number, number>()
+  const bright = new Map<number, number>()
+  for (let k = -6; k <= 6; k++) {
+    const x = Math.round(centre + (k / 2) * row.pitch)
+    let n = 0
+    let b = 0
+    for (let y = top; y < top + COUNT_ROWS; y++) {
+      for (let xx = x - 1; xx <= x + 1; xx++) {
+        if (xx < 0 || y < 0 || xx >= shot.width || y >= shot.height) continue
+        const hsv = hsvAt(shot, xx, y)
+        if (isStarPixel(hsv)) n++
+        if (hsv[2] > STAR_BRIGHT) b++
+      }
+    }
+    lit.set(k, n)
+    bright.set(k, b)
+  }
+  // How far a place's pixels outnumber those half a pitch either side, on both
+  // halves of the row.
+  const contrast = (counts: Map<number, number>, k: number, of = Math.min): number => {
+    const at = (j: number): number => counts.get(j)!
+    if (k === 0) return at(0) - Math.max(at(-1), at(1))
+    const side = (j: number): number => at(j) - Math.max(at(j - 1), at(j + 1))
+    return of(side(k), side(-k))
+  }
+  const c = [0, 1, 2, 3, 4, 5].map((k) => contrast(lit, k))
+  // A pair of stars is surely missing only when neither of its places stands out:
+  // one that does, beside one that does not, is a star with its twin hidden or lost.
+  const neither = (k: number, there: number, missing: number): boolean =>
+    contrast(lit, k, Math.max) < (there + missing) / 2
+  const tintedAt = (...ks: number[]): boolean => ks.some((k) => contrast(bright, k) >= TINTED)
+  // The star pixels a place holds outside the rows counted, on its fuller side.
+  const spill = (k: number): number =>
+    Math.max(
+      ...[k, -k].map((j) => {
+        const x = Math.round(centre + (j / 2) * row.pitch)
+        let n = 0
+        for (const dy of SPILL_ROWS) {
+          for (let xx = x - 1; xx <= x + 1; xx++) {
+            const y = top + dy
+            if (xx < 0 || y < 0 || xx >= shot.width || y >= shot.height) continue
+            if (isStarPixel(hsvAt(shot, xx, y))) n++
+          }
+        }
+        return n
+      }),
+    )
+  const contained = (stars: number): boolean => {
+    const places = (stars % 2 ? [0, 2, 4] : [1, 3, 5]).slice(0, Math.ceil(stars / 2))
+    const outer = places.pop()!
+    return spill(outer) - Math.max(...places.map(spill)) <= COUNT.spread
+  }
+  const result = (stars: number | null, sure: boolean, tinted = false) => ({
+    stars,
+    sure: sure && (stars === null || stars < 3 || contained(stars)),
+    tinted,
+  })
+  const parity = c[0]! - c[1]!
+  if (parity >= COUNT.parity) {
+    const outer = c[4]! >= (COUNT.five + COUNT.three) / 2 ? 5 : 3
+    // Stars beside the middle one that stand out little are still there when they
+    // are bright: on a blurred capture the places beside them catch their light.
+    if (c[2]! < COUNT.on) {
+      const lone = Math.min(lit.get(2)!, lit.get(-2)!) < COUNT.beside
+      return result(lone ? 1 : outer, false)
+    }
+    const clear = Math.min(c[0]!, c[2]!) >= COUNT.clear
+    if (c[4]! >= COUNT.five) return result(5, clear && c[4]! >= COUNT.clear)
+    if (c[4]! <= COUNT.three) return result(3, clear && neither(4, COUNT.five, COUNT.three))
+    return result(outer, false)
+  }
+  if (parity <= -COUNT.parity) {
+    if (c[1]! < COUNT.on) return result(null, false)
+    const clear = c[1]! >= COUNT.clear
+    if (c[5]! >= COUNT.six) return result(6, clear && c[3]! >= COUNT.four)
+    const four = c[3]! >= COUNT.four || (c[3]! > COUNT.two && c[3]! >= (COUNT.four + COUNT.two) / 2)
+    const sure = four
+      ? clear &&
+        c[3]! >= COUNT.clear &&
+        c[5]! <= COUNT.notSix &&
+        neither(5, COUNT.six, COUNT.notSix)
+      : clear && c[3]! <= COUNT.two && neither(3, COUNT.four, COUNT.two)
+    return four ? result(4, sure, tintedAt(5)) : result(2, sure, tintedAt(3, 5))
+  }
+  return result(null, false)
+}
+
 export function readStars(shot: RgbaImage, box: Rect, row: StarRow): RefinementReading {
   const stars = starPlaces(box, row)
   const { places } = stars
@@ -244,10 +395,20 @@ export function readStars(shot: RgbaImage, box: Rect, row: StarRow): RefinementR
             (mixed
               ? rainbow && bluest <= SURE.rainbowBlue && leastWarm >= PURPLE.starWarm
               : pinkStars >= SURE.pinkStars || (rainbow && bluest <= SURE.rainbowBlue))
+  const count = countStars(shot, box, row)
+  const short = count.stars !== null && count.stars < 6
   if (!full) {
     const fadedR4 = magenta >= SURE.r0Pink && fullNearby(shot, band, stars)
-    return { level: 0, full, family, sure: !refined && !fadedR4 }
+    // An uncounted short row offers five stars, the nearest to a full row.
+    const level = short ? count.stars! - 6 : -1
+    return { level, full, family, sure: short && count.sure && !refined && !fadedR4 }
   }
+  // A full row the count finds surely short has two checks at odds: the count's
+  // number, in doubt. On such cards the count was right each time. Stars of
+  // another colour where the count finds none are a full row's, tinted. A count in
+  // doubt says nothing against a full row: it comes out short on most rows of six.
+  if (short && count.sure && !count.tinted)
+    return { level: count.stars! - 6, full, family, sure: false }
   return {
     level,
     full,

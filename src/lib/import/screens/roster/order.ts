@@ -1,14 +1,16 @@
 /* The grid's order as evidence for a card's levels. Inside a group the screen lists
- * heroes from the highest paragon level down, the heroes below S+ last, and a group
- * ends on a row it leaves short. A card in doubt between cards sure of their levels
- * lies between those levels, and takes one when only one is left or when its frame
- * match and crest settle it within them (levelBetween). Each card is placed by the
+ * heroes from the highest paragon level down, then the heroes below S+ from the
+ * highest tier down, and a group ends on a row it leaves short. A card in doubt
+ * between cards sure of their levels lies between those levels, and takes one when
+ * only one is left or when its frame match and crest settle it within them
+ * (levelBetween). Each card is placed by the
  * cards read sure on their own, not by those this places. A group that fills its last
  * row runs on into the next unseen, so a card in doubt beside that break can take the
  * other group's levels. */
 
 import { atLevel, levelBetween } from '../../card/frames'
-import type { CrestReading, HeroReading, RefinementReading } from '../../card/types'
+import { tierStars } from '../../card/levels'
+import type { CrestReading, HeroReading, RefinementReading, TierReading } from '../../card/types'
 import type { RosterSlot } from './types'
 
 // A card's own reading, before its family and its crest settle its levels.
@@ -18,19 +20,21 @@ export interface CardEvidence {
   levels: readonly number[]
   // Null where the crest does not show, as on a card the header covers.
   crest: CrestReading | null
+  // What its plate shows, were it below S+.
+  tier: TierReading
 }
 
-// Below S+, under every paragon level.
+// The tiers below S+, as paragon levels: Common to Supreme.
+const LOWEST = -12
 const BELOW = -1
 
 type Bounds = readonly [lo: number, hi: number]
 
-// The levels a card sure of them can be. One whose family is in doubt is sure only
-// of P0, R0, which both families give: it is S+ or below.
+// The levels a card can be, by what it is sure of: its level, or that it is below S+.
 const boundsOf = ({ frame, cell }: RosterSlot): Bounds | null => {
-  if (!frame || !cell?.paragon.sure) return null
-  if (!frame.sure) return [BELOW, 0]
-  return frame.family === 'below' ? [BELOW, BELOW] : [cell.paragon.level, cell.paragon.level]
+  if (!frame || !cell) return null
+  if (cell.paragon.sure) return [cell.paragon.level, cell.paragon.level]
+  return frame.family === 'below' && frame.sure ? [LOWEST, BELOW] : null
 }
 
 // The grid's read cards by group, in reading order.
@@ -63,19 +67,19 @@ const ordered = (bounds: readonly (Bounds | null)[]): boolean => {
   return true
 }
 
-// A card's levels between lo and hi, when they settle them: below S+ is P0, R0 by
-// rule, S+ or below with no stars is P0, R0 either way, and an S+ card takes the one
-// level left or the one its frame match and crest settle there.
+// A card's levels between lo and hi, when they settle them. Below S+ a card takes the
+// one tier left, and otherwise its plate's tier within them, in doubt. One that may be
+// S+ or below is left in doubt. An S+ card takes the one level left or the one its
+// frame match and crest settle there.
 const settle = (cell: HeroReading, seen: CardEvidence, lo: number, hi: number) => {
-  const { levels, stars, crest } = seen
-  if (hi === BELOW) {
-    const refinement = { ...stars, level: 0, sure: true }
-    return { ...cell, paragon: atLevel(levels, 0, true), refinement }
+  const { levels, stars, crest, tier } = seen
+  if (hi <= BELOW) {
+    const sure = lo === hi
+    const level = Math.min(hi, Math.max(lo, tier.level))
+    const paragon = { ...cell.paragon, level, sure }
+    return { ...cell, paragon, refinement: tierStars(stars, level, sure) }
   }
-  if (lo === BELOW) {
-    const bare = hi === 0 && stars.level === 0 && stars.sure
-    return bare ? { ...cell, paragon: atLevel(levels, 0, true), refinement: stars } : null
-  }
+  if (lo < 0) return null
   // Without the crest the frame match cannot tell P0 from P2, so the card takes a
   // level only when one is left.
   const level = crest ? levelBetween(levels, crest, lo, hi) : lo === hi ? lo : null
@@ -98,10 +102,13 @@ export function settleByOrder(
       const seen = evidence.get(i)
       if (!frame || !cell || !seen || cell.paragon.sure) return
       const top = seen.levels.length - 1
-      // A card sure of its family is S+, since one sure below S+ is sure of its levels.
-      const floor = frame.sure ? 0 : BELOW
-      const lo = Math.max(floor, ...bounds.slice(k + 1).map((b) => b?.[0] ?? BELOW))
-      const hi = Math.min(top, ...bounds.slice(0, k).map((b) => b?.[1] ?? top))
+      const [floor, ceiling] = !frame.sure
+        ? [LOWEST, top]
+        : frame.family === 'below'
+          ? [LOWEST, BELOW]
+          : [0, top]
+      const lo = Math.max(floor, ...bounds.slice(k + 1).map((b) => b?.[0] ?? LOWEST))
+      const hi = Math.min(ceiling, ...bounds.slice(0, k).map((b) => b?.[1] ?? top))
       const settled = lo <= hi ? settle(cell, seen, lo, hi) : null
       if (settled) out[i] = { ...slots[i]!, cell: settled }
     })

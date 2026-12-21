@@ -18,7 +18,8 @@
  * elimination the match screens settle by would pass weak readings as sure. */
 
 import { readCardBoxes, settleCards } from '../../card/card'
-import { CARD_ASPECT, crestLevel, frameFamily, withCrest } from '../../card/frames'
+import { CARD_ASPECT, crestLevel, frameFamily } from '../../card/frames'
+import { withCrest } from '../../card/levels'
 import type { CardReferences } from '../../card/types'
 import { median, resample } from '../../core/image'
 import type { Rect, RgbaImage } from '../../core/types'
@@ -647,16 +648,16 @@ export function readRoster(img: RgbaImage, refs: CardReferences): RosterReading 
     const k = at.get(i)
     if (k === undefined) return { ...slot, frame: null, cell: null }
     const cell = settled[k]!
-    const { levels, crest: seen } = reads[k]!
+    const { levels, crest: seen, tier } = reads[k]!
     // The header hides what tells a P0 frame from a P2 and a winged P4 from no
-    // frame, so a card it covers has its frame, and with it its levels, in doubt,
-    // and its crest goes unused.
+    // frame, so a card it covers has its frame, and with it its paragon or tier, in
+    // doubt, and its crest goes unused.
     const covered = !slot.hands && slot.box.y < top
     const family = frameFamily(cell.paragon)
     const frame = covered ? { ...family, sure: false } : family
     const crest = covered || !seen ? null : crestLevel(seen)
-    evidence.set(i, { stars: cell.refinement, levels, crest })
-    return { ...slot, frame, cell: withCrest(cell, frame, crest, levels) }
+    evidence.set(i, { stars: cell.refinement, levels, crest, tier })
+    return { ...slot, frame, cell: withCrest(cell, frame, crest, levels, tier) }
   })
   return { grid, slots: settleByOrder(placed, evidence) }
 }

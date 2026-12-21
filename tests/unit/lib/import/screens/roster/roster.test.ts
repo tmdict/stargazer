@@ -88,10 +88,12 @@ describe('readRoster', () => {
       expect(slot.cell.box.w / slot.box.w).toBeGreaterThan(0.8)
       expect(slot.cell.box.w / slot.box.w).toBeLessThan(1.25)
     }
-    // A plain card with no frame is below S+, and so P0, R0 by rule.
+    // A plain card with no frame is below S+; its plate, of no tier's colour, leaves
+    // the tier in doubt.
     const card = reading.slots.find((s) => s.kind === 'card')!
     expect(card.frame).toEqual({ family: 'below', sure: true })
-    expect([card.cell!.paragon.level, card.cell!.refinement.level]).toEqual([0, 0])
+    expect(card.cell!.paragon.level).toBeLessThan(0)
+    expect(card.cell!.paragon.sure).toBe(false)
   })
 
   // Four screenshots read take about 3 s alone, past the default limit while the

@@ -11,7 +11,8 @@
 
 import { readArtifact } from '../../artifact/artifacts'
 import { readCardBoxes, settleCards, type CardRead } from '../../card/card'
-import { CARD_ASPECT, frameFamily, withFamily } from '../../card/frames'
+import { CARD_ASPECT, frameFamily } from '../../card/frames'
+import { withFamily } from '../../card/levels'
 import type { HeroReading } from '../../card/types'
 import { hsvAt } from '../../core/image'
 import type { Rect, RgbaImage } from '../../core/types'
@@ -79,9 +80,9 @@ const readSlots = (img: RgbaImage, bar: Rect, refs: MatchupReferences): (CardRea
   })
 }
 
-// A card below S+ reads as P0, R0 (frameFamily).
-const withOwnFamily = (cell: HeroReading): HeroReading =>
-  withFamily(cell, frameFamily(cell.paragon))
+// A card below S+ reads its tier from its plate (frameFamily).
+const withOwnFamily = (cell: HeroReading, read: CardRead): HeroReading =>
+  withFamily(cell, frameFamily(cell.paragon), read.tier)
 
 const readTeam = (
   img: RgbaImage,
@@ -114,7 +115,7 @@ export function readMatchup(img: RgbaImage, refs: MatchupReferences): MatchupRea
     let at = 0
     return teams.map(({ reads, ...team }) => ({
       ...team,
-      cards: reads && reads.map((read) => (read ? withOwnFamily(cells[at++]!) : null)),
+      cards: reads && reads.map((read) => (read ? withOwnFamily(cells[at++]!, read) : null)),
     }))
   }
   const blue = side('blue')

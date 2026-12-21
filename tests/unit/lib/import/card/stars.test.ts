@@ -3,41 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { readStars, type StarRow } from '@/lib/import/card/stars'
 import type { RgbaImage } from '@/lib/import/core/types'
 import { CARD_STARS as ROW } from '@/lib/import/screens/result/layout'
-import { createImage } from '../../../fixtures/image'
-
-type Rgb = [number, number, number]
-
-// A dark frame box with a centred row of `count` bright stars where a result
-// card puts its star row, roughly the size a frame match returns (74 × 100); one
-// colour for every star, or one per star.
-const frameWithStars = (
-  count: number,
-  colour: Rgb | Rgb[],
-): { shot: RgbaImage; box: { x: number; y: number; w: number; h: number } } => {
-  const shot = createImage(120, 140)
-  const box = { x: 20, y: 20, w: 74, h: 100 }
-  for (let i = 0; i < shot.data.length; i += 4) {
-    shot.data[i] = 70
-    shot.data[i + 1] = 60
-    shot.data[i + 2] = 50
-    shot.data[i + 3] = 255
-  }
-  const startX = box.x + box.w / 2 - ROW.left - ((count - 1) / 2) * ROW.pitch
-  for (let k = 0; k < count; k++) {
-    const rgb = Array.isArray(colour[0]) ? (colour as Rgb[])[k]! : (colour as Rgb)
-    const cx = Math.round(startX + k * ROW.pitch)
-    const top = box.y + Math.round(box.h / 2) - ROW.above + 1
-    for (let y = top; y < top + 5; y++) {
-      for (let x = cx - 3; x <= cx + 3; x++) {
-        const i = (y * shot.width + x) * 4
-        shot.data[i] = rgb[0]
-        shot.data[i + 1] = rgb[1]
-        shot.data[i + 2] = rgb[2]
-      }
-    }
-  }
-  return { shot, box }
-}
+import { fillRect } from '../../../fixtures/image'
+import { frameWithStars, type Rgb } from '../../../fixtures/stars'
 
 describe('readStars', () => {
   it('reads a full row and its colour family', () => {
@@ -157,12 +124,11 @@ describe('readStars', () => {
     const six = tint(frameWithStars(6, [225, 240, 250]))
     expect(readStars(six.shot, { ...six.box, x: six.box.x - 2 }, ROW)).toMatchObject({
       full: false,
-      level: 0,
       sure: false,
     })
     expect(readStars(...args(tint(frameWithStars(5, [225, 240, 250]))))).toMatchObject({
       full: false,
-      level: 0,
+      level: -1,
       sure: true,
     })
   })
@@ -179,30 +145,73 @@ describe('readStars', () => {
 
   // Five stars, an unrefined hero's fullest row, under a hat or hair that
   // tints it pink.
-  it("reads a row of five as R0, for review when it is a refined family's colour", () => {
+  it("reads a row of five as five stars, for review when it is a refined family's colour", () => {
     expect(readStars(...args(frameWithStars(5, [250, 250, 250])))).toMatchObject({
       full: false,
-      level: 0,
+      level: -1,
       sure: true,
     })
     expect(readStars(...args(frameWithStars(5, [250, 200, 245])))).toMatchObject({
       full: false,
-      level: 0,
+      level: -1,
       sure: false,
     })
   })
 
-  it('reads rows of two to five as short', () => {
+  it('counts rows of one to five', () => {
     for (const count of [2, 3, 4, 5])
-      expect(readStars(...args(frameWithStars(count, [250, 200, 245])))).toMatchObject({
+      expect(readStars(...args(frameWithStars(count, [225, 240, 250])))).toMatchObject({
         full: false,
-        level: 0,
+        level: count - 6,
+        sure: true,
       })
+    // A lone star could be a speck of art: counted, never sure.
+    expect(readStars(...args(frameWithStars(1, [225, 240, 250])))).toMatchObject({
+      level: -5,
+      sure: false,
+    })
+  })
+
+  // Found on a result card: pale art where a row of four would put its
+  // outer stars, beside a row of two, read as a sure row of four. Art runs on
+  // below the row, where a star ends.
+  it('leaves a count in doubt when its outer stars run on below the row', () => {
+    const white: Rgb = [225, 240, 250]
+    const f = frameWithStars(2, white)
+    const centre = f.box.x + f.box.w / 2 - ROW.left
+    const top = f.box.y + Math.round(f.box.h / 2) - ROW.above + 1
+    for (const side of [-1.5, 1.5])
+      fillRect(f.shot, Math.round(centre + side * ROW.pitch) - 3, top, 7, 10, white)
+    expect(readStars(...args(f))).toMatchObject({ level: -2, sure: false })
+  })
+
+  // Found on a roster screenshot cut one pixel row shorter: a row of five whose one
+  // outer star stood out and whose other did not read as a sure row of three.
+  it('leaves a count in doubt when one outer star shows and its twin does not', () => {
+    const f = frameWithStars(5, [225, 240, 250])
+    const centre = f.box.x + f.box.w / 2 - ROW.left
+    const top = f.box.y + Math.round(f.box.h / 2) - ROW.above + 1
+    fillRect(f.shot, Math.round(centre - 2 * ROW.pitch) - 3, top, 7, 5, [70, 60, 50])
+    expect(readStars(...args(f))).toMatchObject({ level: -3, sure: false })
+  })
+
+  // Found on roster cards: rows of two and four stars read as sure full
+  // rows, bright warm art beyond the row lighting the outer places as much as a
+  // star.
+  it('counts a row of four beside bright art, in doubt with the full test', () => {
+    const f = frameWithStars(4, [225, 240, 250])
+    const centre = f.box.x + f.box.w / 2 - ROW.left
+    const top = f.box.y + Math.round(f.box.h / 2) - ROW.above
+    for (let y = top - 1; y < top + 8; y++)
+      for (let x = Math.round(centre + 2.25 * ROW.pitch); x <= f.box.x + f.box.w; x++)
+        for (const xx of [x, Math.round(2 * centre) - x])
+          f.shot.data.set([245, 215, 160], (y * f.shot.width + xx) * 4)
+    expect(readStars(...args(f))).toMatchObject({ full: true, level: -2, sure: false })
   })
 
   // The blue P4 frame's side pieces sit just beyond a full row's outer stars,
   // as bright as stars, and pink hair beside a row of five tints it.
-  it('reads a row of five between bright side pieces as short', () => {
+  it('counts a row of five between bright side pieces', () => {
     const f = frameWithStars(5, [225, 240, 250])
     const centre = f.box.x + f.box.w / 2 - ROW.left
     const top = f.box.y + Math.round(f.box.h / 2) - ROW.above
@@ -212,13 +221,13 @@ describe('readStars', () => {
       for (const x of [centre - 21, centre - 20, centre + 20, centre + 21])
         f.shot.data.set([250, 110, 200], (y * f.shot.width + x) * 4)
     }
-    expect(readStars(...args(f))).toMatchObject({ full: false, level: 0 })
+    expect(readStars(...args(f))).toMatchObject({ full: false, level: -1 })
   })
 
   // A sleep mask under a row of three: its pale top fills the row's lower
   // pixel rows from side to side, and its pink ears and folds rise beside the
   // stars, 15 and 21 px from the row's centre.
-  it('reads a row of three over bright headwear as short', () => {
+  it('counts a row of three over bright headwear', () => {
     const f = frameWithStars(3, [225, 240, 250])
     const centre = f.box.x + f.box.w / 2 - ROW.left
     const top = f.box.y + Math.round(f.box.h / 2) - ROW.above
@@ -230,12 +239,12 @@ describe('readStars', () => {
         for (let y = top + 1; y < top + 5; y++)
           f.shot.data.set([250, 160, 220], (y * f.shot.width + x) * 4)
     }
-    expect(readStars(...args(f))).toMatchObject({ full: false, level: 0 })
+    expect(readStars(...args(f))).toMatchObject({ full: false, level: -3 })
   })
 
   // The paragon frame's gold arc crosses the row's ends, where a full row's
   // outer stars sit, and lights them about half as much as a star.
-  it('reads a row of two between gold frame arcs as short', () => {
+  it('counts a row of two between gold frame arcs', () => {
     const f = frameWithStars(2, [225, 240, 250])
     const centre = f.box.x + f.box.w / 2 - ROW.left
     const top = f.box.y + Math.round(f.box.h / 2) - ROW.above
@@ -244,7 +253,7 @@ describe('readStars', () => {
       for (let y = top; y < top + 7; y++)
         for (const xx of [x - 1, x]) f.shot.data.set([235, 160, 60], (y * f.shot.width + xx) * 4)
     }
-    expect(readStars(...args(f))).toMatchObject({ full: false, level: 0 })
+    expect(readStars(...args(f))).toMatchObject({ full: false, level: -4 })
   })
 })
 

@@ -64,6 +64,13 @@
   --tier-epic-fill: #f8dcae;
   --tier-legendary-fill: #e2aba9;
   --tier-mythic-fill: #faf8fb;
+  --tier-supreme-fill: linear-gradient(
+    var(--tier-supreme-backdrop-1) 0%,
+    var(--tier-supreme-backdrop-2) 25%,
+    var(--tier-supreme-backdrop-3) 50%,
+    var(--tier-supreme-backdrop-4) 75%,
+    var(--tier-supreme-backdrop-5) 100%
+  );
 
   --upgrade-pill-gray: #cfc8bb;
   --upgrade-pill-gray-text: #4a463d;

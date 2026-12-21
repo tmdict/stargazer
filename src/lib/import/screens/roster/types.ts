@@ -30,7 +30,7 @@ export interface Grid {
 
 export interface RosterSlot extends Slot {
   // A whole card's frame family and reading; null for a slot not read (empty or
-  // clipped). A card below S+ reads as P0, R0.
+  // clipped).
   frame: FrameFamilyReading | null
   cell: HeroReading | null
 }

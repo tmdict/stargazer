@@ -37,6 +37,12 @@ export interface FrameFamilyReading {
   sure: boolean
 }
 
+/* The tier of a card below S+ as a paragon level, -1 Supreme down to -12 Common. */
+export interface TierReading {
+  level: number
+  sure: boolean
+}
+
 export interface ParagonReading {
   level: number
   score: number
@@ -64,7 +70,7 @@ export interface CrestReading {
 
 export interface RefinementReading {
   level: number
-  // The row holds six stars, which refinement needs.
+  // The row holds six stars, which a refinement of R0 or more needs.
   full: boolean
   family: StarFamily
   // The level's colour evidence is strong enough; for R0, the row has no pink tint.

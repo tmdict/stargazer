@@ -12,27 +12,22 @@ import ImportCellState from '@/components/import/ImportCellState.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import type { UpgradeLevels } from '@/lib/characters/upgradeLevels'
-import type { CellState, ReviewPart } from '@/lib/import/review'
+import { levelReading, type CellState, type ReviewPart } from '@/lib/import/review'
 import { useI18nStore } from '@/stores/i18n'
 
-const props = withDefaults(
-  defineProps<{
-    card: string
-    characterId: number | null
-    paragon: number
-    refinement: number
-    state: CellState
-    doubtful: readonly ReviewPart[]
-    // Every part the card asks about, those since settled included.
-    asked: readonly ReviewPart[]
-    edited: boolean
-    // The review's hero picker is open on this card.
-    open: boolean
-    // Whether its level picker offers the levels below Supreme+ and six stars.
-    lowerLevels?: boolean
-  }>(),
-  { lowerLevels: true },
-)
+const props = defineProps<{
+  card: string
+  characterId: number | null
+  paragon: number
+  refinement: number
+  state: CellState
+  doubtful: readonly ReviewPart[]
+  // Every part the card asks about, those since settled included.
+  asked: readonly ReviewPart[]
+  edited: boolean
+  // The review's hero picker is open on this card.
+  open: boolean
+}>()
 
 const emit = defineEmits<{
   pick: [event: MouseEvent]
@@ -41,9 +36,11 @@ const emit = defineEmits<{
   refinement: [level: number]
 }>()
 
+// A tier picked is the one answer: the stars the picker fits to it are no answer,
+// and stay asked wherever the reading does not settle them.
 const setLevels = (next: UpgradeLevels): void => {
   if (next.paragon !== props.paragon) emit('paragon', next.paragon)
-  if (next.refinement !== props.refinement) emit('refinement', next.refinement)
+  else if (next.refinement !== props.refinement) emit('refinement', next.refinement)
 }
 
 const i18n = useI18nStore()
@@ -51,7 +48,7 @@ const { heroName, heroImage } = useUnitLabels()
 
 const reading = (part: ReviewPart): string => {
   if (part === 'hero') return heroName(props.characterId)
-  return part === 'paragon' ? `{paragon}${props.paragon}` : `{refinement}${props.refinement}`
+  return levelReading(part, props[part], i18n.t)
 }
 
 const confirm = (part: ReviewPart): void => {
@@ -69,7 +66,7 @@ const confirm = (part: ReviewPart): void => {
       </button>
     </template>
     <template #meta>
-      <UpgradePill :paragon :refinement editable :lower-levels keep-on-leave @levels="setLevels" />
+      <UpgradePill :paragon :refinement editable keep-on-leave @levels="setLevels" />
       <ImportCellState v-if="state === 'none' || state === 'duplicate'" :state />
       <ImportCellState v-else-if="edited && !doubtful.length" state="edited" />
       <div v-if="doubtful.length" class="cell-confirm">
