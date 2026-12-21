@@ -6,6 +6,7 @@ import HelpBoard from '@/components/help/HelpBoard.vue'
 import HelpToggle from '@/components/help/HelpToggle.vue'
 import DropdownSelect from '@/components/ui/DropdownSelect.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
+import IconCaret from '@/components/ui/IconCaret.vue'
 import IconFilter from '@/components/ui/IconFilter.vue'
 import { useHelpLocale } from '@/composables/useHelpLocale'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
@@ -48,7 +49,9 @@ const narrow = useNarrowViewport()
         :highlight="[2, 2]"
       />
       <div class="help-popup help-mouse">
-        <span class="help-popup-select">{{ label('all-heroes') }}<span>▾</span></span>
+        <span class="help-popup-select"
+          >{{ label('all-heroes') }}<span class="help-popup-caret"><IconCaret /></span
+        ></span>
         <span class="help-popup-search">{{ label('search-heroes-placeholder') }}</span>
         <span class="help-popup-grid">
           <GuidePortrait v-for="slug in POPUP_HEROES" :key="slug" :slug :lang :size="20" />
@@ -231,6 +234,11 @@ const narrow = useNarrowViewport()
   color: #eee;
   font-size: 0.6rem;
   font-weight: 700;
+}
+
+.help-popup-caret {
+  display: flex;
+  align-items: center;
 }
 
 .help-popup-search {
