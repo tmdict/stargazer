@@ -60,8 +60,6 @@ const props = defineProps<{
   armedConfirm: ReturnType<typeof useArmedConfirm>
   hideMechanics?: boolean
   locked?: LockedHeroes
-  // Why the page leaves an owned hero at these levels out, if it does.
-  outNote?: (levels: UpgradeLevels) => string | undefined
 }>()
 
 const emit = defineEmits<{
@@ -451,7 +449,6 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
         :tickable="selecting && !!levelsOf(character)"
         :ticked="ticked.has(character.id)"
         :locked-note="isLocked(character) ? locked?.note : undefined"
-        :out-note="levelsOf(character) && outNote?.(upgradeLevels(levelsOf(character)))"
         @character-click="onPortrait"
         @mousedown="onPress(character, $event)"
         @mouseenter="onCross(character, $event)"

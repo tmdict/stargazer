@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import IconCaret from './IconCaret.vue'
 import IconGlobe from './IconGlobe.vue'
 import { opensElsewhere, useDropdown } from '@/composables/useDropdown'
 import { usePanelFit } from '@/composables/usePanelFit'
@@ -65,7 +66,7 @@ const pickSelect = (locale: SkillLocale) => {
     >
       <IconGlobe :size="16" aria-hidden="true" />
       <span class="trigger-label">{{ currentDef?.native ?? current }}</span>
-      <span class="trigger-caret" aria-hidden="true">{{ open ? '▴' : '▾' }}</span>
+      <span class="trigger-caret"><IconCaret :up="open" /></span>
     </button>
 
     <!-- Plain links/buttons in a disclosure (no ARIA menu roles, which would
@@ -125,7 +126,7 @@ const pickSelect = (locale: SkillLocale) => {
 }
 
 .trigger-caret {
-  font-size: 9px;
+  --caret-font-size: 9px;
   opacity: 0.8;
 }
 

@@ -142,11 +142,6 @@ export const applyAction = (
   return next
 }
 
-// The team generator and Who Would Win? take heroes at Supreme+ or higher with
-// three stars or more.
-export const pvpBlock = (levels: UpgradeLevels): 'tier' | 'stars' | null =>
-  levels.paragon < 0 ? 'tier' : levels.refinement < -3 ? 'stars' : null
-
 /* Sums and prices count a level below zero as 0: a missing star costs nothing,
  * and a hero below Supreme+ counts as P0. */
 export const countedLevel = (level: number): number => Math.max(level, 0)

@@ -13,6 +13,8 @@ export interface Segment {
   // The armed step of a two-step confirm (useArmedConfirm).
   armed?: boolean
   tip?: string
+  // A segment that opens a list says whether it is open instead of pressed.
+  expanded?: boolean
 }
 </script>
 
@@ -43,7 +45,8 @@ const { anchor, payload: tip, onMouseEnter, onMouseLeave } = useHoverTooltip<str
       v-for="segment in segments"
       :key="segment.key"
       type="button"
-      :aria-pressed="segment.selected"
+      :aria-pressed="segment.expanded === undefined ? segment.selected : undefined"
+      :aria-expanded="segment.expanded"
       class="segment"
       :class="{ active: segment.selected, 'confirm-armed': segment.armed }"
       @click="emit('select', segment.key)"

@@ -1,6 +1,6 @@
 {
-  "en": "Left out of teams, below Supreme+ or with fewer than 3 EX stars: {count}",
-  "ja": "チーム対象外（ミラクル+未満、または専用装備が星3未満）：{count}体",
-  "ko": "팀에서 제외(챔피언+ 미만 또는 전용 장비 3성 미만): {count}명",
-  "zh": "未纳入队伍（低于巅峰+或专属装备不足3星）：{count}"
+  "en": "Left out: {count} heroes below {paragon}{level} or with fewer than 3 EX stars.",
+  "ja": "対象外：{paragon}{level}未満、または専用装備が星3未満の英雄{count}体",
+  "ko": "제외: {paragon}{level} 미만이거나 전용 장비가 3성 미만인 영웅 {count}명.",
+  "zh": "未纳入：{count} 名低于{paragon}{level}或专属装备不足3星的英雄。"
 }

@@ -23,17 +23,18 @@ import { useRoute, useRouter } from 'vue-router'
 import SlAbout from '@/components/guide/sl/SlAbout.vue'
 import SlBar, { type MapsChoice } from '@/components/guide/sl/SlBar.vue'
 import SlHead from '@/components/guide/sl/SlHead.vue'
+import SlLeftOut from '@/components/guide/sl/SlLeftOut.vue'
 import SlResult, { type SlShown, type SlShownTeam } from '@/components/guide/sl/SlResult.vue'
 import RosterEditor from '@/components/RosterEditor.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import { useSlFile } from '@/components/guide/sl/useSlFile'
 import { useSlRoster } from '@/components/guide/sl/useSlRoster'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { readSavedBoards, readTeamsSlot } from '@/composables/useGridPersistence'
 import { useToast } from '@/composables/useToast'
-import { upgradeLevels, type AttrRecord } from '@/lib/characters/attributes'
-import { pvpBlock, type UpgradeLevels } from '@/lib/characters/upgradeLevels'
+import type { AttrRecord } from '@/lib/characters/attributes'
 import { tilesLayout } from '@/lib/mapLookup'
 import { isModeListKey, modeLayout } from '@/lib/mapModeLists'
 import type { MapLayout } from '@/lib/maps'
@@ -45,6 +46,7 @@ import { layoutBoards, slBoards, type SlBoard } from '@/lib/pvp/generator/setTyp
 import type { SwapPreview } from '@/lib/pvp/generator/swapPreview'
 import { slTeamData } from '@/lib/pvp/generator/team'
 import type { SlPick } from '@/lib/pvp/generator/types'
+import { belowParagon, PVP_RULES, type LeaveOutRule } from '@/lib/pvp/leaveOut'
 import {
   DEFAULT_TEAM_MODE,
   DEFAULT_VARIANT,
@@ -185,30 +187,27 @@ const drawn = computed(
       shown.value.teams.map((team, index) => shownFormation(team, engineOn.value[index])),
     ),
 )
-// How many teams the last Generate could not make; 0 when it made them.
-const noSet = ref(0)
+// How many teams the last Generate could not make, the heroes its rules left
+// out, and whether a lower paragon would have brought in more; null when it
+// made them.
+const noSet = ref<{
+  teams: number
+  leftOut: SlShown['leftOut']
+  lowerHelps: boolean
+} | null>(null)
 // Said once each time the page opens: a Supreme League map has no recorded
 // teams yet.
 let newMapsTold = false
 const resultEl = useTemplateRef<HTMLElement>('result')
 
-// The heroes the picks leave out at their levels stay owned and editable:
-// raised to the line, they are back in.
-const outNote = (heroLevels: UpgradeLevels): string | undefined => {
-  const block = pvpBlock(heroLevels)
-  if (block === 'tier') return i18n.t('app.pvp-below-supreme-plus')
-  if (block === 'stars') return i18n.t('app.pvp-fewer-stars')
-  return undefined
-}
-const leftOut = computed(
-  () =>
-    Object.entries(levels.value).filter(
-      ([id, record]) => !locked.value.ids.has(Number(id)) && pvpBlock(upgradeLevels(record)),
-    ).length,
-)
+// The lowest paragon a team may field, back to 0+ on each visit.
+const lowestParagon = ref(0)
 
-const picksOf = (levels: Record<string, AttrRecord>): SlPick[] =>
-  slPicks(levels, (id) => gameData.getCharacterById(id)?.faction, locked.value.ids)
+const picksOf = (
+  levels: Record<string, AttrRecord>,
+  rules: readonly LeaveOutRule[] = [...PVP_RULES, belowParagon(lowestParagon.value)],
+): SlPick[] =>
+  slPicks(levels, (id) => gameData.getCharacterById(id)?.faction, locked.value.ids, rules)
 
 const generate = async (): Promise<void> => {
   const file = slFile()
@@ -217,6 +216,13 @@ const generate = async (): Promise<void> => {
   await run(
     async () => {
       const picks = picksOf(levels.value)
+      // Counted against every hero the picks could hold, so a hero the game
+      // data does not know is never counted as left out.
+      const leftOut = {
+        count: picksOf(levels.value, []).length - picks.length,
+        paragon: lowestParagon.value,
+      }
+      const lowerHelps = picksOf(levels.value, PVP_RULES).length > picks.length
       const chosenFor = { mode: mode.value, variant: variant.value }
       const boards = boardsFor(file)
       const { set, refused } = await generateSet(picks, boards)
@@ -259,9 +265,10 @@ const generate = async (): Promise<void> => {
         chance: set.chance,
         odds: set.odds,
         teams,
+        leftOut,
         encode: (formations) => slTeamData(file, set, picks, boards, formations),
       }
-      noSet.value = set ? 0 : boards.length
+      noSet.value = set ? null : { teams: boards.length, leftOut, lowerHelps }
       if (
         set &&
         !newMapsTold &&
@@ -274,7 +281,7 @@ const generate = async (): Promise<void> => {
     },
     () => {
       shown.value = null
-      noSet.value = 0
+      noSet.value = null
     },
   )
   await nextTick()
@@ -373,7 +380,13 @@ const emptyTip = computed(() =>
         @open="open"
       />
       <p v-else-if="noSet" class="sl-line page-text" :class="{ 'sl-outdated': busy }">
-        {{ noSet === 1 ? i18n.t('app.sl-no-team') : i18n.t('app.sl-no-set', { count: noSet }) }}
+        {{
+          noSet.teams === 1
+            ? i18n.t('app.sl-no-team')
+            : i18n.t('app.sl-no-set', { count: noSet.teams })
+        }}
+        <SlLeftOut v-bind="noSet.leftOut" />
+        <UpgradeIconText v-if="noSet.lowerHelps" :text="i18n.t('app.sl-lower-paragon')" />
       </p>
     </div>
 
@@ -398,6 +411,7 @@ const emptyTip = computed(() =>
       <div v-scroll-chain class="sl-picker">
         <SlBar
           v-model:mode="mode"
+          v-model:lowest-paragon="lowestParagon"
           :maps
           @update:maps="pickMaps"
           :pages="offeredPages"
@@ -410,16 +424,12 @@ const emptyTip = computed(() =>
           @generate="generate"
           @save-roster="saveRoster"
         />
-        <p v-if="leftOut" class="sl-left-out">
-          {{ i18n.t('app.sl-left-out', { count: leftOut }) }}
-        </p>
         <RosterEditor
           :heroes
           :levels
           :source-key="rosters.activeId"
           :armed-confirm
           :locked
-          :out-note
           hide-mechanics
           @edit="edit"
           @settle="rosters.active && report()"
@@ -453,12 +463,6 @@ const emptyTip = computed(() =>
   flex-direction: column;
   gap: 14px;
   padding: 14px 16px 16px;
-}
-
-.sl-left-out {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--color-text-secondary);
 }
 
 @media (max-width: 768px) {

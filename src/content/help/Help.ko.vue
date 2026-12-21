@@ -433,6 +433,10 @@ const SKILL = {
           에디터의 맵 포함)로 이 페이지를 엽니다.
         </li>
         <li>
+          <b>생성</b> 옆의 <UpgradeIcon kind="paragon" before-level />0+에서 팀에 쓸 최소 파라곤을
+          정합니다. 그보다 낮은 영웅은 세트에서 빠지지만 로스터에는 그대로 남습니다.
+        </li>
+        <li>
           각 맵 아래의 <SlIcon name="games" class="inline-icon" /> 숫자는 모든 맵에서 기록된 이 팀
           조합의 전투 수입니다.
         </li>

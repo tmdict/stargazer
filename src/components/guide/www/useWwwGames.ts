@@ -1,8 +1,9 @@
 import { computed, readonly, ref } from 'vue'
 
 import { TOP_LEVELS, upgradeLevels } from '@/lib/characters/attributes'
-import { pvpBlock, withPick } from '@/lib/characters/upgradeLevels'
+import { withPick } from '@/lib/characters/upgradeLevels'
 import { BASE_TEAM_SIZE } from '@/lib/grid'
+import { isLeftOut, PVP_RULES } from '@/lib/pvp/leaveOut'
 import {
   WWW_GAMES,
   type WwwGame,
@@ -33,9 +34,9 @@ const other = (side: TeamSide): TeamSide => (side === 'a' ? 'b' : 'a')
  * games, as a player does in a match, so its pickers leave out what it fields
  * in its other games. A hero added to Team A starts at the active roster's
  * levels and one added to Team B at the top levels, as the generator treats a
- * visitor and their opponents. The page has no records of heroes the generator
- * leaves out (pvpBlock), so such a roster hero comes in at Supreme+ with six
- * stars, and the page says so. The games live in the page alone. */
+ * visitor and their opponents. The page has no records of heroes the always-on
+ * PvP rules leave out (PVP_RULES), so such a roster hero comes in at Supreme+
+ * with six stars, and the page says so. The games live in the page alone. */
 export function useWwwGames() {
   const rosters = useRosters()
   const games = ref<WwwGame[]>([emptyGame()])
@@ -67,7 +68,8 @@ export function useWwwGames() {
     upgradeLevels(side === 'a' && rosters.active ? rosters.active.heroes[id] : TOP_LEVELS)
 
   // Whether the hero would come in raised to Supreme+ with six stars.
-  const unrecorded = (side: TeamSide, id: number): boolean => !!pvpBlock(rosterLevels(side, id))
+  const unrecorded = (side: TeamSide, id: number): boolean =>
+    isLeftOut(rosterLevels(side, id), PVP_RULES)
 
   const startLevels = (side: TeamSide, id: number): Omit<WwwSlotHero, 'id'> =>
     unrecorded(side, id) ? { paragon: 0, refinement: 0 } : rosterLevels(side, id)

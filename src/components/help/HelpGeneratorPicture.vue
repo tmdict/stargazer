@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
 import SlIcon from '@/components/guide/sl/SlIcon.vue'
+import SlLowestParagon from '@/components/guide/sl/SlLowestParagon.vue'
 import SlPortrait from '@/components/guide/sl/SlPortrait.vue'
 import HelpBoard from '@/components/help/HelpBoard.vue'
 import HelpMock from '@/components/help/HelpMock.vue'
@@ -64,6 +65,7 @@ const characterId = (slug: string): number =>
             :has-content="false"
             :lang
           />
+          <SlLowestParagon :model-value="0" :lang />
           <span class="solid-btn help-sl-action generate-btn">
             <IconSparkle :size="16" class="generate-sparkle" aria-hidden="true" />
             {{ label('sl-generate') }}

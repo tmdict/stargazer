@@ -16,15 +16,13 @@ import TeamPreview, { estimatedPreviewHeight } from '@/components/teams/TeamPrev
 import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import IconCopy from '@/components/ui/IconCopy.vue'
 import IconDownload from '@/components/ui/IconDownload.vue'
-import IconInfo from '@/components/ui/IconInfo.vue'
 import IconTrash from '@/components/ui/IconTrash.vue'
+import InfoTipButton from '@/components/ui/InfoTipButton.vue'
 import MountOnVisible from '@/components/ui/MountOnVisible.vue'
 import RenameButton from '@/components/ui/RenameButton.vue'
 import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
 import TextMarked from '@/components/ui/TextMarked.vue'
-import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
-import { useInfoTip } from '@/composables/useInfoTip'
 import { useInlineRename } from '@/composables/useInlineRename'
 import { useTeamsTransfer } from '@/composables/useLibraryTransfer'
 import { useSavedTeamSearch } from '@/composables/useSavedTeamSearch'
@@ -227,15 +225,6 @@ const {
 
 const startRename = (team: SavedTeam): Promise<void> => start(team.id, team.name)
 
-// A real button, so focus/blur mirror the hover handlers and Enter/Space
-// toggle through the native click.
-const {
-  anchor: storageHintAnchor,
-  hoverOpen: storageHintOpen,
-  hoverClose: storageHintClose,
-  toggle: storageHintToggle,
-} = useInfoTip()
-
 // Import and Export act on the library rather than the boards, which is why
 // they belong in this panel rather than the boards' action row. Import merges
 // into the library and never replaces it; "replace everything" is Delete all
@@ -300,18 +289,9 @@ const exportTip = computed((): string =>
           <span class="library-count" :class="{ warn: nearCap }">
             {{ library.count }} / {{ MAX_SAVED_TEAMS }}
           </span>
-          <button
-            type="button"
-            class="storage-hint"
-            :aria-label="i18n.t('app.storage-hint')"
-            @mouseenter="storageHintOpen"
-            @mouseleave="storageHintClose"
-            @focus="storageHintOpen"
-            @blur="storageHintClose"
-            @click="storageHintToggle"
-          >
-            <IconInfo :size="15" />
-          </button>
+          <InfoTipButton :label="i18n.t('app.storage-hint')">{{
+            i18n.t('app.storage-hint')
+          }}</InfoTipButton>
           <SegmentedPicker
             v-if="library.count > 1"
             small
@@ -504,10 +484,6 @@ const exportTip = computed((): string =>
       :team="previewedTeam"
       @close="previewOpen = false"
     />
-
-    <TooltipPopup v-if="storageHintAnchor" :target-element="storageHintAnchor" max-width="320px">
-      <template #content>{{ i18n.t('app.storage-hint') }}</template>
-    </TooltipPopup>
   </div>
 </template>
 
@@ -566,22 +542,6 @@ const exportTip = computed((): string =>
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--color-text-secondary);
-}
-
-.storage-hint {
-  display: inline-flex;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text-secondary);
-  opacity: 0.6;
-  cursor: help;
-}
-
-.storage-hint:hover,
-.storage-hint:focus-visible {
-  opacity: 1;
-  color: var(--color-primary);
 }
 
 .library-count.warn {

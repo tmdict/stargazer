@@ -1,11 +1,12 @@
 /* The heroes a set is chosen from: each hero the levels hold, at those levels,
- * but those kept off teams (withheldHeroes) and those the generator can't use
- * (pvpBlock), so the generator page and Generate on the Arena and Teams choose
- * from the same heroes. */
+ * but those kept off teams (withheldHeroes) and those the rules leave out
+ * (leaveOut.ts), so the generator page and Generate on the Arena and Teams
+ * choose from the same heroes. The generator page adds its lowest paragon to
+ * the always-on rules. */
 
 import { TOP_LEVELS, upgradeLevels, type AttrRecord } from '@/lib/characters/attributes'
-import { pvpBlock } from '@/lib/characters/upgradeLevels'
 import { withheldHeroes } from '@/lib/pvp/data/sides'
+import { isLeftOut, PVP_RULES, type LeaveOutRule } from '@/lib/pvp/leaveOut'
 import type { CharacterType } from '@/lib/types/character'
 import type { SlPick } from './types'
 
@@ -13,12 +14,13 @@ export const slPicks = (
   levels: Readonly<Record<string, AttrRecord>>,
   factionOf: (id: number) => string | undefined,
   locked: ReadonlySet<number>,
+  rules: readonly LeaveOutRule[] = PVP_RULES,
 ): SlPick[] =>
   Object.entries(levels).flatMap(([key, record]) => {
     const id = Number(key)
     const faction = factionOf(id)
     const heroLevels = upgradeLevels(record)
-    return faction === undefined || locked.has(id) || pvpBlock(heroLevels)
+    return faction === undefined || locked.has(id) || isLeftOut(heroLevels, rules)
       ? []
       : [{ id, faction, ...heroLevels }]
   })

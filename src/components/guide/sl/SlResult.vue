@@ -29,6 +29,9 @@ export interface SlShown {
   // The chance of winning each number of maps, from none to all.
   odds: number[]
   teams: SlShownTeam[]
+  // How many owned heroes the rules left out when the set was chosen, and the
+  // lowest paragon it was chosen with.
+  leftOut: { count: number; paragon: number }
   // The set as one encoded team with each board in the formation given, as
   // the page draws it and Open in Teams opens it.
   encode: (formations: readonly Pick<BoardFormation, 'units'>[]) => string
@@ -41,6 +44,7 @@ export interface SlShown {
 import { computed, ref } from 'vue'
 
 import SlExplanation from './SlExplanation.vue'
+import SlLeftOut from './SlLeftOut.vue'
 import SlMapColumn from './SlMapColumn.vue'
 import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import IconArrowUpRight from '@/components/ui/IconArrowUpRight.vue'
@@ -107,7 +111,10 @@ const oneBoard = computed(() => shown.teams.length === 1)
           <ConfirmLabel :armed="openArmed" :label="i18n.t('app.sl-open-in')" />
         </button>
       </span>
-      <p class="sl-line sl-data-limit">{{ i18n.t('app.sl-data-limit') }}</p>
+      <p class="sl-line sl-data-limit">
+        {{ i18n.t('app.sl-data-limit') }}
+        <SlLeftOut v-bind="shown.leftOut" />
+      </p>
     </div>
     <div class="sl-maps-box" :class="{ one: oneBoard }">
       <div class="sl-maps">

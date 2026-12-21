@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /* One row of a dropdown's list: a label and an optional trailing detail such
    as a count. A button, or a link when it has somewhere to go. Every
-   DropdownSelect list is built from these, so their rows cannot differ. */
+   DropdownSelect list is built from these, so their rows cannot differ. The
+   default slot can draw the label as something other than text, such as a
+   level. */
 
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
@@ -26,7 +28,7 @@ defineProps<{
   <RouterLink v-if="to" :to class="row" :class="{ selected, sub, action }">
     <span class="label"
       ><span v-if="lead" class="lead">{{ lead }}</span
-      >{{ label }}</span
+      ><slot>{{ label }}</slot></span
     >
     <span
       v-if="meta !== undefined"
@@ -46,7 +48,7 @@ defineProps<{
   >
     <span class="label"
       ><span v-if="lead" class="lead">{{ lead }}</span
-      >{{ label }}</span
+      ><slot>{{ label }}</slot></span
     >
     <span
       v-if="meta !== undefined"

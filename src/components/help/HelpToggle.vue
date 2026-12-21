@@ -3,14 +3,16 @@
    `split` adds Grid Info's options caret; `menu` is the Format button, which
    has no tick. */
 
+import IconCaret from '@/components/ui/IconCaret.vue'
+
 defineProps<{ label: string; on?: boolean; split?: boolean; menu?: boolean }>()
 </script>
 
 <template>
   <span class="help-toggle" :class="{ on }">
     <input v-if="!menu" type="checkbox" :checked="on" tabindex="-1" aria-hidden="true" />{{ label
-    }}<span v-if="split" class="help-toggle-split">▾</span
-    ><span v-else-if="menu" class="help-toggle-arrow">▾</span>
+    }}<span v-if="split" class="help-toggle-split"><IconCaret /></span
+    ><span v-else-if="menu" class="help-toggle-arrow"><IconCaret /></span>
   </span>
 </template>
 
@@ -40,23 +42,23 @@ defineProps<{ label: string; on?: boolean; split?: boolean; menu?: boolean }>()
 }
 
 .help-toggle-arrow {
-  font-size: 0.7rem;
+  --caret-font-size: 0.7rem;
 }
 
 .help-toggle-split {
+  --caret-font-size: 0.6rem;
   display: inline-flex;
   align-self: stretch;
   align-items: center;
   margin: -3px -10px -3px 6px;
   padding: 0 7px;
   border-left: 2px solid var(--color-border-primary);
-  font-size: 0.6rem;
 }
 
 @media (max-width: 768px) {
   .help-toggle-arrow {
+    --caret-font-size: 0.6rem;
     margin-left: 2px;
-    font-size: 0.6rem;
   }
 
   .help-toggle {

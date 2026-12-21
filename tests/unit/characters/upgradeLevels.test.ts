@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { applyAction, fitLevels, pvpBlock, withPick } from '@/lib/characters/upgradeLevels'
+import { applyAction, fitLevels, withPick } from '@/lib/characters/upgradeLevels'
 
 // Paragon -1 is Supreme, -2 Mythic+, -3 Mythic, -7 Epic, -6 Epic+; refinement
 // -1 is five stars down to -5, one star.
@@ -91,13 +91,5 @@ describe('applyAction', () => {
       paragon: 0,
       refinement: 0,
     })
-  })
-})
-
-describe('pvpBlock', () => {
-  it('takes Supreme+ and up with three stars or more', () => {
-    expect(pvpBlock({ paragon: 0, refinement: -3 })).toBeNull()
-    expect(pvpBlock({ paragon: 4, refinement: -4 })).toBe('stars')
-    expect(pvpBlock({ paragon: -1, refinement: -2 })).toBe('tier')
   })
 })

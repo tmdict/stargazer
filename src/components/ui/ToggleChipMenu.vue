@@ -9,6 +9,7 @@
 
 import { computed, ref, useId } from 'vue'
 
+import IconCaret from '@/components/ui/IconCaret.vue'
 import ToggleChip from '@/components/ui/ToggleChip.vue'
 import { useDropdown } from '@/composables/useDropdown'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
@@ -113,7 +114,7 @@ const panelShift = usePanelClamp(
       aria-haspopup="true"
       @click="togglePanel"
     >
-      {{ label }}<span class="pill-caret">&#9662;</span>
+      {{ label }}<span class="pill-caret"><IconCaret /></span>
     </button>
 
     <ToggleChip v-else v-model="master" class="chip" :glass="share" :label>
@@ -128,7 +129,7 @@ const panelShift = usePanelClamp(
           :aria-label="optionsLabel"
           @click="togglePanel"
         >
-          &#9662;
+          <IconCaret />
         </button>
       </template>
     </ToggleChip>
@@ -237,6 +238,7 @@ const panelShift = usePanelClamp(
 }
 
 .chip-caret {
+  --caret-font-size: var(--toggle-chip-caret-size);
   display: inline-flex;
   align-items: center;
   padding: 0 var(--spacing-sm);
@@ -244,7 +246,6 @@ const panelShift = usePanelClamp(
   border-left: 1px solid var(--color-border-primary);
   background: none;
   color: inherit;
-  font-size: var(--toggle-chip-caret-size);
   cursor: pointer;
 }
 
@@ -281,7 +282,7 @@ const panelShift = usePanelClamp(
 }
 
 .pill-caret {
-  font-size: var(--toggle-chip-caret-size-tablet);
+  --caret-font-size: var(--toggle-chip-caret-size-tablet);
 }
 
 @media (max-width: 480px) {

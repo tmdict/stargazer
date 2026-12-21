@@ -12,8 +12,9 @@
    on-grid popup), `icon` (the `icon` slot alone on dark chrome,
    `label` its accessible name, list dark and centred under the icon), `nav`
    (the owner's own `trigger` slot on dark chrome, such as a top bar link,
-   list dark). The owner can fix the trigger width with
-   `--dropdown-trigger-width` or give it a floor with
+   list dark). Any variant takes a `trigger` slot of the owner's, which gets
+   `open` and `toggle` for a button of its own. The owner can fix the trigger
+   width with `--dropdown-trigger-width` or give it a floor with
    `--dropdown-trigger-min-width`.
 
    `floating` moves the list to <body>, for a dropdown inside a scrolling
@@ -25,6 +26,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 
 import DropdownRow from './DropdownRow.vue'
+import IconCaret from './IconCaret.vue'
 import IconClose from './IconClose.vue'
 import IconEdit from './IconEdit.vue'
 import IconMinus from './IconMinus.vue'
@@ -92,7 +94,7 @@ const emit = defineEmits<{
 
 defineSlots<{
   icon?(): unknown
-  trigger?(): unknown
+  trigger?(props: { open: boolean; toggle: () => void }): unknown
   default?(props: { close: () => void }): unknown
 }>()
 
@@ -282,7 +284,7 @@ const pressSegment = (): void => {
   >
     <!-- Hover opens from the trigger as well as the root: coming back from the
          segment, the pointer never left the root. -->
-    <slot name="trigger">
+    <slot name="trigger" :open :toggle>
       <button
         ref="triggerRef"
         type="button"
@@ -296,7 +298,7 @@ const pressSegment = (): void => {
       >
         <slot name="icon" />
         <span class="trigger-label">{{ label }}</span>
-        <span v-if="!clearing" class="caret">▾</span>
+        <span v-if="!clearing" class="caret"><IconCaret /></span>
       </button>
     </slot>
     <!-- Beside the trigger, not in it: a button cannot hold another button. -->
@@ -450,7 +452,7 @@ const pressSegment = (): void => {
 }
 
 .caret {
-  font-size: 0.6rem;
+  display: flex;
 }
 
 .clear {
@@ -620,7 +622,7 @@ const pressSegment = (): void => {
 }
 
 .pill.large .caret {
-  font-size: 0.7rem;
+  --caret-font-size: 0.7rem;
 }
 
 .pill .trigger.clearing {

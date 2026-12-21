@@ -1,0 +1,6 @@
+{
+  "en": "Whatever you pick, the generator still counts upgrades: every hero below {paragon}4 {refinement}4 lowers its team's chance to win, and the lower the hero's levels, the bigger the drop. A strong team with one lower hero can still beat the other choices, so it may be picked.",
+  "ja": "どのレベルを選んでも、強化は勝利確率に反映されます。{paragon}4 {refinement}4に届かない英雄がいるとチームの勝利確率は下がり、英雄のレベルが低いほど大きく下がります。強いチームなら、レベルの低い英雄が1体いても他の候補を上回ることがあるため、選ばれる場合があります。",
+  "ko": "어떤 레벨을 선택하든 강화 상태는 계속 반영됩니다. {paragon}4 {refinement}4보다 낮은 영웅은 팀의 승리 확률을 낮추고, 영웅의 레벨이 낮을수록 더 크게 낮춥니다. 강한 팀은 레벨이 낮은 영웅이 하나 있어도 다른 선택지보다 나을 수 있어 선택될 수 있습니다.",
+  "zh": "无论选择哪个等级，强化都会计入：每名低于{paragon}4 {refinement}4的英雄都会降低所在队伍的获胜几率，英雄等级越低，降得越多。强势队伍即使有一名等级较低的英雄，仍可能胜过其他选择，因此仍可能被选中。"
+}

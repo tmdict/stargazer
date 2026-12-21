@@ -4,6 +4,8 @@
    `menu` draws a button in the chip's look that opens a list and holds no
    tick of its own. */
 
+import IconCaret from '@/components/ui/IconCaret.vue'
+
 import '@/styles/modal.css'
 
 const checked = defineModel<boolean>()
@@ -25,7 +27,7 @@ defineSlots<{ caret?(): unknown }>()
 <template>
   <button v-if="menu" type="button" class="toggle-chip toggle-chip-body bar menu">
     <span>{{ label }}</span>
-    <span class="toggle-chip-arrow" aria-hidden="true">&#9662;</span>
+    <span class="toggle-chip-arrow"><IconCaret /></span>
   </button>
   <span
     v-else-if="$slots.caret"
@@ -88,7 +90,7 @@ defineSlots<{ caret?(): unknown }>()
 }
 
 .toggle-chip-arrow {
-  font-size: var(--toggle-chip-caret-size);
+  --caret-font-size: var(--toggle-chip-caret-size);
 }
 
 .toggle-chip.split {
@@ -144,7 +146,7 @@ defineSlots<{ caret?(): unknown }>()
     gap: var(--toggle-chip-caret-gap);
   }
   .toggle-chip-arrow {
-    font-size: var(--toggle-chip-caret-size-tablet);
+    --caret-font-size: var(--toggle-chip-caret-size-tablet);
   }
   .toggle-chip.bar.active {
     background: var(--color-primary);

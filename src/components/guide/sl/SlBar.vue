@@ -9,14 +9,15 @@ export type MapsChoice = TeamVariantChoice | GeneratorFrom
 
 <script setup lang="ts">
 /* The generator's roster bar, with the Teams page's mode and maps pickers
-   for the boards to generate on. Picking or importing a roster makes it the
-   active one, which the page edits in place. Under All heroes, once the
-   heroes on screen differ from every hero at the top levels, Save shows with
-   the unsaved-changes dot and makes a new roster of them under a name it asks
-   for. */
+   for the boards to generate on and the lowest paragon a team may field.
+   Picking or importing a roster makes it the active one, which the page edits
+   in place. Under All heroes, once the heroes on screen differ from every hero
+   at the top levels, Save shows with the unsaved-changes dot and makes a new
+   roster of them under a name it asks for. */
 
 import { computed, ref, watch } from 'vue'
 
+import SlLowestParagon from './SlLowestParagon.vue'
 import RosterMenu from '@/components/RosterMenu.vue'
 import RosterTransferActions from '@/components/RosterTransferActions.vue'
 import TeamModePicker from '@/components/teams/TeamModePicker.vue'
@@ -56,6 +57,7 @@ const emit = defineEmits<{ generate: []; saveRoster: [name: string] }>()
 
 const mode = defineModel<TeamModeKey>('mode', { required: true })
 const maps = defineModel<MapsChoice>('maps', { required: true })
+const lowestParagon = defineModel<number>('lowestParagon', { required: true })
 
 const i18n = useI18nStore()
 
@@ -132,6 +134,7 @@ const save = (): void => {
         @select-variant="maps = $event"
         @select-custom="selectPage"
       />
+      <SlLowestParagon v-model="lowestParagon" />
     </span>
     <button
       type="button"
@@ -173,6 +176,9 @@ const save = (): void => {
 }
 
 @media (max-width: 768px) {
+  .sl-bar {
+    justify-content: center;
+  }
   .sl-bar-roster {
     flex: 1;
     flex-wrap: nowrap;
@@ -182,9 +188,6 @@ const save = (): void => {
     min-width: 0;
     --dropdown-trigger-width: 100%;
     --dropdown-trigger-min-width: 0;
-  }
-  .sl-bar .sl-action {
-    margin-left: auto;
   }
 }
 
