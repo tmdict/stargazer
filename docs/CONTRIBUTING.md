@@ -23,12 +23,13 @@ npm run build         # type-check plus the pre-rendered production build
 npm run build:ssg     # the pre-rendered build without the type-check
 npm run build:spa     # type-check plus a plain SPA build, no pre-rendering
 npm run preview       # serve the last build
-npm run prep          # format, type-check, lint and test: run before committing
+npm run prep          # format, then check: run before committing
+npm run check         # formatting, types, lint and tests side by side; changes no source file
 npm run format        # Prettier over src/, docs/ and tests/
 npm run lint          # ESLint (lint:fix to auto-fix)
 npm run type-check    # vue-tsc
 npm run test          # all tests (test:unit, test:it, test:watch)
-npm run data          # copy the data pack into src/pack/ (dev, test and prep run it first)
+npm run data          # copy the data pack into src/pack/ (dev, test and check run it first)
 npm run data:pin      # record in data.lock the data pack version the build uses
 npm run fits          # make the data pack's fit table in the DATA_PACK_DIR folder
 ```

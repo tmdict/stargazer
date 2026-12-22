@@ -96,33 +96,28 @@ describe('readRoster', () => {
     expect(card.cell!.paragon.sure).toBe(false)
   })
 
-  // Four screenshots read take about 3 s alone, past the default limit while the
-  // whole suite runs in parallel.
-  it(
-    'reads a first row under the header until the header reaches its star rows, and skips a card under the filter button',
-    { timeout: 15_000 },
-    () => {
-      const kinds = (reading: ReturnType<typeof readRoster>, row: number) =>
-        reading.slots.filter((s) => !s.hands && s.row === row).map((s) => s.kind)
-      // The title right above the first row: the row runs up under the header's edge,
-      // which leaves its star rows in view, and hides what tells the frames apart.
-      const under = readRoster(drawRoster({ header: 322 }), refs)
-      expect(kinds(under, 0)).toEqual(Array(6).fill('card'))
-      const sure = (row: number) =>
-        under.slots.filter((s) => !s.hands && s.row === row).map((s) => s.frame?.sure)
-      expect(sure(0)).toEqual(Array(6).fill(false))
-      expect(sure(2)).toEqual(Array(6).fill(true))
-      // The header's ground over the cards' tops, down past their star rows.
-      expect(kinds(readRoster(drawRoster({ header: 342, cover: 350 }), refs), 0)).toEqual(
-        Array(6).fill('clipped'),
-      )
-      // The title clear of the row.
-      expect(kinds(readRoster(drawRoster({ header: 298 }), refs), 0)).toEqual(Array(6).fill('card'))
-      expect(kinds(readRoster(drawRoster({ pill: true }), refs), 1)).toEqual([
-        ...Array(4).fill('card'),
-        'clipped',
-        'empty',
-      ])
-    },
-  )
+  // Four screenshots read take about 3 s alone.
+  it('reads a first row under the header until the header reaches its star rows, and skips a card under the filter button', () => {
+    const kinds = (reading: ReturnType<typeof readRoster>, row: number) =>
+      reading.slots.filter((s) => !s.hands && s.row === row).map((s) => s.kind)
+    // The title right above the first row: the row runs up under the header's edge,
+    // which leaves its star rows in view, and hides what tells the frames apart.
+    const under = readRoster(drawRoster({ header: 322 }), refs)
+    expect(kinds(under, 0)).toEqual(Array(6).fill('card'))
+    const sure = (row: number) =>
+      under.slots.filter((s) => !s.hands && s.row === row).map((s) => s.frame?.sure)
+    expect(sure(0)).toEqual(Array(6).fill(false))
+    expect(sure(2)).toEqual(Array(6).fill(true))
+    // The header's ground over the cards' tops, down past their star rows.
+    expect(kinds(readRoster(drawRoster({ header: 342, cover: 350 }), refs), 0)).toEqual(
+      Array(6).fill('clipped'),
+    )
+    // The title clear of the row.
+    expect(kinds(readRoster(drawRoster({ header: 298 }), refs), 0)).toEqual(Array(6).fill('card'))
+    expect(kinds(readRoster(drawRoster({ pill: true }), refs), 1)).toEqual([
+      ...Array(4).fill('card'),
+      'clipped',
+      'empty',
+    ])
+  })
 })
