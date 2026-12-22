@@ -16,5 +16,5 @@ const maps = computed(() =>
 </script>
 
 <template>
-  <MapButtons :maps dense @select="select" />
+  <MapButtons :maps @select="select" />
 </template>

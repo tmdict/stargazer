@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
 import { dynamicViewportHeight } from '@/utils/viewport'
 
-/** Collapsed (peek) visible height, in px. */
+/** Collapsed (peek) visible height, in px: `--sheet-peek` in variables.css. */
 export const SHEET_PEEK_PX = 56
 /** Expanded visible height, as a fraction of the viewport. */
 export const SHEET_EXPANDED_FRACTION = 0.8
@@ -184,8 +184,11 @@ export function useBottomSheet(opts: Options) {
   // A bar fixed inside the sheet (a dock of tabs) marks itself with
   // `data-sheet-no-drag`. It sits outside the scrolling content, so a press
   // there would otherwise count as an at-top pull and drag the sheet shut.
+  // So does a row that scrolls sideways: a swipe along it that drifts down
+  // would drag the sheet instead. A collapsed sheet has neither to protect, and
+  // a swipe up from any part of its peek opens it.
   const startsOnNoDrag = (target: EventTarget | null): boolean =>
-    target instanceof Element && target.closest('[data-sheet-no-drag]') !== null
+    expanded.value && target instanceof Element && target.closest('[data-sheet-no-drag]') !== null
 
   // Nearest scrollable ancestor of the touch target (the element that owns the
   // sheet's content scroll); null when nothing scrolls (short content).

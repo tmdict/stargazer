@@ -15,7 +15,10 @@ import ListsEditor from '@/components/guide/lists/ListsEditor.vue'
 import ListsNav from '@/components/guide/lists/ListsNav.vue'
 import ListsPool from '@/components/guide/lists/ListsPool.vue'
 import BaseModal from '@/components/modals/BaseModal.vue'
-import IconChevronRight from '@/components/ui/IconChevronRight.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
+import DropdownSelect from '@/components/ui/DropdownSelect.vue'
+import PageControls from '@/components/ui/PageControls.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import { provideListDrag, useListDrag } from '@/components/guide/lists/useListDrag'
 import {
   createListEditor,
@@ -24,7 +27,6 @@ import {
   useListWords,
 } from '@/components/guide/lists/useListEditor'
 import { opensElsewhere } from '@/composables/useDropdown'
-import { useOverlay } from '@/composables/useOverlay'
 import { useToast } from '@/composables/useToast'
 import { SL_RULES_PATH } from '@/lib/guide'
 import { listsExportFile, listsExportText, type ListProblem } from '@/lib/placement/listEdits'
@@ -68,16 +70,6 @@ const page = useTemplateRef<HTMLElement>('page')
 const drag = useListDrag(page, editor)
 provideListDrag(drag)
 
-const navOpen = ref(false)
-const nav = useTemplateRef<HTMLElement>('nav')
-const toggle = useTemplateRef<HTMLElement>('toggle')
-useOverlay({
-  elementRef: nav,
-  detachedRef: toggle,
-  isOpen: navOpen,
-  onClose: () => (navOpen.value = false),
-})
-
 const changesOpen = ref(false)
 const compareOpen = ref(false)
 
@@ -110,7 +102,6 @@ function back(event: MouseEvent, navigate: (event?: MouseEvent) => unknown): voi
 }
 
 function go(name: string): void {
-  navOpen.value = false
   changesOpen.value = false
   compareOpen.value = false
   void router.push({ hash: `#${name}`, state: { rulesAt: rulesEntry() } })
@@ -185,87 +176,108 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
       <p class="intro">{{ t('lists-intro') }}</p>
     </header>
 
-    <div class="page-panel tools">
-      <button
-        type="button"
-        class="lists-btn"
-        :disabled="!editor.past.length"
-        :title="t('lists-undo-tip')"
-        @click="editor.undo"
-      >
-        {{ t('lists-undo') }}
-      </button>
-      <button
-        type="button"
-        class="lists-btn"
-        :disabled="!editor.future.length"
-        :title="t('lists-redo-tip')"
-        @click="editor.redo"
-      >
-        {{ t('lists-redo') }}
-      </button>
-      <span class="spacer" />
-      <button type="button" class="lists-btn" :disabled="!sendable" @click="download">
-        {{ t('export') }}
-      </button>
-      <button type="button" class="lists-btn" :disabled="!sendable" @click="copy">
-        {{ t('copy') }}
-      </button>
-      <button type="button" class="lists-btn primary" @click="changesOpen = true">
-        {{ t('lists-my-changes') }}
-        <span class="count">{{ editor.changed.value.length }}</span>
-      </button>
-    </div>
-
-    <div v-if="editor.saveFailed.value || editor.notes.value.length" class="notes page-text">
-      <div v-if="editor.saveFailed.value" class="lists-notice bad">
-        <span>{{ t('lists-save-failed') }}</span>
+    <PageControls dark>
+      <div class="page-panel tools wide-controls">
+        <PageControlsItem place="settings">
+          <ControlButton
+            wide-class="lists-btn"
+            variant="secondary"
+            :label="t('lists-undo')"
+            :disabled="!editor.past.length"
+            :title="t('lists-undo-tip')"
+            @click="editor.undo"
+          />
+          <ControlButton
+            wide-class="lists-btn"
+            variant="secondary"
+            :label="t('lists-redo')"
+            :disabled="!editor.future.length"
+            :title="t('lists-redo-tip')"
+            @click="editor.redo"
+          />
+        </PageControlsItem>
+        <span class="spacer" />
+        <PageControlsItem place="more">
+          <ControlButton
+            wide-class="lists-btn"
+            variant="secondary"
+            :label="t('export')"
+            :disabled="!sendable"
+            @click="download"
+          />
+          <ControlButton
+            wide-class="lists-btn"
+            variant="secondary"
+            :label="t('copy')"
+            :disabled="!sendable"
+            @click="copy"
+          />
+        </PageControlsItem>
+        <PageControlsItem place="settings" :order="-1">
+          <ControlButton
+            wide-class="lists-btn"
+            :label="t('lists-my-changes')"
+            @click="changesOpen = true"
+          >
+            <span class="count">{{ editor.changed.value.length }}</span>
+          </ControlButton>
+        </PageControlsItem>
       </div>
-      <div v-for="(note, index) in editor.notes.value" :key="index" class="lists-notice">
-        <span>{{
-          t(`lists-note-${note.kind}`, {
-            list: note.kind === 'gone' ? note.list : listName(note.list),
-            n: note.kind === 'heroes' ? note.count : 0,
-          })
-        }}</span>
-        <button type="button" class="lists-btn small" @click="editor.dismiss(index)">
-          {{ t('close') }}
-        </button>
-      </div>
-    </div>
 
-    <p v-if="!editor.names.value.length" class="none page-text">{{ t('lists-none') }}</p>
-    <div v-else class="columns-layout">
-      <button
-        ref="toggle"
-        type="button"
-        class="page-panel columns-toggle"
-        :aria-expanded="navOpen"
-        @click="navOpen = !navOpen"
-      >
-        <span class="columns-current">{{ listName(current) }}</span>
-        {{ t('lists-all') }}
-        <IconChevronRight :size="14" />
-      </button>
-      <nav
-        ref="nav"
-        class="page-panel columns-side columns-nav"
-        :class="{ open: navOpen }"
-        :aria-label="t('lists-title')"
-      >
-        <ListsNav :current @go="go" />
-      </nav>
-      <section :id="current" class="page-panel columns-main lists-main">
-        <ListsEditor @go="go" @compare="compareOpen = true" />
-      </section>
-      <aside
-        class="page-panel columns-side lists-aside"
-        data-drag="pool"
-        :aria-label="t('lists-add-heroes')"
-      >
-        <ListsPool />
-      </aside>
-    </div>
+      <div v-if="editor.saveFailed.value || editor.notes.value.length" class="notes page-text">
+        <div v-if="editor.saveFailed.value" class="lists-notice bad">
+          <span>{{ t('lists-save-failed') }}</span>
+        </div>
+        <div v-for="(note, index) in editor.notes.value" :key="index" class="lists-notice">
+          <span>{{
+            t(`lists-note-${note.kind}`, {
+              list: note.kind === 'gone' ? note.list : listName(note.list),
+              n: note.kind === 'heroes' ? note.count : 0,
+            })
+          }}</span>
+          <button type="button" class="lists-btn small" @click="editor.dismiss(index)">
+            {{ t('close') }}
+          </button>
+        </div>
+      </div>
+
+      <p v-if="!editor.names.value.length" class="none page-text">{{ t('lists-none') }}</p>
+      <div v-else class="columns-layout">
+        <PageControlsItem place="top" grow v-slot="{ placed }">
+          <DropdownSelect
+            v-if="placed"
+            floating
+            :label="listName(current)"
+            :title="t('lists-title')"
+          >
+            <template #default="{ close }">
+              <ListsNav
+                :current
+                @go="
+                  (name) => {
+                    close()
+                    go(name)
+                  }
+                "
+              />
+            </template>
+          </DropdownSelect>
+          <nav v-else class="page-panel columns-side wide-controls" :aria-label="t('lists-title')">
+            <ListsNav :current @go="go" />
+          </nav>
+        </PageControlsItem>
+        <section :id="current" class="page-panel columns-main lists-main">
+          <ListsEditor @go="go" @compare="compareOpen = true" />
+        </section>
+        <aside
+          class="page-panel columns-side lists-aside"
+          data-drag="pool"
+          :aria-label="t('lists-add-heroes')"
+        >
+          <ListsPool />
+        </aside>
+      </div>
+    </PageControls>
 
     <BaseModal :show="changesOpen" :label="t('lists-my-changes')" @close="changesOpen = false">
       <ListsChanges @go="go" @export="download" @copy="copy" @close="changesOpen = false" />
@@ -353,9 +365,9 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
   }
 }
 
-@media (max-width: 700px) {
-  .tools {
-    position: static;
+@media (max-width: 768px) {
+  .columns-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lists-main {

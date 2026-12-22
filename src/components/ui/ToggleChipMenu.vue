@@ -2,18 +2,22 @@
 /* A master switch with a panel of options: a split chip whose body toggles the
    master and whose caret opens the panel; a mouse also opens it on hover. Three
    presentations: wide screens get a checkbox checklist, narrow ones a chip tray
-   opened by tapping a pill (master chip first), and `share` a right-aligned
+   opened by tapping a pill (master chip first), which floats over the page
+   since the pill's row scrolls sideways, and `share` a right-aligned
    checklist on the dark overlay. With no rows the checklist has nothing to open,
    while the tray still holds the master chip. `plain` drops the master: the
    chip is a button that only opens the panel. */
 
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 
 import IconCaret from '@/components/ui/IconCaret.vue'
 import ToggleChip from '@/components/ui/ToggleChip.vue'
 import { useDropdown } from '@/composables/useDropdown'
+import { useFloatingPanel } from '@/composables/useFloatingPanel'
+import { tabbable, useFloatingTabOrder } from '@/composables/useFloatingTabOrder'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
 import { usePanelClamp } from '@/composables/usePanelClamp'
+import { useThemeRegion } from '@/composables/useThemeRegion'
 
 interface ChipMenuRow {
   key: K
@@ -72,18 +76,31 @@ const {
   toggle: togglePanel,
   onMouseEnter,
   onMouseLeave,
-} = useDropdown({ rootRef, hover: true })
+} = useDropdown({ rootRef, panelRef, hover: true })
 
 const panelOpen = computed(() => (open.value || pinned) && (tray.value || !empty.value))
 
-// The tray hangs from the pill's right edge because a phone zooms the page out
-// to fit a panel that starts past the screen's edge, and stays zoomed after the
-// nudge. The share panel right-aligns and is never shifted.
+const floating = computed(() => tray.value && !pinned)
+const floatingStyle = useFloatingPanel(rootRef, panelRef, () => panelOpen.value && floating.value)
+const region = useThemeRegion(rootRef)
+const { tabIntoPanel, tabOutOfPanel } = useFloatingTabOrder(
+  rootRef,
+  panelRef,
+  () => panelOpen.value && floating.value,
+)
+
+// Focus inside a closing panel would fall to <body>.
+watch(open, (isOpen) => {
+  if (isOpen || !panelRef.value?.contains(document.activeElement)) return
+  tabbable(rootRef.value).at(-1)?.focus({ preventScroll: true })
+})
+
+// The share panel right-aligns and is never shifted.
 const panelShift = usePanelClamp(
   rootRef,
   panelRef,
-  () => panelOpen.value && !share,
-  () => (tray.value ? 'right' : 'left'),
+  () => panelOpen.value && !share && !floating.value,
+  'left',
 )
 </script>
 
@@ -94,6 +111,7 @@ const panelShift = usePanelClamp(
     :class="{ share, pinned }"
     @mouseenter="onMouseEnter"
     @mouseleave="onMouseLeave"
+    @keydown.tab="tabIntoPanel"
   >
     <ToggleChip
       v-if="plain"
@@ -134,88 +152,95 @@ const panelShift = usePanelClamp(
       </template>
     </ToggleChip>
 
-    <div
-      v-if="panelOpen"
-      :id="panelId"
-      ref="panelRef"
-      class="panel"
-      :class="{ tray, lalign: !tray && !share, ralign: share }"
-      :style="{ '--panel-shift': `${panelShift}px` }"
-    >
-      <template v-if="tray">
-        <button
-          v-if="!plain"
-          type="button"
-          class="tray-chip"
-          :class="{ on: master }"
-          @click="master = !master"
-        >
-          {{ label }}
-        </button>
-        <div v-if="grouped" class="tray-groups">
-          <template v-for="(group, index) in groups" :key="index">
-            <button
-              v-if="group.parent"
-              type="button"
-              class="tray-chip"
-              :class="{
-                on: group.parent.checked,
-                partial: group.parent.partial,
-                dim: group.parent.dim,
-              }"
-              @click="emit('toggle', group.parent.key)"
-            >
-              {{ group.parent.label }}
-            </button>
-            <span class="tray-divider" />
-            <div class="tray-rows">
-              <button
-                v-for="row in group.rows"
-                :key="row.key"
-                type="button"
-                class="tray-chip"
-                :class="{ on: row.checked, dim: row.dim }"
-                @click="emit('toggle', row.key)"
-              >
-                {{ row.label }}
-              </button>
-            </div>
-          </template>
-        </div>
-        <template v-else>
-          <span v-if="!plain" class="tray-divider" />
+    <Teleport to="body" :disabled="!floating">
+      <div
+        v-if="panelOpen"
+        :id="panelId"
+        ref="panelRef"
+        class="panel"
+        :class="{ tray, floating, lalign: !tray && !share, ralign: share }"
+        :style="floating ? floatingStyle : { '--panel-shift': `${panelShift}px` }"
+        v-bind="floating ? region() : undefined"
+        @mouseenter="floating && onMouseEnter()"
+        @mouseleave="floating && onMouseLeave()"
+        @click="floating && $event.stopPropagation()"
+        @keydown.tab="tabOutOfPanel"
+      >
+        <template v-if="tray">
           <button
-            v-for="row in allRows"
-            :key="row.key"
+            v-if="!plain"
             type="button"
             class="tray-chip"
-            :class="{ on: row.checked, dim: row.dim }"
-            @click="emit('toggle', row.key)"
+            :class="{ on: master }"
+            @click="master = !master"
           >
-            {{ row.label }}
+            {{ label }}
           </button>
+          <div v-if="grouped" class="tray-groups">
+            <template v-for="(group, index) in groups" :key="index">
+              <button
+                v-if="group.parent"
+                type="button"
+                class="tray-chip"
+                :class="{
+                  on: group.parent.checked,
+                  partial: group.parent.partial,
+                  dim: group.parent.dim,
+                }"
+                @click="emit('toggle', group.parent.key)"
+              >
+                {{ group.parent.label }}
+              </button>
+              <span class="tray-divider" />
+              <div class="tray-rows">
+                <button
+                  v-for="row in group.rows"
+                  :key="row.key"
+                  type="button"
+                  class="tray-chip"
+                  :class="{ on: row.checked, dim: row.dim }"
+                  @click="emit('toggle', row.key)"
+                >
+                  {{ row.label }}
+                </button>
+              </div>
+            </template>
+          </div>
+          <template v-else>
+            <span v-if="!plain" class="tray-divider" />
+            <button
+              v-for="row in allRows"
+              :key="row.key"
+              type="button"
+              class="tray-chip"
+              :class="{ on: row.checked, dim: row.dim }"
+              @click="emit('toggle', row.key)"
+            >
+              {{ row.label }}
+            </button>
+          </template>
         </template>
-      </template>
-      <div v-else class="groups">
-        <div v-for="(group, index) in groups" :key="index" class="group">
-          <label
-            v-for="row in group.parent ? [group.parent, ...group.rows] : group.rows"
-            :key="row.key"
-            class="row"
-            :class="{ sub: row.sub, dim: row.dim }"
-          >
-            <input
-              type="checkbox"
-              class="row-checkbox"
-              :checked="row.checked"
-              :indeterminate="row.partial"
-              @change="emit('toggle', row.key)"
-            />
-            <span>{{ row.label }}</span>
-          </label>
+        <div v-else class="groups">
+          <div v-for="(group, index) in groups" :key="index" class="group">
+            <label
+              v-for="row in group.parent ? [group.parent, ...group.rows] : group.rows"
+              :key="row.key"
+              class="row"
+              :class="{ sub: row.sub, dim: row.dim }"
+            >
+              <input
+                type="checkbox"
+                class="row-checkbox"
+                :checked="row.checked"
+                :indeterminate="row.partial"
+                @change="emit('toggle', row.key)"
+              />
+              <span>{{ row.label }}</span>
+            </label>
+          </div>
         </div>
       </div>
-    </div>
+    </Teleport>
   </div>
 </template>
 
@@ -388,10 +413,12 @@ const panelShift = usePanelClamp(
   margin: 0;
 }
 
+.panel.floating {
+  position: fixed;
+  transform: none;
+}
+
 .panel.tray {
-  left: auto;
-  right: 0;
-  transform: translateX(var(--panel-shift, 0px));
   display: flex;
   flex-wrap: wrap;
   align-items: center;

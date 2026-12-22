@@ -9,9 +9,11 @@ import ListsCard from './ListsCard.vue'
 import ListsChips from './ListsChips.vue'
 import ListsReaders from './ListsReaders.vue'
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
+import DropdownSelect from '@/components/ui/DropdownSelect.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import { entryKey } from '@/lib/placement/listEdits'
 import { heroOf } from '../rules/useRules'
-import { matchesChips } from './heroChips'
+import { matchesChips, type ChipGroup } from './heroChips'
 import { useListDragState } from './useListDrag'
 import { SITE_LISTS, useListEditor, useListWords } from './useListEditor'
 
@@ -51,6 +53,8 @@ const problemText = computed(() =>
     problems: and(problems.value.map((problem) => t(`lists-problem-${problem}`))),
   }),
 )
+
+const HIGHLIGHT_GROUPS: ChipGroup[] = ['range', 'damage', 'class']
 
 const readOpen = ref(false)
 const highlight = ref(new Set<string>())
@@ -187,17 +191,33 @@ watch(
 
     <ListsReaders v-model:open="readOpen" :name @go="emit('go', $event)" />
 
-    <div class="lists-bar">
+    <div class="lists-bar wide-controls">
       <span class="lists-label">{{ t('lists-highlight') }}</span>
-      <ListsChips v-model="highlight" :groups="['range', 'damage', 'class']" />
-      <button
-        v-if="highlight.size"
-        type="button"
-        class="lists-btn small"
-        @click="highlight = new Set()"
-      >
-        {{ t('clear') }}
-      </button>
+      <PageControlsItem place="settings" v-slot="{ placed }">
+        <DropdownSelect
+          v-if="placed"
+          floating
+          clearable
+          :label="t('lists-highlight')"
+          :lit="highlight.size > 0"
+          @clear="highlight = new Set()"
+        >
+          <div class="highlight-chips">
+            <ListsChips v-model="highlight" :groups="HIGHLIGHT_GROUPS" />
+          </div>
+        </DropdownSelect>
+        <template v-else>
+          <ListsChips v-model="highlight" :groups="HIGHLIGHT_GROUPS" />
+          <button
+            v-if="highlight.size"
+            type="button"
+            class="lists-btn small"
+            @click="highlight = new Set()"
+          >
+            {{ t('clear') }}
+          </button>
+        </template>
+      </PageControlsItem>
     </div>
 
     <div class="wrap" data-drag="wrap">
@@ -302,6 +322,14 @@ h2 {
 
 .spacer {
   flex: 1;
+}
+
+.highlight-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  max-width: 17rem;
+  padding: var(--spacing-sm);
 }
 
 .wrap {

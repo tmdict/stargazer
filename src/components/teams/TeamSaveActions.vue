@@ -5,15 +5,18 @@
    none; its name popover creates a new record (Enter commits, Esc cancels).
    Library-wide backup (Import / Export) lives in the Saved Teams tab, beside
    the library it acts on. The root is display: contents, so every control sits
-   directly in the action row's flex flow with its spacing. */
+   directly in the action row's flex flow with its spacing. On a phone each has
+   its own place (PageControls), and Save opens the name popover itself, since
+   Save as New is in the "more" menu. */
 
 import { computed, ref, watch } from 'vue'
 
-import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconFilePlus from '@/components/ui/IconFilePlus.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSavePlus from '@/components/ui/IconSavePlus.vue'
 import NamePopover from '@/components/ui/NamePopover.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
@@ -41,15 +44,17 @@ const emit = defineEmits<{
 const i18n = useI18nStore()
 
 const popoverOpen = ref(false)
+const popoverAnchor = ref<HTMLElement>()
 
-const openPopover = (): void => {
+const openPopover = (anchor?: HTMLElement): void => {
   hideTip()
+  popoverAnchor.value = anchor
   popoverOpen.value = true
 }
 
-const handleSave = (): void => {
+const handleSave = (event: MouseEvent): void => {
   if (hasSource) emit('save')
-  else openPopover()
+  else openPopover(event.currentTarget as HTMLElement)
 }
 
 // New discards the boards' current content, so it confirms like Clear does.
@@ -92,49 +97,50 @@ const tipText = computed((): string => {
 <template>
   <div class="team-save-actions">
     <!-- Danger-styled like Clear: both discard the boards' current content. -->
-    <button
-      type="button"
-      class="control-btn danger"
-      :class="{ 'confirm-armed': armed !== null }"
-      :aria-label="i18n.t(armed !== null ? 'app.confirm' : 'app.new')"
-      @click="handleNew"
-      @mouseenter="showTip($event, 'new')"
-      @mouseleave="hideTip"
-    >
-      <IconFilePlus :size="14" class="btn-icon" />
-      <span class="btn-text">
-        <ConfirmLabel :armed="armed !== null" :label="i18n.t('app.new')" />
-      </span>
-    </button>
-    <button
-      type="button"
-      class="control-btn"
-      :aria-label="i18n.t('app.save')"
-      @click="handleSave"
-      @mouseenter="showTip($event, 'save')"
-      @mouseleave="hideTip"
-    >
-      <IconSave :size="14" class="btn-icon" />
-      <span class="btn-text">{{ i18n.t('app.save') }}</span>
-    </button>
-    <NamePopover
-      v-model:open="popoverOpen"
-      :label="i18n.t('app.team-name')"
-      :name="suggestedName"
-      @commit="emit('saveAsNew', $event)"
-    >
-      <button
-        type="button"
-        class="control-btn secondary"
-        :aria-label="i18n.t('app.save-as-new')"
-        @click="openPopover"
-        @mouseenter="showTip($event, 'save-as-new')"
+    <PageControlsItem place="top">
+      <ControlButton
+        variant="danger"
+        text
+        :label="i18n.t('app.new')"
+        :armed="armed !== null"
+        @click="handleNew"
+        @mouseenter="showTip($event, 'new')"
         @mouseleave="hideTip"
       >
-        <IconSavePlus :size="14" class="btn-icon" />
-        <span class="btn-text">{{ i18n.t('app.save-as-new') }}</span>
-      </button>
-    </NamePopover>
+        <template #icon><IconFilePlus :size="14" class="btn-icon" /></template>
+      </ControlButton>
+    </PageControlsItem>
+    <PageControlsItem place="bar">
+      <ControlButton
+        solid
+        text
+        :label="i18n.t('app.save')"
+        @click="handleSave"
+        @mouseenter="showTip($event, 'save')"
+        @mouseleave="hideTip"
+      >
+        <template #icon><IconSave :size="14" class="btn-icon" /></template>
+      </ControlButton>
+    </PageControlsItem>
+    <PageControlsItem place="more">
+      <NamePopover
+        v-model:open="popoverOpen"
+        :label="i18n.t('app.team-name')"
+        :name="suggestedName"
+        :anchor="popoverAnchor"
+        @commit="emit('saveAsNew', $event)"
+      >
+        <ControlButton
+          variant="secondary"
+          :label="i18n.t('app.save-as-new')"
+          @click="openPopover()"
+          @mouseenter="showTip($event, 'save-as-new')"
+          @mouseleave="hideTip"
+        >
+          <template #icon><IconSavePlus :size="14" class="btn-icon" /></template>
+        </ControlButton>
+      </NamePopover>
+    </PageControlsItem>
     <TooltipPopup v-if="tip && tipTarget" :target-element="tipTarget">
       <template #content>{{ tipText }}</template>
     </TooltipPopup>

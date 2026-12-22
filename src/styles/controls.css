@@ -219,3 +219,12 @@
 .solid-btn {
   font-weight: 600;
 }
+
+/* A box that arranges a page's controls in the wide layout only: on a phone
+   PageControls draws them in its own rows. `!important`, since the box's own
+   component sets how it is laid out. */
+@media (max-width: 768px) {
+  .wide-controls {
+    display: none !important;
+  }
+}

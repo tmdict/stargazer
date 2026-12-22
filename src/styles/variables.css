@@ -268,6 +268,12 @@
   --control-height-compact: 32px;
   --control-height-tablet: 34px;
   --control-height-mobile: 30px;
+  --phone-control-height: 36px;
+  --phone-control-padding: 14px;
+  --phone-control-font-size: 0.82rem;
+  --phone-control-gap: var(--spacing-sm);
+  --phone-control-row-gap: var(--spacing-md);
+  --phone-control-edge: var(--spacing-md);
   --control-group-gap: var(--spacing-sm);
   --corner-dot-overhang: 4px;
   --toggle-chip-padding-tablet: 4px 10px;
@@ -341,6 +347,7 @@
 
   --board-gutter: var(--spacing-md);
   --bottom-sheet-clearance: 64px;
+  --sheet-peek: 56px;
 
   --tile-highlight-fill: rgba(255, 255, 255, 0.3);
   --tile-highlight-stroke: var(--color-primary);

@@ -22,6 +22,7 @@ import IconHelp from '@/components/ui/IconHelp.vue'
 import IconImage from '@/components/ui/IconImage.vue'
 import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import IconLink from '@/components/ui/IconLink.vue'
+import IconMore from '@/components/ui/IconMore.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
@@ -159,12 +160,20 @@ const SKILL = {
           <li>
             <span>
               <b>Save</b> adds the team to the <b>Saved</b> tab, or updates the one you loaded.
-              <b>Save as New</b> makes a copy.
+              <b>Save as New</b
+              ><span class="help-phone"
+                >, under <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+              >
+              makes a copy.
             </span>
           </li>
           <li>
             <span>
-              <b>Load</b> puts one side of a saved team back on the grids, on either side.
+              <b>Load</b
+              ><span class="help-phone"
+                >, also under <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+              >
+              puts one side of a saved team back on the grids, on either side.
             </span>
           </li>
           <li>
@@ -184,10 +193,21 @@ const SKILL = {
           field them together. A team's name works too.
         </li>
         <li>
-          <span class="help-inline-btn"><IconImagePlus :size="13" /></span> imports a match from
-          screenshots, as <a href="#import">Import from screenshots</a> shows.
+          <span class="help-wide"
+            ><span class="help-inline-btn"><IconImagePlus :size="13" /></span></span
+          ><span class="help-phone"
+            ><b>Import screenshots</b>, under
+            <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+          >
+          imports a match from screenshots, as <a href="#import">Import from screenshots</a> shows.
         </li>
-        <li>Saved teams stay in your browser. <b>Export</b> makes a backup file.</li>
+        <li>
+          Saved teams stay in your browser. <b>Export</b
+          ><span class="help-phone"
+            >, under <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+          >
+          makes a backup file.
+        </li>
         <li>
           <b>Data</b>, under <span class="help-inline-btn"><IconHelp :size="13" /></span> at the
           top, backs up saved teams and rosters from any page.
@@ -208,8 +228,12 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span
-              >Go to the <b>Rosters</b> tab and choose <b>New</b>. Use the pencil to rename
-              it.</span
+              >Go to the <b>Rosters</b> tab and choose <b>New</b
+              ><span class="help-wide">. Use the pencil to rename it.</span
+              ><span class="help-phone">
+                under <span class="help-inline-btn"><IconMore :size="13" /></span>. <b>Rename</b> is
+                there too.</span
+              ></span
             >
           </li>
           <li>
@@ -232,13 +256,18 @@ const SKILL = {
       </div>
       <ul class="help-notes reading-secondary">
         <li>
-          The buttons above the heroes change everyone you can see. To change only some, choose
-          <b>Select</b>, pick those heroes, then pick a level.
+          <span class="help-wide">The buttons above the heroes change</span
+          ><span class="help-phone">The <b>Upgrades</b> menu above the heroes changes</span>
+          everyone you can see. To change only some, choose <b>Select</b>, pick those heroes, then
+          pick a level.
         </li>
         <li>Pick <b>All heroes</b> to see every hero again.</li>
         <li>
-          Rosters are saved in your browser. <b>Export</b> and <b>Import</b> move them to another
-          device.
+          Rosters are saved in your browser. <b>Export</b> and <b>Import</b
+          ><span class="help-phone"
+            >, under <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+          >
+          move them to another device.
         </li>
       </ul>
     </div>
@@ -258,7 +287,13 @@ const SKILL = {
           <li>
             <span>
               On the <RouterLink to="/teams">Teams page</RouterLink>, press
-              <span class="help-inline-btn"><IconImagePlus :size="13" /></span> next to <b>Load</b>.
+              <span class="help-wide"
+                ><span class="help-inline-btn"><IconImagePlus :size="13" /></span> next to
+                <b>Load</b></span
+              ><span class="help-phone"
+                ><b>Import screenshots</b> under
+                <span class="help-inline-btn"><IconMore :size="13" /></span></span
+              >.
             </span>
           </li>
           <li>
@@ -291,7 +326,12 @@ const SKILL = {
         <h3 class="help-col-h">A roster</h3>
         <ol class="help-steps">
           <li>
-            <span>In the <b>Rosters</b> tab, press <b>Screenshots</b>.</span>
+            <span
+              >In the <b>Rosters</b> tab, press <span class="help-wide"><b>Screenshots</b></span
+              ><span class="help-phone"
+                ><span class="help-inline-btn"><IconImagePlus :size="13" /></span></span
+              >.</span
+            >
           </li>
           <li>
             <span>
@@ -385,7 +425,12 @@ const SKILL = {
           </li>
           <li>
             <span>
-              Pick your roster next to <b>Roster</b>, or make one with <b>Screenshots</b>.
+              <span class="help-wide"
+                >Pick your roster next to <b>Roster</b>, or make one with <b>Screenshots</b>. </span
+              ><span class="help-phone"
+                >Pick your roster at the top of the page, or make one with
+                <span class="help-inline-btn"><IconImagePlus :size="13" /></span>.
+              </span>
               <b>All heroes</b> uses every hero, fully upgraded.
             </span>
           </li>
@@ -395,14 +440,21 @@ const SKILL = {
               <UpgradeIcon kind="paragon" /> or <UpgradeIcon kind="refinement" /> under a hero to
               set its level. Changes are saved to your roster as you make them. Under
               <b>All heroes</b>, <b>Save</b> shows once you change something and keeps the heroes on
-              screen as a new roster, and <b>Export</b> downloads them.
+              screen as a new roster, and <b>Export</b
+              ><span class="help-phone"
+                >, under <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+              >
+              downloads them.
             </span>
             <span class="help-touch">
               Tap heroes to add or remove them, and tap <UpgradeIcon kind="paragon" /> or
               <UpgradeIcon kind="refinement" /> under a hero to set its level. Changes are saved to
               your roster as you make them. Under <b>All heroes</b>, <b>Save</b> shows once you
-              change something and keeps the heroes on screen as a new roster, and
-              <b>Export</b> downloads them.
+              change something and keeps the heroes on screen as a new roster, and <b>Export</b
+              ><span class="help-phone"
+                >, under <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+              >
+              downloads them.
             </span>
           </li>
           <li>
@@ -426,13 +478,19 @@ const SKILL = {
         <li>
           On the Arena and Teams pages,
           <HelpGenerateButton /> fills your side of the grids from your roster in one press.
-          <span class="help-inline-btn"><IconArrowUpRight :size="13" /></span> next to it opens this
-          page on those grids, Map editor maps included.
+          <span class="help-wide"
+            ><span class="help-inline-btn"><IconArrowUpRight :size="13" /></span> next to it</span
+          ><span class="help-phone"
+            ><b>Open in the PvP team generator</b>, under
+            <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+          >
+          opens this page on those grids, Map editor maps included.
         </li>
         <li>
-          <UpgradeIcon kind="paragon" before-level />0+ next to <b>Generate</b> sets the lowest
-          paragon a team may use. Heroes below it are left out of the set and stay in your roster as
-          they are.
+          <UpgradeIcon kind="paragon" before-level />0+
+          <span class="help-wide">next to <b>Generate</b></span
+          ><span class="help-phone">above your heroes</span> sets the lowest paragon a team may use.
+          Heroes below it are left out of the set and stay in your roster as they are.
         </li>
         <li>
           Under each map, <SlIcon name="games" class="inline-icon" /> is how many recorded games the
@@ -489,9 +547,10 @@ const SKILL = {
           <li>
             <span>
               Set levels with <UpgradeIcon kind="paragon" /> and
-              <UpgradeIcon kind="refinement" /> under each hero, or for a whole team with its
-              <b>Upgrades</b> menu. Heroes start at your roster's levels on Team A, and fully
-              upgraded on Team B.
+              <UpgradeIcon kind="refinement" /> under each hero, or for a whole team with
+              <span class="help-wide">its <b>Upgrades</b> menu</span
+              ><span class="help-phone">the <b>Upgrades</b> menu at the top</span>. Heroes start at
+              your roster's levels on Team A, and fully upgraded on Team B.
             </span>
           </li>
           <li>
@@ -511,9 +570,13 @@ const SKILL = {
           beside a game's name removes that game.
         </li>
         <li>
-          <b>Screenshots</b> fills all five games from the Supreme League knockout matchup screen.
-          One screenshot will do, or several taken while scrolling, as long as each team's cards
-          show whole in at least one.
+          <span class="help-wide"><b>Screenshots</b></span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconImagePlus :size="13" /></span
+          ></span>
+          fills all five games from the Supreme League knockout matchup screen. One screenshot will
+          do, or several taken while scrolling, as long as each team's cards show whole in at least
+          one.
         </li>
         <li>
           A team can have fewer than five heroes. Each empty slot counts as weaker than the weakest
@@ -523,7 +586,13 @@ const SKILL = {
           A mark next to the verdict warns where the records are thin, such as a hero with few
           recorded games. Such a hero counts as close to average.
         </li>
-        <li><b>Swap sides</b> swaps the two teams, and <b>Clear</b> empties every game.</li>
+        <li>
+          <b>Swap sides</b> swaps the two teams, and <b>Clear</b> empties every game.<span
+            class="help-phone"
+          >
+            Both are under <span class="help-inline-btn"><IconMore :size="13" /></span>.</span
+          >
+        </li>
       </ul>
     </div>
   </section>
@@ -541,7 +610,9 @@ const SKILL = {
           <li>
             <span>
               In the Arena, open the <b>Honor Duel</b> tab. The grid changes to an Honor Duel grid
-              of its own, and your Arena grid is kept. Pick the map next to <b>Map</b>.
+              of its own, and your Arena grid is kept. Pick the map
+              <span class="help-wide">next to <b>Map</b></span
+              ><span class="help-phone">in the <b>Map</b> menu</span>.
             </span>
           </li>
           <li>
@@ -797,8 +868,10 @@ const SKILL = {
       <li>
         <IconChevronRight :size="18" />
         <span>
-          In the Arena, the <b>Map</b> buttons above the hero list load the Supreme League, Guild
-          Duel and Treasure Rush maps, with their buff tiles.
+          In the Arena,
+          <span class="help-wide">the <b>Map</b> buttons above the hero list load</span
+          ><span class="help-phone">the <b>Map</b> menu above the hero list loads</span> the Supreme
+          League, Guild Duel and Treasure Rush maps, with their buff tiles.
         </span>
       </li>
       <li>
@@ -830,8 +903,11 @@ const SKILL = {
       <li>
         <IconSave :size="18" />
         <span>
-          <b>Clear</b> empties the grids but keeps the team you loaded, so <b>Save</b> still updates
-          it.
+          <b>Clear</b
+          ><span class="help-phone"
+            >, under <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+          >
+          empties the grids but keeps the team you loaded, so <b>Save</b> still updates it.
         </span>
       </li>
     </ul>

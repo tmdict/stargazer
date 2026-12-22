@@ -1,32 +1,51 @@
 <script setup lang="ts">
+/* The filters of a hero list: the mechanics menu, after the host's own menus,
+   and the faction and class icons. On a phone (PageControls) the menus go to
+   `menusPlace` and the icons to a row of their own that scrolls sideways,
+   where one All stands for both groups. */
+
 import { computed } from 'vue'
 
 import CharacterFilterMechanics from './CharacterFilterMechanics.vue'
+import ControlButton from './ui/ControlButton.vue'
 import FilterIcons from './ui/FilterIcons.vue'
+import PageControlsItem from './ui/PageControlsItem.vue'
 import { PLACEHOLDER_NONE } from '@/lib/characters/placeholder'
 import type { MechanicPick } from '@/lib/mechanics'
 import type { CharacterType } from '@/lib/types/character'
+import { useI18nStore } from '@/stores/i18n'
 
 const factionFilter = defineModel<string>('factionFilter', { default: '' })
 const classFilter = defineModel<string>('classFilter', { default: '' })
 const mechanicFilter = defineModel<MechanicPick | null>('mechanicFilter', { default: null })
 
-const props = defineProps<{
+const {
+  characters,
+  mechanicPool,
+  menusPlace = 'settings',
+} = defineProps<{
   characters: readonly CharacterType[]
   // `characters` with the icon filters applied: what the mechanics menu counts
   // in. Without it the strip has no mechanics menu.
   mechanicPool?: readonly CharacterType[]
+  menusPlace?: 'top' | 'settings'
 }>()
 
+const i18n = useI18nStore()
+
 const optionsOf = (pick: (c: CharacterType) => string) =>
-  [...new Set(props.characters.map(pick))].filter((v) => v !== PLACEHOLDER_NONE).sort()
+  [...new Set(characters.map(pick))].filter((v) => v !== PLACEHOLDER_NONE).sort()
 
 const factionOptions = computed(() => optionsOf((c) => c.faction))
 const classOptions = computed(() => optionsOf((c) => c.class))
 
-const hasActiveFilter = computed(
-  () => factionFilter.value !== '' || classFilter.value !== '' || mechanicFilter.value !== null,
-)
+const iconFilter = computed(() => factionFilter.value !== '' || classFilter.value !== '')
+const hasActiveFilter = computed(() => iconFilter.value || mechanicFilter.value !== null)
+
+const clearIcons = (): void => {
+  factionFilter.value = ''
+  classFilter.value = ''
+}
 
 // Clicks on the strip background (gaps, between rows) clear every filter.
 // The filters render their options as <button>s, so a closest() check skips
@@ -41,34 +60,53 @@ function handleStripClick(e: MouseEvent) {
   if (!hasActiveFilter.value) return
   if ((e.currentTarget as HTMLElement).querySelector('[aria-expanded="true"]')) return
   if ((e.target as HTMLElement).closest('button, [role="group"], .above-icons')) return
-  factionFilter.value = ''
-  classFilter.value = ''
+  clearIcons()
   mechanicFilter.value = null
 }
 </script>
 
 <template>
-  <div class="filter-strip" :class="{ resettable: hasActiveFilter }" @click="handleStripClick">
+  <div
+    class="filter-strip wide-controls"
+    :class="{ resettable: hasActiveFilter }"
+    @click="handleStripClick"
+  >
     <div v-if="$slots.menus || mechanicPool" class="menus-row">
-      <slot name="menus" />
-      <CharacterFilterMechanics v-if="mechanicPool" v-model="mechanicFilter" :pool="mechanicPool" />
+      <PageControlsItem :place="menusPlace">
+        <slot name="menus" />
+        <CharacterFilterMechanics
+          v-if="mechanicPool"
+          v-model="mechanicFilter"
+          :pool="mechanicPool"
+        />
+      </PageControlsItem>
     </div>
     <div v-if="$slots['above-icons']" class="above-icons picker-strip-row">
-      <slot name="above-icons" />
+      <PageControlsItem place="settings"><slot name="above-icons" /></PageControlsItem>
     </div>
     <div class="icons-row">
-      <FilterIcons
-        v-model="factionFilter"
-        icon-prefix="faction"
-        :options="factionOptions"
-        active-border-color="var(--color-primary)"
-      />
-      <FilterIcons
-        v-model="classFilter"
-        icon-prefix="class"
-        :options="classOptions"
-        active-border-color="var(--color-primary)"
-      />
+      <PageControlsItem place="filters" v-slot="{ placed }">
+        <ControlButton
+          v-if="placed"
+          :label="i18n.t('app.all')"
+          :pressed="!iconFilter"
+          @click="clearIcons"
+        />
+        <FilterIcons
+          v-model="factionFilter"
+          icon-prefix="faction"
+          :no-all="placed"
+          :options="factionOptions"
+          active-border-color="var(--color-primary)"
+        />
+        <FilterIcons
+          v-model="classFilter"
+          icon-prefix="class"
+          :no-all="placed"
+          :options="classOptions"
+          active-border-color="var(--color-primary)"
+        />
+      </PageControlsItem>
     </div>
   </div>
 </template>
@@ -100,26 +138,5 @@ function handleStripClick(e: MouseEvent) {
   gap: var(--spacing-md);
   align-items: center;
   flex-wrap: wrap;
-}
-
-@media (max-width: 768px) {
-  .icons-row {
-    gap: var(--spacing-sm);
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .menus-row,
-  .above-icons {
-    padding: 0 var(--filter-inset, 0);
-  }
-
-  /* `.large` outranks the width each dropdown sets for wide screens. */
-  .menus-row :deep(.dropdown.large) {
-    flex: 1;
-    min-width: 0;
-    --dropdown-trigger-width: 100%;
-    --dropdown-trigger-min-width: 0;
-  }
 }
 </style>

@@ -14,20 +14,25 @@
    failed write once per action. Clear arms the host's two-step confirm, which
    it may share with a button of its own: only one of them is armed at a
    time. A locked hero counts as not owned whatever `levels` holds, and no
-   tap, drag or dock action adds it. */
+   tap, drag or dock action adds it. On a phone the dock's tools join the
+   controls of the page the editor is on (PageControls). */
 
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import CharacterFilterStrip from './CharacterFilterStrip.vue'
 import CharacterGrid from './CharacterGrid.vue'
 import CharacterIcon from './CharacterIcon.vue'
+import DropdownRow from '@/components/ui/DropdownRow.vue'
+import DropdownSelect from '@/components/ui/DropdownSelect.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import UpgradeBulkActions from '@/components/ui/UpgradeBulkActions.vue'
 import UpgradeDock from '@/components/ui/UpgradeDock.vue'
 import UpgradeDockChip from '@/components/ui/UpgradeDockChip.vue'
 import UpgradeDockDivider from '@/components/ui/UpgradeDockDivider.vue'
 import UpgradeDockLabel from '@/components/ui/UpgradeDockLabel.vue'
+import UpgradeIcon from '@/components/ui/UpgradeIcon.vue'
 import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
-import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
+import UpgradeLayerChips, { UPGRADE_LAYERS } from '@/components/ui/UpgradeLayerChips.vue'
 import UpgradeLevelPicker from '@/components/ui/UpgradeLevelPicker.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import type { useArmedConfirm } from '@/composables/useArmedConfirm'
@@ -318,115 +323,163 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
 
 <template>
   <div class="roster-editor" :class="{ selecting }">
-    <UpgradeDock v-if="selecting" class="roster-dock">
+    <!-- Both docks stay mounted, which keeps their controls' order in a phone's
+         rows as one gives way to the other. -->
+    <UpgradeDock v-show="selecting" class="roster-dock wide-controls">
       <div class="dock-rows select-rows">
-        <span class="dock-group">
-          <UpgradeDockLabel class="tick-count">
-            {{ i18n.t('app.selected', { count: tickedLevels.length }) }}
-          </UpgradeDockLabel>
-          <span class="dock-controls tick-controls">
+        <PageControlsItem place="settings" :order="-1">
+          <template v-if="selecting">
+            <span class="dock-group">
+              <UpgradeDockLabel class="tick-count">
+                {{ i18n.t('app.selected', { count: tickedLevels.length }) }}
+              </UpgradeDockLabel>
+              <span class="dock-controls tick-controls">
+                <UpgradeDockChip
+                  :label="i18n.t('app.all')"
+                  :disabled="tickedLevels.length === shownLevels.length"
+                  :tip="i18n.t('app.tooltip-select-all-shown')"
+                  @click="setTicks(shownLevels.map((hero) => hero.id))"
+                />
+                <UpgradeDockChip
+                  :label="i18n.t('app.none')"
+                  :disabled="tickedLevels.length === 0"
+                  :tip="i18n.t('app.tooltip-select-none')"
+                  @click="setTicks([])"
+                />
+              </span>
+            </span>
+            <UpgradeDockDivider class="wide-controls" />
+            <span class="dock-group">
+              <span ref="setLevelAnchor" class="dock-controls set-level">
+                <UpgradeDockChip
+                  :label="i18n.t('app.set-level')"
+                  :disabled="tickedLevels.length === 0"
+                  :tip="i18n.t('app.tooltip-set-level')"
+                  @click="bulkPicking = !bulkPicking"
+                />
+              </span>
+              <UpgradeLevelPicker
+                v-if="bulkPicking && setLevelAnchor"
+                :heroes="tickedPairs"
+                :toggle="setLevelAnchor"
+                @pick="pickTicked"
+                @close="bulkPicking = false"
+              />
+            </span>
+          </template>
+        </PageControlsItem>
+        <PageControlsItem place="settings" :order="-2">
+          <span v-if="selecting" class="done-slot">
             <UpgradeDockChip
-              text
-              :disabled="tickedLevels.length === shownLevels.length"
-              :tip="i18n.t('app.tooltip-select-all-shown')"
-              @click="setTicks(shownLevels.map((hero) => hero.id))"
-            >
-              {{ i18n.t('app.all') }}
-            </UpgradeDockChip>
-            <UpgradeDockChip
-              text
-              :disabled="tickedLevels.length === 0"
-              :tip="i18n.t('app.tooltip-select-none')"
-              @click="setTicks([])"
-            >
-              {{ i18n.t('app.none') }}
-            </UpgradeDockChip>
+              :label="i18n.t('app.done')"
+              primary
+              :tip="i18n.t('app.tooltip-stop-selecting')"
+              @click="stopSelecting"
+            />
           </span>
-        </span>
-        <UpgradeDockDivider />
-        <span class="dock-group">
-          <span ref="setLevelAnchor" class="dock-controls set-level">
-            <UpgradeDockChip
-              text
-              :disabled="tickedLevels.length === 0"
-              :tip="i18n.t('app.tooltip-set-level')"
-              @click="bulkPicking = !bulkPicking"
-            >
-              {{ i18n.t('app.set-level') }}
-            </UpgradeDockChip>
-          </span>
-          <UpgradeLevelPicker
-            v-if="bulkPicking && setLevelAnchor"
-            :heroes="tickedPairs"
-            :toggle="setLevelAnchor"
-            @pick="pickTicked"
-            @close="bulkPicking = false"
-          />
-        </span>
-        <span class="done-slot">
-          <UpgradeDockChip
-            text
-            primary
-            :tip="i18n.t('app.tooltip-stop-selecting')"
-            @click="stopSelecting"
-          >
-            {{ i18n.t('app.done') }}
-          </UpgradeDockChip>
-        </span>
+        </PageControlsItem>
       </div>
     </UpgradeDock>
-    <UpgradeDock v-else class="roster-dock">
+    <UpgradeDock v-show="!selecting" class="roster-dock wide-controls">
       <div class="dock-rows">
         <span class="dock-group">
           <UpgradeDockLabel>{{ i18n.t('app.heroes') }}</UpgradeDockLabel>
           <span class="dock-controls">
-            <UpgradeDockChip
-              text
-              :disabled="shownUnowned.length === 0"
-              :tip="i18n.t('app.tooltip-add-all-shown')"
-              @click="addShown"
-            >
-              {{ i18n.t('app.all') }}
-            </UpgradeDockChip>
-            <UpgradeDockChip
-              text
-              danger
-              :armed="armed === 'remove-shown'"
-              :disabled="shownLevels.length === 0"
-              :tip="i18n.t('app.tooltip-remove-all-shown')"
-              @click="removeShown"
-            >
-              {{ i18n.t('app.clear') }}
-            </UpgradeDockChip>
-            <UpgradeDockChip
-              text
-              :disabled="shownLevels.length === 0"
-              :tip="i18n.t('app.tooltip-select-heroes')"
-              @click="startSelecting"
-            >
-              {{ i18n.t('app.select') }}
-            </UpgradeDockChip>
+            <PageControlsItem place="more">
+              <UpgradeDockChip
+                v-if="!selecting"
+                :label="i18n.t('app.all')"
+                :disabled="shownUnowned.length === 0"
+                :tip="i18n.t('app.tooltip-add-all-shown')"
+                :meta="i18n.t('app.heroes')"
+                @click="addShown"
+              />
+            </PageControlsItem>
+            <PageControlsItem place="danger">
+              <UpgradeDockChip
+                v-if="!selecting"
+                :label="i18n.t('app.clear')"
+                danger
+                :armed="armed === 'remove-shown'"
+                :disabled="shownLevels.length === 0"
+                :tip="i18n.t('app.tooltip-remove-all-shown')"
+                :meta="i18n.t('app.heroes')"
+                @click="removeShown"
+              />
+            </PageControlsItem>
+            <PageControlsItem place="settings" :order="1">
+              <UpgradeDockChip
+                v-if="!selecting"
+                :label="i18n.t('app.select')"
+                :disabled="shownLevels.length === 0"
+                :tip="i18n.t('app.tooltip-select-heroes')"
+                @click="startSelecting"
+              />
+            </PageControlsItem>
           </span>
         </span>
         <UpgradeDockDivider />
         <span class="dock-group">
           <UpgradeDockLabel>{{ i18n.t('app.upgrades') }}</UpgradeDockLabel>
           <span class="dock-controls">
-            <UpgradeLayerChips :lit="layer" @select="layer = $event" />
-            <UpgradeBulkActions
-              :can-reset
-              :can-raise
-              @reset="runAction('reset')"
-              @raise="runAction('raise')"
-              @max="runAction('max')"
-            />
+            <PageControlsItem place="settings" v-slot="{ placed }">
+              <!-- The rows stay open after a press: a layer is picked for the
+                 action that follows, and +1 is pressed several times. -->
+              <template v-if="selecting" />
+              <DropdownSelect v-else-if="placed" floating :label="i18n.t('app.upgrades')">
+                <DropdownRow
+                  v-for="each in UPGRADE_LAYERS"
+                  :key="each.choice"
+                  :label="i18n.t(each.name)"
+                  :selected="layer === each.choice"
+                  @click="layer = each.choice"
+                >
+                  <span class="layer-row">
+                    <UpgradeIcon v-if="each.icon" :kind="each.icon" />
+                    {{ i18n.t(each.name) }}
+                  </span>
+                </DropdownRow>
+                <DropdownRow
+                  action
+                  :label="i18n.t('app.reset-upgrades')"
+                  :disabled="!canReset"
+                  @click="runAction('reset')"
+                />
+                <DropdownRow
+                  action
+                  :label="i18n.t('app.raise-upgrades')"
+                  :disabled="!canRaise"
+                  @click="runAction('raise')"
+                />
+                <DropdownRow
+                  action
+                  :label="i18n.t('app.max-upgrades')"
+                  :disabled="!canRaise"
+                  @click="runAction('max')"
+                />
+              </DropdownSelect>
+              <template v-else>
+                <UpgradeLayerChips :lit="layer" @select="layer = $event" />
+                <UpgradeBulkActions
+                  :can-reset
+                  :can-raise
+                  @reset="runAction('reset')"
+                  @raise="runAction('raise')"
+                  @max="runAction('max')"
+                />
+              </template>
+            </PageControlsItem>
           </span>
         </span>
       </div>
     </UpgradeDock>
-    <p class="roster-hint">
-      <UpgradeIconText :text="i18n.t(selecting ? 'app.rosters-select-hint' : 'app.rosters-hint')" />
-    </p>
+    <PageControlsItem place="note">
+      <p class="roster-hint">
+        <UpgradeIconText
+          :text="i18n.t(selecting ? 'app.rosters-select-hint' : 'app.rosters-hint')"
+        />
+      </p>
+    </PageControlsItem>
 
     <CharacterFilterStrip
       v-model:faction-filter="factionFilter"
@@ -545,14 +598,23 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
   }
 }
 
-.roster-dock .tick-count {
+.tick-count.dock-label {
   color: var(--color-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .done-slot {
   display: inline-flex;
+}
+
+.dock-rows > .done-slot {
   margin-left: auto;
+}
+
+.layer-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
 }
 
 .pill-slot {

@@ -30,8 +30,11 @@ import WwwResult, { type WwwShown } from '@/components/guide/www/WwwResult.vue'
 import WwwTeamLevels from '@/components/guide/www/WwwTeamLevels.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import ClearButton from '@/components/ui/ClearButton.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconPlus from '@/components/ui/IconPlus.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
+import PageControls from '@/components/ui/PageControls.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import SelectionPopup from '@/components/ui/SelectionPopup.vue'
 import { useSlFile } from '@/components/guide/sl/useSlFile'
 import { useWwwGames, type WwwSlotAt } from '@/components/guide/www/useWwwGames'
@@ -96,7 +99,6 @@ const gridHeroes = computed(() => {
   const out = elsewhere(target.value).heroes
   return heroes.value.filter((c) => !out.has(c.id))
 })
-const sideSlots = (side: TeamSide) => games.value.flatMap((game) => game[side].heroes)
 
 const narrow = useNarrowViewport()
 const heroPicker = ref<{ game: number; side: TeamSide; position: Point } | null>(null)
@@ -249,68 +251,87 @@ const predictWinner = async (): Promise<void> => {
     />
 
     <section v-if="mounted" class="page-panel www-editor dark-content" data-theme="dark">
-      <div ref="result" class="www-result-slot">
-        <template v-if="shown">
-          <WwwMatchResult v-if="shown.length > 1" :games="shown" />
-          <WwwResult v-else :panel="shown[0]!.panel" :groups="shown[0]!.groups" />
-        </template>
-      </div>
-      <div class="www-games">
-        <WwwGame
-          v-for="(team, game) in games"
-          :key="game"
-          :game="team"
-          :number="games.length > 1 ? game + 1 : null"
-          :target="target?.game === game ? target : null"
-          :remove-armed="removeArmed === String(game)"
-          @slot="(side, slot, under) => pickSlot({ game, side, slot }, under)"
-          @artifact="(side, under) => pickArtifact(game, side, under)"
-          @level="(side, slot, attr, level) => setLevel({ game, side, slot }, attr, level)"
-          @remove="dropGame(game)"
-        />
-        <button
-          v-if="games.length < WWW_GAMES"
-          type="button"
-          class="solid-btn sl-action secondary www-add"
-          @click="addGame"
-        >
-          <IconPlus />
-          {{ i18n.t('app.www-add-game') }}
-        </button>
-      </div>
-      <div class="www-actions">
-        <WwwTeamLevels
-          side="a"
-          :slots="sideSlots('a')"
-          @level="(attr, level) => setTeamLevel('a', attr, level)"
-        />
-        <div class="www-buttons">
-          <WwwImportButton @fill="fillGames" />
-          <button type="button" class="solid-btn sl-action secondary" @click="swapSides">
-            <IconSwap :size="14" />
-            {{ i18n.t('app.swap-sides') }}
-          </button>
-          <ClearButton confirm-first @click="clear" />
-          <button
-            type="button"
-            class="solid-btn sl-action"
-            :disabled="!ready || !fielded || busy"
-            :aria-busy="busy"
-            @click="predictWinner"
-          >
-            {{
-              i18n.t(
-                busy ? 'app.www-predicting' : waiting ? 'app.sl-getting-ready' : 'app.www-predict',
-              )
-            }}
-          </button>
+      <PageControls>
+        <div ref="result" class="www-result-slot">
+          <template v-if="shown">
+            <WwwMatchResult v-if="shown.length > 1" :games="shown" />
+            <WwwResult v-else :panel="shown[0]!.panel" :groups="shown[0]!.groups" />
+          </template>
         </div>
-        <WwwTeamLevels
-          side="b"
-          :slots="sideSlots('b')"
-          @level="(attr, level) => setTeamLevel('b', attr, level)"
-        />
-      </div>
+        <div class="www-games">
+          <WwwGame
+            v-for="(team, game) in games"
+            :key="game"
+            :game="team"
+            :number="games.length > 1 ? game + 1 : null"
+            :target="target?.game === game ? target : null"
+            :remove-armed="removeArmed === String(game)"
+            @slot="(side, slot, under) => pickSlot({ game, side, slot }, under)"
+            @artifact="(side, under) => pickArtifact(game, side, under)"
+            @level="(side, slot, attr, level) => setLevel({ game, side, slot }, attr, level)"
+            @remove="dropGame(game)"
+          />
+          <PageControlsItem place="top">
+            <ControlButton
+              v-if="games.length < WWW_GAMES"
+              class="www-add"
+              wide-class="solid-btn sl-action"
+              variant="secondary"
+              text
+              :label="i18n.t('app.www-add-game')"
+              @click="addGame"
+            >
+              <template #icon><IconPlus /></template>
+            </ControlButton>
+          </PageControlsItem>
+        </div>
+        <div class="www-actions wide-controls">
+          <!-- On a phone one menu holds both sides. -->
+          <PageControlsItem place="top" v-slot="{ placed }">
+            <WwwTeamLevels
+              class="www-side-a"
+              :sides="placed ? ['a', 'b'] : ['a']"
+              :games
+              @level="setTeamLevel"
+            />
+          </PageControlsItem>
+          <div class="www-buttons">
+            <PageControlsItem place="top"><WwwImportButton @fill="fillGames" /></PageControlsItem>
+            <PageControlsItem place="more">
+              <ControlButton
+                wide-class="solid-btn sl-action"
+                variant="secondary"
+                :label="i18n.t('app.swap-sides')"
+                @click="swapSides"
+              >
+                <template #icon><IconSwap :size="14" /></template>
+              </ControlButton>
+            </PageControlsItem>
+            <PageControlsItem place="danger"
+              ><ClearButton confirm-first @click="clear"
+            /></PageControlsItem>
+            <PageControlsItem place="bar">
+              <ControlButton
+                wide-class="solid-btn sl-action"
+                solid
+                :label="
+                  i18n.t(
+                    busy
+                      ? 'app.www-predicting'
+                      : waiting
+                        ? 'app.sl-getting-ready'
+                        : 'app.www-predict',
+                  )
+                "
+                :disabled="!ready || !fielded || busy"
+                :aria-busy="busy"
+                @click="predictWinner"
+              />
+            </PageControlsItem>
+          </div>
+          <WwwTeamLevels class="www-side-b" :sides="['b']" :games @level="setTeamLevel" />
+        </div>
+      </PageControls>
     </section>
 
     <BottomSheet v-if="mounted" v-model:expanded="sheetExpanded" :desktop-rail="false">
@@ -376,11 +397,11 @@ const predictWinner = async (): Promise<void> => {
   padding-inline: var(--www-cell-inset);
 }
 
-.www-actions > :first-child {
+.www-side-a {
   justify-self: start;
 }
 
-.www-actions > :last-child {
+.www-side-b {
   justify-self: end;
 }
 
@@ -415,7 +436,13 @@ const predictWinner = async (): Promise<void> => {
 
 @media (max-width: 768px) {
   .www-editor {
-    padding: 12px;
+    --controls-inset: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px var(--controls-inset) 0;
+  }
+
+  .www-games {
+    justify-self: center;
   }
 }
 </style>

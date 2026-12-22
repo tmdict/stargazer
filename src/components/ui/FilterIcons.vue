@@ -13,11 +13,13 @@ const {
   iconPrefix,
   size = 36,
   activeBorderColor = 'var(--color-bg-raised)',
+  noAll = false,
 } = defineProps<{
   options: string[]
   iconPrefix: string // 'class' or 'faction'
   size?: number // button size in px
   activeBorderColor?: string // CSS color for the selected icon's border
+  noAll?: boolean // leaves All to the owner, for icon groups that share one
 }>()
 const modelValue = defineModel<string>({ required: true })
 
@@ -48,6 +50,7 @@ const orderedOptions = computed(() => {
     <div class="icon-options">
       <!-- Clear/None option -->
       <button
+        v-if="!noAll"
         :class="['icon-option', 'clear-option', { active: modelValue === '' }]"
         :style="{
           minWidth: `${size}px`,

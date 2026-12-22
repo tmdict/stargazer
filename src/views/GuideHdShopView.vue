@@ -25,6 +25,7 @@ import ShopPopupClose from '@/components/guide/shop/ShopPopupClose.vue'
 import ShopProductPicker from '@/components/guide/shop/ShopProductPicker.vue'
 import ShopWindow from '@/components/guide/shop/ShopWindow.vue'
 import SlHead from '@/components/guide/sl/SlHead.vue'
+import PageControls from '@/components/ui/PageControls.vue'
 import { lockedLevel, lockLevels, type ShopPickerStep } from '@/components/guide/shop/shopGoods'
 import { useShopForm } from '@/components/guide/shop/useShopForm'
 import { useShopEngine } from '@/composables/useShopEngine'
@@ -167,59 +168,64 @@ watch(
     <ShopHowTo :show="howToOpen" @close="howToOpen = false" />
     <ShopOdds :show="oddsOpen" :level="form.level.value" @close="oddsOpen = false" />
 
-    <div v-if="mounted" class="shop-layout">
-      <ShopWindow
-        :cards="form.cards.value"
-        :level="form.level.value"
-        :problems="form.problems.value"
-        @pick="
-          (card, under) => (popup = { kind: 'card', card, step: 'product', position: below(under) })
-        "
-        @lock="form.toggleLock"
-        @locked-at="(card, under) => (popup = { kind: 'locked-at', card, position: below(under) })"
-        @random="form.fillExample"
-        @clear="form.clearCards"
-      />
-      <ShopForm
-        v-model:level="form.level.value"
-        v-model:rises="form.rises.value"
-        :badges="form.badges.value"
-        :heroes="form.heroes.value"
-        :equipment="form.equipment.value"
-        :more-heroes="!form.full.value && addable.length > 0"
-        :more-equipment="!form.full.value && moreEquipment"
-        :sell="form.sell.value.length"
-        :mythic="form.mythic.value.length"
-        :working="engine.working.value"
-        :possible="form.problems.value.length === 0"
-        @badges="form.setBadges"
-        @copies="form.setCopies"
-        @remove-hero="form.removeHero"
-        @remove-equipment="form.removeEquipment"
-        @add-hero="(under) => (popup = { kind: 'hero', position: below(under) })"
-        @add-equipment="(under) => (popup = { kind: 'equipment', position: below(under) })"
-        @lists="listsOpen = true"
-        @calculate="calculate"
-        @cancel="engine.cancel"
-      />
-      <div ref="answers" class="shop-answers-slot">
-        <p v-if="engine.failed.value" class="shop-note warn page-text">
-          {{ i18n.t('app.shop-failed') }}
-        </p>
-        <ShopAnswers
-          v-else-if="engine.result.value"
-          :answers="engine.result.value.answers"
-          :skipped="engine.result.value.skipped"
+    <PageControls v-if="mounted">
+      <div class="shop-layout">
+        <ShopWindow
           :cards="form.cards.value"
-          :basis
-          :heroes="form.heroes.value"
           :level="form.level.value"
-          :badges="form.badges.value"
-          :working="engine.working.value"
-          @recalculate="recalculate"
+          :problems="form.problems.value"
+          @pick="
+            (card, under) =>
+              (popup = { kind: 'card', card, step: 'product', position: below(under) })
+          "
+          @lock="form.toggleLock"
+          @locked-at="
+            (card, under) => (popup = { kind: 'locked-at', card, position: below(under) })
+          "
+          @random="form.fillExample"
+          @clear="form.clearCards"
         />
+        <ShopForm
+          v-model:level="form.level.value"
+          v-model:rises="form.rises.value"
+          :badges="form.badges.value"
+          :heroes="form.heroes.value"
+          :equipment="form.equipment.value"
+          :more-heroes="!form.full.value && addable.length > 0"
+          :more-equipment="!form.full.value && moreEquipment"
+          :sell="form.sell.value.length"
+          :mythic="form.mythic.value.length"
+          :working="engine.working.value"
+          :possible="form.problems.value.length === 0"
+          @badges="form.setBadges"
+          @copies="form.setCopies"
+          @remove-hero="form.removeHero"
+          @remove-equipment="form.removeEquipment"
+          @add-hero="(under) => (popup = { kind: 'hero', position: below(under) })"
+          @add-equipment="(under) => (popup = { kind: 'equipment', position: below(under) })"
+          @lists="listsOpen = true"
+          @calculate="calculate"
+          @cancel="engine.cancel"
+        />
+        <div ref="answers" class="shop-answers-slot">
+          <p v-if="engine.failed.value" class="shop-note warn page-text">
+            {{ i18n.t('app.shop-failed') }}
+          </p>
+          <ShopAnswers
+            v-else-if="engine.result.value"
+            :answers="engine.result.value.answers"
+            :skipped="engine.result.value.skipped"
+            :cards="form.cards.value"
+            :basis
+            :heroes="form.heroes.value"
+            :level="form.level.value"
+            :badges="form.badges.value"
+            :working="engine.working.value"
+            @recalculate="recalculate"
+          />
+        </div>
       </div>
-    </div>
+    </PageControls>
 
     <ShopHeroLists
       :show="listsOpen"

@@ -6,15 +6,19 @@
    still keeps it, and an arrow key or a click takes a hero or an artifact
    instead.
    Backspace on empty text drops the last pill; the X clears pills and text
-   together. Matching lives in useSavedTeamSearch; this component is the
-   field and its combobox keyboard handling. */
+   together. In a phone's control rows (PageControls), which would cut the list
+   off, it floats over the page. Matching lives in useSavedTeamSearch; this
+   component is the field and its combobox keyboard handling. */
 
 import { computed, ref, useId, watch } from 'vue'
 
 import ArtifactImage from '@/components/ArtifactImage.vue'
 import IconClose from '@/components/ui/IconClose.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
+import { useFloatingPanel } from '@/composables/useFloatingPanel'
+import { useControlPlace } from '@/composables/usePageControls'
 import type { SearchPick } from '@/composables/useSavedTeamSearch'
+import { useThemeRegion } from '@/composables/useThemeRegion'
 import type { ArtifactType } from '@/lib/types/artifact'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
@@ -37,6 +41,8 @@ const gameData = useGameDataStore()
 const i18n = useI18nStore()
 const listId = useId()
 
+const rootRef = ref<HTMLElement>()
+const listRef = ref<HTMLElement>()
 const inputEl = ref<HTMLInputElement>()
 const focused = ref(false)
 // Escape closes the list without touching the text; the next edit reopens it.
@@ -45,6 +51,11 @@ watch(query, () => {
   dismissed.value = false
 })
 const open = computed(() => focused.value && !dismissed.value && suggestions.length > 0)
+
+const place = useControlPlace()
+const floating = computed(() => place.value !== null)
+const floatingStyle = useFloatingPanel(rootRef, listRef, () => open.value && floating.value)
+const region = useThemeRegion(rootRef)
 
 const typed = computed((): SearchPick | undefined => {
   const text = query.value.trim()
@@ -106,7 +117,7 @@ const onKeydown = (event: KeyboardEvent): void => {
 </script>
 
 <template>
-  <div class="search-box" @mousedown="onMousedown" @click="inputEl?.focus()">
+  <div ref="rootRef" class="search-box" @mousedown="onMousedown" @click="inputEl?.focus()">
     <div class="search-field">
       <span v-for="pick in picks" :key="`${pick.kind}:${pick.slug}`" class="pick-pill">
         <img v-if="portrait(pick)" :src="portrait(pick)" alt="" class="pill-portrait" />
@@ -155,34 +166,41 @@ const onKeydown = (event: KeyboardEvent): void => {
     >
       <IconClose :size="12" />
     </button>
-    <ul
-      v-if="open"
-      :id="listId"
-      class="pick-list"
-      role="listbox"
-      :aria-label="i18n.t('app.heroes-and-artifacts')"
-    >
-      <li
-        v-for="(pick, i) in options"
-        :id="`${listId}-${i}`"
-        :key="`${pick.kind}:${pick.slug}`"
-        class="pick-option"
-        :class="{ sel: i === selected }"
-        role="option"
-        :aria-selected="i === selected"
-        @click="emit('addPick', pick)"
-        @mousemove="selected = i"
+    <Teleport to="body" :disabled="!floating">
+      <ul
+        v-if="open"
+        :id="listId"
+        ref="listRef"
+        class="pick-list"
+        :class="{ floating }"
+        :style="floatingStyle"
+        v-bind="floating ? region() : undefined"
+        role="listbox"
+        :aria-label="i18n.t('app.heroes-and-artifacts')"
+        @mousedown="onMousedown"
       >
-        <img v-if="portrait(pick)" :src="portrait(pick)" alt="" class="option-portrait" />
-        <span v-else-if="artifactOf(pick)" class="option-portrait">
-          <ArtifactImage :artifact="artifactOf(pick)!" decorative />
-        </span>
-        <span v-else-if="pick.kind === 'text'" class="option-portrait option-glyph">
-          <IconSearch :size="14" />
-        </span>
-        <span class="option-label">{{ pick.label }}</span>
-      </li>
-    </ul>
+        <li
+          v-for="(pick, i) in options"
+          :id="`${listId}-${i}`"
+          :key="`${pick.kind}:${pick.slug}`"
+          class="pick-option"
+          :class="{ sel: i === selected }"
+          role="option"
+          :aria-selected="i === selected"
+          @click="emit('addPick', pick)"
+          @mousemove="selected = i"
+        >
+          <img v-if="portrait(pick)" :src="portrait(pick)" alt="" class="option-portrait" />
+          <span v-else-if="artifactOf(pick)" class="option-portrait">
+            <ArtifactImage :artifact="artifactOf(pick)!" decorative />
+          </span>
+          <span v-else-if="pick.kind === 'text'" class="option-portrait option-glyph">
+            <IconSearch :size="14" />
+          </span>
+          <span class="option-label">{{ pick.label }}</span>
+        </li>
+      </ul>
+    </Teleport>
   </div>
 </template>
 
@@ -313,6 +331,14 @@ const onKeydown = (event: KeyboardEvent): void => {
   border: 1.5px solid var(--color-border-primary);
   border-radius: var(--radius-medium);
   box-shadow: var(--shadow-float);
+}
+
+.pick-list.floating {
+  position: fixed;
+  right: auto;
+  box-sizing: border-box;
+  max-width: calc(100vw - 2 * var(--spacing-sm));
+  overflow-y: auto;
 }
 
 .pick-option {

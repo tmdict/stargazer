@@ -1,13 +1,16 @@
 <script setup lang="ts">
-/* A round icon button in an upgrade dock, with its hover tooltip; `text`
-   widens it into a pill for a word label. `danger` marks a two-step
+/* A round icon button in an upgrade dock, with its hover tooltip; a `label`
+   makes it a pill holding that word, which on a phone is one of the page's
+   controls (PageControls). `danger` marks a two-step
    destructive control (useArmedConfirm), whose first click only arms it.
    `primary` fills it for the main action of a bar. */
 
 import { watch } from 'vue'
 
+import ControlButton from './ControlButton.vue'
 import TooltipPopup from './TooltipPopup.vue'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
+import { useControlPlace } from '@/composables/usePageControls'
 
 const props = defineProps<{
   tip: string
@@ -15,10 +18,14 @@ const props = defineProps<{
   danger?: boolean
   primary?: boolean
   armed?: boolean
-  text?: boolean
+  label?: string
+  // What it acts on, beside its word in the "more" menu.
+  meta?: string
 }>()
 
 const emit = defineEmits<{ click: [] }>()
+
+const place = useControlPlace()
 
 const {
   anchor: tipEl,
@@ -41,17 +48,28 @@ const handleClick = (): void => {
 </script>
 
 <template>
+  <ControlButton
+    v-if="place && label"
+    :label
+    :meta
+    :variant="danger ? 'danger' : 'primary'"
+    :solid="primary"
+    :armed="danger ? armed : undefined"
+    :disabled
+    @click="handleClick"
+  />
   <button
+    v-else
     type="button"
     class="dock-chip"
-    :class="{ danger, primary, text, 'confirm-armed': armed }"
+    :class="{ danger, primary, text: label, 'confirm-armed': armed }"
     :disabled
     :aria-label="tip"
     @click="handleClick"
     @mouseenter="showTip"
     @mouseleave="hideTip"
   >
-    <slot />
+    <slot>{{ label }}</slot>
   </button>
   <TooltipPopup v-if="tipShown && tipEl" :target-element="tipEl">
     <template #content>{{ tip }}</template>
@@ -92,29 +110,29 @@ const handleClick = (): void => {
   scale: var(--dock-scale);
 }
 
-.danger {
+.dock-chip.danger {
   width: calc(18px * var(--dock-scale));
   height: calc(18px * var(--dock-scale));
   color: var(--color-danger-text);
 }
 
-.primary {
+.dock-chip.primary {
   background: var(--color-primary);
   color: #fff;
 }
 
-.primary:hover:not(:disabled) {
+.dock-chip.primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
 }
 
-.text {
+.dock-chip.text {
   width: auto;
   height: calc(20px * var(--dock-scale));
   padding: 0 calc(7px * var(--dock-scale));
 }
 
-.danger:hover:not(:disabled),
-.danger.confirm-armed {
+.dock-chip.danger:hover:not(:disabled),
+.dock-chip.danger.confirm-armed {
   background: var(--color-danger);
   color: #fff;
 }

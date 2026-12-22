@@ -6,6 +6,7 @@
 
 import { ref } from 'vue'
 
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
@@ -46,16 +47,17 @@ const handleImport = (plan: TeamImportPlan, name: string): void => {
 </script>
 
 <template>
-  <button
-    type="button"
-    class="control-btn secondary import-btn"
-    :aria-label="i18n.t('app.import-title')"
+  <ControlButton
+    class="import-btn"
+    variant="secondary"
+    icon-only
+    :label="i18n.t('app.import-title')"
     @click="openModal"
     @mouseenter="showTip($event)"
     @mouseleave="hideTip"
   >
-    <IconImagePlus :size="16" class="btn-icon" />
-  </button>
+    <template #icon><IconImagePlus :size="16" class="btn-icon" /></template>
+  </ControlButton>
   <TeamImportModal
     v-if="mounted"
     :show="open"
@@ -70,27 +72,15 @@ const handleImport = (plan: TeamImportPlan, name: string): void => {
 </template>
 
 <style scoped>
-.import-btn {
+.import-btn.control-btn {
   padding: 0;
   width: var(--control-height);
   justify-content: center;
   opacity: 0.75;
 }
 
-.import-btn:hover,
-.import-btn:focus-visible {
+.import-btn.control-btn:hover,
+.import-btn.control-btn:focus-visible {
   opacity: 1;
-}
-
-@media (max-width: 768px) {
-  .import-btn {
-    width: var(--control-height-tablet);
-  }
-}
-
-@media (max-width: 480px) {
-  .import-btn {
-    width: var(--control-height-mobile);
-  }
 }
 </style>

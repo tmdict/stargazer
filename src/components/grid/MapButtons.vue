@@ -1,31 +1,40 @@
 <script setup lang="ts">
 /* A board's map as one strip of buttons after the word "Map", on windows too
-   narrow for the tab row's menu (MapMenu); the switch is in base.css. */
+   narrow for the tab row's menu (MapMenu); the switch is in base.css. In a
+   phone's control rows (PageControls) it is a menu, `Map SL1`. */
 
-import SegmentedPicker, { type Segment } from '@/components/ui/SegmentedPicker.vue'
+import ChoicePicker from '@/components/ui/ChoicePicker.vue'
+import type { Segment } from '@/components/ui/SegmentedPicker.vue'
+import { useControlPlace } from '@/composables/usePageControls'
 import { useI18nStore } from '@/stores/i18n'
 
 defineProps<{
   maps: readonly Segment[]
-  // Narrower buttons on a phone, for a strip too long for its width.
-  dense?: boolean
 }>()
 
 const emit = defineEmits<{ select: [map: string] }>()
 
 const i18n = useI18nStore()
+const place = useControlPlace()
 </script>
 
 <template>
+  <ChoicePicker
+    v-if="place"
+    :segments="maps"
+    :lead="i18n.t('app.map')"
+    :label="i18n.t('app.map')"
+    @select="emit('select', $event)"
+  />
   <!-- The root sets no display of its own, so base.css's rule that hides it
        holds whichever stylesheet loads last. -->
-  <div class="map-strip">
-    <div class="map-buttons" :class="{ dense }">
+  <div v-else class="map-strip">
+    <div class="map-buttons">
       <span class="map-label" aria-hidden="true">{{ i18n.t('app.map') }}</span>
-      <SegmentedPicker
+      <ChoicePicker
         small
         :segments="maps"
-        :aria-label="i18n.t('app.map')"
+        :label="i18n.t('app.map')"
         @select="emit('select', $event)"
       />
     </div>
@@ -44,11 +53,5 @@ const i18n = useI18nStore()
   color: var(--color-text-secondary);
   font-size: var(--control-font-size);
   font-weight: var(--control-font-weight);
-}
-
-@media (max-width: 480px) {
-  .map-buttons.dense {
-    --segment-inline-padding: 6px;
-  }
 }
 </style>

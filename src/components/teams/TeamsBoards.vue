@@ -17,6 +17,8 @@ import TeamModePicker from '@/components/teams/TeamModePicker.vue'
 import TeamSaveActions from '@/components/teams/TeamSaveActions.vue'
 import TeamVariantPicker from '@/components/teams/TeamVariantPicker.vue'
 import HelpLink from '@/components/ui/HelpLink.vue'
+import PageControls from '@/components/ui/PageControls.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import RenameButton from '@/components/ui/RenameButton.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import type { GridInfoView } from '@/composables/useGridInfoPrefs'
@@ -122,95 +124,103 @@ const {
 
 <template>
   <div class="teams-boards">
-    <div class="team-title-row">
-      <span class="team-title-wrap">
-        <input
-          v-if="renaming !== null"
-          :ref="setRenameInput"
-          v-model="renameValue"
-          class="team-title-input"
-          type="text"
-          :maxlength="MAX_NAME_LENGTH"
-          spellcheck="false"
-          :aria-label="i18n.t('app.team-name')"
-          @keydown="renameKeydown"
-          @blur="commitRename"
-        />
-        <template v-else>
-          <span class="team-title" :class="{ unsaved: sourceName === null }">
-            {{ sourceName ?? pendingName ?? i18n.t('app.unsaved-team') }}
+    <PageControls>
+      <div class="team-title-row wide-controls">
+        <PageControlsItem place="top" grow>
+          <span class="team-title-wrap">
+            <input
+              v-if="renaming !== null"
+              :ref="setRenameInput"
+              v-model="renameValue"
+              class="team-title-input"
+              type="text"
+              :maxlength="MAX_NAME_LENGTH"
+              spellcheck="false"
+              :aria-label="i18n.t('app.team-name')"
+              @keydown="renameKeydown"
+              @blur="commitRename"
+            />
+            <template v-else>
+              <span class="team-title" :class="{ unsaved: sourceName === null }">
+                {{ sourceName ?? pendingName ?? i18n.t('app.unsaved-team') }}
+              </span>
+              <RenameButton v-if="sourceName !== null" class="title-rename" @click="startRename" />
+            </template>
+            <PageControlsItem place="note">
+              <HelpLink class="title-help" section="teams" />
+            </PageControlsItem>
+            <span
+              v-if="titleStatus"
+              class="team-title-status"
+              @mouseenter="unsavedTipOpen"
+              @mouseleave="unsavedTipClose"
+              @click="unsavedTipToggle"
+            >
+              <span class="dirty-dot" />
+              <span class="status-text">{{ titleStatus }}</span>
+            </span>
           </span>
-          <RenameButton v-if="sourceName !== null" class="title-rename" @click="startRename" />
+        </PageControlsItem>
+      </div>
+
+      <GridControls
+        :generator-from="activeMode"
+        :show-wrap-toggle="canWrap"
+        :show-format-menu="TEAM_MODES[activeMode].allowSynergy"
+        confirm-clear
+        show-data-button
+        v-model:wrap="wrap"
+        v-model:show-perspective="showPerspective"
+        v-model:show-skills="showSkills"
+        v-model:team-view="grids.teamView"
+        @copy-link="emit('copyLink')"
+        @copy-image="emit('copyImage')"
+        @download="emit('download')"
+      >
+        <template #toggles-start>
+          <TeamModePicker :active-mode @switch-mode="emit('switchMode', $event)" />
+          <TeamVariantPicker
+            :active-mode
+            :match="variant"
+            :source-id
+            :has-content="boardsHaveContent"
+            @select-variant="emit('selectVariant', $event)"
+          />
         </template>
-        <HelpLink class="title-help" section="teams" />
-        <span
-          v-if="titleStatus"
-          class="team-title-status"
-          @mouseenter="unsavedTipOpen"
-          @mouseleave="unsavedTipClose"
-          @click="unsavedTipToggle"
-        >
-          <span class="dirty-dot" />
-          <span class="status-text">{{ titleStatus }}</span>
-        </span>
-      </span>
-    </div>
+        <template #actions-start>
+          <TeamSaveActions
+            :has-source="sourceName !== null"
+            :suggested-name
+            :active-mode
+            :variant
+            :source-id
+            @new-team="emit('newTeam')"
+            @save="emit('save')"
+            @save-as-new="emit('saveAsNew', $event)"
+          />
+          <PageControlsItem place="more"><TeamLoadMenu :active-mode /></PageControlsItem>
+          <PageControlsItem place="more">
+            <TeamImportButton
+              v-if="TEAM_MODES[activeMode].canImport"
+              :active-mode
+              :variant
+              @import-match="(plan, name) => emit('importMatch', plan, name)"
+            />
+          </PageControlsItem>
+        </template>
+      </GridControls>
 
-    <GridControls
-      :generator-from="activeMode"
-      :show-wrap-toggle="canWrap"
-      :show-format-menu="TEAM_MODES[activeMode].allowSynergy"
-      confirm-clear
-      show-data-button
-      v-model:wrap="wrap"
-      v-model:show-perspective="showPerspective"
-      v-model:show-skills="showSkills"
-      v-model:team-view="grids.teamView"
-      @copy-link="emit('copyLink')"
-      @copy-image="emit('copyImage')"
-      @download="emit('download')"
-    >
-      <template #toggles-start>
-        <TeamModePicker :active-mode @switch-mode="emit('switchMode', $event)" />
-        <TeamVariantPicker
-          :active-mode
-          :match="variant"
-          :source-id
-          :has-content="boardsHaveContent"
-          @select-variant="emit('selectVariant', $event)"
+      <BoardsRow :wrap :breakpoint>
+        <GridBoard
+          v-for="ctx in grids.contexts"
+          :key="ctx.id"
+          :context="ctx"
+          :info
+          :show-skills
+          :tap-mode
         />
-      </template>
-      <template #actions-start>
-        <TeamSaveActions
-          :has-source="sourceName !== null"
-          :suggested-name
-          :active-mode
-          :variant
-          :source-id
-          @new-team="emit('newTeam')"
-          @save="emit('save')"
-          @save-as-new="emit('saveAsNew', $event)"
-        />
-        <TeamLoadMenu :active-mode />
-        <TeamImportButton
-          v-if="TEAM_MODES[activeMode].canImport"
-          :active-mode
-          :variant
-          @import-match="(plan, name) => emit('importMatch', plan, name)"
-        />
-      </template>
-    </GridControls>
-
-    <BoardsRow :wrap :breakpoint>
-      <GridBoard
-        v-for="ctx in grids.contexts"
-        :key="ctx.id"
-        :context="ctx"
-        :info
-        :show-skills
-        :tap-mode
-      />
-    </BoardsRow>
+      </BoardsRow>
+    </PageControls>
 
     <!-- Cursor-following label for the desktop swap drag; teleported so the
          scroll container's overflow can't clip it. -->
@@ -297,13 +307,26 @@ const {
   white-space: nowrap;
 }
 
+/* On a phone the title is the wide control of the first row (PageControls). */
 @media (max-width: 768px) {
   .team-title-wrap {
-    max-width: calc(100% - 2 * 24px);
+    max-width: none;
+    height: var(--phone-control-height);
+    padding: 0 var(--spacing-xs) 0 var(--phone-control-padding);
+    border: 1.5px solid var(--color-border-primary);
+    border-radius: 999px;
+    background: var(--color-bg-raised);
   }
   .team-title,
   .team-title-input {
-    font-size: 1.05rem;
+    flex: 1;
+    min-width: 0;
+    font-size: max(0.9rem, var(--field-min-font-size));
+  }
+  .team-title-status {
+    position: static;
+    transform: none;
+    padding: var(--spacing-sm);
   }
   .team-title-status .status-text {
     display: none;
@@ -312,12 +335,6 @@ const {
 
 .teams-boards :deep(.grid-controls) {
   margin-top: 0;
-}
-
-@media (max-width: 480px) {
-  .teams-boards :deep(.grid-controls) {
-    padding: 0 var(--panel-inset);
-  }
 }
 
 .swap-drag-ghost {

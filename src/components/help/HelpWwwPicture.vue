@@ -6,6 +6,8 @@ import SlPortrait from '@/components/guide/sl/SlPortrait.vue'
 import WwwChances from '@/components/guide/www/WwwChances.vue'
 import HelpMock from '@/components/help/HelpMock.vue'
 import HelpScene from '@/components/help/HelpScene.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useHelpLocale } from '@/composables/useHelpLocale'
 import { useGameDataStore } from '@/stores/gameData'
@@ -89,8 +91,14 @@ const characterId = (slug: string): number =>
             </span>
           </div>
         </template>
-        <div class="help-www-predict">
-          <span class="solid-btn help-sl-action">{{ label('www-predict') }}</span>
+        <div class="help-www-predict wide-controls">
+          <PageControlsItem place="bar">
+            <ControlButton
+              wide-class="solid-btn help-sl-action"
+              solid
+              :label="label('www-predict')"
+            />
+          </PageControlsItem>
         </div>
       </HelpMock>
     </template>

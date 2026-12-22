@@ -8,7 +8,9 @@ import { computed } from 'vue'
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
 import HelpMock from '@/components/help/HelpMock.vue'
 import HelpScene from '@/components/help/HelpScene.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconLock from '@/components/ui/IconLock.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import { useHelpLocale } from '@/composables/useHelpLocale'
 import { useGameDataStore } from '@/stores/gameData'
 import { interpolate } from '@/utils/interpolate'
@@ -68,8 +70,14 @@ const buy = computed(() =>
             <GuidePortrait :slug="WANTED" :lang :size="22" />{{ heroName }} ×1
           </span>
         </div>
-        <div class="help-shop-go">
-          <span class="solid-btn help-sl-action">{{ label('shop-calculate') }}</span>
+        <div class="help-shop-go wide-controls">
+          <PageControlsItem place="bar">
+            <ControlButton
+              wide-class="solid-btn help-sl-action"
+              solid
+              :label="label('shop-calculate')"
+            />
+          </PageControlsItem>
         </div>
       </HelpMock>
     </template>

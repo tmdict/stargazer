@@ -2,17 +2,21 @@
 /* The Drive button: one press syncs saved teams and rosters with Google Drive
    wherever it shows, and while not connected it opens the Data popup's Drive
    card instead. A dot means a press is needed for the library the button sits
-   beside. It is the icon alone, so its hover note is what names it. */
+   beside. It is the icon alone, so its hover note is what names it; as a row
+   of a phone's "more" menu it is named `Google Drive`. */
 
 import { watch } from 'vue'
 
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconGoogleDrive from '@/components/ui/IconGoogleDrive.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useDriveSync, type LibraryKey } from '@/composables/useDriveSync'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
+import { useI18nStore } from '@/stores/i18n'
 
 defineProps<{ library: LibraryKey }>()
 
+const i18n = useI18nStore()
 const { account, syncing, needsPress, tip, press, prepare } = useDriveSync()
 const { anchor: tipEl, onMouseEnter: showTip, onMouseLeave: hideTip } = useHoverTooltip()
 
@@ -26,18 +30,21 @@ const onPress = (): void => {
 </script>
 
 <template>
-  <button
-    type="button"
-    class="control-btn compact secondary drive-btn drive-dot-host"
+  <ControlButton
+    class="drive-btn"
+    variant="secondary"
+    compact
+    icon-only
+    :label="i18n.t('app.google-drive')"
+    :dot="needsPress[library]"
     :aria-label="tip"
     :aria-busy="syncing"
     @click="onPress"
     @mouseenter="showTip"
     @mouseleave="hideTip"
   >
-    <IconGoogleDrive :size="14" class="btn-icon" />
-    <span v-if="needsPress[library]" class="drive-dot drive-dot-corner" />
-  </button>
+    <template #icon><IconGoogleDrive :size="14" class="btn-icon" /></template>
+  </ControlButton>
   <TooltipPopup v-if="tipEl" :target-element="tipEl">
     <template #content>{{ tip }}</template>
   </TooltipPopup>

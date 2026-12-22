@@ -2,13 +2,16 @@
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
 import HelpMock from '@/components/help/HelpMock.vue'
 import HelpScene from '@/components/help/HelpScene.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import DropdownSelect from '@/components/ui/DropdownSelect.vue'
 import IconEdit from '@/components/ui/IconEdit.vue'
 import IconFilePlus from '@/components/ui/IconFilePlus.vue'
 import IconFilter from '@/components/ui/IconFilter.vue'
+import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconUpload from '@/components/ui/IconUpload.vue'
 import IconUser from '@/components/ui/IconUser.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import UpgradeDock from '@/components/ui/UpgradeDock.vue'
 import UpgradeDockChip from '@/components/ui/UpgradeDockChip.vue'
 import UpgradeDockLabel from '@/components/ui/UpgradeDockLabel.vue'
@@ -41,34 +44,51 @@ const HEROES = [
   <HelpScene>
     <template #from>
       <HelpMock :caption="label('rosters')">
-        <div class="help-mock-bar">
-          <DropdownSelect :label="ROSTER_NAME" lit />
+        <div class="help-mock-bar wide-controls">
+          <PageControlsItem place="top" grow>
+            <DropdownSelect :label="ROSTER_NAME" lit />
+          </PageControlsItem>
           <IconEdit :size="13" class="help-mock-muted" />
           <span class="help-mock-fill" />
-          <span class="control-btn compact danger">
-            <IconFilePlus :size="13" class="btn-icon" /><span class="btn-text">{{
-              label('new')
-            }}</span>
-          </span>
-          <span class="control-btn compact secondary">
-            <IconUpload :size="13" class="btn-icon" /><span class="btn-text">{{
-              label('import')
-            }}</span>
-          </span>
+          <PageControlsItem place="top" v-slot="{ placed }">
+            <ControlButton v-if="placed" solid :label="label('roster-import-button')">
+              <template #icon><IconImagePlus :size="13" class="btn-icon" /></template>
+            </ControlButton>
+          </PageControlsItem>
+          <PageControlsItem place="more">
+            <ControlButton variant="danger" compact :label="label('new')">
+              <template #icon><IconFilePlus :size="13" class="btn-icon" /></template>
+            </ControlButton>
+            <ControlButton variant="secondary" compact :label="label('import')">
+              <template #icon><IconUpload :size="13" class="btn-icon" /></template>
+            </ControlButton>
+          </PageControlsItem>
         </div>
-        <UpgradeDock class="help-mock-dock">
+        <UpgradeDock class="help-mock-dock wide-controls">
           <UpgradeDockLabel>{{ label('heroes') }}</UpgradeDockLabel>
           <span class="help-mock-chips">
-            <UpgradeDockChip text :tip="label('all')">{{ label('all') }}</UpgradeDockChip>
-            <UpgradeDockChip text danger :tip="label('clear')">{{
-              label('clear')
-            }}</UpgradeDockChip>
-            <UpgradeDockChip text :tip="label('select')">{{ label('select') }}</UpgradeDockChip>
+            <PageControlsItem place="more">
+              <UpgradeDockChip :label="label('all')" :tip="label('all')" />
+            </PageControlsItem>
+            <PageControlsItem place="danger">
+              <UpgradeDockChip :label="label('clear')" danger :tip="label('clear')" />
+            </PageControlsItem>
+            <PageControlsItem place="settings" :order="1">
+              <UpgradeDockChip :label="label('select')" :tip="label('select')" />
+            </PageControlsItem>
           </span>
           <UpgradeDockLabel>{{ label('upgrades') }}</UpgradeDockLabel>
           <span class="help-mock-chips">
-            <UpgradeLayerChips :lit="ATTR_PARAGON" />
-            <UpgradeDockChip tip="+1">+1</UpgradeDockChip>
+            <PageControlsItem place="settings" v-slot="{ placed }">
+              <template v-if="placed">
+                <DropdownSelect :label="label('upgrades')" />
+                <DropdownSelect :label="label('mechanics')" />
+              </template>
+              <template v-else>
+                <UpgradeLayerChips :lit="ATTR_PARAGON" />
+                <UpgradeDockChip tip="+1">+1</UpgradeDockChip>
+              </template>
+            </PageControlsItem>
           </span>
         </UpgradeDock>
         <div class="help-heroes">
@@ -91,20 +111,28 @@ const HEROES = [
 
     <template #to>
       <HelpMock :caption="label('heroes')">
-        <div class="help-mock-search">
-          <IconSearch :size="11" />{{ label('search-heroes-placeholder') }}
-        </div>
-        <div class="help-mock-bar">
-          <DropdownSelect large lit :label="ROSTER_NAME">
-            <template #icon>
-              <IconUser :size="15" />
-            </template>
-          </DropdownSelect>
-          <DropdownSelect large :label="label('mechanics')" :segment="narrow ? undefined : 'plus'">
-            <template #icon>
-              <IconFilter :size="15" />
-            </template>
-          </DropdownSelect>
+        <PageControlsItem place="top" grow v-slot="{ placed }">
+          <div class="help-mock-search" :class="{ placed }">
+            <IconSearch :size="11" />{{ label('search-heroes-placeholder') }}
+          </div>
+        </PageControlsItem>
+        <div class="help-mock-bar wide-controls">
+          <PageControlsItem place="settings">
+            <DropdownSelect large lit :label="ROSTER_NAME">
+              <template #icon>
+                <IconUser :size="15" />
+              </template>
+            </DropdownSelect>
+            <DropdownSelect
+              large
+              :label="label('mechanics')"
+              :segment="narrow ? undefined : 'plus'"
+            >
+              <template #icon>
+                <IconFilter :size="15" />
+              </template>
+            </DropdownSelect>
+          </PageControlsItem>
         </div>
         <div class="help-heroes">
           <span v-for="hero in HEROES.filter((h) => h.owned)" :key="hero.slug" class="help-hero">
@@ -158,6 +186,13 @@ const HEROES = [
   border: 1px solid var(--color-border-primary);
   border-radius: 10px;
   font-size: 0.85rem;
+}
+
+.help-mock-search.placed {
+  min-height: var(--phone-control-height);
+  margin: 0;
+  border-width: 1.5px;
+  border-radius: 999px;
 }
 
 .help-faction {

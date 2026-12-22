@@ -1,4 +1,4 @@
-import { onMounted, onUnmounted, readonly, ref, type Ref } from 'vue'
+import { onMounted, onScopeDispose, onUnmounted, readonly, ref, watch, type Ref } from 'vue'
 
 import { isTouchHover } from '@/utils/pointer'
 import { useOverlay } from './useOverlay'
@@ -50,6 +50,14 @@ export function closeDropdowns(owner?: Element): void {
   for (const dropdown of [...openDropdowns]) {
     if (!owner || isOwnedBy(dropdown, owner)) dropdown.hide()
   }
+}
+
+/* Has closeDropdowns close a floating panel that is no dropdown, such as a name
+ * box, while it is open. */
+export function useClosesWithDropdowns(isOpen: () => boolean, panel: OpenDropdown): void {
+  const leave = (): boolean => openDropdowns.delete(panel)
+  watch(isOpen, (on) => (on ? openDropdowns.add(panel) : leave()), { immediate: true })
+  onScopeDispose(leave)
 }
 
 /* Whether the target is in an open dropdown whose root is inside `owner`,

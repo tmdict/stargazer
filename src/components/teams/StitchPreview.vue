@@ -2,8 +2,10 @@
 import { onMounted, ref, watch } from 'vue'
 
 import ClearButton from '@/components/ui/ClearButton.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconCopy from '@/components/ui/IconCopy.vue'
 import IconDownload from '@/components/ui/IconDownload.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import { useImageExportActions } from '@/composables/useImageExportActions'
 import { useI18nStore } from '@/stores/i18n'
 import { canvasToBlob } from '@/utils/image'
@@ -63,21 +65,32 @@ const download = () => downloadImage(stitchedBlob(), 'teams')
       >
     </div>
 
-    <div class="actions">
-      <button class="action-btn" :disabled="!canvas" :title="i18n.t('app.copy')" @click="copy">
-        <IconCopy :size="14" class="btn-icon" />
-        <span class="btn-text">{{ i18n.t('app.copy') }}</span>
-      </button>
-      <button
-        class="action-btn"
-        :disabled="!canvas"
-        :title="i18n.t('app.download')"
-        @click="download"
-      >
-        <IconDownload :size="14" class="btn-icon" />
-        <span class="btn-text">{{ i18n.t('app.download') }}</span>
-      </button>
-      <ClearButton @click="emit('clear')" />
+    <div class="actions wide-controls">
+      <PageControlsItem place="bar">
+        <ControlButton
+          wide-class="action-btn"
+          solid
+          text
+          :label="i18n.t('app.copy')"
+          :disabled="!canvas"
+          :title="i18n.t('app.copy')"
+          @click="copy"
+        >
+          <template #icon><IconCopy :size="14" class="btn-icon" /></template>
+        </ControlButton>
+        <ControlButton
+          wide-class="action-btn"
+          solid
+          text
+          :label="i18n.t('app.download')"
+          :disabled="!canvas"
+          :title="i18n.t('app.download')"
+          @click="download"
+        >
+          <template #icon><IconDownload :size="14" class="btn-icon" /></template>
+        </ControlButton>
+      </PageControlsItem>
+      <PageControlsItem place="danger"><ClearButton @click="emit('clear')" /></PageControlsItem>
     </div>
   </div>
 </template>
@@ -182,36 +195,5 @@ const download = () => downloadImage(stitchedBlob(), 'teams')
 
 .btn-icon {
   flex-shrink: 0;
-}
-
-@media (max-width: 768px) {
-  .actions {
-    gap: 18px;
-  }
-
-  .action-btn {
-    border-radius: 999px;
-    padding: 0;
-    width: 40px;
-    height: 40px;
-    min-height: 0;
-    justify-content: center;
-  }
-
-  .action-btn .btn-text {
-    display: none;
-  }
-
-  .action-btn .btn-icon {
-    width: 18px;
-    height: 18px;
-  }
-}
-
-@media (max-width: 480px) {
-  .action-btn {
-    width: 36px;
-    height: 36px;
-  }
 }
 </style>

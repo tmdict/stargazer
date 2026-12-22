@@ -9,6 +9,8 @@ import { ref, watch } from 'vue'
 
 import DuelMapButtons from './DuelMapButtons.vue'
 import HonorDuelHeroes from './HonorDuelHeroes.vue'
+import PageControls from '@/components/ui/PageControls.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import { useSelectionState } from '@/composables/useSelectionState'
 import type { DuelList } from '@/utils/duelLists'
 import { defineLazyComponent } from '@/utils/lazyComponent'
@@ -37,9 +39,11 @@ watch(targetTile, (tile) => {
 <template>
   <div v-scroll-chain class="duel-pane panel-min-height panel-fill">
     <template v-if="opened">
-      <div class="picker-top-row picker-strip-row">
-        <DuelMapButtons />
-      </div>
+      <PageControls>
+        <div class="picker-strip-row wide-controls">
+          <PageControlsItem place="top" grow><DuelMapButtons /></PageControlsItem>
+        </div>
+      </PageControls>
       <!-- Kept mounted, so its filters outlast a look at another list. -->
       <HonorDuelHeroes v-show="list === 'units'" />
       <HonorDuelSelection v-if="list !== 'units'" :kind="list" />

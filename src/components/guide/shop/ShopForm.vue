@@ -12,7 +12,10 @@ import { computed, nextTick } from 'vue'
 
 import ShopBadges from './ShopBadges.vue'
 import ShopWant from './ShopWant.vue'
+import ChoicePicker from '@/components/ui/ChoicePicker.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconPlus from '@/components/ui/IconPlus.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import { SHOP_LIMITS, type WantedHero } from '@/lib/hd/shop/calculate'
 import { SHOP_FACTS } from '@/lib/hd/shop/goods'
 import { risesNext } from '@/lib/hd/shop/odds'
@@ -55,7 +58,13 @@ const i18n = useI18nStore()
 
 const wanted = computed(() => props.heroes.length > 0 || props.equipment.length > 0)
 
-const levels = SHOP_FACTS.levelRounds.map((_, index) => index + 1)
+const levels = computed(() =>
+  SHOP_FACTS.levelRounds.map((_, index) => ({
+    key: String(index + 1),
+    label: String(index + 1),
+    selected: index + 1 === level.value,
+  })),
+)
 
 const listed = computed(() => {
   const parts = [
@@ -87,50 +96,68 @@ const under = (event: MouseEvent): DOMRect =>
 
 <template>
   <section class="page-panel shop-box shop-form">
-    <div class="top">
+    <div class="top wide-controls">
       <div class="levels" role="group" :aria-label="i18n.t('app.shop-level-label')">
         <span class="shop-label">{{ i18n.t('app.shop-level-label') }}</span>
-        <span class="list">
-          <button
-            v-for="one in levels"
-            :key="one"
-            type="button"
-            class="choice"
-            :aria-pressed="one === level"
-            @click="level = one"
-          >
-            {{ one }}
-          </button>
-        </span>
-        <button
-          type="button"
-          class="choice rises"
-          :aria-pressed="rises"
-          :disabled="!open"
-          @click="rises = !rises"
-        >
-          {{ i18n.t('app.shop-rises') }}
-        </button>
-      </div>
-      <label class="set">
-        <span class="shop-label">{{ i18n.t('app.shop-badges') }}</span>
-        <span class="field">
-          <ShopBadges count="" />
-          <input
-            type="number"
-            inputmode="numeric"
-            min="0"
-            :max="SHOP_LIMITS.badges"
-            :value="badges"
-            @change="enterBadges"
+        <PageControlsItem place="top" grow v-slot="{ placed }">
+          <ChoicePicker
+            v-if="placed"
+            :label="i18n.t('app.shop-level-label')"
+            :lead="i18n.t('app.shop-level-label')"
+            :segments="levels"
+            @select="level = Number($event)"
           />
-        </span>
-      </label>
+          <span v-else class="list">
+            <button
+              v-for="one in levels"
+              :key="one.key"
+              type="button"
+              class="choice"
+              :aria-pressed="one.selected"
+              @click="level = Number(one.key)"
+            >
+              {{ one.label }}
+            </button>
+          </span>
+        </PageControlsItem>
+        <PageControlsItem place="settings" :order="1">
+          <ControlButton
+            class="rises"
+            wide-class="choice"
+            :label="i18n.t('app.shop-rises')"
+            :pressed="rises"
+            :disabled="!open"
+            @click="rises = !rises"
+          />
+        </PageControlsItem>
+      </div>
+      <PageControlsItem place="settings">
+        <label class="set control-field">
+          <span class="shop-label">{{ i18n.t('app.shop-badges') }}</span>
+          <span class="field">
+            <ShopBadges count="" />
+            <input
+              type="number"
+              inputmode="numeric"
+              min="0"
+              :max="SHOP_LIMITS.badges"
+              :value="badges"
+              @change="enterBadges"
+            />
+          </span>
+        </label>
+      </PageControlsItem>
       <div class="set" role="group" :aria-label="i18n.t('app.shop-your-heroes')">
         <span class="shop-label">{{ i18n.t('app.shop-your-heroes') }}</span>
-        <button type="button" class="field lists" aria-haspopup="dialog" @click="emit('lists')">
-          {{ listed }}
-        </button>
+        <PageControlsItem place="settings">
+          <ControlButton
+            class="lists"
+            wide-class="field"
+            :label="listed"
+            aria-haspopup="dialog"
+            @click="emit('lists')"
+          />
+        </PageControlsItem>
       </div>
     </div>
 
@@ -184,23 +211,23 @@ const under = (event: MouseEvent): DOMRect =>
     </p>
     <div class="foot">
       <span class="actions">
-        <button
-          v-if="working"
-          type="button"
-          class="solid-btn sl-action secondary"
-          @click="emit('cancel')"
-        >
-          {{ i18n.t('app.cancel') }}
-        </button>
-        <button
-          type="button"
-          class="solid-btn sl-action"
-          :disabled="!wanted || !possible || working"
-          :aria-busy="working"
-          @click="emit('calculate')"
-        >
-          {{ i18n.t(working ? 'app.shop-calculating' : 'app.shop-calculate') }}
-        </button>
+        <PageControlsItem place="bar">
+          <ControlButton
+            v-if="working"
+            wide-class="solid-btn sl-action"
+            variant="secondary"
+            :label="i18n.t('app.cancel')"
+            @click="emit('cancel')"
+          />
+          <ControlButton
+            wide-class="solid-btn sl-action"
+            solid
+            :label="i18n.t(working ? 'app.shop-calculating' : 'app.shop-calculate')"
+            :disabled="!wanted || !possible || working"
+            :aria-busy="working"
+            @click="emit('calculate')"
+          />
+        </PageControlsItem>
       </span>
       <p v-if="!wanted" class="shop-note wait">{{ i18n.t('app.shop-need-wanted') }}</p>
     </div>
@@ -257,7 +284,7 @@ const under = (event: MouseEvent): DOMRect =>
   color: var(--color-header-gold);
 }
 
-.rises {
+.choice.rises {
   padding: 0 12px;
 }
 
@@ -294,11 +321,11 @@ const under = (event: MouseEvent): DOMRect =>
 }
 
 .field:focus-within,
-.lists:hover {
+.field.lists:hover {
   border-color: var(--import-border-strong);
 }
 
-.lists {
+.field.lists {
   color: var(--import-text);
   font: inherit;
   font-size: 13px;
@@ -374,18 +401,23 @@ const under = (event: MouseEvent): DOMRect =>
   text-align: right;
 }
 
-@media (max-width: 520px) {
-  .actions {
-    width: 100%;
+@media (max-width: 768px) {
+  .control-field .shop-label {
+    color: inherit;
+    font: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .control-field .field {
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
   }
 
   .wait {
     text-align: center;
-  }
-
-  .actions .solid-btn {
-    flex: 1;
-    justify-content: center;
   }
 }
 </style>

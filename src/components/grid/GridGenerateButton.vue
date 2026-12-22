@@ -1,13 +1,17 @@
 <script setup lang="ts">
 /* Generate on the Arena and Teams: fills the ally side of every board on the
    page with the set the PvP team generator draws for those boards and the
-   active roster, and links to the generator page on the same boards. */
+   active roster, and links to the generator page on the same boards. On a
+   phone (PageControls) the link is a row of the "more" menu. */
 
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import ControlButton from '@/components/ui/ControlButton.vue'
+import DropdownRow from '@/components/ui/DropdownRow.vue'
 import IconArrowUpRight from '@/components/ui/IconArrowUpRight.vue'
 import IconSparkle from '@/components/ui/IconSparkle.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useFillSide } from '@/composables/useGeneratedSide'
@@ -26,6 +30,8 @@ import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
 
 const { from } = defineProps<{ from: GeneratorFrom }>()
+
+const generatorLink = computed(() => ({ path: SL_GENERATOR_PATH, state: { generatorFrom: from } }))
 
 const gameData = useGameDataStore()
 const grids = useGrids()
@@ -118,27 +124,39 @@ const generate = async (): Promise<void> => {
 
 <template>
   <span v-if="gameData.dataLoaded" class="generate">
-    <button
-      type="button"
-      class="control-btn generate-btn generate-main"
-      :class="{ 'confirm-armed': armed !== null }"
-      :aria-busy="busy"
-      :aria-label="i18n.t(armed !== null ? 'app.confirm' : 'app.sl-generate')"
-      @click="generate"
-      @mouseenter="showTip($event, 'generate')"
-      @mouseleave="hideTip"
-    >
-      <IconSparkle :size="20" class="btn-icon generate-sparkle" aria-hidden="true" />
-    </button>
-    <RouterLink
-      :to="{ path: SL_GENERATOR_PATH, state: { generatorFrom: from } }"
-      class="control-btn generate-btn generate-open"
-      :aria-label="i18n.t('app.sl-open-generator')"
-      @mouseenter="showTip($event, 'open')"
-      @mouseleave="hideTip"
-    >
-      <IconArrowUpRight :size="14" class="btn-icon" aria-hidden="true" />
-    </RouterLink>
+    <!-- The button mounts after the controls beside it, and stands before them. -->
+    <PageControlsItem place="bar" :order="-1" v-slot="{ placed }">
+      <ControlButton
+        class="generate-btn"
+        :class="{ 'generate-main': !placed }"
+        solid
+        with-icon
+        :icon-only="!placed"
+        :label="i18n.t('app.sl-generate')"
+        :armed="armed !== null"
+        :aria-busy="busy"
+        @click="generate"
+        @mouseenter="showTip($event, 'generate')"
+        @mouseleave="hideTip"
+      >
+        <template #icon>
+          <IconSparkle :size="20" class="btn-icon generate-sparkle" aria-hidden="true" />
+        </template>
+      </ControlButton>
+    </PageControlsItem>
+    <PageControlsItem place="more" :order="-1" v-slot="{ placed }">
+      <DropdownRow v-if="placed" :to="generatorLink" :label="i18n.t('app.sl-open-generator')" />
+      <RouterLink
+        v-else
+        :to="generatorLink"
+        class="control-btn generate-btn generate-open"
+        :aria-label="i18n.t('app.sl-open-generator')"
+        @mouseenter="showTip($event, 'open')"
+        @mouseleave="hideTip"
+      >
+        <IconArrowUpRight :size="14" class="btn-icon" aria-hidden="true" />
+      </RouterLink>
+    </PageControlsItem>
     <TooltipPopup v-if="tip && tipTarget" :target-element="tipTarget">
       <template #content>{{ tipText }}</template>
     </TooltipPopup>

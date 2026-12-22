@@ -12,13 +12,16 @@
 import { computed, nextTick, ref, watch } from 'vue'
 
 import TeamPreview, { estimatedPreviewHeight } from '@/components/teams/TeamPreview.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconFolderOpen from '@/components/ui/IconFolderOpen.vue'
 import MountOnVisible from '@/components/ui/MountOnVisible.vue'
 import TextMarked from '@/components/ui/TextMarked.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useDropdown } from '@/composables/useDropdown'
+import { useFloatingPanel } from '@/composables/useFloatingPanel'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
+import { useControlPlace, usePageControls } from '@/composables/usePageControls'
 import { usePanelClamp } from '@/composables/usePanelClamp'
 import { useSavedTeamSearch } from '@/composables/useSavedTeamSearch'
 import { useSeasonNotice } from '@/composables/useSeasonNotice'
@@ -51,7 +54,11 @@ const updatedLabel = useUpdatedLabel()
 // Click-only: opening focuses the search box, so hover-open would pull focus
 // as the pointer passes.
 const rootRef = ref<HTMLElement>()
-const triggerRef = ref<HTMLElement>()
+// As a row of a phone's "more" menu, the panel hangs from the menu's button.
+const place = useControlPlace()
+const controls = usePageControls()
+const floating = computed(() => place.value !== null)
+const menuButton = computed(() => controls?.menuButton.value ?? undefined)
 const panelRef = ref<HTMLElement>()
 const searchInput = ref<HTMLInputElement>()
 const {
@@ -60,11 +67,13 @@ const {
   hide: closeMenu,
 } = useDropdown({
   rootRef,
+  panelRef,
   onClose: () => {
     armed.value = null
   },
 })
-const panelShift = usePanelClamp(triggerRef, panelRef, () => open.value)
+const floatingStyle = useFloatingPanel(menuButton, panelRef, () => open.value && floating.value)
+const panelShift = usePanelClamp(rootRef, panelRef, () => open.value && !floating.value)
 
 const openMenu = async (event: Event): Promise<void> => {
   const touch = isTouchClick(event)
@@ -173,107 +182,109 @@ const tipText = computed((): string =>
        placeholders with no persistence, so a load would silently evaporate; the
        saved tab's load path gates on the same flag. -->
   <span v-if="gameData.dataLoaded" ref="rootRef" class="team-load-menu">
-    <button
-      ref="triggerRef"
-      type="button"
-      class="control-btn secondary"
+    <ControlButton
+      variant="secondary"
+      :label="i18n.t('app.load')"
       :aria-expanded="open"
       aria-haspopup="dialog"
-      :aria-label="i18n.t('app.load')"
       @click="open ? closeMenu() : openMenu($event)"
       @mouseenter="showTip($event, 'load')"
       @mouseleave="hideTip"
     >
-      <IconFolderOpen :size="14" class="btn-icon" />
-      <span class="btn-text">{{ i18n.t('app.load') }}</span>
-    </button>
+      <template #icon><IconFolderOpen :size="14" class="btn-icon" /></template>
+    </ControlButton>
 
-    <div
-      v-if="open"
-      ref="panelRef"
-      class="load-panel"
-      role="dialog"
-      :aria-label="i18n.t('app.load')"
-      :style="{ '--panel-shift': `${panelShift}px` }"
-    >
-      <div class="panel-head">
-        <input
-          ref="searchInput"
-          v-model="query"
-          class="panel-search"
-          type="search"
-          :placeholder="i18n.t('app.search-teams')"
-          :aria-label="i18n.t('app.search-teams')"
-          spellcheck="false"
-        />
-        <label
-          class="invert-pill"
-          :class="{ active: invert }"
-          @mouseenter="showTip($event, 'invert')"
-          @mouseleave="hideTip"
-        >
-          <input v-model="invert" type="checkbox" class="invert-checkbox" />
-          {{ i18n.t('app.invert') }}
-        </label>
-      </div>
+    <Teleport to="body" :disabled="!floating">
+      <div
+        v-if="open"
+        ref="panelRef"
+        class="load-panel"
+        :class="{ floating }"
+        role="dialog"
+        :aria-label="i18n.t('app.load')"
+        :style="floating ? floatingStyle : { '--panel-shift': `${panelShift}px` }"
+      >
+        <div class="panel-head">
+          <input
+            ref="searchInput"
+            v-model="query"
+            class="panel-search"
+            type="search"
+            :placeholder="i18n.t('app.search-teams')"
+            :aria-label="i18n.t('app.search-teams')"
+            spellcheck="false"
+          />
+          <label
+            class="invert-pill"
+            :class="{ active: invert }"
+            @mouseenter="showTip($event, 'invert')"
+            @mouseleave="hideTip"
+          >
+            <input v-model="invert" type="checkbox" class="invert-checkbox" />
+            {{ i18n.t('app.invert') }}
+          </label>
+        </div>
 
-      <div class="panel-hint" :class="{ inverted: invert }">
-        {{ i18n.t(invert ? 'app.load-team-hint-invert' : 'app.load-team-hint') }}
-      </div>
+        <div class="panel-hint" :class="{ inverted: invert }">
+          {{ i18n.t(invert ? 'app.load-team-hint-invert' : 'app.load-team-hint') }}
+        </div>
 
-      <div class="panel-body">
-        <p v-if="searchable.length === 0" class="panel-empty">
-          {{ i18n.t('app.load-team-empty') }}
-        </p>
-        <p v-else-if="groups.length === 0" class="panel-empty">
-          {{ i18n.t('app.teams-no-matches') }}
-        </p>
-        <template v-else>
-          <template v-for="group in groups" :key="group.key">
-            <div v-if="group.label" class="panel-group">{{ group.label }}</div>
-            <div class="team-cards">
-              <button
-                v-for="{ team, name, highlights } in group.items"
-                :key="team.id"
-                type="button"
-                class="load-card"
-                :class="{ 'confirm-armed': armed === team.id }"
-                :title="i18n.t('app.load')"
-                @click="handlePick(team)"
-              >
-                <span class="card-thumb">
-                  <MountOnVisible :estimated-height="estimatedPreviewHeight(team.mode)">
-                    <TeamPreview :team :highlights />
-                  </MountOnVisible>
-                  <span v-if="armed === team.id" class="card-confirm">{{ confirmText(team) }}</span>
-                </span>
-                <span class="card-name">
-                  <TextMarked :pieces="name" />
-                </span>
-                <span class="card-meta">
-                  <span class="side-badge" :class="destOf(team) === Team.ALLY ? 'ally' : 'enemy'">
-                    <template v-if="invert">
-                      {{ sideName(sideOf(team) ?? Team.ALLY) }}
-                      <span class="badge-arrow">&rarr;</span>
-                      {{ sideName(destOf(team)) }}
-                    </template>
-                    <template v-else>{{ sideName(destOf(team)) }}</template>
+        <div class="panel-body">
+          <p v-if="searchable.length === 0" class="panel-empty">
+            {{ i18n.t('app.load-team-empty') }}
+          </p>
+          <p v-else-if="groups.length === 0" class="panel-empty">
+            {{ i18n.t('app.teams-no-matches') }}
+          </p>
+          <template v-else>
+            <template v-for="group in groups" :key="group.key">
+              <div v-if="group.label" class="panel-group">{{ group.label }}</div>
+              <div class="team-cards">
+                <button
+                  v-for="{ team, name, highlights } in group.items"
+                  :key="team.id"
+                  type="button"
+                  class="load-card"
+                  :class="{ 'confirm-armed': armed === team.id }"
+                  :title="i18n.t('app.load')"
+                  @click="handlePick(team)"
+                >
+                  <span class="card-thumb">
+                    <MountOnVisible :estimated-height="estimatedPreviewHeight(team.mode)">
+                      <TeamPreview :team :highlights />
+                    </MountOnVisible>
+                    <span v-if="armed === team.id" class="card-confirm">{{
+                      confirmText(team)
+                    }}</span>
                   </span>
-                  <span class="card-mode">{{ modeChip(team) }}</span>
-                  <span v-if="teamTypeLabelKey(team.data)" class="card-mode">
-                    {{ i18n.t(teamTypeLabelKey(team.data)!) }}
+                  <span class="card-name">
+                    <TextMarked :pieces="name" />
                   </span>
-                  <span v-if="teamHasSynergy(team.data)" class="card-mode">
-                    {{ i18n.t('app.syn') }}
+                  <span class="card-meta">
+                    <span class="side-badge" :class="destOf(team) === Team.ALLY ? 'ally' : 'enemy'">
+                      <template v-if="invert">
+                        {{ sideName(sideOf(team) ?? Team.ALLY) }}
+                        <span class="badge-arrow">&rarr;</span>
+                        {{ sideName(destOf(team)) }}
+                      </template>
+                      <template v-else>{{ sideName(destOf(team)) }}</template>
+                    </span>
+                    <span class="card-mode">{{ modeChip(team) }}</span>
+                    <span v-if="teamTypeLabelKey(team.data)" class="card-mode">
+                      {{ i18n.t(teamTypeLabelKey(team.data)!) }}
+                    </span>
+                    <span v-if="teamHasSynergy(team.data)" class="card-mode">
+                      {{ i18n.t('app.syn') }}
+                    </span>
+                    <span class="card-when">{{ updatedLabel(team.updatedAt) }}</span>
                   </span>
-                  <span class="card-when">{{ updatedLabel(team.updatedAt) }}</span>
-                </span>
-              </button>
-            </div>
+                </button>
+              </div>
+            </template>
           </template>
-        </template>
+        </div>
       </div>
-    </div>
+    </Teleport>
 
     <TooltipPopup v-if="tip && tipAnchor" :target-element="tipAnchor">
       <template #content>{{ tipText }}</template>
@@ -303,6 +314,11 @@ const tipText = computed((): string =>
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+.load-panel.floating {
+  position: fixed;
+  transform: none;
 }
 
 .panel-head {

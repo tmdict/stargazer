@@ -22,6 +22,7 @@ import IconHelp from '@/components/ui/IconHelp.vue'
 import IconImage from '@/components/ui/IconImage.vue'
 import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import IconLink from '@/components/ui/IconLink.vue'
+import IconMore from '@/components/ui/IconMore.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
@@ -149,12 +150,18 @@ const SKILL = {
           </li>
           <li>
             <span>
-              <b>保存</b
-              >会把阵容加入<b>阵容</b>标签页，如果是载入的阵容则直接更新。<b>另存为</b>会另外存一份。
+              <b>保存</b>会把阵容加入<b>阵容</b>标签页，如果是载入的阵容则直接更新。<span
+                class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的</span
+              ><b>另存为</b>会另外存一份。
             </span>
           </li>
           <li>
-            <span> <b>载入</b>可以把已保存阵容的一方放回棋盘，敌我两边都行。 </span>
+            <span>
+              <span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的</span
+              ><b>载入</b>可以把已保存阵容的一方放回棋盘，敌我两边都行。
+            </span>
           </li>
           <li>
             <span> 在<b>阵容</b>标签页的搜索框里输入英雄或神器的名字，就能找出用到它的阵容。 </span>
@@ -167,10 +174,20 @@ const SKILL = {
           从搜索框下方的列表里选中英雄或神器，就只显示把它们放在同一方的阵容。也可以搜阵容名称。
         </li>
         <li>
-          <span class="help-inline-btn"><IconImagePlus :size="13" /></span>
+          <span class="help-wide"
+            ><span class="help-inline-btn"><IconImagePlus :size="13" /></span></span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的<b
+              >导入截图</b
+            ></span
+          >
           可以从对战截图导入整场对局，详见<a href="#import">从截图导入</a>。
         </li>
-        <li>保存的阵容存在你的浏览器里，用<b>导出</b>可以备份成文件。</li>
+        <li>
+          保存的阵容存在你的浏览器里，用<span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的</span
+          ><b>导出</b>可以备份成文件。
+        </li>
         <li>
           在任意页面点顶部 <span class="help-inline-btn"><IconHelp :size="13" /></span>
           里的<b>数据</b>，可以备份保存的阵容和英雄池。
@@ -188,7 +205,14 @@ const SKILL = {
           英雄池就是你拥有的英雄和他们的强化等级。选中后，英雄列表只显示这些英雄。
         </p>
         <ol class="help-steps">
-          <li><span>打开<b>英雄池</b>标签页，点<b>新建</b>。点铅笔图标可以改名。</span></li>
+          <li>
+            <span
+              >打开<b>英雄池</b>标签页，点<span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的</span
+              ><b>新建</b>。<span class="help-wide">点铅笔图标可以改名。</span
+              ><span class="help-phone">同一菜单里的<b>重命名</b>可以改名。</span></span
+            >
+          </li>
           <li>
             <span class="help-mouse">
               点选你拥有的英雄，也可以按住鼠标一次拖过多个英雄。再点英雄下方的
@@ -204,10 +228,16 @@ const SKILL = {
       </div>
       <ul class="help-notes reading-secondary">
         <li>
-          英雄上方的按钮会作用于当前显示的所有英雄。只想改一部分时，点<b>选择</b>，选好英雄后再选等级。
+          英雄上方的<span class="help-wide">按钮</span
+          ><span class="help-phone"><b>强化</b>菜单</span
+          >会作用于当前显示的所有英雄。只想改一部分时，点<b>选择</b>，选好英雄后再选等级。
         </li>
         <li>选<b>全部英雄</b>可以重新看到所有英雄。</li>
-        <li>英雄池存在你的浏览器里，用<b>导出</b>和<b>导入</b>可以转到其他设备。</li>
+        <li>
+          英雄池存在你的浏览器里，用<span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的</span
+          ><b>导出</b>和<b>导入</b>可以转到其他设备。
+        </li>
       </ul>
     </div>
   </section>
@@ -222,9 +252,13 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span>
-              在<RouterLink to="/teams"><b>阵容</b>页面</RouterLink>，点<b>载入</b>旁边的<span
-                class="help-inline-btn"
-                ><IconImagePlus :size="13" /></span
+              在<RouterLink to="/teams"><b>阵容</b>页面</RouterLink>，点<span class="help-wide"
+                ><b>载入</b>旁边的<span class="help-inline-btn"
+                  ><IconImagePlus :size="13" /></span></span
+              ><span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的<b
+                  >导入截图</b
+                ></span
               >。
             </span>
           </li>
@@ -254,7 +288,12 @@ const SKILL = {
         <h3 class="help-col-h">英雄池</h3>
         <ol class="help-steps">
           <li>
-            <span>在<b>英雄池</b>标签页，点<b>截图</b>。</span>
+            <span
+              >在<b>英雄池</b>标签页，点<span class="help-wide"><b>截图</b></span
+              ><span class="help-phone"
+                ><span class="help-inline-btn"><IconImagePlus :size="13" /></span></span
+              >。</span
+            >
           </li>
           <li>
             <span
@@ -331,7 +370,13 @@ const SKILL = {
           </li>
           <li>
             <span
-              >在<b>英雄池</b>旁选择你的英雄池，也可以用<b>截图</b>新建一个。<b>全部英雄</b>会用上所有英雄，并按满强化计算。</span
+              ><span class="help-wide"
+                >在<b>英雄池</b>旁选择你的英雄池，也可以用<b>截图</b>新建一个。</span
+              ><span class="help-phone"
+                >在页面上方选择你的英雄池，也可以用<span class="help-inline-btn"
+                  ><IconImagePlus :size="13" /></span
+                >新建一个。</span
+              ><b>全部英雄</b>会用上所有英雄，并按满强化计算。</span
             >
           </li>
           <li>
@@ -339,12 +384,18 @@ const SKILL = {
               点击英雄可以加入或移除，也可以按住鼠标一次拖过多个英雄。再点英雄下方的
               <UpgradeIcon kind="paragon" /> 或
               <UpgradeIcon kind="refinement" />
-              调整等级。修改会直接保存到你的英雄池。在<b>全部英雄</b>下，做出修改后会出现<b>保存</b>，可将屏幕上的英雄保存为新的英雄池；<b>导出</b>会下载这些英雄。
+              调整等级。修改会直接保存到你的英雄池。在<b>全部英雄</b>下，做出修改后会出现<b>保存</b>，可将屏幕上的英雄保存为新的英雄池；<span
+                class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的</span
+              ><b>导出</b>会下载这些英雄。
             </span>
             <span class="help-touch">
               点英雄可以加入或移除，再点英雄下方的 <UpgradeIcon kind="paragon" /> 或
               <UpgradeIcon kind="refinement" />
-              调整等级。修改会直接保存到你的英雄池。在<b>全部英雄</b>下，做出修改后会出现<b>保存</b>，可将屏幕上的英雄保存为新的英雄池；<b>导出</b>会下载这些英雄。
+              调整等级。修改会直接保存到你的英雄池。在<b>全部英雄</b>下，做出修改后会出现<b>保存</b>，可将屏幕上的英雄保存为新的英雄池；<span
+                class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的</span
+              ><b>导出</b>会下载这些英雄。
             </span>
           </li>
           <li>
@@ -363,12 +414,18 @@ const SKILL = {
       </div>
       <ul class="help-notes reading-secondary">
         <li>
-          竞技场和「阵容」页面上的<HelpGenerateButton />会用你的英雄池一键填好友方的棋盘。旁边的
-          <span class="help-inline-btn"><IconArrowUpRight :size="13" /></span>
-          会在本页打开同样的棋盘（地图编辑里的地图也可以）。
+          竞技场和「阵容」页面上的<HelpGenerateButton />会用你的英雄池一键填好友方的棋盘。<span
+            class="help-wide"
+            >旁边的 <span class="help-inline-btn"><IconArrowUpRight :size="13" /></span> </span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的<b
+              >在PvP阵容生成器中打开</b
+            ></span
+          >会在本页打开同样的棋盘（地图编辑里的地图也可以）。
         </li>
         <li>
-          <b>生成</b>旁边的<UpgradeIcon
+          <span class="help-wide"><b>生成</b>旁边的</span><span class="help-phone">英雄上方的</span
+          ><UpgradeIcon
             kind="paragon"
             before-level
           />0+用来设置队伍可用的最低冠阶。低于它的英雄不会进入这套阵容，但会照原样留在你的英雄池里。
@@ -418,7 +475,8 @@ const SKILL = {
             <span
               >用每位英雄下方的 <UpgradeIcon kind="paragon" /> 和
               <UpgradeIcon kind="refinement" />
-              调整等级，或者用队伍的<b>强化</b>菜单一次设置整队。加入 A
+              调整等级，或者用<span class="help-wide">队伍的</span
+              ><span class="help-phone">页面上方的</span><b>强化</b>菜单一次设置整队。加入 A
               队的英雄沿用你英雄池里的等级，加入 B 队的英雄为满强化。</span
             >
           </li>
@@ -439,14 +497,20 @@ const SKILL = {
           可以移除这一局。
         </li>
         <li>
-          <b>截图</b
+          <span class="help-wide"><b>截图</b></span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconImagePlus :size="13" /></span></span
           >可以从巅峰联赛淘汰赛对阵界面填入全部五局。一张截图即可，也可以边滚动边截多张，只要每支队伍的卡片至少在一张中完整显示。
         </li>
         <li>队伍可以不满五人。每个空位按比记录中最弱的英雄更弱、且没有强化来计算。</li>
         <li>
           胜负结论旁的标记会提示记录不足的地方，比如记录很少的英雄。这样的英雄按接近一般水平计算。
         </li>
-        <li><b>交换阵营</b>会交换两支队伍，<b>清除</b>会清空所有对局。</li>
+        <li>
+          <b>交换阵营</b>会交换两支队伍，<b>清除</b>会清空所有对局。<span class="help-phone"
+            >两者都在 <span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里。</span
+          >
+        </li>
       </ul>
     </div>
   </section>
@@ -462,7 +526,9 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span>
-              在竞技场打开<b>荣誉对决</b>标签页。棋盘会换成荣誉对决专用的棋盘，竞技场的棋盘会原样保留。在<b>地图</b>旁边选地图。
+              在竞技场打开<b>荣誉对决</b>标签页。棋盘会换成荣誉对决专用的棋盘，竞技场的棋盘会原样保留。在<b
+                >地图</b
+              ><span class="help-wide">旁边</span><span class="help-phone">菜单里</span>选地图。
             </span>
           </li>
           <li>
@@ -674,7 +740,9 @@ const SKILL = {
       <li>
         <IconChevronRight :size="18" />
         <span>
-          在竞技场，英雄列表上方的<b>地图</b>按钮可以载入巅峰联赛、公会征锋和纷战争锋的地图，增益格也会一并标出。
+          在竞技场，英雄列表上方的<b>地图</b><span class="help-wide">按钮</span
+          ><span class="help-phone">菜单</span
+          >可以载入巅峰联赛、公会征锋和纷战争锋的地图，增益格也会一并标出。
         </span>
       </li>
       <li>
@@ -698,6 +766,8 @@ const SKILL = {
       <li><IconDownload :size="18" /><span>阵容页面的每个棋盘都有自己的复制和下载按钮。</span></li>
       <li>
         <IconSave :size="18" /><span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的</span
           ><b>清除</b>会清空棋盘，但仍关联到你载入的阵容，<b>保存</b>依旧会更新它。</span
         >
       </li>

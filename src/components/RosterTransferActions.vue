@@ -7,6 +7,7 @@
 
 import LibraryTransferButtons from './LibraryTransferButtons.vue'
 import RosterImportButton from './RosterImportButton.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
 import { useRostersTransfer } from '@/composables/useLibraryTransfer'
@@ -14,7 +15,10 @@ import type { RostersExportFile } from '@/lib/rosters'
 import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
 
-const { exportFile } = defineProps<{ exportFile?: () => RostersExportFile }>()
+const { exportFile } = defineProps<{
+  exportFile?: () => RostersExportFile
+  drivePlace?: 'top' | 'more'
+}>()
 
 const rosters = useRosters()
 const i18n = useI18nStore()
@@ -25,9 +29,12 @@ const { anchor: tipEl, onMouseEnter: showTip, onMouseLeave: hideTip } = useHover
 </script>
 
 <template>
-  <RosterImportButton @click="hideTip" @mouseenter="showTip" @mouseleave="hideTip" />
+  <PageControlsItem place="top">
+    <RosterImportButton @click="hideTip" @mouseenter="showTip" @mouseleave="hideTip" />
+  </PageControlsItem>
   <LibraryTransferButtons
     library="rosters"
+    :drive-place
     :import-tip="i18n.t('app.tooltip-rosters-import')"
     :export-tip="
       i18n.t(exportFile ? 'app.tooltip-roster-export-shown' : 'app.tooltip-rosters-export')

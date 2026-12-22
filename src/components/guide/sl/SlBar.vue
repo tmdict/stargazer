@@ -22,9 +22,11 @@ import RosterMenu from '@/components/RosterMenu.vue'
 import RosterTransferActions from '@/components/RosterTransferActions.vue'
 import TeamModePicker from '@/components/teams/TeamModePicker.vue'
 import TeamVariantPicker from '@/components/teams/TeamVariantPicker.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSparkle from '@/components/ui/IconSparkle.vue'
 import NamePopover from '@/components/ui/NamePopover.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import type { Segment } from '@/components/ui/SegmentedPicker.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import UpgradeDockLabel from '@/components/ui/UpgradeDockLabel.vue'
@@ -94,60 +96,70 @@ const save = (): void => {
 </script>
 
 <template>
-  <div class="sl-bar">
+  <div class="sl-bar wide-controls">
     <span class="sl-bar-group sl-bar-roster">
       <UpgradeDockLabel>{{ i18n.t('app.sl-roster') }}</UpgradeDockLabel>
-      <RosterMenu />
-      <NamePopover
-        v-if="dirty"
-        v-model:open="naming"
-        :label="i18n.t('app.roster-name')"
-        :name="newName"
-        end
-        @commit="emit('saveRoster', $event)"
-      >
-        <button
-          type="button"
-          class="control-btn compact"
-          :aria-label="i18n.t('app.save')"
-          @click="save"
-          @mouseenter="showTip"
-          @mouseleave="hideTip"
+      <PageControlsItem place="top" grow><RosterMenu /></PageControlsItem>
+      <PageControlsItem place="top" v-slot="{ placed }">
+        <NamePopover
+          v-if="dirty"
+          v-model:open="naming"
+          :label="i18n.t('app.roster-name')"
+          :name="newName"
+          @commit="emit('saveRoster', $event)"
         >
-          <span class="dirty-dot" />
-          <IconSave :size="13" class="btn-icon" />
-          <span class="btn-text">{{ i18n.t('app.save') }}</span>
-        </button>
-      </NamePopover>
+          <ControlButton
+            compact
+            solid
+            :label="i18n.t('app.save')"
+            @click="save"
+            @mouseenter="showTip"
+            @mouseleave="hideTip"
+          >
+            <template #icon>
+              <span v-if="!placed" class="dirty-dot" />
+              <IconSave :size="13" class="btn-icon" />
+            </template>
+          </ControlButton>
+        </NamePopover>
+      </PageControlsItem>
     </span>
     <span class="sl-bar-group">
-      <RosterTransferActions :export-file />
+      <RosterTransferActions :export-file drive-place="more" />
     </span>
     <span class="sl-bar-group">
-      <TeamModePicker :active-mode="mode" @switch-mode="mode = $event" />
-      <TeamVariantPicker
-        :active-mode="mode"
-        :match="isGeneratorFrom(maps) ? null : maps"
-        :source-id="null"
-        :has-content="false"
-        :custom="pageChoices"
-        @select-variant="maps = $event"
-        @select-custom="selectPage"
-      />
-      <SlLowestParagon v-model="lowestParagon" />
+      <PageControlsItem place="settings">
+        <TeamModePicker :active-mode="mode" @switch-mode="mode = $event" />
+        <TeamVariantPicker
+          :active-mode="mode"
+          :match="isGeneratorFrom(maps) ? null : maps"
+          :source-id="null"
+          :has-content="false"
+          :custom="pageChoices"
+          @select-variant="maps = $event"
+          @select-custom="selectPage"
+        />
+        <SlLowestParagon v-model="lowestParagon" />
+      </PageControlsItem>
     </span>
-    <button
-      type="button"
-      class="solid-btn sl-action generate-btn"
-      :disabled="!ready || busy"
-      :aria-busy="busy"
-      @click="emit('generate')"
-    >
-      <IconSparkle :size="16" class="generate-sparkle" aria-hidden="true" />
-      {{
-        i18n.t(busy ? 'app.sl-generating' : waiting ? 'app.sl-getting-ready' : 'app.sl-generate')
-      }}
-    </button>
+    <PageControlsItem place="bar">
+      <ControlButton
+        class="generate-btn"
+        wide-class="solid-btn sl-action"
+        solid
+        with-icon
+        :label="
+          i18n.t(busy ? 'app.sl-generating' : waiting ? 'app.sl-getting-ready' : 'app.sl-generate')
+        "
+        :disabled="!ready || busy"
+        :aria-busy="busy"
+        @click="emit('generate')"
+      >
+        <template #icon>
+          <IconSparkle :size="16" class="generate-sparkle" aria-hidden="true" />
+        </template>
+      </ControlButton>
+    </PageControlsItem>
     <TooltipPopup v-if="tipShown && tipEl" :target-element="tipEl">
       <template #content>{{ i18n.t('app.sl-save-roster-tip') }}</template>
     </TooltipPopup>
@@ -173,30 +185,5 @@ const save = (): void => {
 
 .generate-sparkle {
   margin-left: -3px;
-}
-
-@media (max-width: 768px) {
-  .sl-bar-roster {
-    flex: 1;
-    flex-wrap: nowrap;
-  }
-  .sl-bar :deep(.roster-menu) {
-    flex: 1;
-    min-width: 0;
-    --dropdown-trigger-width: 100%;
-    --dropdown-trigger-min-width: 0;
-  }
-}
-
-@media (max-width: 480px) {
-  .sl-bar {
-    column-gap: var(--control-group-gap);
-  }
-  .sl-bar-roster {
-    flex-basis: 100%;
-  }
-  .sl-bar-group:not(.sl-bar-roster) {
-    display: contents;
-  }
 }
 </style>

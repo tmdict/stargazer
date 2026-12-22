@@ -18,7 +18,9 @@
    `--dropdown-trigger-min-width`.
 
    `floating` moves the list to <body>, for a dropdown inside a scrolling
-   panel that would otherwise cut the list off. `clickOnly` and the `open`
+   panel that would otherwise cut the list off. `keepMounted` hides a closed
+   list instead of removing it, for rows that own something still open once the
+   list has closed (a popup, a file dialog). `clickOnly` and the `open`
    event serve an owner that shows its options some other way and wants the
    list only on request. */
 
@@ -35,8 +37,10 @@ import IconTrashSmall from './IconTrashSmall.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { opensElsewhere, useDropdown } from '@/composables/useDropdown'
 import { useFloatingPanel } from '@/composables/useFloatingPanel'
+import { tabbable, useFloatingTabOrder } from '@/composables/useFloatingTabOrder'
 import { useInlineRename } from '@/composables/useInlineRename'
 import { usePanelFit } from '@/composables/usePanelFit'
+import { useThemeRegion } from '@/composables/useThemeRegion'
 import { MAX_NAME_LENGTH } from '@/lib/names'
 import { useI18nStore } from '@/stores/i18n'
 import { isComposing } from '@/utils/keyboard'
@@ -70,6 +74,7 @@ const {
   variant?: 'pill' | 'tab' | 'dark' | 'icon' | 'nav'
   large?: boolean
   floating?: boolean
+  keepMounted?: boolean
   // Accent the trigger, e.g. while a non-default choice is active.
   lit?: boolean
   // While lit, a clear button stands in for the caret.
@@ -94,6 +99,8 @@ const emit = defineEmits<{
 
 defineSlots<{
   icon?(): unknown
+  // The trigger's label as something other than text.
+  label?(): unknown
   trigger?(props: { open: boolean; toggle: () => void }): unknown
   default?(props: { close: () => void }): unknown
 }>()
@@ -123,13 +130,7 @@ const {
 const listMaxHeight = usePanelFit(listRef, () => open.value && !floating)
 const floatingStyle = useFloatingPanel(rootRef, listRef, () => open.value && floating)
 
-// A list on <body> leaves the data-theme region it opened in (a page that keeps
-// one look), so it takes that region's look along, its dark-content surfaces
-// included.
-const region = (): Element | null => {
-  const el = rootRef.value?.closest('[data-theme]') ?? null
-  return el === document.documentElement ? null : el
-}
+const region = useThemeRegion(rootRef)
 
 const clearing = computed(() => clearable && lit)
 
@@ -155,9 +156,6 @@ const leave = (): void => {
   hoverPaused = false
   leaveList()
 }
-
-const tabbable = (el: HTMLElement | undefined): HTMLElement[] =>
-  el ? [...el.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]')] : []
 
 const focusTrigger = (): void =>
   (triggerRef.value ?? tabbable(rootRef.value)[0])?.focus({ preventScroll: true })
@@ -208,25 +206,11 @@ watch(editingKey, (key) => {
 })
 onUnmounted(() => window.removeEventListener('keydown', renameEsc, true))
 
-/* A floating list sits at the end of <body>, outside the Tab order. Tab from
-   the dropdown's last control enters it, and Tab or Shift+Tab off either end
-   comes back to that control, the order an in-place list has. */
-const tabIntoList = (e: KeyboardEvent): void => {
-  if (!floating || !open.value || e.shiftKey) return
-  const [first] = tabbable(listRef.value)
-  if (!first || document.activeElement !== tabbable(rootRef.value).at(-1)) return
-  e.preventDefault()
-  first.focus()
-}
-
-const tabOutOfList = (e: KeyboardEvent): void => {
-  if (e.key !== 'Tab') return
-  const rows = tabbable(listRef.value)
-  if (document.activeElement !== (e.shiftKey ? rows[0] : rows.at(-1))) return
-  // Forward, the key's own action then moves on from that control.
-  if (e.shiftKey) e.preventDefault()
-  tabbable(rootRef.value).at(-1)?.focus()
-}
+const { tabIntoPanel, tabOutOfPanel } = useFloatingTabOrder(
+  rootRef,
+  listRef,
+  () => open.value && floating,
+)
 
 // Only a floating list needs these: in place it is inside the root, where
 // leaving it for the trigger would start the close timer. A click in a
@@ -236,7 +220,7 @@ const listEvents = floating
   ? {
       mouseenter: enterList,
       mouseleave: leaveList,
-      keydown: tabOutOfList,
+      keydown: (e: KeyboardEvent) => e.key === 'Tab' && tabOutOfPanel(e),
       click: (e: MouseEvent) => e.stopPropagation(),
     }
   : {}
@@ -280,7 +264,7 @@ const pressSegment = (): void => {
     :class="[variant, { large, split: segment !== undefined }]"
     @mouseenter="hoverTrigger"
     @mouseleave="leave"
-    @keydown.tab="tabIntoList"
+    @keydown.tab="tabIntoPanel"
   >
     <!-- Hover opens from the trigger as well as the root: coming back from the
          segment, the pointer never left the root. -->
@@ -291,13 +275,15 @@ const pressSegment = (): void => {
         class="trigger"
         :class="{ lit, clearing }"
         :title
-        :aria-label="variant === 'icon' ? label : undefined"
+        :aria-label="variant === 'icon' || $slots.label ? label : undefined"
         :aria-expanded="open"
         @click="toggle"
         @mouseenter="hoverTrigger"
       >
         <slot name="icon" />
-        <span class="trigger-label">{{ label }}</span>
+        <span class="trigger-label"
+          ><slot name="label">{{ label }}</slot></span
+        >
         <span v-if="!clearing" class="caret"><IconCaret /></span>
       </button>
     </slot>
@@ -329,19 +315,13 @@ const pressSegment = (): void => {
          to take the variant's type size and colours from. -->
     <Teleport to="body" :disabled="!floating">
       <div
-        v-if="open"
+        v-if="open || keepMounted"
+        v-show="open"
         ref="listRef"
         class="list"
-        :class="[
-          variant,
-          {
-            floating,
-            custom: $slots.default,
-            'dark-content': floating && region()?.classList.contains('dark-content'),
-          },
-        ]"
+        :class="[variant, { floating, custom: $slots.default }]"
         :style="floating ? floatingStyle : { maxHeight: listMaxHeight }"
-        :data-theme="floating ? (region()?.getAttribute('data-theme') ?? undefined) : undefined"
+        v-bind="floating ? region() : undefined"
         v-on="listEvents"
       >
         <slot :close="hide">

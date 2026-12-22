@@ -5,6 +5,7 @@ import StitchPreview from './StitchPreview.vue'
 import StitchSettings from './StitchSettings.vue'
 import StitchThumbnailList from './StitchThumbnailList.vue'
 import ImageDropZone from '@/components/ui/ImageDropZone.vue'
+import PageControls from '@/components/ui/PageControls.vue'
 import { useImageStitch } from '@/composables/useImageStitch'
 import { usePasteImages } from '@/composables/usePasteImages'
 import { useToast } from '@/composables/useToast'
@@ -47,24 +48,26 @@ usePasteImages(
 
 <template>
   <div class="stitcher">
-    <StitchSettings
-      v-model:direction="settings.direction"
-      v-model:gap="settings.gap"
-      v-model:background="settings.background"
-      v-model:fit="settings.fit"
-    />
+    <PageControls>
+      <StitchSettings
+        v-model:direction="settings.direction"
+        v-model:gap="settings.gap"
+        v-model:background="settings.background"
+        v-model:fit="settings.fit"
+      />
 
-    <ImageDropZone :compact="hasImages" @add="handleAdd" />
+      <ImageDropZone :compact="hasImages" @add="handleAdd" />
 
-    <StitchThumbnailList v-if="hasImages" :images @remove="removeImage" @reorder="reorder" />
+      <StitchThumbnailList v-if="hasImages" :images @remove="removeImage" @reorder="reorder" />
 
-    <StitchPreview
-      v-if="hasImages"
-      :canvas="previewCanvas"
-      :dimensions
-      :oversized="exceedsCanvasLimit"
-      @clear="clear"
-    />
+      <StitchPreview
+        v-if="hasImages"
+        :canvas="previewCanvas"
+        :dimensions
+        :oversized="exceedsCanvasLimit"
+        @clear="clear"
+      />
+    </PageControls>
   </div>
 </template>
 
@@ -78,7 +81,11 @@ usePasteImages(
 
 @media (max-width: 768px) {
   .stitcher {
-    padding: 0 var(--panel-inset);
+    /* The page's bottom sheet is away while this tab shows. */
+    --bar-offset: 0px;
+    --controls-inset: var(--phone-control-edge);
+    gap: var(--spacing-md);
+    padding: 0 var(--controls-inset);
   }
 }
 </style>

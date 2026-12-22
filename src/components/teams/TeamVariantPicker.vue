@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* Segmented type picker beside the mode picker: Default plus the mode's named
+/* The type picker beside the mode picker: Default plus the mode's named
    types (Supreme League, Guild Duel). The lit option is derived from the live
    boards' maps, so hand-picked maps light nothing. Selecting moves every
    board onto the chosen list's map; a hero keeps its tile only where the new
@@ -10,8 +10,9 @@
 
 import { computed, watch } from 'vue'
 
+import ChoicePicker from '@/components/ui/ChoicePicker.vue'
 import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
-import SegmentedPicker, { type Segment } from '@/components/ui/SegmentedPicker.vue'
+import type { Segment } from '@/components/ui/SegmentedPicker.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import {
   DEFAULT_VARIANT,
@@ -88,13 +89,13 @@ const select = (key: string): void => {
 </script>
 
 <template>
-  <SegmentedPicker
+  <ChoicePicker
     v-if="segments.length > 1"
     :segments
-    :aria-label="i18n.t('app.type')"
+    :label="i18n.t('app.type')"
     v-slot="{ segment }"
     @select="select"
   >
     <ConfirmLabel :armed="segment.armed" :label="segment.label" />
-  </SegmentedPicker>
+  </ChoicePicker>
 </template>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 /* The generator's lowest paragon: a picker of one choice, lit once a level
    above 0+ is picked, whose list runs from 0+ to the top level, and an info
-   tip on what it leaves out and how every level already counts upgrades. */
+   tip on what it leaves out and how every level already counts upgrades. In a
+   phone's control rows (PageControls) it is a menu like the pickers beside it,
+   with the tip under its list. */
 
 import { computed } from 'vue'
 
@@ -13,6 +15,7 @@ import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
 import TooltipCard from '@/components/ui/TooltipCard.vue'
 import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import UpgradeLevelFloor from '@/components/ui/UpgradeLevelFloor.vue'
+import { useControlPlace } from '@/composables/usePageControls'
 import { LEVEL_RANGE, levelName } from '@/lib/characters/upgradeLevels'
 import type { AppLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
@@ -23,19 +26,15 @@ const level = defineModel<number>({ required: true })
 const { lang } = defineProps<{ lang?: AppLocale }>()
 
 const i18n = useI18nStore()
+const place = useControlPlace()
 const t = (key: string): string => (lang ? appKeyLabel(key, lang) : i18n.t(key))
 
 // The tip as the info button's name, since a screen reader never reaches the
 // tip itself; each level token drawn as an icon is read as its name.
+const TIPS = ['app.sl-lowest-paragon-tip', 'app.sl-lowest-paragon-upgrades-tip']
 const spoken = (key: string): string =>
   t(key).replace(/\{(paragon|refinement)\}/g, (_, kind: string) => `${t(`app.${kind}`)} `)
-const tipLabel = computed(() =>
-  [
-    t('app.lowest-paragon'),
-    spoken('app.sl-lowest-paragon-tip'),
-    spoken('app.sl-lowest-paragon-upgrades-tip'),
-  ].join(' '),
-)
+const tipLabel = computed(() => [t('app.lowest-paragon'), ...TIPS.map(spoken)].join(' '))
 
 const { max } = LEVEL_RANGE.paragon
 const LEVELS = Array.from({ length: max + 1 }, (_, n) => n)
@@ -50,8 +49,16 @@ const pick = (n: number, close: () => void): void => {
 
 <template>
   <span class="sl-lowest-paragon">
-    <DropdownSelect :label="t('app.lowest-paragon')" floating>
-      <template #trigger="{ open, toggle }">
+    <DropdownSelect
+      :label="t('app.lowest-paragon')"
+      :title="t('app.lowest-paragon')"
+      :lit="level > 0"
+      floating
+    >
+      <template v-if="place" #label>
+        <span class="sl-lowest-paragon-value"><UpgradeLevelFloor kind="paragon" :level /></span>
+      </template>
+      <template v-else #trigger="{ open, toggle }">
         <SegmentedPicker
           :segments="[
             { key: 'paragon', label: nameOf(level), selected: level > 0, expanded: open },
@@ -75,15 +82,15 @@ const pick = (n: number, close: () => void): void => {
         >
           <UpgradeLevelFloor kind="paragon" :level="n" />
         </DropdownRow>
+        <div v-if="place" class="sl-lowest-paragon-note">
+          <p v-for="tip in TIPS" :key="tip"><UpgradeIconText :text="t(tip)" /></p>
+        </div>
       </template>
     </DropdownSelect>
-    <InfoTipButton :label="tipLabel">
+    <InfoTipButton v-if="!place" :label="tipLabel">
       <TooltipCard :name="t('app.lowest-paragon')">
-        <div class="sl-lowest-paragon-tip">
-          <UpgradeIconText :text="t('app.sl-lowest-paragon-tip')" />
-        </div>
-        <div class="sl-lowest-paragon-tip">
-          <UpgradeIconText :text="t('app.sl-lowest-paragon-upgrades-tip')" />
+        <div v-for="tip in TIPS" :key="tip" class="sl-lowest-paragon-tip">
+          <UpgradeIconText :text="t(tip)" />
         </div>
       </TooltipCard>
     </InfoTipButton>
@@ -110,8 +117,28 @@ const pick = (n: number, close: () => void): void => {
 }
 
 @media (max-width: 768px) {
-  .sl-lowest-paragon {
-    gap: var(--control-group-gap);
+  .sl-lowest-paragon > :deep(.dropdown) {
+    flex: 1;
   }
+}
+
+.sl-lowest-paragon-note {
+  max-width: 18rem;
+  margin-top: var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-top: 1px solid var(--color-border-light);
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.sl-lowest-paragon-note > p {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.sl-lowest-paragon-note > p + p {
+  margin-top: var(--spacing-sm);
 }
 </style>

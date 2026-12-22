@@ -1,17 +1,23 @@
 <script setup lang="ts">
 /* The pencil button beside a name that starts its inline rename (a roster's,
-   the loaded team's, a saved team's on its card). */
+   the loaded team's, a saved team's on its card); in a phone's "more" menu, a
+   row. */
 
+import DropdownRow from './DropdownRow.vue'
 import IconEdit from './IconEdit.vue'
+import { isMenuPlace, useControlPlace } from '@/composables/usePageControls'
 import { useI18nStore } from '@/stores/i18n'
 
 const { small = false } = defineProps<{ small?: boolean }>()
 
 const i18n = useI18nStore()
+const place = useControlPlace()
 </script>
 
 <template>
+  <DropdownRow v-if="isMenuPlace(place)" :label="i18n.t('app.rename')" />
   <button
+    v-else
     type="button"
     class="rename-btn"
     :class="{ small }"

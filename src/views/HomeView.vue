@@ -13,11 +13,14 @@ import SeasonNotice from '@/components/grid/SeasonNotice.vue'
 import TeamPowerDock from '@/components/grid/TeamPowerDock.vue'
 import TeamPowerPanel from '@/components/grid/TeamPowerPanel.vue'
 import DuelHeroCard from '@/components/hd/DuelHeroCard.vue'
+import DuelMapButtons from '@/components/hd/DuelMapButtons.vue'
 import DuelMapMenu from '@/components/hd/DuelMapMenu.vue'
 import HonorDuelTab from '@/components/hd/HonorDuelTab.vue'
 import MapEditor from '@/components/MapEditor.vue'
 import RosterPanel from '@/components/RosterPanel.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
+import PageControls from '@/components/ui/PageControls.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import TabView from '@/components/ui/TabView.vue'
 import { useArenaBoards } from '@/composables/useArenaBoards'
 import { useArenaPick } from '@/composables/useArenaPick'
@@ -339,33 +342,43 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
     <DragDropProvider>
       <div class="sections-container">
         <div ref="boardPanel" class="page-panel page-panel-primary board-panel">
-          <SeasonNotice />
-          <GridContainer
-            :context="activeContext"
-            :info
-            :show-skills
-            :is-map-editor-mode="mapEditorActive"
-            :tap-mode="isNarrowBreakpoint(currentBreakpoint)"
-          />
-          <template v-if="info.heroCard">
-            <DuelHeroCard v-if="duelShown" :context="activeContext" />
-            <TeamPowerPanel v-else :context="activeContext" :show-upgrades="info.upgrades" />
-            <TeamPowerDock :context="activeContext" :show-upgrades="info.upgrades" />
-          </template>
-          <GridControls
-            generator-from="arena"
-            v-model:show-perspective="showPerspective"
-            v-model:show-skills="showSkills"
-            v-model:team-view="gridStore.teamView"
-            :disable-team-view="mapEditorActive"
-            :hide-team-controls="mapEditorActive"
-            :hide-generate="duelShown"
-            :hide-grid-info="mapEditorActive"
-            :show-format-menu="!mapEditorActive && !duelShown"
-            @copy-link="handleCopyLink"
-            @copy-image="handleCopyImage"
-            @download="handleDownload"
-          />
+          <PageControls>
+            <!-- The board's map, which the tab row or the hero list holds in the
+               wide layout. -->
+            <PageControlsItem place="top" grow v-slot="{ placed }">
+              <template v-if="placed && !mapEditorActive">
+                <DuelMapButtons v-if="duelShown" />
+                <ArenaMapButtons v-else />
+              </template>
+            </PageControlsItem>
+            <SeasonNotice />
+            <GridContainer
+              :context="activeContext"
+              :info
+              :show-skills
+              :is-map-editor-mode="mapEditorActive"
+              :tap-mode="isNarrowBreakpoint(currentBreakpoint)"
+            />
+            <template v-if="info.heroCard">
+              <DuelHeroCard v-if="duelShown" :context="activeContext" />
+              <TeamPowerPanel v-else :context="activeContext" :show-upgrades="info.upgrades" />
+              <TeamPowerDock :context="activeContext" :show-upgrades="info.upgrades" />
+            </template>
+            <GridControls
+              generator-from="arena"
+              v-model:show-perspective="showPerspective"
+              v-model:show-skills="showSkills"
+              v-model:team-view="gridStore.teamView"
+              :disable-team-view="mapEditorActive"
+              :hide-team-controls="mapEditorActive"
+              :hide-generate="duelShown"
+              :hide-grid-info="mapEditorActive"
+              :show-format-menu="!mapEditorActive && !duelShown"
+              @copy-link="handleCopyLink"
+              @copy-image="handleCopyImage"
+              @download="handleDownload"
+            />
+          </PageControls>
         </div>
 
         <!-- Side panel (a pull-up bottom sheet over the grid on mobile). -->
@@ -436,7 +449,9 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
   }
 
   .board-panel {
+    --controls-inset: var(--board-gutter);
     flex: 1;
+    padding-bottom: 0;
     padding-left: var(--board-gutter);
     padding-right: var(--board-gutter);
   }
@@ -446,7 +461,7 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
    margin. */
 @media (max-width: 480px) {
   .board-panel {
-    padding-top: var(--board-gutter);
+    padding-top: var(--spacing-md);
     overflow-x: clip;
   }
 }

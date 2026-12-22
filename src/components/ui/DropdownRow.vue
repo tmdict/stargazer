@@ -16,8 +16,13 @@ defineProps<{
   selected?: boolean
   // Nested under the row above it.
   sub?: boolean
-  // Does something other than choose (Manage, a link); set apart by a rule.
+  // Does something other than choose (Manage, a link); set apart by a rule,
+  // which a run of them shares.
   action?: boolean
+  // Destroys something; in the danger colour.
+  danger?: boolean
+  // The armed step of a two-step confirm (useArmedConfirm).
+  armed?: boolean
   to?: RouteLocationRaw
   // A page outside the app's routes.
   href?: string
@@ -25,7 +30,12 @@ defineProps<{
 </script>
 
 <template>
-  <RouterLink v-if="to" :to class="row" :class="{ selected, sub, action }">
+  <RouterLink
+    v-if="to"
+    :to
+    class="row"
+    :class="{ selected, sub, action, danger, 'confirm-armed': armed }"
+  >
     <span class="label"
       ><span v-if="lead" class="lead">{{ lead }}</span
       ><slot>{{ label }}</slot></span
@@ -44,7 +54,7 @@ defineProps<{
     :href
     :type="href ? undefined : 'button'"
     class="row"
-    :class="{ selected, sub, action }"
+    :class="{ selected, sub, action, danger, 'confirm-armed': armed }"
   >
     <span class="label"
       ><span v-if="lead" class="lead">{{ lead }}</span
@@ -115,6 +125,25 @@ defineProps<{
   position: relative;
   margin-top: calc(2 * var(--spacing-xs) + 1px);
   color: var(--color-primary);
+}
+
+.row.action + .row.action {
+  margin-top: 0;
+}
+
+.row.action + .row.action::before {
+  content: none;
+}
+
+.row.danger,
+.row.danger:hover {
+  color: var(--color-danger-text);
+}
+
+.row.confirm-armed,
+.row.confirm-armed:hover {
+  background: var(--color-danger-hover);
+  color: #fff;
 }
 
 .row.action::before {

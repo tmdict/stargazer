@@ -1,11 +1,14 @@
 <script setup lang="ts">
 /* The row above a hero picker's filters that holds its search trigger (the
-   Arena and Teams picker, the skill pages' hero list). */
+   Arena and Teams picker, the skill pages' hero list), or on a phone the wide
+   control of the page's first row (PageControls). */
+
+import PageControlsItem from './PageControlsItem.vue'
 </script>
 
 <template>
-  <div class="picker-search-row picker-top-row">
-    <slot />
+  <div class="picker-search-row wide-controls">
+    <PageControlsItem place="top" grow><slot /></PageControlsItem>
   </div>
 </template>
 
@@ -17,12 +20,6 @@
 @media (min-width: 769px) {
   .picker-search-row {
     padding-right: var(--picker-scrollbar-inset);
-  }
-}
-
-@media (max-width: 768px) {
-  .picker-search-row :deep(.search-trigger) {
-    max-width: none;
   }
 }
 </style>

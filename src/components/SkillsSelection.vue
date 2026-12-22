@@ -6,6 +6,7 @@ import CharacterFilterStrip from './CharacterFilterStrip.vue'
 import CharacterGrid from './CharacterGrid.vue'
 import CharacterIcon from './CharacterIcon.vue'
 import SkillSearchTrigger from '@/components/search/SkillSearchTrigger.vue'
+import PageControls from '@/components/ui/PageControls.vue'
 import PickerSearchRow from '@/components/ui/PickerSearchRow.vue'
 import { useCharacterFilters } from '@/composables/useCharacterFilters'
 import { fromMechanicQuery, toMechanicQuery } from '@/lib/mechanics'
@@ -71,39 +72,42 @@ watch(mechanicFilter, (pick) => {
 
 <template>
   <div v-scroll-chain class="skills-selection">
-    <PickerSearchRow>
-      <SkillSearchTrigger />
-    </PickerSearchRow>
+    <PageControls>
+      <PickerSearchRow>
+        <SkillSearchTrigger />
+      </PickerSearchRow>
 
-    <CharacterFilterStrip
-      v-if="!namesOnly"
-      v-model:faction-filter="factionFilter"
-      v-model:class-filter="classFilter"
-      v-model:mechanic-filter="mechanicFilter"
-      :characters
-      :mechanic-pool
-    />
+      <CharacterFilterStrip
+        v-if="!namesOnly"
+        v-model:faction-filter="factionFilter"
+        v-model:class-filter="classFilter"
+        v-model:mechanic-filter="mechanicFilter"
+        :characters
+        :mechanic-pool
+        menus-place="top"
+      />
 
-    <CharacterGrid :class="{ 'hero-names': namesOnly }" :lang="namesOnly ? nameLang : undefined">
-      <RouterLink
-        v-for="character in filteredCharacters"
-        :key="character.id"
-        :to="skillPath(linkLocale, character.name)"
-        class="character-cell"
-      >
-        <template v-if="namesOnly">{{ heroName(character) }}</template>
-        <CharacterIcon
-          v-else
-          :character
-          hide-tooltip
-          :is-selected="currentSlug === character.name"
-          :show-energy="energyPicked"
-          show-outfit
-          :alt="heroName(character)"
-          :alt-lang="nameLang"
-        />
-      </RouterLink>
-    </CharacterGrid>
+      <CharacterGrid :class="{ 'hero-names': namesOnly }" :lang="namesOnly ? nameLang : undefined">
+        <RouterLink
+          v-for="character in filteredCharacters"
+          :key="character.id"
+          :to="skillPath(linkLocale, character.name)"
+          class="character-cell"
+        >
+          <template v-if="namesOnly">{{ heroName(character) }}</template>
+          <CharacterIcon
+            v-else
+            :character
+            hide-tooltip
+            :is-selected="currentSlug === character.name"
+            :show-energy="energyPicked"
+            show-outfit
+            :alt="heroName(character)"
+            :alt-lang="nameLang"
+          />
+        </RouterLink>
+      </CharacterGrid>
+    </PageControls>
   </div>
 </template>
 
@@ -142,15 +146,7 @@ watch(mechanicFilter, (pick) => {
 
 @media (max-width: 768px) {
   .skills-selection {
-    padding: 0 0 var(--spacing-lg);
-    --filter-inset: var(--spacing-md);
-  }
-}
-
-@media (max-width: 480px) {
-  .skills-selection {
     padding: 0 0 var(--spacing-md);
-    --filter-inset: var(--spacing-sm);
   }
 }
 </style>

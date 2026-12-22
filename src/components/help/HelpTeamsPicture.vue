@@ -7,6 +7,7 @@ import HelpScene from '@/components/help/HelpScene.vue'
 import SavedTeamsSearch from '@/components/teams/SavedTeamsSearch.vue'
 import TeamModePicker from '@/components/teams/TeamModePicker.vue'
 import TeamVariantPicker from '@/components/teams/TeamVariantPicker.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconCopy from '@/components/ui/IconCopy.vue'
 import IconDownload from '@/components/ui/IconDownload.vue'
 import IconEdit from '@/components/ui/IconEdit.vue'
@@ -15,8 +16,10 @@ import IconFolderOpen from '@/components/ui/IconFolderOpen.vue'
 import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSavePlus from '@/components/ui/IconSavePlus.vue'
+import IconSparkle from '@/components/ui/IconSparkle.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
 import IconTiles from '@/components/ui/IconTiles.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import { HELP_TEAM_BOARDS } from '@/components/help/teamBoards'
 import { useHelpLocale } from '@/composables/useHelpLocale'
 import { appLabel, curatedHeroName } from '@/utils/skillLabels'
@@ -36,39 +39,54 @@ const searchPicks = computed(() => [
   <HelpScene>
     <template #from>
       <HelpMock :caption="label('teams')">
-        <div class="help-mock-title">{{ TEAM_NAME }}</div>
-        <div class="help-mock-bar centered">
-          <TeamModePicker active-mode="5v5" :lang />
-          <TeamVariantPicker
-            active-mode="5v5"
-            match="sl"
-            :source-id="null"
-            :has-content="false"
-            :lang
-          />
+        <PageControlsItem place="top" grow v-slot="{ placed }">
+          <div class="help-mock-title" :class="{ placed }">
+            {{ TEAM_NAME }} <IconEdit v-if="placed" :size="12" />
+          </div>
+        </PageControlsItem>
+        <div class="help-mock-bar centered wide-controls">
+          <PageControlsItem place="settings">
+            <TeamModePicker active-mode="5v5" :lang />
+            <TeamVariantPicker
+              active-mode="5v5"
+              match="sl"
+              :source-id="null"
+              :has-content="false"
+              :lang
+            />
+          </PageControlsItem>
         </div>
-        <div class="help-mock-bar centered">
-          <span class="control-btn danger">
-            <IconFilePlus :size="13" class="btn-icon" /><span class="btn-text">{{
-              label('new')
-            }}</span>
-          </span>
-          <span class="control-btn">
-            <IconSave :size="13" class="btn-icon" /><span class="btn-text">{{
-              label('save')
-            }}</span>
-          </span>
-          <span class="control-btn secondary">
-            <IconSavePlus :size="13" class="btn-icon" /><span class="btn-text">{{
-              label('save-as-new')
-            }}</span>
-          </span>
-          <span class="control-btn secondary">
-            <IconFolderOpen :size="13" class="btn-icon" /><span class="btn-text">{{
-              label('load')
-            }}</span>
-          </span>
-          <span class="control-btn secondary"><IconImagePlus :size="14" class="btn-icon" /></span>
+        <div class="help-mock-bar centered wide-controls">
+          <PageControlsItem place="top">
+            <ControlButton variant="danger" text :label="label('new')">
+              <template #icon><IconFilePlus :size="13" class="btn-icon" /></template>
+            </ControlButton>
+          </PageControlsItem>
+          <PageControlsItem place="bar" v-slot="{ placed }">
+            <ControlButton
+              v-if="placed"
+              class="generate-btn"
+              solid
+              with-icon
+              :label="label('sl-generate')"
+            >
+              <template #icon><IconSparkle :size="16" class="generate-sparkle" /></template>
+            </ControlButton>
+            <ControlButton solid text :label="label('save')">
+              <template #icon><IconSave :size="13" class="btn-icon" /></template>
+            </ControlButton>
+          </PageControlsItem>
+          <PageControlsItem place="more">
+            <ControlButton variant="secondary" :label="label('save-as-new')">
+              <template #icon><IconSavePlus :size="13" class="btn-icon" /></template>
+            </ControlButton>
+            <ControlButton variant="secondary" :label="label('load')">
+              <template #icon><IconFolderOpen :size="13" class="btn-icon" /></template>
+            </ControlButton>
+            <ControlButton variant="secondary" icon-only :label="label('import-title')">
+              <template #icon><IconImagePlus :size="14" class="btn-icon" /></template>
+            </ControlButton>
+          </PageControlsItem>
         </div>
         <div class="help-boards">
           <span
@@ -127,6 +145,15 @@ const searchPicks = computed(() => [
   font-size: 1rem;
   font-weight: 600;
   text-align: center;
+}
+
+.help-mock-title.placed {
+  margin: 0;
+  text-align: left;
+}
+
+.help-mock-title svg {
+  color: var(--color-text-secondary);
 }
 
 .help-search {

@@ -32,6 +32,7 @@ import RosterEditor from '@/components/RosterEditor.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import IconAlertSmall from '@/components/ui/IconAlertSmall.vue'
+import PageControls from '@/components/ui/PageControls.vue'
 import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import { useSlFile } from '@/components/guide/sl/useSlFile'
 import { useSlRoster } from '@/components/guide/sl/useSlRoster'
@@ -434,31 +435,33 @@ const emptyTip = computed(() =>
       flush
     >
       <div v-scroll-chain class="sl-picker">
-        <SlBar
-          v-model:mode="mode"
-          v-model:lowest-paragon="lowestParagon"
-          :maps
-          @update:maps="pickMaps"
-          :pages="offeredPages"
-          :busy
-          :ready
-          :waiting
-          :dirty
-          :new-name="rosters.nextName"
-          :export-file="rosters.active ? undefined : exportShown"
-          @generate="generate"
-          @save-roster="saveRoster"
-        />
-        <RosterEditor
-          :heroes
-          :levels
-          :source-key="rosters.activeId"
-          :armed-confirm
-          :locked
-          hide-mechanics
-          @edit="edit"
-          @settle="rosters.active && report()"
-        />
+        <PageControls>
+          <SlBar
+            v-model:mode="mode"
+            v-model:lowest-paragon="lowestParagon"
+            :maps
+            @update:maps="pickMaps"
+            :pages="offeredPages"
+            :busy
+            :ready
+            :waiting
+            :dirty
+            :new-name="rosters.nextName"
+            :export-file="rosters.active ? undefined : exportShown"
+            @generate="generate"
+            @save-roster="saveRoster"
+          />
+          <RosterEditor
+            :heroes
+            :levels
+            :source-key="rosters.activeId"
+            :armed-confirm
+            :locked
+            hide-mechanics
+            @edit="edit"
+            @settle="rosters.active && report()"
+          />
+        </PageControls>
       </div>
     </BottomSheet>
   </main>
@@ -530,7 +533,8 @@ const emptyTip = computed(() =>
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0 12px 12px;
+    gap: var(--picker-row-gap);
+    padding: 0;
   }
 }
 </style>

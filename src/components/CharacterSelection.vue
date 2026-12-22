@@ -6,6 +6,7 @@ import CharacterGrid from './CharacterGrid.vue'
 import CharacterIcon from './CharacterIcon.vue'
 import RosterMenu from './RosterMenu.vue'
 import SkillSearchTrigger from '@/components/search/SkillSearchTrigger.vue'
+import PageControls from '@/components/ui/PageControls.vue'
 import PickerSearchRow from '@/components/ui/PickerSearchRow.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useCharacterFilters } from '@/composables/useCharacterFilters'
@@ -108,48 +109,50 @@ const handleResultSelect = (slug: string) => {
 
 <template>
   <div class="character-selection">
-    <PickerSearchRow>
-      <SkillSearchTrigger :select="handleResultSelect" />
-    </PickerSearchRow>
+    <PageControls>
+      <PickerSearchRow>
+        <SkillSearchTrigger :select="handleResultSelect" />
+      </PickerSearchRow>
 
-    <CharacterFilterStrip
-      v-model:faction-filter="factionFilter"
-      v-model:class-filter="classFilter"
-      v-model:mechanic-filter="mechanicFilter"
-      :characters
-      :mechanic-pool
-    >
-      <template #menus>
-        <RosterMenu manage large @manage="requestTab('rosters')" />
-      </template>
-      <template v-if="$slots['above-icons']" #above-icons>
-        <slot name="above-icons" />
-      </template>
-    </CharacterFilterStrip>
-
-    <CharacterGrid>
-      <CharacterIcon
-        v-for="character in filteredCharacters"
-        :key="character.id"
-        :character
-        :is-draggable
-        :dimmed="isDimmed(character)"
-        :show-energy="energyPicked"
-        inspectable
-        :inspect-chips
-        show-outfit
-        @character-click="handleCharacterClick"
+      <CharacterFilterStrip
+        v-model:faction-filter="factionFilter"
+        v-model:class-filter="classFilter"
+        v-model:mechanic-filter="mechanicFilter"
+        :characters
+        :mechanic-pool
       >
-        <!-- Placeholders have no levels; their pill is reserved to keep the grid even. -->
-        <template v-if="rosters.active" #badge>
-          <UpgradePill
-            :reserved="!rosters.levelsFor(character.id)"
-            :paragon="rosters.levelsFor(character.id)?.[ATTR_PARAGON] ?? 0"
-            :refinement="rosters.levelsFor(character.id)?.[ATTR_REFINEMENT] ?? 0"
-          />
+        <template #menus>
+          <RosterMenu manage large @manage="requestTab('rosters')" />
         </template>
-      </CharacterIcon>
-    </CharacterGrid>
+        <template v-if="$slots['above-icons']" #above-icons>
+          <slot name="above-icons" />
+        </template>
+      </CharacterFilterStrip>
+
+      <CharacterGrid>
+        <CharacterIcon
+          v-for="character in filteredCharacters"
+          :key="character.id"
+          :character
+          :is-draggable
+          :dimmed="isDimmed(character)"
+          :show-energy="energyPicked"
+          inspectable
+          :inspect-chips
+          show-outfit
+          @character-click="handleCharacterClick"
+        >
+          <!-- Placeholders have no levels; their pill is reserved to keep the grid even. -->
+          <template v-if="rosters.active" #badge>
+            <UpgradePill
+              :reserved="!rosters.levelsFor(character.id)"
+              :paragon="rosters.levelsFor(character.id)?.[ATTR_PARAGON] ?? 0"
+              :refinement="rosters.levelsFor(character.id)?.[ATTR_REFINEMENT] ?? 0"
+            />
+          </template>
+        </CharacterIcon>
+      </CharacterGrid>
+    </PageControls>
   </div>
 </template>
 
@@ -158,17 +161,5 @@ const handleResultSelect = (slug: string) => {
   display: flex;
   flex-direction: column;
   gap: var(--picker-row-gap);
-}
-
-@media (max-width: 768px) {
-  .character-selection {
-    --filter-inset: var(--spacing-md);
-  }
-}
-
-@media (max-width: 480px) {
-  .character-selection {
-    --filter-inset: var(--spacing-sm);
-  }
 }
 </style>

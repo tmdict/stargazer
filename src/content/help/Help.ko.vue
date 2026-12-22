@@ -22,6 +22,7 @@ import IconHelp from '@/components/ui/IconHelp.vue'
 import IconImage from '@/components/ui/IconImage.vue'
 import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import IconLink from '@/components/ui/IconLink.vue'
+import IconMore from '@/components/ui/IconMore.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
@@ -160,12 +161,16 @@ const SKILL = {
           <li>
             <span>
               <b>저장</b>은 진형을 <b>저장 목록</b> 탭에 추가하거나, 불러온 진형을 갱신합니다.
-              <b>새로 저장</b>은 사본을 만듭니다.
+              <span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의 </span
+              ><b>새로 저장</b>은 사본을 만듭니다.
             </span>
           </li>
           <li>
             <span>
-              <b>불러오기</b>는 저장한 진형의 한쪽 진영을 맵의 원하는 진영에 다시 배치합니다.
+              <span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의 </span
+              ><b>불러오기</b>는 저장한 진형의 한쪽 진영을 맵의 원하는 진영에 다시 배치합니다.
             </span>
           </li>
           <li>
@@ -186,11 +191,20 @@ const SKILL = {
           표시됩니다. 진형 이름으로도 검색할 수 있습니다.
         </li>
         <li>
-          <span class="help-inline-btn"><IconImagePlus :size="13" /></span> 버튼은 스크린샷에서
-          대전을 가져옵니다. 자세한 내용은 <a href="#import">스크린샷으로 가져오기</a>를 참고하세요.
+          <span class="help-wide"
+            ><span class="help-inline-btn"><IconImagePlus :size="13" /></span> 버튼은</span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의
+            <b>스크린샷 가져오기</b>는</span
+          >
+          스크린샷에서 대전을 가져옵니다. 자세한 내용은
+          <a href="#import">스크린샷으로 가져오기</a>를 참고하세요.
         </li>
         <li>
-          저장한 진형은 브라우저에 보관됩니다. <b>내보내기</b>로 백업 파일을 만들 수 있습니다.
+          저장한 진형은 브라우저에 보관됩니다.
+          <span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의 </span
+          ><b>내보내기</b>로 백업 파일을 만들 수 있습니다.
         </li>
         <li>
           상단 <span class="help-inline-btn"><IconHelp :size="13" /></span>의 <b>데이터</b>에서는
@@ -212,8 +226,12 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span
-              ><b>영웅 로스터</b> 탭에서 <b>새로 만들기</b>를 선택하세요. 연필 아이콘으로 이름을
-              바꿀 수 있습니다.</span
+              ><b>영웅 로스터</b> 탭에서
+              <span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의 </span
+              ><b>새로 만들기</b>를 선택하세요. <span class="help-wide">연필 아이콘으로</span
+              ><span class="help-phone">같은 메뉴의 <b>이름 변경</b>으로</span> 이름을 바꿀 수
+              있습니다.</span
             >
           </li>
           <li>
@@ -236,13 +254,16 @@ const SKILL = {
       </div>
       <ul class="help-notes reading-secondary">
         <li>
-          영웅 위의 버튼은 화면에 보이는 모든 영웅에 적용됩니다. 일부만 바꾸려면 <b>선택</b>을
-          누르고 영웅을 고른 뒤 레벨을 고르세요.
+          <span class="help-wide">영웅 위의 버튼은</span
+          ><span class="help-phone">영웅 위의 <b>강화</b> 메뉴는</span> 화면에 보이는 모든 영웅에
+          적용됩니다. 일부만 바꾸려면 <b>선택</b>을 누르고 영웅을 고른 뒤 레벨을 고르세요.
         </li>
         <li><b>모든 영웅</b>을 선택하면 전체 영웅이 다시 표시됩니다.</li>
         <li>
-          로스터는 브라우저에 저장됩니다. <b>내보내기</b>와 <b>가져오기</b>로 다른 기기에 옮길 수
-          있습니다.
+          로스터는 브라우저에 저장됩니다.
+          <span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의 </span
+          ><b>내보내기</b>와 <b>가져오기</b>로 다른 기기에 옮길 수 있습니다.
         </li>
       </ul>
     </div>
@@ -260,8 +281,15 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span>
-              <RouterLink to="/teams"><b>진형</b> 페이지</RouterLink>에서 <b>불러오기</b> 옆의
-              <span class="help-inline-btn"><IconImagePlus :size="13" /></span> 버튼을 누르세요.
+              <RouterLink to="/teams"><b>진형</b> 페이지</RouterLink>에서
+              <span class="help-wide"
+                ><b>불러오기</b> 옆의
+                <span class="help-inline-btn"><IconImagePlus :size="13" /></span> 버튼을</span
+              ><span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의
+                <b>스크린샷 가져오기</b>를</span
+              >
+              누르세요.
             </span>
           </li>
           <li>
@@ -294,7 +322,13 @@ const SKILL = {
         <h3 class="help-col-h">로스터</h3>
         <ol class="help-steps">
           <li>
-            <span><b>영웅 로스터</b> 탭에서 <b>스크린샷</b>을 누르세요.</span>
+            <span
+              ><b>영웅 로스터</b> 탭에서 <span class="help-wide"><b>스크린샷</b>을</span
+              ><span class="help-phone"
+                ><span class="help-inline-btn"><IconImagePlus :size="13" /></span> 버튼을</span
+              >
+              누르세요.</span
+            >
           </li>
           <li>
             <span
@@ -390,7 +424,13 @@ const SKILL = {
           </li>
           <li>
             <span>
-              <b>로스터</b> 옆에서 로스터를 고르거나, <b>스크린샷</b>으로 새로 만드세요.
+              <span class="help-wide"
+                ><b>로스터</b> 옆에서 로스터를 고르거나, <b>스크린샷</b>으로 새로 만드세요. </span
+              ><span class="help-phone"
+                >페이지 위쪽에서 로스터를 고르거나,
+                <span class="help-inline-btn"><IconImagePlus :size="13" /></span> 버튼으로 새로
+                만드세요.
+              </span>
               <b>모든 영웅</b>은 모든 영웅을 최대로 강화한 상태로 씁니다.
             </span>
           </li>
@@ -400,13 +440,19 @@ const SKILL = {
               <UpgradeIcon kind="paragon" /> 또는 <UpgradeIcon kind="refinement" />을 클릭하면
               레벨을 설정할 수 있습니다. 바꾼 내용은 로스터에 바로 저장됩니다.
               <b>모든 영웅</b>에서는 무언가를 바꾸면 <b>저장</b>이 나타나 화면의 영웅을 새 로스터로
-              저장하며, <b>내보내기</b>는 이 영웅들을 다운로드합니다.
+              저장하며,
+              <span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의 </span
+              ><b>내보내기</b>는 이 영웅들을 다운로드합니다.
             </span>
             <span class="help-touch">
               영웅을 눌러 넣거나 빼고, 영웅 아래의 <UpgradeIcon kind="paragon" /> 또는
               <UpgradeIcon kind="refinement" />을 눌러 레벨을 설정하세요. 바꾼 내용은 로스터에 바로
               저장됩니다. <b>모든 영웅</b>에서는 무언가를 바꾸면 <b>저장</b>이 나타나 화면의 영웅을
-              새 로스터로 저장하며, <b>내보내기</b>는 이 영웅들을 다운로드합니다.
+              새 로스터로 저장하며,
+              <span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의 </span
+              ><b>내보내기</b>는 이 영웅들을 다운로드합니다.
             </span>
           </li>
           <li>
@@ -428,13 +474,20 @@ const SKILL = {
       <ul class="help-notes reading-secondary">
         <li>
           아레나와 진형 페이지의
-          <HelpGenerateButton /> 버튼은 로스터로 아군 보드를 한 번에 채웁니다. 옆의
-          <span class="help-inline-btn"><IconArrowUpRight :size="13" /></span>은 같은 보드(맵
-          에디터의 맵 포함)로 이 페이지를 엽니다.
+          <HelpGenerateButton /> 버튼은 로스터로 아군 보드를 한 번에 채웁니다.
+          <span class="help-wide"
+            >옆의 <span class="help-inline-btn"><IconArrowUpRight :size="13" /></span>은</span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의
+            <b>PvP 조합 생성기에서 열기</b>는</span
+          >
+          같은 보드(맵 에디터의 맵 포함)로 이 페이지를 엽니다.
         </li>
         <li>
-          <b>생성</b> 옆의 <UpgradeIcon kind="paragon" before-level />0+에서 팀에 쓸 최소 파라곤을
-          정합니다. 그보다 낮은 영웅은 세트에서 빠지지만 로스터에는 그대로 남습니다.
+          <span class="help-wide"><b>생성</b> 옆의 </span
+          ><span class="help-phone">영웅 목록 위의 </span>
+          <UpgradeIcon kind="paragon" before-level />0+에서 팀에 쓸 최소 파라곤을 정합니다. 그보다
+          낮은 영웅은 세트에서 빠지지만 로스터에는 그대로 남습니다.
         </li>
         <li>
           각 맵 아래의 <SlIcon name="games" class="inline-icon" /> 숫자는 모든 맵에서 기록된 이 팀
@@ -493,8 +546,9 @@ const SKILL = {
           <li>
             <span>
               각 영웅 아래의 <UpgradeIcon kind="paragon" />와 <UpgradeIcon kind="refinement" />로
-              레벨을 정하거나, 팀의 <b>강화</b> 메뉴로 팀 전체를 한 번에 정하세요. A 팀 영웅은 내
-              로스터의 레벨로, B 팀 영웅은 최대로 강화한 상태로 들어갑니다.
+              레벨을 정하거나, <span class="help-wide">팀의</span
+              ><span class="help-phone">위쪽의</span> <b>강화</b> 메뉴로 팀 전체를 한 번에 정하세요.
+              A 팀 영웅은 내 로스터의 레벨로, B 팀 영웅은 최대로 강화한 상태로 들어갑니다.
             </span>
           </li>
           <li>
@@ -514,9 +568,12 @@ const SKILL = {
           ×는 그 경기를 제거합니다.
         </li>
         <li>
-          <b>스크린샷</b>은 최강자 리그 토너먼트 대진 화면으로 다섯 경기를 모두 채웁니다. 한 장이면
-          되고, 스크롤하며 여러 장을 찍어도 됩니다. 다만 모든 팀의 카드가 적어도 한 장에 잘리지 않고
-          나와야 합니다.
+          <span class="help-wide"><b>스크린샷</b>은</span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconImagePlus :size="13" /></span> 버튼은</span
+          >
+          최강자 리그 토너먼트 대진 화면으로 다섯 경기를 모두 채웁니다. 한 장이면 되고, 스크롤하며
+          여러 장을 찍어도 됩니다. 다만 모든 팀의 카드가 적어도 한 장에 잘리지 않고 나와야 합니다.
         </li>
         <li>
           팀의 영웅이 다섯보다 적어도 됩니다. 빈 자리마다 기록된 영웅 중 가장 약한 영웅보다 약하고
@@ -526,7 +583,14 @@ const SKILL = {
           판정 옆의 표시는 기록이 적은 영웅처럼 기록이 부족한 곳을 알려 줍니다. 그런 영웅은 보통
           수준에 가깝게 계산합니다.
         </li>
-        <li><b>진영 교체</b>는 두 팀을 맞바꾸고, <b>지우기</b>는 모든 경기를 비웁니다.</li>
+        <li>
+          <b>진영 교체</b>는 두 팀을 맞바꾸고, <b>지우기</b>는 모든 경기를 비웁니다.<span
+            class="help-phone"
+          >
+            둘 다 <span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴에
+            있습니다.</span
+          >
+        </li>
       </ul>
     </div>
   </section>
@@ -544,7 +608,8 @@ const SKILL = {
           <li>
             <span>
               아레나에서 <b>명예의 결투</b> 탭을 여세요. 맵이 명예의 결투 전용 맵으로 바뀌며, 아레나
-              맵은 그대로 남아 있습니다. <b>맵</b> 옆의 버튼으로 사용할 맵을 고르세요.
+              맵은 그대로 남아 있습니다. <b>맵</b> <span class="help-wide">옆의 버튼으로</span
+              ><span class="help-phone">메뉴에서</span> 사용할 맵을 고르세요.
             </span>
           </li>
           <li>
@@ -789,8 +854,9 @@ const SKILL = {
       <li>
         <IconChevronRight :size="18" />
         <span>
-          아레나에서 영웅 목록 위의 <b>맵</b> 버튼을 누르면 최강자 리그, 길드 격돌, 전란의 격돌의
-          맵을 버프 타일과 함께 불러옵니다.
+          아레나에서 영웅 목록 위의 <b>맵</b> <span class="help-wide">버튼을 누르면</span
+          ><span class="help-phone">메뉴를 쓰면</span> 최강자 리그, 길드 격돌, 전란의 격돌의 맵을
+          버프 타일과 함께 불러옵니다.
         </span>
       </li>
       <li>
@@ -821,7 +887,9 @@ const SKILL = {
       <li>
         <IconSave :size="18" />
         <span>
-          <b>지우기</b>는 맵을 비우지만 불러온 진형은 유지하므로, <b>저장</b>하면 그 진형이
+          <span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의 </span
+          ><b>지우기</b>는 맵을 비우지만 불러온 진형은 유지하므로, <b>저장</b>하면 그 진형이
           갱신됩니다.
         </span>
       </li>

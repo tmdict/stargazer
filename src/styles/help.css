@@ -30,3 +30,18 @@
 .help.touch .help-mouse {
   display: none;
 }
+
+/* Where a control stands follows the width of the page and not the input. */
+.help .help-phone {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .help .help-phone {
+    display: inline;
+  }
+
+  .help .help-wide {
+    display: none;
+  }
+}

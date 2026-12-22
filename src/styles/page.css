@@ -26,9 +26,17 @@ main {
 }
 
 @media (max-width: 768px) {
+  main {
+    --controls-inset: var(--page-inset);
+  }
+
   .tool-page {
     --page-pad-top: 16px;
     --page-pad-bottom: 40px;
+  }
+
+  .sheet-page {
+    --bar-offset: var(--sheet-peek);
   }
 
   .sheet-page + .site-footer {
@@ -36,6 +44,7 @@ main {
   }
 
   .page-panel {
+    --controls-inset: 0px;
     border: none;
     box-shadow: none;
   }
@@ -43,6 +52,7 @@ main {
 
 @media (max-width: 480px) {
   main {
+    --controls-inset: 0px;
     padding-inline: 0;
   }
 

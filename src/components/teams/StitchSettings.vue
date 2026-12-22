@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
+import ChoicePicker from '@/components/ui/ChoicePicker.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import type { StitchDirection, StitchFit } from '@/composables/useImageStitch'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -8,53 +12,93 @@ const direction = defineModel<StitchDirection>('direction', { required: true })
 const gap = defineModel<number>('gap', { required: true })
 const background = defineModel<string>('background', { required: true })
 const fit = defineModel<StitchFit>('fit', { required: true })
+
+const directions = computed(() => [
+  { key: 'horizontal' as const, label: i18n.t('app.horizontal') },
+  { key: 'vertical' as const, label: i18n.t('app.vertical') },
+])
+const fits = computed(() => [
+  { key: 'original' as const, label: i18n.t('app.fit-original') },
+  { key: 'scale' as const, label: i18n.t('app.fit-scale') },
+])
+const backgrounds = computed(() => [
+  { key: 'transparent', label: i18n.t('app.transparent') },
+  { key: '#ffffff', label: i18n.t('app.white') },
+  { key: '#000000', label: i18n.t('app.black') },
+])
+
+const segmentsOf = <K extends string>(options: { key: K; label: string }[], picked: K) =>
+  options.map((option) => ({ ...option, selected: option.key === picked }))
 </script>
 
 <template>
-  <div class="settings">
+  <div class="settings wide-controls">
     <div class="setting">
       <span class="setting-label">{{ i18n.t('app.direction') }}</span>
-      <div class="segmented">
-        <button
-          class="seg-btn"
-          :class="{ active: direction === 'horizontal' }"
-          @click="direction = 'horizontal'"
-        >
-          {{ i18n.t('app.horizontal') }}
-        </button>
-        <button
-          class="seg-btn"
-          :class="{ active: direction === 'vertical' }"
-          @click="direction = 'vertical'"
-        >
-          {{ i18n.t('app.vertical') }}
-        </button>
-      </div>
+      <PageControlsItem place="top" v-slot="{ placed }">
+        <ChoicePicker
+          v-if="placed"
+          :label="i18n.t('app.direction')"
+          :segments="segmentsOf(directions, direction)"
+          @select="direction = $event"
+        />
+        <div v-else class="segmented">
+          <button
+            v-for="option in directions"
+            :key="option.key"
+            class="seg-btn"
+            :class="{ active: direction === option.key }"
+            @click="direction = option.key"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+      </PageControlsItem>
     </div>
 
     <div class="setting">
       <span class="setting-label">{{ i18n.t('app.fit') }}</span>
-      <select v-model="fit" class="setting-input">
-        <option value="original">{{ i18n.t('app.fit-original') }}</option>
-        <option value="scale">{{ i18n.t('app.fit-scale') }}</option>
-      </select>
+      <PageControlsItem place="top" v-slot="{ placed }">
+        <ChoicePicker
+          v-if="placed"
+          :label="i18n.t('app.fit')"
+          :segments="segmentsOf(fits, fit)"
+          @select="fit = $event"
+        />
+        <select v-else v-model="fit" class="setting-input">
+          <option v-for="option in fits" :key="option.key" :value="option.key">
+            {{ option.label }}
+          </option>
+        </select>
+      </PageControlsItem>
     </div>
 
     <div class="setting">
       <span class="setting-label">{{ i18n.t('app.gap') }}</span>
-      <div class="gap-input">
-        <input v-model.number="gap" type="number" min="0" max="200" class="setting-input gap" />
-        <span class="unit">px</span>
-      </div>
+      <PageControlsItem place="top" v-slot="{ placed }">
+        <label class="gap-input control-field">
+          <template v-if="placed">{{ i18n.t('app.gap') }}</template>
+          <input v-model.number="gap" type="number" min="0" max="200" class="setting-input gap" />
+          <span class="unit">px</span>
+        </label>
+      </PageControlsItem>
     </div>
 
     <div class="setting">
       <span class="setting-label">{{ i18n.t('app.background') }}</span>
-      <select v-model="background" class="setting-input">
-        <option value="transparent">{{ i18n.t('app.transparent') }}</option>
-        <option value="#ffffff">{{ i18n.t('app.white') }}</option>
-        <option value="#000000">{{ i18n.t('app.black') }}</option>
-      </select>
+      <PageControlsItem place="top" v-slot="{ placed }">
+        <ChoicePicker
+          v-if="placed"
+          :label="i18n.t('app.background')"
+          :segments="segmentsOf(backgrounds, background)"
+          @select="background = $event"
+        />
+        <select v-else v-model="background" class="setting-input">
+          <option v-for="option in backgrounds" :key="option.key" :value="option.key">
+            {{ option.label }}
+          </option>
+        </select>
+      </PageControlsItem>
     </div>
   </div>
 </template>

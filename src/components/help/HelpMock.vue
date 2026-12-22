@@ -1,11 +1,16 @@
 <script setup lang="ts">
+/* One screen in a Help picture. Its controls sit in PageControlsItems, as on
+   the page it shows, so on a phone it has a phone's rows. */
+
+import PageControls from '@/components/ui/PageControls.vue'
+
 defineProps<{ caption?: string; glass?: boolean }>()
 </script>
 
 <template>
   <div class="help-mock" :class="{ 'glass-panel': glass }">
     <div v-if="caption" class="help-mock-cap">{{ caption }}</div>
-    <slot />
+    <PageControls><slot /></PageControls>
   </div>
 </template>
 
@@ -15,6 +20,8 @@ defineProps<{ caption?: string; glass?: boolean }>()
   flex: 1;
   min-width: 0;
   --help-mock-pad: 12px;
+  --controls-inset: var(--help-mock-pad);
+  --phone-control-edge: var(--help-mock-pad);
   align-self: stretch;
   padding: var(--help-mock-pad);
   color: var(--color-text-primary);
@@ -54,7 +61,26 @@ defineProps<{ caption?: string; glass?: boolean }>()
   flex-wrap: wrap;
 }
 
-.help-mock :slotted(.control-btn) {
-  padding: var(--spacing-xs) 9px;
+@media (min-width: 769px) {
+  .help-mock :deep(.help-mock-bar .control-btn) {
+    padding: var(--spacing-xs) 9px;
+  }
+}
+
+/* A row that would scroll on the page is cut off at the picture's edge, and
+   the bar stays in the picture. */
+@media (max-width: 768px) {
+  .help-mock {
+    overflow: hidden;
+  }
+
+  .help-mock :deep(.phone-controls) {
+    margin-bottom: 12px;
+  }
+
+  .help-mock :deep(.place.bar) {
+    position: static;
+    margin: 12px calc(-1 * var(--help-mock-pad)) calc(-1 * var(--help-mock-pad));
+  }
 }
 </style>

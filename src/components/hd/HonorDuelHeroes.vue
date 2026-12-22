@@ -11,6 +11,7 @@ import { computed } from 'vue'
 import CharacterFilterStrip from '@/components/CharacterFilterStrip.vue'
 import CharacterGrid from '@/components/CharacterGrid.vue'
 import CharacterIcon from '@/components/CharacterIcon.vue'
+import PageControls from '@/components/ui/PageControls.vue'
 import { useCharacterFilters } from '@/composables/useCharacterFilters'
 import { useDuelUnits } from '@/composables/useDuelUnits'
 import { usePickerPlacement } from '@/composables/usePickerPlacement'
@@ -85,30 +86,32 @@ const handleClick = (character: CharacterType) => {
 
 <template>
   <section class="duel-heroes">
-    <CharacterFilterStrip
-      v-model:faction-filter="factionFilter"
-      v-model:class-filter="classFilter"
-      :characters="listed"
-    />
+    <PageControls>
+      <CharacterFilterStrip
+        v-model:faction-filter="factionFilter"
+        v-model:class-filter="classFilter"
+        :characters="listed"
+      />
 
-    <div class="icon-groups">
-      <section v-for="section in sections" :key="section.key" class="icon-group">
-        <h3 class="seasonal-title">{{ section.title }}</h3>
-        <CharacterGrid>
-          <CharacterIcon
-            v-for="character in section.units"
-            :key="character.id"
-            :character
-            :backdrop="duelPickBackdrop(character)"
-            is-draggable
-            :dimmed="isDimmed(character)"
-            inspectable
-            show-outfit
-            @character-click="handleClick"
-          />
-        </CharacterGrid>
-      </section>
-    </div>
+      <div class="icon-groups">
+        <section v-for="section in sections" :key="section.key" class="icon-group">
+          <h3 class="seasonal-title">{{ section.title }}</h3>
+          <CharacterGrid>
+            <CharacterIcon
+              v-for="character in section.units"
+              :key="character.id"
+              :character
+              :backdrop="duelPickBackdrop(character)"
+              is-draggable
+              :dimmed="isDimmed(character)"
+              inspectable
+              show-outfit
+              @character-click="handleClick"
+            />
+          </CharacterGrid>
+        </section>
+      </div>
+    </PageControls>
   </section>
 </template>
 

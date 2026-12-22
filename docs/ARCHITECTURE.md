@@ -144,11 +144,37 @@ Every modal uses `useScrollLock`, `useFocusTrap` and `useOverlay` through `BaseM
 
 Four popups open from a link on any page: `?popup=` followed by `about`, `data`, `contact` or `whatsNew`, as in `/teams?popup=data` or `/?lang=zh&popup=about` (`src/composables/usePopupLink.ts`). While one is open the address carries its name, and closing it takes the name out. The name never enters the router's location: a guard takes it off the navigation that brings it, and the address bar gets it through `history.replaceState`. So opening or closing a popup adds no step for Back, and Back never lands on a popup. Any other value, or `popup` given twice, opens nothing.
 
-The lists inside a tab are its secondary tabs. The tab names them, `TabView` draws them outside the scrolling content, and the page that hosts the tabs holds which one is open. The Arena tab of the Arena and Teams pages holds the heroes, seasonal, charms and maps lists this way (`src/components/ArenaLists.vue`), and the Honor Duel tab its three. On a phone they sit along the bottom edge of the bottom sheet, where the sheet would read a press as a pull from its top and close. A bar fixed inside a sheet therefore marks itself with `data-sheet-no-drag`, and `useBottomSheet` leaves a press that starts on it alone.
+The lists inside a tab are its secondary tabs. The tab names them, `TabView` draws them outside the scrolling content, and the page that hosts the tabs holds which one is open. The Arena tab of the Arena and Teams pages holds the heroes, seasonal, charms and maps lists this way (`src/components/ArenaLists.vue`), and the Honor Duel tab its three. On a phone they sit along the bottom edge of the bottom sheet, where the sheet would read a press as a pull from its top and close. A bar fixed inside a sheet therefore marks itself with `data-sheet-no-drag`, and while the sheet is open `useBottomSheet` leaves a press that starts on it alone.
 
 A tap never shows an action button's tooltip; info-only triggers show theirs on tap (`useHoverTooltip`, `useInfoTip`). Touch is decided for each event (`isTouchHover` in `src/utils/pointer.ts`), so a mouse keeps its hover on a device that also has a touchscreen.
 
 Text carries its language in the `lang` attribute, and nothing else decides how a language is treated. `<body lang>` is the app locale (`src/stores/i18n.ts`), so everything the app draws reads as that language wherever it is mounted. Text in another language, such as a skill article, declares its own. `<html lang>` is the page's language, which on a skill page is the skill text's, for the document head and for crawlers. Browsers pick fonts and screen readers pick a voice from the same attribute, and per-language styling in `src/styles/base.css` keys off it.
+
+### Page controls
+
+A page writes each button, menu and picker once, where its wide layout wants it, in a `PageControlsItem` that names its place on a phone. There the surrounding `PageControls` puts it in rows that are the same on every page (`src/composables/usePageControls.ts`).
+
+| Place      | Holds                                                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `top`      | What the page works on (a roster, a team, a map) or its search, then one or two frequent actions                              |
+| `settings` | Choices that change what the page shows or makes, most used first, and actions on the list below them, such as Select or Undo |
+| `filters`  | The faction and class icons above a hero list                                                                                 |
+| `bar`      | The page's main action, one or two at most, then link, copy and download as icons                                             |
+| `more`     | Actions used now and then, under "⋯"                                                                                          |
+| `danger`   | Anything that deletes or clears, always, whatever its place in the wide layout; also under "⋯"                                |
+| `note`     | The link to Help and any paragraph that explains the controls, last under "⋯"                                                 |
+
+A page with a single setting, or with nothing to name in `top`, puts its settings in `top` instead. A phone may leave a control's word out for an icon, but never uses another word than the wide layout.
+
+The Formation engine rules page is the one exception. It is a text to read, and its only control is the button that opens its list of rules, which it lays out itself (`src/styles/columns.css`).
+
+Only the phone layout is shared, because the wide layouts differ for good reasons (a dock, a sticky bar, a column beside a board). A list of controls as data, drawn by one component in both layouts, would need an option for every popup, badge and two-step confirm a control carries. The settings row scrolls sideways rather than wrapping, so that the content starts at the same height whatever the language or the number of settings.
+
+Three things to watch for:
+
+- The bar stands `--bar-offset` above the bottom edge, which on a `sheet-page` is the height of the closed bottom sheet. A part of such a page that shows without the sheet sets it to `0px`.
+- The menu under "⋯" tells a two-step confirm by its `confirm-armed` class. A row with a confirm of another kind would close the menu before its second press.
+- That menu stays mounted while closed, because its rows own file dialogs and popups that outlive the press that opened them.
 
 ## Content and data
 

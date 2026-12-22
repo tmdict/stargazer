@@ -19,17 +19,37 @@
   padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
 }
 
+/* On a phone the icons stretch to fill the row, so both edges line up with the
+   controls above. The cell floor sets how many fit: 5 at 360px, 6 at 390 to
+   430px, 7 at 440px. An icon's ring takes up the rest of its cell. */
 @media (max-width: 768px) {
   .character-grid {
-    justify-content: center;
-    padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+    gap: var(--spacing-sm);
+    padding: 0 var(--phone-control-edge) var(--spacing-md);
+  }
+
+  .character-grid :deep(.portrait-frame) {
+    width: calc(100% - 4px);
+  }
+
+  .character-grid :deep(.character-display) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .character-grid :deep(.portrait) {
+    width: calc(100% + 10px);
+    height: auto;
+    aspect-ratio: 1;
   }
 }
 
-@media (max-width: 480px) {
-  .character-grid {
-    gap: var(--spacing-sm);
-    padding: var(--spacing-sm);
+@media (min-width: 481px) and (max-width: 768px) {
+  .character-grid :deep(.portrait-frame) {
+    width: calc(100% - 8px);
   }
 }
 </style>

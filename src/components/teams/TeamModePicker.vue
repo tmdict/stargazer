@@ -1,10 +1,10 @@
 <script setup lang="ts">
-/* Segmented team-mode picker, each mode named by its number of maps. Each mode
+/* The team-mode picker, each mode named by its number of maps. Each mode
    keeps its own persisted boards, so switching is lossless. */
 
 import { computed } from 'vue'
 
-import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
+import ChoicePicker from '@/components/ui/ChoicePicker.vue'
 import { TEAM_MODE_ORDER, TEAM_MODES, type TeamModeKey } from '@/lib/teams/modes'
 import type { AppLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
@@ -33,11 +33,11 @@ const segments = computed(() =>
 </script>
 
 <template>
-  <SegmentedPicker
+  <ChoicePicker
     class="team-mode-picker"
     :segments
     :lead="label('app.maps')"
-    :aria-label="label('app.maps')"
+    :label="label('app.maps')"
     @select="emit('switchMode', $event)"
   />
 </template>

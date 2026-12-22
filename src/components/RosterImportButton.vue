@@ -7,6 +7,7 @@
 
 import { ref } from 'vue'
 
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import { useRosterFeedback } from '@/composables/useRosterFeedback'
 import { useToast } from '@/composables/useToast'
@@ -51,15 +52,14 @@ const handleSave = (name: string, heroes: Record<string, AttrRecord>): void => {
 </script>
 
 <template>
-  <button
-    type="button"
-    class="control-btn compact"
-    :aria-label="i18n.t('app.roster-import-button')"
+  <ControlButton
+    compact
+    solid
+    :label="i18n.t('app.roster-import-button')"
     v-bind="$attrs"
     @click="openModal"
   >
-    <IconImagePlus :size="13" class="btn-icon" />
-    <span class="btn-text">{{ i18n.t('app.roster-import-button') }}</span>
-  </button>
+    <template #icon><IconImagePlus :size="13" class="btn-icon" /></template>
+  </ControlButton>
   <RosterImportModal v-if="mounted" :show="open" @close="open = false" @save="handleSave" />
 </template>

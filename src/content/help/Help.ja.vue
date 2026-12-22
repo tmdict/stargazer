@@ -22,6 +22,7 @@ import IconHelp from '@/components/ui/IconHelp.vue'
 import IconImage from '@/components/ui/IconImage.vue'
 import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import IconLink from '@/components/ui/IconLink.vue'
+import IconMore from '@/components/ui/IconMore.vue'
 import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
@@ -155,11 +156,16 @@ const SKILL = {
           </li>
           <li>
             <span
-              >「<b>保存</b>」を押すと、編成が「<b>保存済み</b>」タブに追加されます。読み込んだ編成がある場合は、その編成が更新されます。「<b>新規保存</b>」は、別の編成としてコピーを保存します。</span
+              >「<b>保存</b>」を押すと、編成が「<b>保存済み</b>」タブに追加されます。読み込んだ編成がある場合は、その編成が更新されます。<span
+                class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span>メニューの</span
+              >「<b>新規保存</b>」は、別の編成としてコピーを保存します。</span
             >
           </li>
           <li>
             <span
+              ><span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span>メニューの</span
               >「<b>読み込み</b>」では、保存した編成の片側だけを、盤面の味方サイドにも敵サイドにも読み込めます。</span
             >
           </li>
@@ -179,13 +185,20 @@ const SKILL = {
           検索欄の下に表示される候補から英雄や残響を選ぶと、選んだものをすべて同じチームで使っている編成だけが表示されます。編成名でも検索できます。
         </li>
         <li>
-          <span class="help-inline-btn"><IconImagePlus :size="13" /></span>
+          <span class="help-wide"
+            ><span class="help-inline-btn"><IconImagePlus :size="13" /></span></span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span
+            >メニューの「<b>スクリーンショットをインポート</b>」</span
+          >
           を押すと、スクリーンショットから試合をインポートできます。詳しくは「<a href="#import"
             >スクリーンショットからインポート</a
           >」をご覧ください。
         </li>
         <li>
-          編成の保存先は、お使いのブラウザです。「<b>エクスポート</b>」でバックアップファイルを作成できます。
+          編成の保存先は、お使いのブラウザです。<span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span>メニューの</span
+          >「<b>エクスポート</b>」でバックアップファイルを作成できます。
         </li>
         <li>
           画面上部の
@@ -207,7 +220,13 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span
-              >「<b>手持ち</b>」タブを開き、「<b>新規</b>」を選びます。鉛筆アイコンから名前を変更できます。</span
+              >「<b>手持ち</b>」タブを開き、<span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span>メニューの</span
+              >「<b>新規</b>」を選びます。<span class="help-wide"
+                >鉛筆アイコンから名前を変更できます。</span
+              ><span class="help-phone"
+                >名前は、同じメニューの「<b>名前変更</b>」で変更できます。</span
+              ></span
             >
           </li>
           <li>
@@ -231,11 +250,15 @@ const SKILL = {
       </div>
       <ul class="help-notes reading-secondary">
         <li>
-          英雄一覧の上にあるボタンで、表示中の英雄をまとめて変更できます。一部の英雄だけを変更するには、「<b>選択</b>」を押して対象の英雄を選んでから、強化レベルを選びます。
+          英雄一覧の上にある<span class="help-wide">ボタン</span
+          ><span class="help-phone">「<b>強化</b>」メニュー</span
+          >で、表示中の英雄をまとめて変更できます。一部の英雄だけを変更するには、「<b>選択</b>」を押して対象の英雄を選んでから、強化レベルを選びます。
         </li>
         <li>「<b>すべての英雄</b>」を選ぶと、すべての英雄が再び表示されます。</li>
         <li>
-          手持ちリストは、お使いのブラウザに保存されます。「<b>エクスポート</b>」と「<b>インポート</b>」で、別の端末に移せます。
+          手持ちリストは、お使いのブラウザに保存されます。<span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span>メニューの</span
+          >「<b>エクスポート</b>」と「<b>インポート</b>」で、別の端末に移せます。
         </li>
       </ul>
     </div>
@@ -253,8 +276,13 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span
-              >「<RouterLink to="/teams">編成</RouterLink>」ページで、「<b>読み込み</b>」の隣にある
-              <span class="help-inline-btn"><IconImagePlus :size="13" /></span> を押します。</span
+              >「<RouterLink to="/teams">編成</RouterLink>」ページで、<span class="help-wide"
+                >「<b>読み込み</b>」の隣にある
+                <span class="help-inline-btn"><IconImagePlus :size="13" /></span> </span
+              ><span class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span
+                >メニューの「<b>スクリーンショットをインポート</b>」</span
+              >を押します。</span
             >
           </li>
           <li>
@@ -283,7 +311,12 @@ const SKILL = {
         <h3 class="help-col-h">手持ちリスト</h3>
         <ol class="help-steps">
           <li>
-            <span>「<b>手持ち</b>」タブで「<b>スクリーンショット</b>」を押します。</span>
+            <span
+              >「<b>手持ち</b>」タブで<span class="help-wide">「<b>スクリーンショット</b>」</span
+              ><span class="help-phone">
+                <span class="help-inline-btn"><IconImagePlus :size="13" /></span> </span
+              >を押します。</span
+            >
           </li>
           <li>
             <span
@@ -379,7 +412,14 @@ const SKILL = {
           </li>
           <li>
             <span
-              >「<b>手持ち</b>」の横で手持ちリストを選ぶか、「<b>スクリーンショット</b>」から新しく作成します。「<b>すべての英雄</b>」を選ぶと、すべての英雄を最大強化の状態で使います。</span
+              ><span class="help-wide"
+                >「<b>手持ち</b>」の横で手持ちリストを選ぶか、「<b>スクリーンショット</b>」から新しく作成します。</span
+              ><span class="help-phone"
+                >ページ上部で手持ちリストを選ぶか、<span class="help-inline-btn"
+                  ><IconImagePlus :size="13"
+                /></span>
+                から新しく作成します。</span
+              >「<b>すべての英雄</b>」を選ぶと、すべての英雄を最大強化の状態で使います。</span
             >
           </li>
           <li>
@@ -387,13 +427,19 @@ const SKILL = {
               >英雄をクリックすると、追加したり外したりできます。複数の英雄をなぞるようにドラッグすることもできます。強化レベルは、英雄の下にある
               <UpgradeIcon kind="paragon" /> または
               <UpgradeIcon kind="refinement" />
-              をクリックして設定します。変更内容は、その都度手持ちリストに保存されます。「<b>すべての英雄</b>」を選んでいる場合は、変更を加えると「<b>保存</b>」が表示されます。これを押すと、表示中の英雄を新しい手持ちリストとして保存できます。「<b>エクスポート</b>」では、表示中の英雄のデータをダウンロードできます。</span
+              をクリックして設定します。変更内容は、その都度手持ちリストに保存されます。「<b>すべての英雄</b>」を選んでいる場合は、変更を加えると「<b>保存</b>」が表示されます。これを押すと、表示中の英雄を新しい手持ちリストとして保存できます。<span
+                class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span>メニューの</span
+              >「<b>エクスポート</b>」では、表示中の英雄のデータをダウンロードできます。</span
             >
             <span class="help-touch"
               >英雄をタップすると、追加したり外したりできます。強化レベルは、英雄の下にある
               <UpgradeIcon kind="paragon" /> または
               <UpgradeIcon kind="refinement" />
-              をタップして設定します。変更内容は、その都度手持ちリストに保存されます。「<b>すべての英雄</b>」を選んでいる場合は、変更を加えると「<b>保存</b>」が表示されます。これを押すと、表示中の英雄を新しい手持ちリストとして保存できます。「<b>エクスポート</b>」では、表示中の英雄のデータをダウンロードできます。</span
+              をタップして設定します。変更内容は、その都度手持ちリストに保存されます。「<b>すべての英雄</b>」を選んでいる場合は、変更を加えると「<b>保存</b>」が表示されます。これを押すと、表示中の英雄を新しい手持ちリストとして保存できます。<span
+                class="help-phone"
+                ><span class="help-inline-btn"><IconMore :size="13" /></span>メニューの</span
+              >「<b>エクスポート</b>」では、表示中の英雄のデータをダウンロードできます。</span
             >
           </li>
           <li>
@@ -412,12 +458,18 @@ const SKILL = {
       <ul class="help-notes reading-secondary">
         <li>
           「アリーナ」ページと「編成」ページでは、<HelpGenerateButton />
-          を1回押すだけで、手持ちリストから各盤面の味方サイドを自動編成できます。その隣の
-          <span class="help-inline-btn"><IconArrowUpRight :size="13" /></span>
-          を押すと、各盤面のマップを引き継いでPvP自動編成ツールが開きます。マップエディターで作ったマップも引き継がれます。
+          を1回押すだけで、手持ちリストから各盤面の味方サイドを自動編成できます。<span
+            class="help-wide"
+            >その隣の <span class="help-inline-btn"><IconArrowUpRight :size="13" /></span> </span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span
+            >メニューの「<b>PvP自動編成ツールで開く</b>」</span
+          >を押すと、各盤面のマップを引き継いでPvP自動編成ツールが開きます。マップエディターで作ったマップも引き継がれます。
         </li>
         <li>
-          「<b>自動編成</b>」の隣の<UpgradeIcon
+          <span class="help-wide">「<b>自動編成</b>」の隣の</span
+          ><span class="help-phone">英雄一覧の上にある</span
+          ><UpgradeIcon
             kind="paragon"
             before-level
           />0+では、チームに使う英雄の最低グランドを選べます。それ未満の英雄は編成セットに入りませんが、手持ちリストにはそのまま残ります。
@@ -478,7 +530,9 @@ const SKILL = {
             <span
               >強化レベルは、各英雄の下にある <UpgradeIcon kind="paragon" /> と
               <UpgradeIcon kind="refinement" />
-              で設定します。チームの「<b>強化</b>」メニューを使えば、チーム全体をまとめて設定できます。英雄を入れた時点の強化レベルは、チームAでは手持ちリストのレベル、チームBでは最大強化です。</span
+              で設定します。<span class="help-wide">チームの</span
+              ><span class="help-phone">ページ上部の</span
+              >「<b>強化</b>」メニューを使えば、チーム全体をまとめて設定できます。英雄を入れた時点の強化レベルは、チームAでは手持ちリストのレベル、チームBでは最大強化です。</span
             >
           </li>
           <li>
@@ -496,7 +550,10 @@ const SKILL = {
           2戦以上ある場合は、ゲームと同じように、1つのチームが試合全体で同じ英雄と同じ残響を使えるのは1回ずつです。そのため、すでに使っている英雄と残響は一覧に表示されません。結果には、チームAが過半数の戦闘に勝つ確率と、戦闘ごとのボタンが表示されます。ボタンを選ぶと、その戦闘の予想の理由を確認できます。戦闘名の横の×を押すと、その戦闘が削除されます。
         </li>
         <li>
-          「<b>スクリーンショット</b>」を使うと、頂上リーグ決勝トーナメントの対戦情報画面から5戦すべてを入力できます。スクリーンショットは1枚でも、スクロールしながら撮った複数枚でもかまいません。ただし、各チームにつき、すべてのカードが端まで写っているスクリーンショットが少なくとも1枚必要です。
+          <span class="help-wide">「<b>スクリーンショット</b>」</span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconImagePlus :size="13" /></span> </span
+          >を使うと、頂上リーグ決勝トーナメントの対戦情報画面から5戦すべてを入力できます。スクリーンショットは1枚でも、スクロールしながら撮った複数枚でもかまいません。ただし、各チームにつき、すべてのカードが端まで写っているスクリーンショットが少なくとも1枚必要です。
         </li>
         <li>
           チームの英雄は5体未満でもかまいません。空き枠は1つごとに、記録上最も弱い英雄よりもさらに弱い未強化の英雄として計算されます。
@@ -505,7 +562,11 @@ const SKILL = {
           予想結果の横に表示されるマークは、対戦数の少ない英雄がいる場合など、記録が不足している箇所があることを知らせます。そうした英雄は、平均に近い強さとして計算されます。
         </li>
         <li>
-          「<b>サイドを入れ替え</b>」を押すと、2つのチームが入れ替わります。「<b>クリア</b>」を押すと、すべての戦闘の入力内容が消去されます。
+          「<b>サイドを入れ替え</b>」を押すと、2つのチームが入れ替わります。「<b>クリア</b>」を押すと、すべての戦闘の入力内容が消去されます。<span
+            class="help-phone"
+            >どちらも<span class="help-inline-btn"><IconMore :size="13" /></span
+            >メニューにあります。</span
+          >
         </li>
       </ul>
     </div>
@@ -522,7 +583,10 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span
-              >「アリーナ」ページで「<b>グローリーマッチ</b>」タブを開きます。盤面がグローリーマッチ専用の盤面に切り替わりますが、アリーナの盤面はそのまま残ります。マップは「<b>マップ</b>」の横で選びます。</span
+              >「アリーナ」ページで「<b>グローリーマッチ</b>」タブを開きます。盤面がグローリーマッチ専用の盤面に切り替わりますが、アリーナの盤面はそのまま残ります。マップは「<b>マップ</b>」<span
+                class="help-wide"
+                >の横</span
+              ><span class="help-phone">メニュー</span>で選びます。</span
             >
           </li>
           <li>
@@ -773,7 +837,10 @@ const SKILL = {
       <li>
         <IconChevronRight :size="18" />
         <span
-          >「アリーナ」ページでは、英雄一覧の上にある「<b>マップ</b>」のボタンから、頂上リーグ、ギルド対決、混沌の戦場のマップをバフマス付きで読み込めます。</span
+          >「アリーナ」ページでは、英雄一覧の上にある「<b>マップ</b>」<span class="help-wide"
+            >のボタン</span
+          ><span class="help-phone">メニュー</span
+          >から、頂上リーグ、ギルド対決、混沌の戦場のマップをバフマス付きで読み込めます。</span
         >
       </li>
       <li>
@@ -804,6 +871,8 @@ const SKILL = {
       <li>
         <IconSave :size="18" />
         <span
+          ><span class="help-phone"
+            ><span class="help-inline-btn"><IconMore :size="13" /></span>メニューの</span
           >「<b>クリア</b>」で盤面を空にしても、読み込んだ編成は選択されたままです。「<b>保存</b>」を押すと、その編成が更新されます。</span
         >
       </li>

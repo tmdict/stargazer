@@ -1,23 +1,25 @@
 <script setup lang="ts">
 /* A name box that opens under the button in its default slot, for saving
    something new under a name: Enter or Save commits, Esc or Cancel closes.
-   It opens with `name` filled in and selected. `end` lines its right edge up
-   with the button's, for a button near the right edge of a narrow screen. */
+   It opens with `name` filled in and selected. In a phone's control rows
+   (PageControls), which would cut it off, it floats over the page instead,
+   under `anchor`, or under the "more" menu's button when its own button is a
+   row of that menu. */
 
-import { ref, useId, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 
+import { useClosesWithDropdowns } from '@/composables/useDropdown'
+import { useFloatingPanel } from '@/composables/useFloatingPanel'
+import { isMenuPlace, useControlPlace, usePageControls } from '@/composables/usePageControls'
+import { useThemeRegion } from '@/composables/useThemeRegion'
 import { MAX_NAME_LENGTH } from '@/lib/names'
 import { useI18nStore } from '@/stores/i18n'
 import { isComposing } from '@/utils/keyboard'
 
-const {
-  label,
-  name,
-  end = false,
-} = defineProps<{
+const { label, name, anchor } = defineProps<{
   label: string
   name: string
-  end?: boolean
+  anchor?: HTMLElement
 }>()
 
 const open = defineModel<boolean>('open', { required: true })
@@ -45,6 +47,21 @@ watch(
   { flush: 'post' },
 )
 
+const place = useControlPlace()
+const controls = usePageControls()
+const rootRef = ref<HTMLElement>()
+const panelRef = ref<HTMLElement>()
+const floating = computed(() => place.value !== null)
+const floatsFrom = computed(() => {
+  if (anchor) return anchor
+  const inMenu = isMenuPlace(place.value)
+  return (inMenu ? controls?.menuButton.value : null) ?? rootRef.value
+})
+const floatingOpen = (): boolean => open.value && floating.value
+const floatingStyle = useFloatingPanel(floatsFrom, panelRef, floatingOpen)
+useClosesWithDropdowns(floatingOpen, { hide: () => (open.value = false), rootRef, panelRef })
+const region = useThemeRegion(floatsFrom)
+
 const commit = (): void => {
   open.value = false
   emit('commit', value.value)
@@ -64,30 +81,41 @@ const onEsc = (event: KeyboardEvent): void => {
 </script>
 
 <template>
-  <span class="popover-anchor">
+  <span ref="rootRef" class="popover-anchor">
     <slot />
-    <div v-if="open" class="name-popover" :class="{ end }" role="dialog" :aria-label="label">
-      <label class="name-popover-label" :for="inputId">{{ label }}</label>
-      <input
-        :id="inputId"
-        ref="input"
-        v-model="value"
-        class="name-popover-input"
-        type="text"
-        :maxlength="MAX_NAME_LENGTH"
-        spellcheck="false"
-        @keydown.enter="onEnter"
-        @keydown.esc.stop="onEsc"
-      />
-      <div class="name-popover-actions">
-        <button type="button" class="popover-btn solid-btn" @click="commit">
-          {{ i18n.t('app.save') }}
-        </button>
-        <button type="button" class="popover-btn solid-btn secondary" @click="open = false">
-          {{ i18n.t('app.cancel') }}
-        </button>
+    <Teleport to="body" :disabled="!floating">
+      <div
+        v-if="open"
+        ref="panelRef"
+        class="name-popover"
+        :class="{ floating }"
+        :style="floatingStyle"
+        v-bind="floating ? region() : undefined"
+        role="dialog"
+        :aria-label="label"
+      >
+        <label class="name-popover-label" :for="inputId">{{ label }}</label>
+        <input
+          :id="inputId"
+          ref="input"
+          v-model="value"
+          class="name-popover-input"
+          type="text"
+          :maxlength="MAX_NAME_LENGTH"
+          spellcheck="false"
+          @keydown.enter="onEnter"
+          @keydown.esc.stop="onEsc"
+        />
+        <div class="name-popover-actions">
+          <button type="button" class="popover-btn solid-btn" @click="commit">
+            {{ i18n.t('app.save') }}
+          </button>
+          <button type="button" class="popover-btn solid-btn secondary" @click="open = false">
+            {{ i18n.t('app.cancel') }}
+          </button>
+        </div>
       </div>
-    </div>
+    </Teleport>
   </span>
 </template>
 
@@ -114,9 +142,8 @@ const onEsc = (event: KeyboardEvent): void => {
   width: 240px;
 }
 
-.name-popover.end {
-  left: auto;
-  right: 0;
+.name-popover.floating {
+  position: fixed;
   transform: none;
 }
 

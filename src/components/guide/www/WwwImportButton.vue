@@ -5,6 +5,7 @@
 
 import { ref } from 'vue'
 
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import type { WwwGame } from '@/lib/pvp/www/match'
 import { useI18nStore } from '@/stores/i18n'
@@ -31,9 +32,13 @@ const handleFill = (games: (WwwGame | null)[]): void => {
 </script>
 
 <template>
-  <button type="button" class="solid-btn sl-action secondary" @click="openModal">
-    <IconImagePlus :size="14" />
-    {{ i18n.t('app.www-import-button') }}
-  </button>
+  <ControlButton
+    wide-class="solid-btn sl-action"
+    variant="secondary"
+    :label="i18n.t('app.www-import-button')"
+    @click="openModal"
+  >
+    <template #icon><IconImagePlus :size="14" class="btn-icon" /></template>
+  </ControlButton>
   <WwwImportModal v-if="mounted" :show="open" @close="open = false" @fill="handleFill" />
 </template>

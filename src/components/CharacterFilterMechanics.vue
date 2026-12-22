@@ -15,7 +15,7 @@ import FilterChip from './ui/FilterChip.vue'
 import IconFilter from './ui/IconFilter.vue'
 import { useEnergyValue } from '@/composables/useEnergyValue'
 import { useMechanicsExpanded } from '@/composables/useMechanicsExpanded'
-import { useNarrowViewport } from '@/composables/useNarrowViewport'
+import { useControlPlace } from '@/composables/usePageControls'
 import { usePillJoins, type PillJoin } from '@/composables/usePillJoins'
 import { guidePath } from '@/lib/guide'
 import {
@@ -46,12 +46,14 @@ const i18n = useI18nStore()
 const lang = computed(() => i18n.currentLocale)
 const vocabulary = loadTagVocabulary()
 
-// Phones keep the menu, with no way to expand it: the chip row would take
-// most of a small sheet.
+// In a phone's control rows the filter stays a menu, with no way to expand it:
+// the chip row would take most of a small sheet.
 const { expanded: wantsChips, setExpanded } = useMechanicsExpanded()
-const narrow = useNarrowViewport()
-const expanded = computed(() => wantsChips.value && !narrow.value)
-const segment = computed(() => (narrow.value ? undefined : expanded.value ? 'minus' : 'plus'))
+const place = useControlPlace()
+const expanded = computed(() => wantsChips.value && place.value === null)
+const segment = computed(() =>
+  place.value !== null ? undefined : expanded.value ? 'minus' : 'plus',
+)
 
 const count = (pick: MechanicPick): number => pool.filter((c) => matchesMechanic(c, pick)).length
 
@@ -335,8 +337,13 @@ function toggle(item: { key: string; pick: MechanicPick }) {
     min-width: 0;
   }
 
+  .menu {
+    flex: 1 0 auto;
+  }
+
   .mods {
-    flex-basis: 100%;
+    flex: none;
+    flex-wrap: nowrap;
   }
 }
 </style>

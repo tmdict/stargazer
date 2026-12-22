@@ -6,6 +6,7 @@
 
 import { computed } from 'vue'
 
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconDatabase from '@/components/ui/IconDatabase.vue'
 import { useDataPopup } from '@/composables/useDataPopup'
 import { useDriveSync } from '@/composables/useDriveSync'
@@ -23,15 +24,7 @@ const note = computed(() =>
 </script>
 
 <template>
-  <button
-    type="button"
-    class="control-btn drive-dot-host"
-    :title="note"
-    :aria-label="i18n.t('app.data')"
-    @click="open"
-  >
-    <IconDatabase :size="14" class="btn-icon" />
-    <span class="btn-text">{{ i18n.t('app.data') }}</span>
-    <span v-if="needsPress.teams" class="drive-dot drive-dot-corner" />
-  </button>
+  <ControlButton :label="i18n.t('app.data')" :title="note" :dot="needsPress.teams" @click="open">
+    <template #icon><IconDatabase :size="14" class="btn-icon" /></template>
+  </ControlButton>
 </template>

@@ -7,9 +7,11 @@ import GridGenerateButton from '@/components/grid/GridGenerateButton.vue'
 import GridInfoToggle from '@/components/grid/GridInfoToggle.vue'
 import GridSkillsToggle from '@/components/grid/GridSkillsToggle.vue'
 import ClearButton, { type ClearSide } from '@/components/ui/ClearButton.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import IconCopy from '@/components/ui/IconCopy.vue'
 import IconDownload from '@/components/ui/IconDownload.vue'
 import IconLink from '@/components/ui/IconLink.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import ToggleChip from '@/components/ui/ToggleChip.vue'
 import { useSelectionState } from '@/composables/useSelectionState'
 import type { GeneratorFrom } from '@/lib/pvp/generator/handover'
@@ -73,17 +75,23 @@ const clearSides = computed((): ClearSide[] =>
 </script>
 
 <template>
-  <div class="grid-controls">
+  <div class="grid-controls wide-controls">
     <!-- Row 1: grid display toggles (plus the page's own, e.g. the mode picker) -->
     <div class="controls-row controls-toggles">
-      <slot name="toggles-start" />
-      <ToggleChip v-if="showWrapToggle" v-model="wrap" :label="i18n.t('app.wrap')" />
-      <GridInfoToggle v-if="!hideGridInfo" />
-      <GridSkillsToggle v-model="showSkills" />
-      <GridFormatMenu v-if="showFormatMenu" />
-      <ToggleChip v-model="flatView" :label="i18n.t('app.flat')" />
-      <ToggleChip v-model="grids.inverted" :label="i18n.t('app.invert')" />
-      <ToggleChip v-model="teamView" :disabled="disableTeamView" :label="i18n.t('app.team-view')" />
+      <PageControlsItem place="settings">
+        <slot name="toggles-start" />
+        <ToggleChip v-if="showWrapToggle" v-model="wrap" :label="i18n.t('app.wrap')" />
+        <GridInfoToggle v-if="!hideGridInfo" />
+        <GridSkillsToggle v-model="showSkills" />
+        <GridFormatMenu v-if="showFormatMenu" />
+        <ToggleChip v-model="flatView" :label="i18n.t('app.flat')" />
+        <ToggleChip v-model="grids.inverted" :label="i18n.t('app.invert')" />
+        <ToggleChip
+          v-model="teamView"
+          :disabled="disableTeamView"
+          :label="i18n.t('app.team-view')"
+        />
+      </PageControlsItem>
     </div>
 
     <!-- Row 2: action buttons (plus the page's own, e.g. team save actions). Each
@@ -94,26 +102,41 @@ const clearSides = computed((): ClearSide[] =>
       </span>
       <span class="actions-group">
         <GridGenerateButton v-if="!hideTeamControls && !hideGenerate" :from="generatorFrom" />
-        <button @click="emit('copyLink')" class="control-btn" :title="i18n.t('app.link')">
-          <IconLink :size="14" class="btn-icon" />
-          <span class="btn-text">{{ i18n.t('app.link') }}</span>
-        </button>
-        <button @click="emit('copyImage')" class="control-btn" :title="i18n.t('app.copy')">
-          <IconCopy :size="14" class="btn-icon" />
-          <span class="btn-text">{{ i18n.t('app.copy') }}</span>
-        </button>
-        <button @click="emit('download')" class="control-btn" :title="i18n.t('app.download')">
-          <IconDownload :size="14" class="btn-icon" />
-          <span class="btn-text">{{ i18n.t('app.download') }}</span>
-        </button>
-        <DataButton v-if="showDataButton" />
-        <ClearButton
-          v-if="!hideTeamControls"
-          :confirm-first="confirmClear"
-          :sides="confirmClear ? clearSides : undefined"
-          @click="handleClearAll"
-          @clear-side="handleClearSide"
-        />
+        <PageControlsItem place="bar">
+          <ControlButton
+            :label="i18n.t('app.link')"
+            :title="i18n.t('app.link')"
+            @click="emit('copyLink')"
+          >
+            <template #icon><IconLink :size="14" class="btn-icon" /></template>
+          </ControlButton>
+          <ControlButton
+            :label="i18n.t('app.copy')"
+            :title="i18n.t('app.copy')"
+            @click="emit('copyImage')"
+          >
+            <template #icon><IconCopy :size="14" class="btn-icon" /></template>
+          </ControlButton>
+          <ControlButton
+            :label="i18n.t('app.download')"
+            :title="i18n.t('app.download')"
+            @click="emit('download')"
+          >
+            <template #icon><IconDownload :size="14" class="btn-icon" /></template>
+          </ControlButton>
+        </PageControlsItem>
+        <PageControlsItem place="more">
+          <DataButton v-if="showDataButton" />
+        </PageControlsItem>
+        <PageControlsItem place="danger">
+          <ClearButton
+            v-if="!hideTeamControls"
+            :confirm-first="confirmClear"
+            :sides="confirmClear ? clearSides : undefined"
+            @click="handleClearAll"
+            @clear-side="handleClearSide"
+          />
+        </PageControlsItem>
       </span>
     </div>
   </div>
@@ -150,39 +173,12 @@ const clearSides = computed((): ClearSide[] =>
   gap: inherit;
 }
 
-@media (min-width: 769px) and (max-width: 1599px) {
+@media (max-width: 1599px) {
   .controls-row {
     gap: var(--spacing-sm);
   }
   .controls-toggles {
     gap: 6px;
-  }
-}
-
-@media (max-width: 768px) {
-  .grid-controls {
-    gap: 10px;
-  }
-  .controls-row {
-    gap: 10px 6px;
-  }
-  .controls-row.controls-actions {
-    column-gap: 18px;
-  }
-}
-
-@media (max-width: 480px) {
-  .controls-row {
-    column-gap: 5px;
-  }
-  .controls-row.controls-actions {
-    column-gap: var(--control-group-gap);
-  }
-}
-
-@media (max-width: 374px) {
-  .controls-toggles {
-    column-gap: 3px;
   }
 }
 </style>

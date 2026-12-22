@@ -8,8 +8,11 @@ import HelpMock from '@/components/help/HelpMock.vue'
 import HelpScene from '@/components/help/HelpScene.vue'
 import TeamModePicker from '@/components/teams/TeamModePicker.vue'
 import TeamVariantPicker from '@/components/teams/TeamVariantPicker.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
 import DropdownSelect from '@/components/ui/DropdownSelect.vue'
+import IconImagePlus from '@/components/ui/IconImagePlus.vue'
 import IconSparkle from '@/components/ui/IconSparkle.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import UpgradeDockLabel from '@/components/ui/UpgradeDockLabel.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useHelpLocale } from '@/composables/useHelpLocale'
@@ -52,24 +55,45 @@ const characterId = (slug: string): number =>
   <HelpScene>
     <template #from>
       <HelpMock :caption="label('sl-title')">
-        <div class="help-mock-bar">
+        <div class="help-mock-bar wide-controls">
           <UpgradeDockLabel>{{ label('sl-roster') }}</UpgradeDockLabel>
-          <DropdownSelect :label="ROSTER_NAME" lit />
+          <PageControlsItem place="top" grow>
+            <DropdownSelect :label="ROSTER_NAME" lit />
+          </PageControlsItem>
+          <PageControlsItem place="top" v-slot="{ placed }">
+            <ControlButton v-if="placed" solid :label="label('roster-import-button')">
+              <template #icon><IconImagePlus :size="13" class="btn-icon" /></template>
+            </ControlButton>
+          </PageControlsItem>
+          <PageControlsItem place="more" v-slot="{ placed }">
+            <ControlButton v-if="placed" :label="label('export')" />
+          </PageControlsItem>
         </div>
-        <div class="help-mock-bar help-sl-choices">
-          <TeamModePicker active-mode="5v5" :lang />
-          <TeamVariantPicker
-            active-mode="5v5"
-            match="sl"
-            :source-id="null"
-            :has-content="false"
-            :lang
-          />
-          <SlLowestParagon :model-value="0" :lang />
-          <span class="solid-btn help-sl-action generate-btn">
-            <IconSparkle :size="16" class="generate-sparkle" aria-hidden="true" />
-            {{ label('sl-generate') }}
-          </span>
+        <div class="help-mock-bar help-sl-choices wide-controls">
+          <PageControlsItem place="settings">
+            <TeamModePicker active-mode="5v5" :lang />
+            <TeamVariantPicker
+              active-mode="5v5"
+              match="sl"
+              :source-id="null"
+              :has-content="false"
+              :lang
+            />
+            <SlLowestParagon :model-value="0" :lang />
+          </PageControlsItem>
+          <PageControlsItem place="bar">
+            <ControlButton
+              class="generate-btn"
+              wide-class="solid-btn help-sl-action"
+              solid
+              with-icon
+              :label="label('sl-generate')"
+            >
+              <template #icon>
+                <IconSparkle :size="16" class="generate-sparkle" aria-hidden="true" />
+              </template>
+            </ControlButton>
+          </PageControlsItem>
         </div>
         <div class="help-heroes">
           <span v-for="hero in HEROES" :key="hero.slug" class="help-hero">

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import ConfirmLabel from './ConfirmLabel.vue'
+import ControlButton from './ControlButton.vue'
+import DropdownRow from './DropdownRow.vue'
 import IconTrash from './IconTrash.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
+import { isMenuPlace, useControlPlace } from '@/composables/usePageControls'
 import { usePanelClamp } from '@/composables/usePanelClamp'
 import { Team, teamLabelKey } from '@/lib/types/team'
 import { useI18nStore } from '@/stores/i18n'
@@ -27,6 +29,9 @@ const emit = defineEmits<{
 }>()
 
 const i18n = useI18nStore()
+// In the "more" menu the one-side clears are rows under the armed one.
+const place = useControlPlace()
+const inMenu = computed(() => isMenuPlace(place.value))
 const { armed, confirm, disarm, pause, resume } = useArmedConfirm()
 
 const handleClick = (): void => {
@@ -57,9 +62,9 @@ const onMouseEnter = (): void => {
   if (!isTouchHover()) hovered.value = true
 }
 
-const buttonRef = ref<HTMLElement>()
+const rootRef = ref<HTMLElement>()
 const trayRef = ref<HTMLElement>()
-const trayShift = usePanelClamp(buttonRef, trayRef, () => trayOpen.value)
+const trayShift = usePanelClamp(rootRef, trayRef, () => trayOpen.value && !inMenu.value)
 
 const onTrayFocusOut = (e: FocusEvent): void => {
   trayFocused.value = trayRef.value?.contains(e.relatedTarget as Node | null) ?? false
@@ -68,25 +73,35 @@ const onTrayFocusOut = (e: FocusEvent): void => {
 
 <template>
   <span
+    ref="rootRef"
     class="clear-control"
+    :class="{ 'in-menu': inMenu }"
     @mouseenter="onMouseEnter"
     @mouseleave="hovered = false"
     @keydown.esc="disarm"
   >
-    <button
-      ref="buttonRef"
-      @click="handleClick"
-      class="control-btn danger"
-      :class="{ 'confirm-armed': armed !== null }"
+    <ControlButton
+      variant="danger"
+      :label="i18n.t('app.clear')"
       :title="i18n.t(armed !== null ? 'app.confirm' : 'app.clear')"
+      :armed="armed !== null"
+      @click="handleClick"
     >
-      <IconTrash :size="14" class="btn-icon" />
-      <span class="btn-text">
-        <ConfirmLabel :armed="armed !== null" :label="i18n.t('app.clear')" />
-      </span>
-    </button>
+      <template #icon><IconTrash :size="14" class="btn-icon" /></template>
+    </ControlButton>
+    <template v-if="trayOpen && inMenu">
+      <DropdownRow
+        v-for="side in sides"
+        :key="side.team"
+        sub
+        danger
+        :label="i18n.t(teamLabelKey(side.team))"
+        :disabled="side.disabled"
+        @click="pickSide(side.team)"
+      />
+    </template>
     <span
-      v-if="trayOpen"
+      v-else-if="trayOpen"
       ref="trayRef"
       class="side-tray"
       :style="{ '--panel-shift': `${trayShift}px` }"
@@ -113,6 +128,10 @@ const onTrayFocusOut = (e: FocusEvent): void => {
 .clear-control {
   position: relative;
   display: inline-flex;
+}
+
+.clear-control.in-menu {
+  display: block;
 }
 
 .side-tray {

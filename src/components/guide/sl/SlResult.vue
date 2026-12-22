@@ -228,9 +228,28 @@ const dataLine = computed(() =>
   }
 }
 
-@container (max-width: 600px) {
+/* On a phone the teams stand in one row that scrolls sideways, with the edge of
+   the next in view. */
+@media (max-width: 768px) {
   .sl-maps {
-    padding: 18px 10px;
+    --sl-gap: 12px;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    padding: 18px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .sl-maps > * {
+    flex-basis: 82%;
+    margin-inline: auto;
+    scroll-snap-align: center;
+  }
+
+  .sl-maps > :only-child {
+    flex-basis: 100%;
   }
 }
 </style>

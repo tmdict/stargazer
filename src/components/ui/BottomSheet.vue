@@ -77,11 +77,29 @@ watch(expanded, (v) => (sheetExpanded.value = !!v), { immediate: true })
 // the site header that collapses it may be opening a header menu. Its content
 // goes back to the top, which is what the peek shows; the scrolling part is the
 // page's own, somewhere in the slot.
+//
+// On iOS Safari a part that can scroll does not keep a position set here: it
+// draws blank and comes back where it was. With its scrolling off it keeps the
+// position, so each part sent to the top stays off until the sheet opens, or
+// until the screen is wide enough that there is no sheet.
 const sheet = useTemplateRef<HTMLElement>('sheet')
+const heldAtTop: HTMLElement[] = []
+const releaseScrolling = () => {
+  for (const part of heldAtTop.splice(0)) part.style.overflow = ''
+}
 watch(sheetExpanded, (open) => {
-  if (open || !narrow.value || !sheet.value) return
+  if (open) return releaseScrolling()
+  if (!narrow.value || !sheet.value) return
   closeDropdowns(sheet.value)
-  for (const part of sheet.value.querySelectorAll('*')) if (part.scrollTop > 0) part.scrollTop = 0
+  for (const part of sheet.value.querySelectorAll<HTMLElement>('*')) {
+    if (part.scrollTop <= 0) continue
+    part.style.overflow = 'hidden'
+    part.scrollTop = 0
+    heldAtTop.push(part)
+  }
+})
+watch(narrow, (isNarrow) => {
+  if (!isNarrow) releaseScrolling()
 })
 
 // Lock the page behind while the sheet is expanded on mobile, so dragging
@@ -228,6 +246,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
     bottom: 0;
     height: var(--sheet-expanded);
     padding: 0;
+    --bar-offset: 0px;
     --tabview-side-border: 0;
     --tabview-radius: 0;
     border-radius: var(--radius-large) var(--radius-large) 0 0;

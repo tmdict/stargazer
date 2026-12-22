@@ -8,7 +8,8 @@ import { computed } from 'vue'
 
 import ShopBadges from './ShopBadges.vue'
 import ShopWindowCard from './ShopWindowCard.vue'
-import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
+import ControlButton from '@/components/ui/ControlButton.vue'
+import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { SHOP_FACTS } from '@/lib/hd/shop/goods'
 import type { ShopProblem } from '@/lib/hd/shop/sources'
@@ -65,26 +66,28 @@ const clear = (): void => {
         {{ i18n.t('app.shop-reroll') }}
         <ShopBadges :count="SHOP_FACTS.reroll" />
       </span>
-      <span class="tools">
-        <button
-          type="button"
-          class="shop-pill-button"
-          :class="{ 'confirm-armed': armed === 'random' }"
-          :title="i18n.t('app.shop-random-hint')"
-          @click="random"
-        >
-          <ConfirmLabel :armed="armed === 'random'" :label="i18n.t('app.shop-random')" />
-        </button>
-        <button
-          type="button"
-          class="shop-pill-button"
-          :class="{ 'confirm-armed': armed === 'clear' }"
-          :title="i18n.t('app.shop-clear-hint')"
-          :disabled="blank"
-          @click="clear"
-        >
-          <ConfirmLabel :armed="armed === 'clear'" :label="i18n.t('app.clear')" />
-        </button>
+      <span class="tools wide-controls">
+        <PageControlsItem place="top" :order="1">
+          <ControlButton
+            wide-class="shop-pill-button"
+            variant="danger"
+            :label="i18n.t('app.shop-random')"
+            :armed="armed === 'random'"
+            :title="i18n.t('app.shop-random-hint')"
+            @click="random"
+          />
+        </PageControlsItem>
+        <PageControlsItem place="danger">
+          <ControlButton
+            wide-class="shop-pill-button"
+            variant="danger"
+            :label="i18n.t('app.clear')"
+            :armed="armed === 'clear'"
+            :title="i18n.t('app.shop-clear-hint')"
+            :disabled="blank"
+            @click="clear"
+          />
+        </PageControlsItem>
       </span>
     </header>
     <div class="cards">
