@@ -9,7 +9,6 @@
 
 import example from 'virtual:sl-example'
 
-import SlBeta from './SlBeta.vue'
 import SlMapColumn from './SlMapColumn.vue'
 import LinkHeading from '@/components/ui/LinkHeading.vue'
 import { SL_GENERATOR_PATH } from '@/lib/guide'
@@ -41,9 +40,7 @@ const maps = (example?.teams ?? []).map((team, index) => {
 <template>
   <article class="page-panel guide-panel">
     <section class="content link-area">
-      <LinkHeading :to="SL_GENERATOR_PATH">
-        {{ appLabel('sl-title', lang) }}<SlBeta in-link />
-      </LinkHeading>
+      <LinkHeading :to="SL_GENERATOR_PATH">{{ appLabel('sl-title', lang) }}</LinkHeading>
       <p class="guide-blurb">{{ appLabel('sl-blurb', lang) }}</p>
       <!-- In the generator's board colours, which its page keeps in both looks. -->
       <div v-if="maps.length" class="maps" data-theme="dark">

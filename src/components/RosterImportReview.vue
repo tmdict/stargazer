@@ -361,7 +361,6 @@ const closePicker = (event: MouseEvent): void => {
                 :paragon="cell.paragon"
                 :refinement="cell.refinement"
                 editable
-                keep-on-leave
                 @levels="setCellLevels(cell, $event)"
                 @held="confirmHeld(cell, $event)"
               />

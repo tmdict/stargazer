@@ -45,6 +45,7 @@ import { useGameDataStore } from '@/stores/gameData'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { useTeamLibrary } from '@/stores/teamLibrary'
+import { boardsPerRow } from '@/utils/boardsRowFit'
 import { isNarrowBreakpoint } from '@/utils/breakpoints'
 import { setupTeamsContentMeta } from '@/utils/contentMeta'
 import { getEncodedStateFromUrl } from '@/utils/linkState'
@@ -259,14 +260,15 @@ onScopeDispose(() => {
   cancelSwap() // drop any in-flight swap + its document listeners on leave
 })
 
-// Capture all boards as one image (the full-width track, so boards scrolled
-// out of view are still included).
-const boardCapture = {
+// Capture all boards as one image, in the same rows on every screen: with Wrap
+// on they split even where the window fits them all in one.
+const boardCapture = () => ({
   target: '.boards-track',
+  boardsPerRow: boardsPerRow(grids.contexts.length, wrapBoards.value),
   filePrefix: 'teams',
-}
-const handleCopyImage = () => copyToClipboard(boardCapture)
-const handleDownload = () => downloadAsImage(boardCapture)
+})
+const handleCopyImage = () => copyToClipboard(boardCapture())
+const handleDownload = () => downloadAsImage(boardCapture())
 
 // Mirror the Arena: copy a read-only /share link for all boards and open it.
 // The persistence snapshot carries the full content (boards + active + flags

@@ -42,6 +42,7 @@ const mountImport = async () => {
   vi.stubGlobal(
     'URL',
     class extends URL {
+      static createObjectURL = () => 'blob:added'
       static revokeObjectURL = vi.fn()
     },
   )
@@ -97,5 +98,23 @@ describe('match import review', () => {
     expect(document.querySelector('.cell.paragon .confirm-choice')).toBeNull()
     expect(document.querySelector('.cell.sure .edited')).not.toBeNull()
     expect(document.querySelector('.shot-status')?.textContent).toContain('Ready')
+  })
+  // Guards a bug: the next screenshot read took over from one the user had
+  // opened while it waited.
+  it('keeps the tab the user opened while added screenshots are read', async () => {
+    const { api } = await mountImport()
+    const input = document.querySelector<HTMLInputElement>('.import input[type=file]')!
+    Object.defineProperty(input, 'files', {
+      value: ['b.png', 'c.png'].map((name) => new File([name], name, { type: 'image/png' })),
+    })
+    input.dispatchEvent(new Event('change'))
+    await vi.waitFor(() => expect(api.shots.value).toHaveLength(3))
+    const tab = (name: string): HTMLButtonElement =>
+      document.querySelector<HTMLButtonElement>(`.tab[title^="${name}"]`)!
+    tab('c.png').click()
+    await nextTick()
+    api.shots.value[1]!.reading = sample().reading
+    await nextTick()
+    expect(tab('c.png').getAttribute('aria-pressed')).toBe('true')
   })
 })

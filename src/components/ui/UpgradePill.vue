@@ -27,15 +27,12 @@ const {
   reserved = false,
   nested = false,
   lowerLevels = true,
-  keepOnLeave = false,
 } = defineProps<{
   paragon: number
   refinement: number
   editable?: boolean
   // Whether the picker offers the levels below Supreme+ and six stars.
   lowerLevels?: boolean
-  // Whether the picker stays when the mouse leaves it (an import review's).
-  keepOnLeave?: boolean
   // Invisible but still sized, so showing it doesn't reflow a hero grid.
   reserved?: boolean
   // Inside another control (the board panel's hero button): a plain span, since
@@ -99,7 +96,6 @@ const pick = (kind: UpgradeKind, level: number): void => {
       :heroes="[{ paragon, refinement }]"
       :toggle="pickerToggle"
       :lower-levels
-      :keep-on-leave
       @pick="pick"
       @close="pickerToggle = null"
     />

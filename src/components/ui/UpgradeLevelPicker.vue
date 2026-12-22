@@ -34,15 +34,11 @@ const {
   heroes,
   toggle,
   lowerLevels = true,
-  keepOnLeave = false,
 } = defineProps<{
   heroes: readonly UpgradeLevels[]
   // The button that opened the window, which it opens under.
   toggle: HTMLElement
   lowerLevels?: boolean
-  // In an import review, where the other pickers stay too, the window stays
-  // when the mouse leaves it.
-  keepOnLeave?: boolean
 }>()
 
 const rect = toggle.getBoundingClientRect()
@@ -125,7 +121,6 @@ const hover = (event: MouseEvent, kind: UpgradeKind, choice: Choice): void => {
       :centered="onPhone()"
       :toggle
       over-modal
-      :keep-on-leave
       @close="emit('close')"
       @click.stop
       @keydown.esc.stop="emit('close')"

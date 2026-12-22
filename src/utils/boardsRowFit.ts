@@ -53,7 +53,12 @@ export function settledRoomWidth(
   return grewByAScrollbar ? fitted : measured
 }
 
-// `wrap` is the Wrap toggle, which only counts where the boards split into rows.
+// Boards per row where the width sets no limit: `wrap` is the Wrap toggle, which
+// only counts where the boards split into rows.
+export function boardsPerRow(count: number, wrap: boolean): number {
+  return wrap && count > MAX_PER_ROW ? Math.ceil(count / 2) : count
+}
+
 // Without `room` (nothing measured yet) the boards take their largest size.
 export function fitBoardsRow(
   count: number,
@@ -65,7 +70,7 @@ export function fitBoardsRow(
   const splits = count > MAX_PER_ROW
   if (isNarrowBreakpoint(breakpoint) || (splits && !wrap)) return { columns: count, radius: max }
 
-  const split = splits ? Math.ceil(count / 2) : count
+  const split = boardsPerRow(count, wrap)
   if (!room) return { columns: split, radius: max }
 
   const fit = (perRow: number): number =>

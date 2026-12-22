@@ -26,7 +26,7 @@ const i18n = useI18nStore()
 const lang = computed(() => i18n.currentLocale)
 
 const DUEL_PAGES: readonly GuideIndexRow[] = [
-  { ...GUIDE_MENU_PAGES['guide-hd-shop'], beta: true },
+  GUIDE_MENU_PAGES['guide-hd-shop'],
   GUIDE_MENU_PAGES['guide-hd-shop-probability'],
   GUIDE_MENU_PAGES['guide-hd-interactions'],
 ]

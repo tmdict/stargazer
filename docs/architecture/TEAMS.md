@@ -84,6 +84,8 @@ A fitted board never goes under a hex radius of 22, just under the phone's 23. S
 
 The Wrap toggle shows for modes of four or five boards. Turned off, it puts the boards in one row at the breakpoint's size, which scrolls sideways. The narrow layouts always use that row, at 30 from 481px to 768px and 23 below.
 
+The page's Copy and Download save the same rows on every screen, whatever the window shows: five boards as three and two and four as two and two with Wrap on, and otherwise one row. `useGridExport` captures an off-screen copy of the boards laid out that way, so the page does not move.
+
 The row measures its room from a box whose width the boards do not decide, so a new size never changes the measurement it came from. On the Teams page that box is the row. The share view's card shrinks to its boards, so its row measures the overlay and takes off the padding and border of each box in between. One feedback remains: smaller boards can make a classic scrollbar go, which widens the room by the scrollbar's width, and the larger boards that fit there bring it back. The room therefore only counts as wider once it grows by more than a scrollbar.
 
 In a row, a board's box drops the empty sides of the square it draws in (`trimSides` on `GridContainer`). Outside team view the box is as wide as the flat board draws in both views, so switching to the perspective view moves no board. Team view keeps its own crop, held inside that width.

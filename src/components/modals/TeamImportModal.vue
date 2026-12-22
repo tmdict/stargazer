@@ -18,8 +18,11 @@ import ImportScreenThumb from '@/components/import/ImportScreenThumb.vue'
 import TeamImportReplay from '@/components/teams/TeamImportReplay.vue'
 import TeamImportReview from '@/components/teams/TeamImportReview.vue'
 import TeamImportShotList from '@/components/teams/TeamImportShotList.vue'
+import TeamImportShotSettings from '@/components/teams/TeamImportShotSettings.vue'
+import TeamImportShotTabs from '@/components/teams/TeamImportShotTabs.vue'
 import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import ImageDropZone from '@/components/ui/ImageDropZone.vue'
+import { teamShotStatus, type TeamShotStatus } from '@/components/teams/teamShotStatus'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { usePasteImages } from '@/composables/usePasteImages'
 import { useTeamImport, type ImportShot } from '@/composables/useTeamImport'
@@ -106,13 +109,29 @@ const {
 )
 
 const selectedId = ref<string | null>(null)
+// The open screenshot as the cards and tabs set it, counting each click.
+let picks = 0
+const pickedId = computed({
+  get: () => selectedId.value,
+  set: (id) => {
+    picks++
+    selectedId.value = id
+  },
+})
 const selected = computed(() => shots.value.find((s) => s.id === selectedId.value) ?? null)
 const resultShots = computed(() => shots.value.filter((s) => s.kind === 'result'))
 const formationShots = computed(() => shots.value.filter((s) => s.kind === 'formation'))
 const replayShots = computed(() => shots.value.filter((s) => s.kind === 'replay'))
 
-const noResultNotice = (shot: ImportShot): string | null =>
-  noResult(shot) ? i18n.t('app.import-no-result') : null
+const shotStatus = (shot: ImportShot): TeamShotStatus =>
+  teamShotStatus(shot, {
+    shots: shots.value,
+    mapCount: mapCount.value,
+    reviewCount,
+    placeCount,
+    noResult,
+    t: i18n.t,
+  })
 
 // Keep a card selected while there are cards.
 watch(
@@ -145,9 +164,9 @@ watch(
 )
 
 // A drop or paste opens the first of its screenshots to be read for review,
-// unless another screenshot with a review was opened while they read. The
-// latest drop that adds a screenshot is the one that opens.
-const toOpen = ref<{ ids: string[]; before: string | null } | null>(null)
+// unless the user opened one since the drop. The latest drop that adds a
+// screenshot is the one that opens.
+const toOpen = ref<{ ids: string[]; picks: number } | null>(null)
 watch(
   () => {
     const ids = toOpen.value?.ids
@@ -155,15 +174,13 @@ watch(
   },
   (shot) => {
     if (!shot || !toOpen.value) return
-    if (selectedId.value === toOpen.value.before || !selected.value?.reading) {
-      selectedId.value = shot.id
-    }
+    if (toOpen.value.picks === picks) selectedId.value = shot.id
     toOpen.value = null
   },
 )
 
 const handleAdd = async (files: File[], kind: ShotKind | 'paste' = 'result'): Promise<void> => {
-  const batch = reactive({ ids: [] as string[], before: selectedId.value })
+  const batch = reactive({ ids: [] as string[], picks })
   const { added, refused, skipped, closed } = await addFiles(files, kind, (id) => {
     if (batch.ids.length === 0) toOpen.value = batch
     batch.ids.push(id)
@@ -328,15 +345,11 @@ const handleForgetLearned = (): void => {
         <p v-if="resultsClosed" class="note closed">{{ i18n.t('app.import-results-closed') }}</p>
         <TeamImportShotList
           v-if="resultShots.length"
-          v-model:selected-id="selectedId"
+          v-model:selected-id="pickedId"
           :shots="resultShots"
           :map-count
-          :board-map
-          :review-count
-          :place-count
+          :status="shotStatus"
           @set-map="setMap"
-          @set-board-map="setBoardMap"
-          @set-winner="setWinner"
           @remove="removeShot"
         />
       </section>
@@ -360,16 +373,11 @@ const handleForgetLearned = (): void => {
         </p>
         <TeamImportShotList
           v-if="formationShots.length"
-          v-model:selected-id="selectedId"
+          v-model:selected-id="pickedId"
           :shots="formationShots"
           :map-count
-          formation
-          :board-map
-          :review-count
-          :place-count
-          :notice="noResultNotice"
+          :status="shotStatus"
           @set-map="setMap"
-          @set-board-map="setBoardMap"
           @remove="removeShot"
         />
       </section>
@@ -385,16 +393,11 @@ const handleForgetLearned = (): void => {
         <ImageDropZone dark compact @add="(files) => handleAdd(files, 'replay')" />
         <TeamImportShotList
           v-if="replayShots.length"
-          v-model:selected-id="selectedId"
+          v-model:selected-id="pickedId"
           :shots="replayShots"
           :map-count
-          replay
-          :board-map
-          :review-count
-          :place-count
-          :notice="noResultNotice"
+          :status="shotStatus"
           @set-map="setMap"
-          @set-board-map="setBoardMap"
           @remove="removeShot"
         />
       </section>
@@ -468,46 +471,57 @@ const handleForgetLearned = (): void => {
         </label>
       </section>
 
-      <section v-if="selected?.reading" class="review-section">
-        <div class="section-head">
-          <span class="section-title">{{ i18n.t('app.import-review') }}</span>
-          <span class="section-sub">{{ selected.name }}</span>
-        </div>
-        <!-- Keyed per shot: a picker opened on one screenshot must not
-             survive into another and land its pick there. -->
-        <TeamImportReview
-          v-if="selected.kind === 'result'"
-          :key="selected.id"
+      <section
+        v-if="selected && shots.some((shot) => shot.reading)"
+        class="review-section"
+        :aria-label="i18n.t('app.import-review')"
+      >
+        <TeamImportShotTabs v-model:selected-id="pickedId" :shots :map-count :status="shotStatus" />
+        <TeamImportShotSettings
+          :key="`${selected.id}-settings`"
           :shot="selected"
-          :names
-          :swap-sides="sidesSwapped"
-          @set-hero="setHero"
-          @set-level="setLevel"
-          @set-artifact="setArtifact"
+          :board-map="boardMap(selected)"
+          :status="shotStatus(selected)"
+          @set-board-map="setBoardMap"
+          @set-winner="setWinner"
         />
-        <TeamImportReplay
-          v-else-if="selected.kind === 'replay'"
-          :key="`${selected.id}-replay`"
-          :shot="selected"
-          :map-key="boardMap(selected)"
-          :sides="replaySides(selected)"
-          :placed="placedSides(selected)"
-          @set-pick="setTilePick"
-        />
-        <TeamImportReview
-          v-else
-          :key="`${selected.id}-formation`"
-          :shot="selected"
-          :names
-          :swap-sides="sidesSwapped"
-          :sides="cardSides(selected)"
-          :units="formationUnits(selected)"
-          @set-hero="setHero"
-          @set-level="setLevel"
-          @set-artifact="setArtifact"
-          @set-unit="setUnit"
-          @set-pick="setTilePick"
-        />
+        <template v-if="selected.reading">
+          <!-- Keyed per shot: a picker opened on one screenshot must not
+               survive into another and land its pick there. -->
+          <TeamImportReview
+            v-if="selected.kind === 'result'"
+            :key="selected.id"
+            :shot="selected"
+            :names
+            :swap-sides="sidesSwapped"
+            @set-hero="setHero"
+            @set-level="setLevel"
+            @set-artifact="setArtifact"
+          />
+          <TeamImportReplay
+            v-else-if="selected.kind === 'replay'"
+            :key="`${selected.id}-replay`"
+            :shot="selected"
+            :map-key="boardMap(selected)"
+            :sides="replaySides(selected)"
+            :placed="placedSides(selected)"
+            @set-pick="setTilePick"
+          />
+          <TeamImportReview
+            v-else
+            :key="`${selected.id}-formation`"
+            :shot="selected"
+            :names
+            :swap-sides="sidesSwapped"
+            :sides="cardSides(selected)"
+            :units="formationUnits(selected)"
+            @set-hero="setHero"
+            @set-level="setLevel"
+            @set-artifact="setArtifact"
+            @set-unit="setUnit"
+            @set-pick="setTilePick"
+          />
+        </template>
         <ImportLearnedReset
           v-if="learnedCount > 0"
           :armed="armed === 'forget'"

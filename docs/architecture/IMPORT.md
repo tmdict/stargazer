@@ -100,7 +100,11 @@ A match starts from its result screenshots, which give both lineups with each he
 
 A screenshot goes to the section the sorter places it in, whichever drop area it was added to. One the sorter cannot tell is read as the kind of the area it was dropped on. A paste the sorter cannot tell is read as a result, or as a formation screenshot while those are imported alone.
 
-Each board stands on a map preset. It starts on the map a new team of the live boards' type starts on. It takes the map its formation screenshots show when they agree on one. Any card of the board can set another (`boardMaps`), from a menu that draws every map as the maps list does. A chosen map is never overruled, and it settles a board whose formation screenshots show no map or two different ones. The choice belongs to the board, not to a screenshot, so it lasts until the import closes. A unit seen on a tile the chosen map does not give its side counts as having no tile.
+Each board stands on a map preset. It starts on the map a new team of the live boards' type starts on. It takes the map its formation screenshots show when they agree on one. The review of any screenshot of the board can set another (`boardMaps`), from a menu that draws every map as the maps list does. A chosen map is never overruled, and it settles a board whose formation screenshots show no map or two different ones. The choice belongs to the board, not to a screenshot, so it lasts until the import closes. A unit seen on a tile the chosen map does not give its side counts as having no tile.
+
+### The review
+
+One screenshot is reviewed at a time. Its card holds which map of the match it shows, and its review holds the rest: the board's map preset, the winner, and what was read. Over the review stands a bar of tabs (`TeamImportShotTabs`), one per screenshot and a row per kind. It sticks to the top of the window, so moving between maps never needs a scroll back to the cards. In a window under 500px tall, a phone held sideways, it scrolls away instead. A tab counts what its screenshot still asks, or marks it settled. Added screenshots open the first of them to be read, unless the user has opened one since. After that only a click changes the open screenshot. The cards and the tabs take both from `teamShotStatus`.
 
 ### Sides
 

@@ -3,7 +3,6 @@
 
 import { RouterLink } from 'vue-router'
 
-import SlBeta from '@/components/guide/sl/SlBeta.vue'
 import type { AppLocale } from '@/lib/types/i18n'
 import { appLabel } from '@/utils/skillLabels'
 
@@ -12,7 +11,6 @@ export interface GuideIndexRow {
   // The text keys of the row's name and of the line beside it.
   title: string
   blurb: string
-  beta?: boolean
 }
 
 const props = defineProps<{
@@ -33,7 +31,7 @@ const label = (key: string): string => appLabel(key, props.lang)
       <p class="guide-blurb">{{ label(blurb) }}</p>
       <div class="rows">
         <RouterLink v-for="entry in pages" :key="entry.to" :to="entry.to">
-          <span>{{ label(entry.title) }}<SlBeta v-if="entry.beta" in-link /></span>
+          <span>{{ label(entry.title) }}</span>
           <small>{{ label(entry.blurb) }}</small>
         </RouterLink>
       </div>

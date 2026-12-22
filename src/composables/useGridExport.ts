@@ -43,8 +43,41 @@ interface ExportOptions {
   // Element to capture; defaults to the single grid's perspective container.
   // 5 v 5 passes the boards row to capture all five at once.
   target?: string
+  // Lays the target's boards out in rows of this many, whatever rows the window
+  // shows them in; unset, the target is captured as it stands.
+  boardsPerRow?: number
   // Download filename prefix (timestamped); unused by copyToClipboard.
   filePrefix?: string
+}
+
+/* An off-screen copy of a row of boards with `perRow` in each row, so the page
+ * itself never changes during a capture. It sits beside the original, where the
+ * same styles reach it, and in a host of its own, since the capture copies its
+ * root's position. */
+function copyInRows(track: HTMLElement, perRow: number): { copy: HTMLElement; host: HTMLElement } {
+  const boards = Array.from(track.children) as HTMLElement[]
+  const widest = Math.max(...boards.map((board) => board.offsetWidth))
+  const gap = parseFloat(getComputedStyle(track).columnGap) || 0
+
+  const copy = track.cloneNode(true) as HTMLElement
+  Object.assign(copy.style, {
+    display: 'flex',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    // One gap to spare, so that rounding never pushes a board to the next row.
+    width: `${perRow * (widest + gap)}px`,
+  })
+  for (const board of Array.from(copy.children) as HTMLElement[]) {
+    // The page centres a short last row by shifting its boards.
+    board.style.transform = 'none'
+  }
+
+  const host = document.createElement('div')
+  host.inert = true
+  host.style.cssText = 'position: fixed; top: 0; left: -100000px;'
+  host.append(copy)
+  track.after(host)
+  return { copy, host }
 }
 
 // On-screen chrome marked with this class (per-board action buttons, the Team
@@ -106,17 +139,10 @@ export function useGridExport() {
   const grids = useGrids()
 
   /**
-   * Captures the grid as a PNG data URL, trimmed to what it draws
+   * Captures an element as a PNG data URL, trimmed to what it draws
    */
-  const captureGrid = async (options: ExportOptions = {}): Promise<string> => {
+  const captureElement = async (containerElement: HTMLElement): Promise<string> => {
     const { toPng } = await import('html-to-image')
-
-    // Get the capture target (default: the single grid's perspective container).
-    const selector = options.target ?? '.perspective-container'
-    const containerElement = document.querySelector<HTMLElement>(selector)
-    if (!containerElement) {
-      throw new Error(`Capture target not found: ${selector}`)
-    }
 
     const restores = [
       // Hide the 5 v 5 active-board ring / hover tint; transition: none keeps it
@@ -161,6 +187,24 @@ export function useGridExport() {
       return await cropToDrawn(dataUrl, toImagePixels(CROP_MARGIN), toImagePixels(ROW_GAP))
     } finally {
       restores.forEach((restore) => restore())
+    }
+  }
+
+  const captureGrid = async ({
+    target = '.perspective-container',
+    boardsPerRow,
+  }: ExportOptions = {}): Promise<string> => {
+    const element = document.querySelector<HTMLElement>(target)
+    if (!element) {
+      throw new Error(`Capture target not found: ${target}`)
+    }
+    if (boardsPerRow === undefined) return captureElement(element)
+
+    const { copy, host } = copyInRows(element, boardsPerRow)
+    try {
+      return await captureElement(copy)
+    } finally {
+      host.remove()
     }
   }
 

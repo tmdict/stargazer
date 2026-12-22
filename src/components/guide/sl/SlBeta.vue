@@ -1,13 +1,9 @@
 <script setup lang="ts">
-/* The Supreme League pages' BETA chip with its note. Inside a link (the
-   guide index's card) it is a span with the note on hover alone, since a
-   button can't sit in a link and a tap there opens the page. */
+/* The Supreme League pages' BETA chip with its note. */
 
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useInfoTip } from '@/composables/useInfoTip'
 import { useI18nStore } from '@/stores/i18n'
-
-const { inLink = false } = defineProps<{ inLink?: boolean }>()
 
 const i18n = useI18nStore()
 
@@ -15,9 +11,7 @@ const { anchor, hoverOpen, hoverClose, toggle } = useInfoTip()
 </script>
 
 <template>
-  <span v-if="inLink" class="sl-beta" @mouseenter="hoverOpen" @mouseleave="hoverClose">BETA</span>
   <button
-    v-else
     type="button"
     class="sl-beta"
     @mouseenter="hoverOpen"
@@ -50,14 +44,6 @@ const { anchor, hoverOpen, hoverClose, toggle } = useInfoTip()
   letter-spacing: 0.06em;
   line-height: 1;
   vertical-align: top;
-}
-
-span.sl-beta {
-  position: relative;
-  z-index: 2;
-}
-
-button.sl-beta {
   cursor: help;
 }
 </style>

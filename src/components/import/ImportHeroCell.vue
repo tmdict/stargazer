@@ -70,14 +70,7 @@ const confirmHeld = (kind: UpgradeKind): void => {
       </button>
     </template>
     <template #meta>
-      <UpgradePill
-        :paragon
-        :refinement
-        editable
-        keep-on-leave
-        @levels="setLevels"
-        @held="confirmHeld"
-      />
+      <UpgradePill :paragon :refinement editable @levels="setLevels" @held="confirmHeld" />
       <ImportCellState v-if="state === 'none' || state === 'duplicate'" :state />
       <ImportCellState v-else-if="edited && !doubtful.length" state="edited" />
       <div v-if="doubtful.length" class="cell-confirm">

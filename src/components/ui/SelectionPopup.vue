@@ -19,8 +19,8 @@ const props = defineProps<{
   // Layer above an open modal (the match import's review picker); the default
   // layer sits under the modal overlay.
   overModal?: boolean
-  // Stay when the mouse leaves: a picker a click opened in an import review
-  // closes on a pick, a press outside or Escape.
+  // Stay when the mouse leaves: the import reviews' hero and artifact pickers
+  // and the shop's close on a pick, a press outside or Escape.
   keepOnLeave?: boolean
   // Sit in the middle of the screen instead of at the anchor: a popup that
   // nearly fills a phone screen leaves an even margin to tap outside.
