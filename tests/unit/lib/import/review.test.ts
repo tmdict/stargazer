@@ -25,6 +25,22 @@ describe('doubtfulParts', () => {
   })
 })
 
+describe('a refinement above its paragon', () => {
+  // Found when P1 picked on a card read surely as P3 R3 saved P1 R3 with no question.
+  it('asks the refinement of a card whose paragon was corrected below it', () => {
+    const card = heroReading(1, { paragon: 3, refinement: 3 })
+    expect(doubtfulParts(card, { paragon: 1 })).toEqual(['refinement'])
+    expect(reviewedAttrs(card, { paragon: 1 })).toEqual({ [ATTR_PARAGON]: 1, [ATTR_REFINEMENT]: 1 })
+  })
+
+  it('asks both levels when the card was read so, until one answer makes the pair fit', () => {
+    const card = heroReading(1, { paragon: 1, refinement: 3 })
+    expect(doubtfulParts(card)).toEqual(['paragon', 'refinement'])
+    expect(doubtfulParts(card, { paragon: 3 })).toEqual([])
+    expect(doubtfulParts(card, { paragon: 1 })).toEqual(['refinement'])
+  })
+})
+
 describe('askedParts', () => {
   // Found when a tier answered put a sure star row in doubt: the cell kept a button
   // for the hero and the tier and none that named the stars.

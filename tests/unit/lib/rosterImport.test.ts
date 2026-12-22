@@ -91,6 +91,39 @@ describe('buildRosterImportPlan', () => {
     expect(fixed.blocked).toBe(false)
   })
 
+  const guess = (cell: HeroReading, ...kinds: ('paragon' | 'refinement')[]): HeroReading => {
+    const read = { ...cell }
+    if (kinds.includes('paragon')) read.paragon = { ...cell.paragon, sure: false }
+    if (kinds.includes('refinement')) read.refinement = { ...cell.refinement, sure: false }
+    return read
+  }
+
+  it("takes a level in doubt from the hero's other card read surely, and asks nothing about it", () => {
+    const plan = buildRosterImportPlan([
+      shot('a', [card('1.1', guess(heroReading(7, { paragon: 2, refinement: -1 }), 'refinement'))]),
+      shot('b', [card('2.1', heroReading(7, { paragon: 2 }))]),
+      // A tier with no EX weapon says nothing of the stars.
+      shot('c', [card('1.1', guess(heroReading(7, { paragon: -7 }), 'paragon'), 'below')]),
+    ])
+    expect(plan.entries[0]).toMatchObject({ issues: [], check: false })
+    expect(plan.heroes).toEqual({ 7: levels(2, 0) })
+  })
+
+  it('asks both levels when two cards make a pair the game does not allow', () => {
+    const plan = buildRosterImportPlan([
+      shot('a', [
+        card('1.1', guess(heroReading(7, { paragon: 1, refinement: 1 }), 'refinement')),
+        card('1.2', heroReading(8)),
+      ]),
+      shot('b', [card('2.1', guess(heroReading(7, { paragon: 3, refinement: 3 }), 'paragon'))]),
+    ])
+    expect(plan.entries[0]).toMatchObject({ characterId: 7, paragon: 1, refinement: 1 })
+    expect(plan.entries[0]!.cards.map((c) => c.doubtful)).toEqual([
+      ['paragon', 'refinement'],
+      ['paragon', 'refinement'],
+    ])
+  })
+
   it('holds back Save with one hero on two cards of one screenshot', () => {
     const plan = buildRosterImportPlan([
       shot('a', [card('1.1', heroReading(7)), card('1.2', heroReading(8))], {

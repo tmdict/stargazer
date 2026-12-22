@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { countStars } from '@/lib/import/card/stars'
 import { readTier } from '@/lib/import/card/tier'
 import type { RgbaImage } from '@/lib/import/core/types'
 import { CARD_STARS as ROW } from '@/lib/import/screens/result/layout'
@@ -38,6 +39,17 @@ describe('readTier', () => {
     const legendaryPlus = plate(RED)
     paintCorner(legendaryPlus, PALE, 0.08)
     expect(tier(legendaryPlus)).toEqual({ level: -4, sure: false })
+  })
+
+  // Found on Epic cards whose pale art over the star row counted as a star: they were
+  // offered as Mythic+ and Supreme.
+  it('keeps a plain Epic plate sure when pale art counts as a star in doubt', () => {
+    const epic = plate(ORANGE)
+    const middle = Math.round(epic.box.x + epic.box.w / 2 - ROW.left)
+    const top = epic.box.y + epic.box.h / 2 - ROW.above + 1
+    fillRect(epic.shot, middle, top - 2, 3, 2, PALE)
+    expect(countStars(epic.shot, epic.box, ROW)).toMatchObject({ stars: 1, sure: false })
+    expect(tier(epic)).toEqual({ level: -7, sure: true })
   })
 
   it('tells Supreme from Mythic+ by the stars and the dark gold of the frame corner', () => {

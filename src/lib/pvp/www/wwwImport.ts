@@ -7,12 +7,13 @@
  * places them against each other. The plan is worked out again from the
  * readings and corrections on every change. */
 
-import { hasWeapon } from '@/lib/characters/upgradeLevels'
+import { hasWeapon, withPick } from '@/lib/characters/upgradeLevels'
 import type { ArtifactReading } from '@/lib/import/artifact/types'
 import type { HeroReading } from '@/lib/import/card/types'
 import {
   askedOverride,
   PART_STATE,
+  REVIEW_PARTS,
   reviewedCard,
   type CellOverride,
   type CellState,
@@ -27,7 +28,6 @@ import type { Pair, TeamSide } from './panel'
 const COLOURS: readonly BarColour[] = ['blue', 'red']
 // The left (blue) team is Team A.
 const SIDE_OF: Record<BarColour, TeamSide> = { blue: 'a', red: 'b' }
-const PARTS: readonly ReviewPart[] = ['hero', 'paragon', 'refinement']
 
 /* A team box's key in its screenshot, and a card's: by panel, top to bottom,
  * and card, left to right. */
@@ -244,7 +244,9 @@ function placeShots(shots: readonly WwwShotInput[]): { starts: number[]; fits: b
 /* The readings that name a hero settled part by part: the sure readings stand
  * over the unsure ones, and readings that still disagree are asked about. A reading
  * at a tier with no EX weapon says nothing of the stars: it asks nothing about them
- * and holds none, so it settles them only where the tier settled has none either. */
+ * and holds none, so it settles them only where the tier settled has none either. A
+ * paragon of one screenshot and a refinement of another can make a pair the game
+ * does not allow, which asks both. */
 function settleParts(cards: ReviewedCard[]) {
   const named = cards.filter((c) => c.state !== 'none')
   const settle = (part: ReviewPart, from: ReviewedCard[] = named) => {
@@ -261,10 +263,22 @@ function settleParts(cards: ReviewedCard[]) {
         named.filter((c) => hasWeapon(c.paragon)),
       )
     : { part: 'refinement' as const, card: paragon.card, doubtful: false, differ: false }
-  const settled = [hero, paragon, refinement]
+  const read = { paragon: paragon.card.paragon, refinement: refinement.card.refinement }
+  const levels = withPick(read, 'refinement', read.refinement)
+  const clash = levels.refinement !== read.refinement
+  const settled = [
+    hero,
+    { ...paragon, doubtful: paragon.doubtful || clash },
+    { ...refinement, doubtful: refinement.doubtful || clash },
+  ]
   // A card every reading leaves without a hero has no levels to settle.
   const asked = hero.card.characterId === null && !hero.differ ? [hero] : settled
-  return { settled, asked, doubtful: asked.filter((s) => s.doubtful).map((s) => s.part) }
+  return {
+    levels,
+    characterId: hero.card.characterId,
+    asked,
+    doubtful: asked.filter((s) => s.doubtful).map((s) => s.part),
+  }
 }
 
 /* A card's readings settled into one. A reading that recognised nothing says
@@ -286,16 +300,15 @@ function slotOf(cards: ReviewedCard[], asking: ReviewedCard[]): WwwSlot {
       issues: [],
     }
   }
-  const { settled, asked, doubtful } = settleParts(cards)
+  const { levels, characterId, asked, doubtful } = settleParts(cards)
   const before = settleParts(asking).doubtful
   return {
     cards,
-    characterId: settled[0]!.card.characterId,
-    paragon: settled[1]!.card.paragon,
-    refinement: settled[2]!.card.refinement,
+    characterId,
+    ...levels,
     state: doubtful.length ? PART_STATE[doubtful[0]!] : 'sure',
     doubtful,
-    asked: PARTS.filter((part) => doubtful.includes(part) || before.includes(part)),
+    asked: REVIEW_PARTS.filter((part) => doubtful.includes(part) || before.includes(part)),
     edited,
     issues: asked.some((s) => s.differ) ? ['differ'] : [],
   }

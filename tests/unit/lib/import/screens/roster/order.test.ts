@@ -117,6 +117,12 @@ describe('settleByOrder', () => {
     expect(levelsOf(settle(grid(['B', '??']), supreme)[1]!)).toBe('P-1? R-3')
   })
 
+  // Found on a made-up grid: a Supreme card with four stars came out as a sure Epic.
+  it('leaves a card in doubt when its plate or stars surely show another tier than the one left', () => {
+    const supreme = { at: 1, tier: { level: -1, sure: true }, stars: stars(-2) }
+    expect(levelsOf(settle(grid(['E', 'B', 'E']), supreme)[1]!)).toBe('P-7? R0?')
+  })
+
   it('settles a frame match and crest that disagree only where the order rules one out', () => {
     // A clear P0 match against a crest naming P2, as withCrest leaves it.
     const conflict = (crest: CrestReading): RosterSlot => {

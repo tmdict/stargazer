@@ -31,6 +31,7 @@ import { compareCharacters } from '@/lib/filterOrder'
 import {
   answeredKind,
   levelReading,
+  REVIEW_PARTS,
   type CellState,
   type ReviewedCard,
   type ReviewPart,
@@ -85,8 +86,6 @@ interface GroupView {
   unsure: ReviewedCard[]
 }
 
-const PARTS: readonly ReviewPart[] = ['hero', 'paragon', 'refinement']
-
 const doubtfulLevels = (cell: CellView) =>
   UPGRADE_KINDS.filter((level) => cell.doubtful.includes(level))
 
@@ -126,8 +125,8 @@ const heroCell = (cards: ReviewedCard[]): CellView => {
     paragon: first.paragon,
     refinement: first.refinement,
     state: cards.find((c) => c.state !== 'sure')?.state ?? 'sure',
-    doubtful: PARTS.filter((part) => cards.some((c) => c.doubtful.includes(part))),
-    asked: PARTS.filter((part) => cards.some((c) => c.asked.includes(part))),
+    doubtful: REVIEW_PARTS.filter((part) => cards.some((c) => c.doubtful.includes(part))),
+    asked: REVIEW_PARTS.filter((part) => cards.some((c) => c.asked.includes(part))),
     edited: cards.some((c) => c.edited),
     where: null,
   }

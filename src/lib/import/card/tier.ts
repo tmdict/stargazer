@@ -94,17 +94,7 @@ const PLAIN_EPIC = { sides: 0.55, corner: 0.75, red: 0.03 } as const
 // is counted, 0.07 or less on Mythic+.
 const GOLD = { supreme: 0.25, mythic: 0.08 } as const
 
-export function readTier(shot: RgbaImage, box: Rect, row: StarRow): TierReading {
-  const corner = paints(shot, box, CORNER.x, CORNER.y)
-  const count = countStars(shot, box, row)
-  if (count.stars !== null) {
-    if (count.stars > 4) return { level: SUPREME, sure: false }
-    if (count.stars === 4) return { level: SUPREME, sure: count.sure }
-    const gold = corner.get('gold') ?? 0
-    if (gold >= GOLD.supreme) return { level: SUPREME, sure: count.sure }
-    if (gold <= GOLD.mythic) return { level: MYTHIC_PLUS, sure: count.sure }
-    return { level: gold >= (GOLD.supreme + GOLD.mythic) / 2 ? SUPREME : MYTHIC_PLUS, sure: false }
-  }
+const readPlate = (shot: RgbaImage, box: Rect, corner: ReadonlyMap<Paint, number>): TierReading => {
   const left = paints(shot, box, [0.07, 0.2], SIDE_ROWS)
   const right = paints(shot, box, [0.8, 0.93], SIDE_ROWS)
   const side = (paint: Paint): number => ((left.get(paint) ?? 0) + (right.get(paint) ?? 0)) / 2
@@ -119,4 +109,22 @@ export function readTier(shot: RgbaImage, box: Rect, row: StarRow): TierReading 
     share('orange') >= PLAIN_EPIC.corner &&
     share('red') <= PLAIN_EPIC.red
   return { level: plate.tier, sure }
+}
+
+export function readTier(shot: RgbaImage, box: Rect, row: StarRow): TierReading {
+  const corner = paints(shot, box, CORNER.x, CORNER.y)
+  const { stars, sure } = countStars(shot, box, row)
+  if (stars === null) return readPlate(shot, box, corner)
+  // Pale art where the stars would be can count as a star or two, in doubt, on a card
+  // that has none, so a plate sure of its tier stands over such a count.
+  if (!sure) {
+    const plate = readPlate(shot, box, corner)
+    if (plate.sure) return plate
+  }
+  if (stars > 4) return { level: SUPREME, sure: false }
+  if (stars === 4) return { level: SUPREME, sure }
+  const gold = corner.get('gold') ?? 0
+  if (gold >= GOLD.supreme) return { level: SUPREME, sure }
+  if (gold <= GOLD.mythic) return { level: MYTHIC_PLUS, sure }
+  return { level: gold >= (GOLD.supreme + GOLD.mythic) / 2 ? SUPREME : MYTHIC_PLUS, sure: false }
 }

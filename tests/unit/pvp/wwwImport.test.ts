@@ -92,6 +92,24 @@ describe('buildWwwImportPlan', () => {
 
   // Found when one screenshot read a hero at a tier with no EX weapon, in doubt, and
   // another at P2 with three stars: the first one's lack of stars stood as a sure R0.
+  it('asks both levels when two readings of a card make a pair the game does not allow', () => {
+    const read = (paragon: number, refinement: number, doubt: 'paragon' | 'refinement') => {
+      const panel = game(1)
+      const cell = heroReading(11, { paragon, refinement })
+      panel.blue.cards![0] = { ...cell, [doubt]: { ...cell[doubt], sure: false } }
+      return panel
+    }
+    const plan = buildWwwImportPlan([
+      shot('a', [read(1, 1, 'refinement')]),
+      shot('b', [read(3, 3, 'paragon')]),
+    ])
+    expect(plan.games[0]!.a.slots[0]).toMatchObject({
+      paragon: 1,
+      refinement: 1,
+      doubtful: ['paragon', 'refinement'],
+    })
+  })
+
   it('takes no stars from a reading at a tier with no EX weapon', () => {
     const tierOf = (card: HeroReading, sure: boolean) => ({
       ...card,
