@@ -52,14 +52,18 @@ export const HEADER_ICON: { dx: Record<Team, number>; dy: number; diameter: numb
 // The Ally and Enemy tabs as landmarks: each is a solid orange or blue block
 // (that team's result on this map) at the panel's top left, beside the
 // panel's dark header row, and its team's first card starts just under it.
-// `left` and `width` are where the tab stands in this layout, which every
-// shot is framed to (panel.ts). The search is in tab widths, since a shot's
-// scale is unknown until its tabs are found: a tab is about half its width
-// high, the header row past it is dark but for the sword icon, and the enemy
-// tab stands a panel below the ally tab.
+// `left`, `width` and `rise` (from one tab's lower edge to the other's) are where the
+// tabs stand in this layout, which every shot is framed to (panel.ts). The
+// search is in tab widths, since a shot's scale is unknown until its tabs are
+// found: a tab is about half its width high, the header row past it is dark but
+// for the sword icon, and the enemy tab stands a panel below the ally tab.
 export const TABS = {
-  left: 12,
-  width: 146,
+  left: 12.1,
+  width: 147.25,
+  rise: 702.9,
+  // How far the scales the rise and the width give may differ, as a share, for the
+  // rise to set it: up to 0.6% on the computers and phones seen.
+  agree: 0.015,
   // The narrowest tab looked for, in shot pixels: a panel about 400 wide.
   minWidth: 50,
   fill: 0.6,
@@ -67,6 +71,8 @@ export const TABS = {
   height: [0.3, 0.8],
   gap: [2.8, 7.8],
   toCard: 8,
+  // How far a blurred edge reaches either side of where it stands, in shot pixels.
+  blur: 4,
 } as const
 
 // The Ally tab relative to the ally column anchor, for when the tabs were
@@ -92,6 +98,10 @@ export const SUMMARY_BAR: Region & { solid: number } = {
 // capture goes on below), `slack` pixels either side of each circle's
 // nominal centre (a crop that is not quite centred), and at the nominal
 // radius or a little under it (the circles are smaller on some phones).
+// The bar under the circles is cream, so a green that leads red and blue by
+// `greenLead` is the ring's, however much a small compressed copy dulls it:
+// the ring then fills at least 6% of its band there and a quarter on a sharp
+// shot, and the band of any other circle 9% at most, beside the ring's own.
 export const STRIP = {
   pitch: 0.0887,
   centre: 0.49,
@@ -100,4 +110,6 @@ export const STRIP = {
   belowPanel: 60,
   band: 4,
   slack: 20,
+  greenLead: 14,
+  ringFloor: 0.05,
 } as const

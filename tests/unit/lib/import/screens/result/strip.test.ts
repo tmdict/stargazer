@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { resample } from '@/lib/import/core/image'
 import { STRIP } from '@/lib/import/screens/result/layout'
 import { findTabs, readStrip, readTab } from '@/lib/import/screens/result/strip'
 import { Team } from '@/lib/types/team'
@@ -130,7 +131,8 @@ describe('findTabs', () => {
       ally: { top: 160, bottom: 229, colour: Team.ALLY },
       enemy: { top: 870, bottom: 939, colour: Team.ENEMY },
       left: 15,
-      width: 149,
+      width: 150,
+      rise: 710,
     })
     expect(findTabs(createImage(W, H))).toBeNull()
   })
@@ -147,7 +149,34 @@ describe('findTabs', () => {
       ally: { top: 500, bottom: 549, colour: Team.ENEMY },
       enemy: { top: 1000, bottom: 1049, colour: Team.ALLY },
       left: 300,
-      width: 99,
+      width: 100,
+      rise: 500,
     })
+  })
+
+  it('measures the tabs alike on a shrunk copy, whose soft edges are not their colour', () => {
+    const shot = createImage(1150, 1660)
+    fill(shot, [60, 55, 50])
+    block(shot, 20, 170, 160, 230, orange)
+    block(shot, 20, 170, 870, 940, blue)
+    const small = resample(shot, { x: 0, y: 0, w: 1150, h: 1660 }, 600, 866)
+    const { left, width } = findTabs(small)!
+    expect((left * 1150) / 600).toBeCloseTo(20, 0)
+    expect((width * 1150) / 600 / 150).toBeCloseTo(1, 2)
+  })
+
+  // Found on a cropped screenshot: a paler strip inside a tab the shot's left side cuts
+  // through was measured as its edge, and the panel was framed from there.
+  it('puts the left edge of a cut tab at the side of the shot', () => {
+    const shot = createImage(W, H)
+    fill(shot, [60, 55, 50])
+    for (const [y, colour, pale] of [
+      [160, orange, [235, 180, 135]],
+      [870, blue, [155, 175, 210]],
+    ] as const) {
+      block(shot, 0, 135, y, y + 70, [...colour])
+      block(shot, 0, 3, y, y + 70, [...pale])
+    }
+    expect(findTabs(shot)).toMatchObject({ left: 0, width: 135 })
   })
 })

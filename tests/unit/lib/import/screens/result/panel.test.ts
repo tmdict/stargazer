@@ -10,24 +10,39 @@ const ORANGE: [number, number, number] = [225, 147, 90]
 const BLUE: [number, number, number] = [124, 148, 188]
 
 // A dark capture with the two tabs at `left`, `width` wide, a panel apart.
-const capture = (w: number, h: number, left: number, width: number): RgbaImage => {
+const capture = (
+  w: number,
+  h: number,
+  left: number,
+  width: number,
+  rise = width * 5,
+): RgbaImage => {
   const img = createImage(w, h)
   fillRect(img, 0, 0, w, h, [60, 55, 50])
-  fillRect(img, left, 400, width + 1, width / 2, ORANGE)
-  fillRect(img, left, 400 + width * 5, width + 1, width / 2, BLUE)
+  fillRect(img, left, 400, width, width / 2, ORANGE)
+  fillRect(img, left, 400 + rise, width, width / 2, BLUE)
   return img
 }
 
 describe('framePanel', () => {
   it('scales and shifts a loose crop so its tabs stand where the layout has them', () => {
     // A desktop window with wide margins: the panel at 1.5 times the layout.
-    const { image, tabs } = framePanel(capture(2400, 2000, 600, TABS.width * 1.5))
+    const { image, tabs } = framePanel(capture(2400, 2000, 600, Math.round(TABS.width * 1.5)))
     expect(image.width).toBe(CANONICAL_WIDTH)
-    expect(image.height).toBe(Math.round(2000 / 1.5))
+    expect(Math.abs(image.height - 2000 / 1.5)).toBeLessThanOrEqual(1)
     const framed = findTabs(image)!
     expect(Math.abs(framed.left - TABS.left)).toBeLessThanOrEqual(1)
     expect(Math.abs(framed.width - TABS.width)).toBeLessThanOrEqual(1)
     expect(tabs!.ally.top).toBe(Math.round(400 / 1.5))
+  })
+
+  // The game draws a tab's sides a third of a pixel apart from one day to another, which
+  // by the width alone put the last card over a pixel off.
+  it('scales by the distance between the tabs where their width is a little off', () => {
+    for (const width of [147, 149]) {
+      const { image } = framePanel(capture(1300, 1800, 60, width, Math.round(TABS.rise)))
+      expect(image.height).toBe(1800)
+    }
   })
 
   it('takes a crop whose tab touches its left edge as starting at the panel', () => {

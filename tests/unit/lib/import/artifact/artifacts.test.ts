@@ -87,6 +87,14 @@ describe('readArtifact', () => {
     expect(readArtifact(header(200, 25), 200, 25, table, HEADER_ICON.diameter).sure).toBe(false)
   })
 
+  // Found on a desktop screenshot: the header's dark lower edge, inside the search
+  // window but clear of a badge's place, was taken for a badge's frame.
+  it('reads a header with no badge above its dark lower edge as no artifact', () => {
+    const shot = image(400, 200, (_, y) => (y < 130 ? [95, 125, 190] : [25, 22, 20]))
+    const reading = readArtifact(shot, 200, 100, table, HEADER_ICON.diameter)
+    expect(reading).toMatchObject({ candidates: [], sure: true })
+  })
+
   // A rival's art beside the disc, still inside the search, must not count as
   // the rival matching the disc.
   it('scores every reference on the disc the best match settled on', () => {

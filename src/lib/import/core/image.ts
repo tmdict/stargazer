@@ -1,6 +1,7 @@
 /* Pixel primitives for the screenshot readers: crop-and-resize with box
- * sampling, area-weighted resampling, HSV, per-channel normalised
- * descriptors, and alpha-masked normalised cross-correlation. */
+ * sampling, resampling by area or, to enlarge, by a cubic curve, HSV,
+ * per-channel normalised descriptors, and alpha-masked normalised
+ * cross-correlation. */
 
 import type { Rect, RgbaImage } from './types'
 
@@ -61,11 +62,18 @@ export function cropResize(src: RgbaImage, rect: Rect, w: number, h: number): Rg
   return out
 }
 
-// One axis of a resample: for each target pixel, the source pixels its
-// footprint overlaps and how much of it each covers.
+// One axis of a resample: for each target pixel, the source pixels it is made of
+// and each one's weight.
 interface Taps {
   index: Int32Array[]
   weight: Float32Array[]
+}
+
+// The cubic (Catmull-Rom) curve's weight for a source pixel `d` pixels away.
+const cubic = (d: number): number => {
+  const x = Math.abs(d)
+  if (x < 1) return 1.5 * x ** 3 - 2.5 * x ** 2 + 1
+  return x < 2 ? -0.5 * x ** 3 + 2.5 * x ** 2 - 4 * x + 2 : 0
 }
 
 const axisTaps = (start: number, span: number, count: number, size: number): Taps => {
@@ -74,14 +82,22 @@ const axisTaps = (start: number, span: number, count: number, size: number): Tap
   const weight: Float32Array[] = []
   for (let t = 0; t < count; t++) {
     const a = start + t * step
-    const b = a + step
     const is: number[] = []
     const ws: number[] = []
-    for (let p = Math.floor(a); p < b; p++) {
-      const w = Math.min(b, p + 1) - Math.max(a, p)
-      if (w <= 0 || p < 0 || p >= size) continue
+    const add = (p: number, w: number): void => {
+      if (w === 0 || p < 0 || p >= size) return
       is.push(p)
       ws.push(w)
+    }
+    if (step < 1) {
+      // The target pixel's centre, counted from the first source pixel's.
+      const c = a + (step - 1) / 2
+      const first = Math.floor(c) - 1
+      const inside = c >= -0.5 && c < size - 0.5
+      if (inside) for (let p = first; p < first + 4; p++) add(p, cubic(p - c))
+    } else {
+      const b = a + step
+      for (let p = Math.floor(a); p < b; p++) add(p, Math.min(b, p + 1) - Math.max(a, p))
     }
     const total = ws.reduce((sum, w) => sum + w, 0)
     index.push(Int32Array.from(is))
@@ -90,10 +106,12 @@ const axisTaps = (start: number, span: number, count: number, size: number): Tap
   return { index, weight }
 }
 
-/* Resample `rect` of `src` onto a w × h image, each target pixel the
- * area-weighted mean of the source it covers: at a scale near 1 a pixel
- * stays a pixel instead of blending with its neighbour, as cropResize's
- * whole-pixel footprints do. Outside the source reads as opaque black. */
+/* Resample `rect` of `src` onto a w × h image. Shrinking, each target pixel is the
+ * area-weighted mean of the source it covers: at a scale near 1 a pixel stays a
+ * pixel instead of blending with its neighbour, as cropResize's whole-pixel
+ * footprints do. Enlarging, it is read off a cubic curve through the pixels around
+ * it, since repeating pixels turns a small screenshot's stars and frame edges into
+ * blocks no template has. Outside the source reads as opaque black. */
 export function resample(src: RgbaImage, rect: Rect, w: number, h: number): RgbaImage {
   const out = createImage(w, h)
   const xs = axisTaps(rect.x, rect.w, w, src.width)

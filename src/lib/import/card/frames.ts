@@ -9,7 +9,14 @@
 
 import { cropResize, maskedNcc, PAINT_ALPHA } from '../core/image'
 import type { Rect, RgbaImage } from '../core/types'
-import type { Crest, CrestReading, FrameFamilyReading, FrameRef, ParagonReading } from './types'
+import type {
+  Crest,
+  CrestReading,
+  EdgeReading,
+  FrameFamilyReading,
+  FrameRef,
+  ParagonReading,
+} from './types'
 
 export const FRAME_NAMES = ['p0', 'p1', 'p2', 'p3', 'p4', 'p4-crown'] as const
 const FRAME_LEVELS = [0, 1, 2, 3, 4, 4] as const
@@ -233,6 +240,85 @@ export function crestLevel({ p2, p3, p1Tint, p4Tint }: Crest): CrestReading {
   const sure = clear(p4Tint) && clear(p1Tint) && clear(crown)
   if (crown >= 0) return { level: 0, sure }
   return { level: p3 < p2 ? 3 : 2, sure: sure && clear(p2 - p3) }
+}
+
+// The middle of a frame's top edge, as fractions of its box: from the top down, and
+// either side of the middle. P0 paints it plain brown, P1 purple, P2 gold and P3 red
+// and gold.
+const EDGE = { h: 0.2, half: 0.35 } as const
+// Two levels' paints that differ by less than this say little about which one a card has.
+const EDGE_REPAINT = 20
+const EDGE_LEVELS = [0, 1, 2, 3] as const
+
+/* Which of P0 to P3 the top edge of the frame at `box` shows. Only pixels that both
+ * frames of a pair paint are compared, so neither the ground behind the card nor the
+ * card above it, whose lower gem hangs over a crown, counts for a level. For each
+ * pair, the card's place on the line from one drawing to the other says which it is
+ * nearer; a blurred or faded capture moves it towards the middle, not past it. The
+ * box may be a pixel off, so each pair is compared where its nearer drawing fits
+ * best. Null when a template of the box's size is missing. */
+export function readTopEdge(
+  shot: RgbaImage,
+  refs: readonly FrameRef[],
+  box: Rect,
+): EdgeReading | null {
+  const frames = EDGE_LEVELS.map(
+    (level) =>
+      refs.find((r) => r.level === level && r.image.width === box.w && r.image.height === box.h)
+        ?.image,
+  )
+  if (frames.some((f) => !f)) return null
+  const bottom = Math.round(box.h * EDGE.h)
+  const left = Math.max(0, Math.ceil(box.w * (0.5 - EDGE.half)))
+  const right = Math.min(box.w - 1, Math.floor(box.w * (0.5 + EDGE.half)))
+  // 1 where the card shows `one`, 0 where it shows `other`.
+  const between = (one: RgbaImage, other: RgbaImage): number => {
+    const at: [x: number, y: number, i: number][] = []
+    for (let y = 0; y <= bottom; y++) {
+      for (let x = left; x <= right; x++) {
+        const i = (y * one.width + x) * 4
+        const painted = one.data[i + 3]! >= PAINT_ALPHA && other.data[i + 3]! >= PAINT_ALPHA
+        if (painted && distance(one.data, i, other.data, i) >= EDGE_REPAINT) at.push([x, y, i])
+      }
+    }
+    let best = { error: Infinity, place: 0.5 }
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        let along = 0
+        let length = 0
+        let toOne = 0
+        let toOther = 0
+        for (const [x, y, i] of at) {
+          const sx = box.x + x + dx
+          const sy = box.y + y + dy
+          if (sx < 0 || sy < 0 || sx >= shot.width || sy >= shot.height) continue
+          const si = (sy * shot.width + sx) * 4
+          for (let c = 0; c < 3; c++) {
+            const a = one.data[i + c]!
+            const b = other.data[i + c]!
+            const s = shot.data[si + c]!
+            along += (s - b) * (a - b)
+            length += (a - b) ** 2
+            toOne += (s - a) ** 2
+            toOther += (s - b) ** 2
+          }
+        }
+        const error = Math.min(toOne, toOther)
+        if (length > 0 && error < best.error) best = { error, place: along / length }
+      }
+    }
+    return best.place
+  }
+  const lead = EDGE_LEVELS.map(() => Infinity)
+  for (let a = 0; a < frames.length; a++) {
+    for (let b = a + 1; b < frames.length; b++) {
+      const place = between(frames[a]!, frames[b]!) - 0.5
+      lead[a] = Math.min(lead[a]!, place)
+      lead[b] = Math.min(lead[b]!, -place)
+    }
+  }
+  const best = Math.max(...lead)
+  return { level: EDGE_LEVELS[lead.indexOf(best)]!, lead: best }
 }
 
 /* A paragon reading at another level of the same frame match: that level's score

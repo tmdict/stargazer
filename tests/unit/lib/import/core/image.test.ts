@@ -55,6 +55,26 @@ describe('resample', () => {
     const out = resample(img, { x: 1, y: 0, w: 2, h: 1 }, 2, 1)
     expect([out.data[0], out.data[4]]).toEqual([20, 30])
   })
+
+  // Repeating pixels would turn a small screenshot's shapes into blocks.
+  it('enlarges along a curve through the pixels', () => {
+    const img = createImage(4, 1)
+    ;[50, 50, 150, 150].forEach((v, x) => paint(img, x, 0, [v, v, v]))
+    const out = resample(img, { x: 0, y: 0, w: 4, h: 1 }, 12, 1)
+    const row = Array.from({ length: 12 }, (_, x) => out.data[x * 4]!)
+    // Each source pixel's own value stands at its centre, the step between them graded.
+    expect([row[1], row[4], row[7], row[10]]).toEqual([50, 50, 150, 150])
+    expect(row[5]).toBeGreaterThan(60)
+    expect(row[5]).toBeLessThan(row[6]!)
+    expect(row[6]).toBeLessThan(140)
+  })
+
+  it('reads outside the source as opaque black when enlarging', () => {
+    const img = createImage(2, 1)
+    ;[200, 200].forEach((v, x) => paint(img, x, 0, [v, v, v]))
+    const out = resample(img, { x: 1, y: 0, w: 2, h: 1 }, 4, 1)
+    expect([...out.data.slice(8, 16)]).toEqual([0, 0, 0, 255, 0, 0, 0, 255])
+  })
 })
 
 describe('maskedNcc', () => {

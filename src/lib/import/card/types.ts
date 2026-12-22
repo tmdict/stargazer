@@ -68,6 +68,13 @@ export interface CrestReading {
   sure: boolean
 }
 
+/* The level a frame's top edge shows, P0 to P3, and how clearly: how far the edge is
+ * past halfway from every other level's drawing to this one's, 0 to 0.5 or so. */
+export interface EdgeReading {
+  level: number
+  lead: number
+}
+
 export interface RefinementReading {
   level: number
   // The row holds six stars, which a refinement of R0 or more needs.

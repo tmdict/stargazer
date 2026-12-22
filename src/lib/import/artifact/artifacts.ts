@@ -46,11 +46,14 @@ const SHAPE_FLOOR = 0.34
 const SPREAD_FLOOR = 24
 const DARK_LEVEL = 20
 const DARK_SHARE = 0.5
-// No badge: the search window shows the header's own background and the name,
-// with no dark frame in it, and nothing matches it. In screenshots a
-// badge leaves at least 3% of the window darker than BADGE_DARK and its icon
-// scores 1.43 or more; a header without one, no dark pixel and at most 0.76.
+// No badge: the header shows its own background and the name, with no dark frame
+// among them, and nothing matches it. In screenshots a badge leaves at least 3%
+// of the pixels within BADGE_REACH of its place darker than BADGE_DARK and its icon
+// scores 1.28 or more; a header without one, no dark pixel and at most 0.96, or up to
+// 1.1 on a small compressed copy, which is then asked about. The whole search window
+// reaches the header's dark lower edge.
 const NONE_SCORE = 1
+const BADGE_REACH = 28
 const NONE_DARK_SHARE = 0.01
 const BADGE_DARK = 60
 // The review card shows the disc with its frame around it.
@@ -89,12 +92,19 @@ function holdsArt(img: RgbaImage): boolean {
 // Half the search window's side: every disc place and size it tries.
 const windowHalf = (diameter: number): number => REACH + (diameter + SIZES[SIZES.length - 1]!) / 2
 
-function darkShare(shot: RgbaImage, cx: number, cy: number, diameter: number): number {
-  const half = windowHalf(diameter)
+function darkShare(shot: RgbaImage, cx: number, cy: number): number {
   let dark = 0
   let n = 0
-  for (let y = Math.max(0, Math.round(cy - half)); y < Math.min(shot.height, cy + half); y++) {
-    for (let x = Math.max(0, Math.round(cx - half)); x < Math.min(shot.width, cx + half); x++) {
+  for (
+    let y = Math.max(0, Math.round(cy - BADGE_REACH));
+    y < Math.min(shot.height, cy + BADGE_REACH);
+    y++
+  ) {
+    for (
+      let x = Math.max(0, Math.round(cx - BADGE_REACH));
+      x < Math.min(shot.width, cx + BADGE_REACH);
+      x++
+    ) {
       n++
       if (luma(shot.data, (y * shot.width + x) * 4) < BADGE_DARK) dark++
     }
@@ -192,7 +202,7 @@ export function readArtifact(
     disc &&
     inShot &&
     top.score < NONE_SCORE &&
-    darkShare(shot, centreX, centreY, diameter) < NONE_DARK_SHARE
+    darkShare(shot, centreX, centreY) < NONE_DARK_SHARE
   )
     return { candidates: [], margin: 0, sure: true, card: cardImage }
   const candidates = disc

@@ -14,9 +14,10 @@ import {
   paragonFromMatch,
   READ_WIDTH,
   readCrest,
+  readTopEdge,
 } from './frames'
 import { assignUnique, FACE_ASPECT, heroDescriptor, rankHeroes, type Rivals } from './heroes'
-import { withTierBelow } from './levels'
+import { withTierBelow, withTopEdge } from './levels'
 import { readStars, type StarRow } from './stars'
 import { readTier } from './tier'
 import type {
@@ -120,7 +121,8 @@ export const settleCards = (
 }
 
 /* Cards shown together (a side's five, a formation's row), each read from
- * where it is expected and then settled, a card below S+ at its tier. Without a
+ * where it is expected and then settled, its frame's top edge settling a close
+ * paragon level, and a card below S+ at its tier. Without a
  * trusted placement the boxes are guesses, so the cells are offered empty for the
  * picker rather than with a stranger's face. */
 export const readCards = (
@@ -131,7 +133,11 @@ export const readCards = (
   stars: StarRow,
 ): HeroReading[] => {
   const reads = seeds.map((seed) => readCard(shot, refs, seed, trusted, stars))
-  return settleCards(reads).map((cell, i) => withTierBelow(cell, reads[i]!.tier))
+  return settleCards(reads).map((cell, i) => {
+    const { levels, tier } = reads[i]!
+    const edge = readTopEdge(shot, refs.frames, cell.box)
+    return withTierBelow(withTopEdge(cell, edge, levels), tier)
+  })
 }
 
 // A screen's rough card boxes are off by a few percent; the frames settle the

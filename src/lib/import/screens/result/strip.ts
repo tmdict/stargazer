@@ -13,7 +13,7 @@
 import { Team } from '@/lib/types/team'
 import { hsvAt, median, pixelDistance } from '../../core/image'
 import type { Rect, RgbaImage } from '../../core/types'
-import { GREEN_RING_FLOOR, isGreen, ringGreen } from '../match/ring'
+import { isGreen, ringGreen } from '../match/ring'
 import { STRIP, SUMMARY_BAR, TAB_REGION, TABS, type Region } from './layout'
 
 const isCream = (r: number, g: number, b: number): boolean =>
@@ -100,7 +100,9 @@ export function readStrip(shot: RgbaImage, searchTop: number): StripReading | nu
   for (let y = top; y < bottom; y++) {
     for (let x = 0; x < W; x++) {
       const i = (y * W + x) * 4
-      if (isGreen(shot.data[i]!, shot.data[i + 1]!, shot.data[i + 2]!)) greenInRow[y]!++
+      if (isGreen(shot.data[i]!, shot.data[i + 1]!, shot.data[i + 2]!, STRIP.greenLead)) {
+        greenInRow[y]!++
+      }
     }
   }
   const arcNear = (y: number): boolean => {
@@ -118,13 +120,13 @@ export function readStrip(shot: RgbaImage, searchTop: number): StripReading | nu
       if (!arcNear(cy - radius) || (below < shot.height - 4 && !arcNear(below))) continue
       positions.forEach((cx0, i) => {
         for (let dx = -STRIP.slack; dx <= STRIP.slack; dx += 4) {
-          const frac = ringGreen(shot, cx0 + dx, cy, radius)
+          const frac = ringGreen(shot, cx0 + dx, cy, radius, STRIP.greenLead)
           if (frac > best.frac) best = { frac, position: i, cy, dx, radius }
         }
       })
     }
   }
-  if (best.frac < GREEN_RING_FLOOR) return null
+  if (best.frac < STRIP.ringFloor) return null
   const { cy, radius } = best
   const outer =
     discCream(shot, positions[0]! + best.dx, cy, radius) > 0.5 &&
@@ -210,11 +212,12 @@ export interface TabPair {
   enemy: TabBlock
 }
 
-// A pair as found in a shot, with the tabs' shared left edge and width,
-// which frame the panel (panel.ts).
-interface FoundTabs extends TabPair {
+// A pair as found in a shot, with the tabs' shared left edge and width and the distance
+// from one's lower edge to the other's, which frame the panel (panel.ts).
+export interface FoundTabs extends TabPair {
   left: number
   width: number
+  rise: number
 }
 
 // A row's stretches of result colour, bridging gaps up to `gap` pixels (the
@@ -270,10 +273,56 @@ const colouredFraction = (shot: RgbaImage, y: number, x0: number, x1: number): n
   return n ? hit / n : 0
 }
 
+/* How far from the middle of pixel (x, y), which has a tab's colour, the tab ends along
+ * (dx, dy), to a fraction of a pixel: half-way between that colour and the ground past
+ * it. A small or compressed shot blurs the edge over a few pixels that are no longer
+ * the tab's colour, and counting whole ones would make the tab, and with it the
+ * panel's scale, up to 2% too small. Null where no edge is in reach. */
+const edgePast = (shot: RgbaImage, x: number, y: number, dx: number, dy: number): number | null => {
+  const at = (step: number, c: number): number => {
+    const px = Math.min(shot.width - 1, Math.max(0, x + dx * step))
+    const py = Math.min(shot.height - 1, Math.max(0, y + dy * step))
+    return shot.data[(py * shot.width + px) * 4 + c]!
+  }
+  const span = [0, 1, 2].map((c) => at(-TABS.blur, c) - at(TABS.blur, c))
+  const length = span.reduce((sum, d) => sum + d * d, 0)
+  // How much of the tab's colour is left `step` pixels out, 1 on the tab to 0 past it.
+  const share = (step: number): number =>
+    span.reduce((sum, d, c) => sum + (at(step, c) - at(TABS.blur, c)) * d, 0) / (length || 1)
+  for (let step = -TABS.blur; step < TABS.blur; step++) {
+    const [here, next] = [share(step), share(step + 1)]
+    if (here >= 0.5 && next < 0.5) return step + (here - 0.5) / (here - next)
+  }
+  return null
+}
+
+/* Where a tab's side edge stands in a row (a pixel `x` spans x to x + 1), from the last
+ * pixel `x` of the tab's colour there. A tab that reaches the side of the shot is cut
+ * off there and has no edge to measure. */
+const sideEdge = (shot: RgbaImage, y: number, x: number, out: 1 | -1): number => {
+  const side = out === 1 ? x + 1 : x
+  if (side === 0 || side === shot.width) return side
+  const past = edgePast(shot, x, y, out, 0)
+  return past === null ? side : x + 0.5 + out * past
+}
+
+/* Where a tab's lower edge stands, from its last row: the median over the left half of
+ * its width, clear of its rounded corner. */
+const lowerEdge = (shot: RgbaImage, y: number, left: number, width: number): number => {
+  const edges: number[] = []
+  for (let x = Math.round(left + width * 0.1); x < left + width * 0.5; x++) {
+    const past = edgePast(shot, x, y, 0, 1)
+    if (past !== null) edges.push(y + 0.5 + past)
+  }
+  return edges.length ? median(edges) : y + 1
+}
+
 interface TabRows {
   colour: Team
   top: number
   bottom: number
+  // Each of its rows, with where its run starts and ends there.
+  rows: number[]
   starts: number[]
   ends: number[]
 }
@@ -308,6 +357,7 @@ export function findTabs(shot: RgbaImage): FoundTabs | null {
       )
       if (block) {
         block.bottom = y
+        block.rows.push(y)
         block.starts.push(run.start)
         block.ends.push(run.end)
         next.push(block)
@@ -316,6 +366,7 @@ export function findTabs(shot: RgbaImage): FoundTabs | null {
           colour: run.colour,
           top: y,
           bottom: y,
+          rows: [y],
           starts: [run.start],
           ends: [run.end],
         }
@@ -329,9 +380,10 @@ export function findTabs(shot: RgbaImage): FoundTabs | null {
 
   const tabs = blocks
     .map((b) => {
-      const left = median(b.starts)
-      const width = median(b.ends) - left
-      return { block: b, left, width }
+      const rows = b.starts.map((start, i) => ({ y: b.rows[i]!, start, end: b.ends[i]! }))
+      const left = median(rows.map(({ y, start }) => sideEdge(shot, y, start, -1)))
+      const width = median(rows.map(({ y, end }) => sideEdge(shot, y, end, 1))) - left
+      return { block: b, left, width, lower: lowerEdge(shot, b.bottom, left, width) }
     })
     .filter(({ block, width }) => {
       const h = block.bottom - block.top + 1
@@ -356,6 +408,7 @@ export function findTabs(shot: RgbaImage): FoundTabs | null {
         enemy: tabBlock(enemy.block),
         left: (ally.left + enemy.left) / 2,
         width,
+        rise: enemy.lower - ally.lower,
       }
     }
   }
