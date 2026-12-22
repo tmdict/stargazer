@@ -170,11 +170,12 @@ The Formation engine rules page is the one exception. It is a text to read, and 
 
 Only the phone layout is shared, because the wide layouts differ for good reasons (a dock, a sticky bar, a column beside a board). A list of controls as data, drawn by one component in both layouts, would need an option for every popup, badge and two-step confirm a control carries. The settings row scrolls sideways rather than wrapping, so that the content starts at the same height whatever the language or the number of settings.
 
-Three things to watch for:
+Four things to watch for:
 
 - The bar stands `--bar-offset` above the bottom edge, which on a `sheet-page` is the height of the closed bottom sheet. A part of such a page that shows without the sheet sets it to `0px`.
 - The menu under "⋯" tells a two-step confirm by its `confirm-armed` class. A row with a confirm of another kind would close the menu before its second press.
 - That menu stays mounted while closed, because its rows own file dialogs and popups that outlive the press that opened them.
+- Until a pre-rendered page starts, it holds room for each row that an item names, except the bar, so that the content below stays put. An item outside a `wide-controls` box is also drawn where it stands during that time, and an item that draws nothing on a phone holds a room that closes again.
 
 ## Content and data
 

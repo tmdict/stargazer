@@ -39,11 +39,13 @@ const searchPicks = computed(() => [
   <HelpScene>
     <template #from>
       <HelpMock :caption="label('teams')">
-        <PageControlsItem place="top" grow v-slot="{ placed }">
-          <div class="help-mock-title" :class="{ placed }">
-            {{ TEAM_NAME }} <IconEdit v-if="placed" :size="12" />
-          </div>
-        </PageControlsItem>
+        <div class="wide-controls">
+          <PageControlsItem place="top" grow v-slot="{ placed }">
+            <div class="help-mock-title" :class="{ placed }">
+              {{ TEAM_NAME }} <IconEdit v-if="placed" :size="12" />
+            </div>
+          </PageControlsItem>
+        </div>
         <div class="help-mock-bar centered wide-controls">
           <PageControlsItem place="settings">
             <TeamModePicker active-mode="5v5" :lang />

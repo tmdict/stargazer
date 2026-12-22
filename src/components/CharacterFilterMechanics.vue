@@ -157,7 +157,7 @@ function toggle(item: { key: string; pick: MechanicPick }) {
 </script>
 
 <template>
-  <div class="mechanics">
+  <div class="mechanics" :class="{ placed: place !== null }">
     <DropdownSelect
       class="menu"
       large
@@ -272,6 +272,13 @@ function toggle(item: { key: string; pick: MechanicPick }) {
 <style scoped>
 .mechanics {
   display: contents;
+}
+
+/* A phone row sizes each control as one box. */
+.mechanics.placed {
+  display: flex;
+  align-items: center;
+  gap: var(--phone-control-gap);
 }
 
 .menu {

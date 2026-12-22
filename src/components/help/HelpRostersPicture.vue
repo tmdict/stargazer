@@ -111,11 +111,13 @@ const HEROES = [
 
     <template #to>
       <HelpMock :caption="label('heroes')">
-        <PageControlsItem place="top" grow v-slot="{ placed }">
-          <div class="help-mock-search" :class="{ placed }">
-            <IconSearch :size="11" />{{ label('search-heroes-placeholder') }}
-          </div>
-        </PageControlsItem>
+        <div class="wide-controls">
+          <PageControlsItem place="top" grow v-slot="{ placed }">
+            <div class="help-mock-search" :class="{ placed }">
+              <IconSearch :size="11" />{{ label('search-heroes-placeholder') }}
+            </div>
+          </PageControlsItem>
+        </div>
         <div class="help-mock-bar wide-controls">
           <PageControlsItem place="settings">
             <DropdownSelect large lit :label="ROSTER_NAME">

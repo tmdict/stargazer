@@ -10,10 +10,11 @@
    here.
 
    A host with side padding names it in `--controls-inset`, as the page itself
-   does (page.css), so the rows can reach the screen edges and scroll under them. `dark` is for a page that is
-   dark in both looks and does not say so on an element around this one. */
+   does (page.css), so the rows can reach the screen edges and scroll under
+   them. `dark` is for a page that is dark in both looks and does not say so on
+   an element around this one. */
 
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import DropdownSelect from './DropdownSelect.vue'
 import IconMore from './IconMore.vue'
@@ -26,6 +27,10 @@ const { dark = false } = defineProps<{ dark?: boolean }>()
 const i18n = useI18nStore()
 const region = computed(() => (dark ? { 'data-theme': 'dark', class: 'dark-content' } : {}))
 const phone = useNarrowViewport()
+// A pre-rendered page doesn't know the window. Until it starts, empty rows keep
+// the room a phone's controls will take, so nothing below them moves.
+const waiting = ref(true)
+onMounted(() => (waiting.value = false))
 const menuDots = ref(0)
 
 providePageControls({
@@ -72,7 +77,12 @@ const onMenuClick = async (event: MouseEvent, close: () => void): Promise<void> 
 </script>
 
 <template>
-  <div v-if="phone" class="phone-controls" v-bind="region">
+  <div v-if="waiting" class="phone-controls waiting">
+    <div class="room top" />
+    <div class="room settings" />
+    <div class="room filters" />
+  </div>
+  <div v-else-if="phone" class="phone-controls" v-bind="region">
     <div class="top-row" :class="{ 'has-menu': hasMenu }">
       <div ref="top" class="place" data-sheet-no-drag />
       <DropdownSelect v-show="hasMenu" floating keep-mounted :label="i18n.t('app.more')">
@@ -125,6 +135,28 @@ const onMenuClick = async (event: MouseEvent, close: () => void): Promise<void> 
 
 .phone-controls:not(:has(.page-control > *)) {
   display: none;
+}
+
+.room {
+  display: none;
+  height: var(--phone-control-height);
+}
+
+/* The items are still where the page wrote them, and tell which rows will hold
+   a control. */
+@media (max-width: 768px) {
+  .waiting:has(
+    ~ :is(.at-top, .at-settings, .at-filters),
+    ~ * :is(.at-top, .at-settings, .at-filters)
+  ) {
+    display: flex;
+  }
+
+  .waiting:has(~ .at-top, ~ * .at-top) > .top,
+  .waiting:has(~ .at-settings, ~ * .at-settings) > .settings,
+  .waiting:has(~ .at-filters, ~ * .at-filters) > .filters {
+    display: block;
+  }
 }
 
 /* Each row reaches the screen edges and scrolls sideways under them. The
@@ -237,9 +269,14 @@ const onMenuClick = async (event: MouseEvent, close: () => void): Promise<void> 
   min-width: 0;
   min-height: var(--phone-control-height);
   padding-block: 0;
-  padding-inline: var(--phone-control-padding);
+  padding-left: var(--phone-control-padding);
   border-width: 1.5px;
   font-size: var(--phone-control-font-size);
+}
+
+/* A picked menu keeps the room of its clear button. */
+.place :deep(.dropdown .trigger:not(.clearing)) {
+  padding-right: var(--phone-control-padding);
 }
 
 .place :deep(:is(.search-trigger, .search-box)) {

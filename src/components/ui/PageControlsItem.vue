@@ -2,10 +2,10 @@
 /* One control of a page, or several that belong together, and its place on a
    phone (usePageControls). In a wide layout its content is where the page wrote
    it. The content is moved between the two, not built again, so an open window
-   or a half-typed name outlasts a phone being turned. `grow` gives it the room its row has left. The items of a
-   place stand in the order they were mounted, so a control that comes and goes
-   takes its `v-if` inside the item; `order` moves one before (negative) or
-   after the rest. */
+   or a half-typed name outlasts a phone being turned. `grow` gives it the room
+   its row has left. The items of a place stand in the order they were mounted,
+   so a control that comes and goes takes its `v-if` inside the item; `order`
+   moves one before (negative) or after the rest. */
 
 import { computed } from 'vue'
 
@@ -36,7 +36,11 @@ provideControlPlace(computed(() => (placed.value ? place : null)))
 <template>
   <!-- On a pre-rendered page Vue needs a real target even while disabled. -->
   <Teleport :to="target ?? 'body'" :disabled="!placed">
-    <div class="page-control" :class="{ placed, grow }" :style="{ '--control-order': order }">
+    <div
+      class="page-control"
+      :class="[`at-${place}`, { placed, grow }]"
+      :style="{ '--control-order': order }"
+    >
       <slot :placed />
     </div>
   </Teleport>
@@ -53,6 +57,6 @@ provideControlPlace(computed(() => (placed.value ? place : null)))
 
 .page-control.placed.grow > :deep(*) {
   flex: 1 1 0;
-  min-width: 0;
+  min-width: var(--phone-control-grow-min);
 }
 </style>

@@ -274,6 +274,7 @@
   --phone-control-gap: var(--spacing-sm);
   --phone-control-row-gap: var(--spacing-md);
   --phone-control-edge: var(--spacing-md);
+  --phone-control-grow-min: 9rem;
   --control-group-gap: var(--spacing-sm);
   --corner-dot-overhang: 4px;
   --toggle-chip-padding-tablet: 4px 10px;
