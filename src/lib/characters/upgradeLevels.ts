@@ -105,6 +105,10 @@ export const withPick = (
   return { paragon: levels.paragon, refinement: top === null ? 0 : Math.min(level, top) }
 }
 
+// A pair read from a screenshot as one the game allows, the weapon cut to the tier.
+export const allowedLevels = (levels: UpgradeLevels): UpgradeLevels =>
+  withPick(levels, 'refinement', levels.refinement)
+
 // The upgrades a pick changed, for a host that sets one upgrade at a time.
 export const changedKinds = (before: UpgradeLevels, next: UpgradeLevels): UpgradeKind[] =>
   UPGRADE_KINDS.filter((kind) => next[kind] !== before[kind])

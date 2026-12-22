@@ -101,12 +101,65 @@ describe('buildRosterImportPlan', () => {
   it("takes a level in doubt from the hero's other card read surely, and asks nothing about it", () => {
     const plan = buildRosterImportPlan([
       shot('a', [card('1.1', guess(heroReading(7, { paragon: 2, refinement: -1 }), 'refinement'))]),
-      shot('b', [card('2.1', heroReading(7, { paragon: 2 }))]),
+      shot('b', [card('2.1', heroReading(7, { paragon: 2, refinement: 1 }))]),
       // A tier with no EX weapon says nothing of the stars.
       shot('c', [card('1.1', guess(heroReading(7, { paragon: -7 }), 'paragon'), 'below')]),
     ])
     expect(plan.entries[0]).toMatchObject({ issues: [], check: false })
-    expect(plan.heroes).toEqual({ 7: levels(2, 0) })
+    expect(plan.heroes).toEqual({ 7: levels(2, 1) })
+  })
+
+  // Found when such a hero was saved as Epic with no question.
+  it('asks a tier with no EX weapon when another card surely shows a full row of stars', () => {
+    const shots = [
+      shot('a', [card('1.1', heroReading(7, { paragon: -7 }), 'below')]),
+      shot('b', [card('2.1', guess(heroReading(7, { paragon: 3, refinement: 3 }), 'paragon'))]),
+    ]
+    const plan = buildRosterImportPlan(shots)
+    expect(plan.entries[0]!.cards.map((c) => c.doubtful)).toEqual([['paragon'], ['paragon']])
+    const answered = (paragon: number) =>
+      buildRosterImportPlan(
+        shots.map((s, i) => ({ ...s, overrides: { [i ? '2.1' : '1.1']: { paragon } } })),
+      )
+    expect(answered(-7)).toMatchObject({
+      heroes: { 7: levels(-7, 0) },
+      entries: [{ check: false }],
+    })
+    expect(answered(3)).toMatchObject({ heroes: { 7: levels(3, 3) }, entries: [{ check: false }] })
+  })
+
+  it('takes no level from a card whose hero is in doubt', () => {
+    const plan = buildRosterImportPlan([
+      shot('a', [card('1.1', guess(heroReading(7, { paragon: 2 }), 'paragon'))]),
+      shot('b', [card('2.1', heroReading(7, { sure: false, paragon: 3 }))]),
+    ])
+    expect(plan.entries[0]!.cards[0]).toMatchObject({ paragon: 2, doubtful: ['paragon'] })
+  })
+
+  // Found when fitting each pair first hid the difference: Save stayed open, and the
+  // first case asked nothing.
+  it.each([
+    ['a pair the game does not allow', heroReading(7, { paragon: 1, refinement: 3 }), 0],
+    ['a paragon in doubt', guess(heroReading(7, { paragon: 3, refinement: 3 }), 'paragon'), 1],
+  ])('holds back Save when cards are sure of different stars, one with %s', (_, other, stars) => {
+    const plan = buildRosterImportPlan([
+      shot('a', [card('1.1', heroReading(7, { paragon: 1, refinement: stars }))]),
+      shot('b', [card('2.1', other)]),
+    ])
+    expect(plan.entries[0]!.issues).toEqual(['levels'])
+    expect(plan.blocked).toBe(true)
+  })
+
+  // Found when the stars picked were cut to the second card's paragon in doubt, so
+  // one answer left two levels and held back Save.
+  it('gives a hero read on two cards the stars picked for it', () => {
+    const picked = { refinement: 2 }
+    const plan = buildRosterImportPlan([
+      shot('a', [card('1.1', heroReading(7, { paragon: 3 }))], { '1.1': picked }),
+      shot('b', [card('2.1', guess(heroReading(7, { paragon: 1 }), 'paragon'))], { '2.1': picked }),
+    ])
+    expect(plan.heroes).toEqual({ 7: levels(3, 2) })
+    expect(plan.blocked).toBe(false)
   })
 
   it('asks both levels when two cards make a pair the game does not allow', () => {

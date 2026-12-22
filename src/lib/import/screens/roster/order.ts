@@ -69,9 +69,8 @@ const ordered = (bounds: readonly (Bounds | null)[]): boolean => {
 
 // A card's levels between lo and hi, when they settle them. Below S+ a card takes the
 // one tier left, in doubt when its plate or its stars surely show another, and otherwise
-// its plate's tier within them, in doubt. One that may be
-// S+ or below is left in doubt. An S+ card takes the one level left or the one its
-// frame match and crest settle there.
+// its plate's tier within them, in doubt. One that may be S+ or below is left in doubt.
+// An S+ card takes the one level left or the one its frame match and crest settle there.
 const settle = (cell: HeroReading, seen: CardEvidence, lo: number, hi: number) => {
   const { levels, stars, crest, tier } = seen
   if (hi <= BELOW) {

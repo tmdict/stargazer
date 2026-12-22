@@ -21,6 +21,10 @@ const card = (shotId: string, key: string): ReviewedCard => ({
   characterId: 5,
   paragon: 4,
   refinement: 4,
+  said: {
+    paragon: { level: 4, sure: true, answered: false },
+    refinement: { level: 4, sure: true, answered: false },
+  },
   state: 'sure',
   doubtful: [],
   asked: [],

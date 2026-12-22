@@ -4,11 +4,11 @@
 
 import { ATTR_PARAGON, ATTR_REFINEMENT, type AttrRecord } from '@/lib/characters/attributes'
 import {
+  allowedLevels,
   changedKinds,
   hasWeapon,
   levelName,
   weaponTop,
-  withPick,
   type UpgradeKind,
   type UpgradeLevels,
 } from '@/lib/characters/upgradeLevels'
@@ -27,27 +27,50 @@ export type ReviewPart = 'hero' | 'paragon' | 'refinement'
 // In the order the review asks them.
 export const REVIEW_PARTS: readonly ReviewPart[] = ['hero', 'paragon', 'refinement']
 
-/* The parts of a cell the review asks to confirm: the hero, the paragon and
- * the refinement, each until read surely or edited (a doubtful frame match puts
- * the paragon or tier in doubt, and a paragon card's refinement with it). A tier
- * with no EX weapon has no refinement to ask. A paragon or tier answered in place
- * of the one read asks a refinement read surely when it allows no level that high,
- * and when the tier read has no EX weapon, whose refinement is no reading of the
- * row. A pair read surely that the game does not allow asks both, since either can
- * be the misread one. A cell removed in review, or that nobody recognised or
- * picked, has none to confirm. */
+/* A level as a card's own reading or an answer gives it, before the pair is
+ * fitted: `sure` when read surely or answered. */
+export interface SaidLevel {
+  level: number
+  sure: boolean
+  answered: boolean
+}
+
+export type SaidLevels = Record<UpgradeKind, SaidLevel>
+
+// The stars read at a tier with no EX weapon are no reading of the row.
+const saidLevels = (cell: HeroReading, override: CellOverride): SaidLevels => {
+  const of = (kind: UpgradeKind, sure: boolean): SaidLevel => {
+    const answer = override[kind]
+    const answered = answer !== undefined
+    return { level: answer ?? cell[kind].level, sure: answered || sure, answered }
+  }
+  return {
+    paragon: of('paragon', cell.paragon.sure),
+    refinement: of('refinement', cell.refinement.sure && hasWeapon(cell.paragon.level)),
+  }
+}
+
+/* The levels a pair of readings asks about: each in doubt, and both where they are
+ * a pair the game does not allow, since either can be the misread one. A tier with
+ * no EX weapon has no stars to ask, and is asked itself when another card surely
+ * shows a full row, six stars or more. A level answered is not asked again. */
+export const doubtfulLevels = ({ paragon, refinement }: SaidLevels): UpgradeKind[] => {
+  const top = weaponTop(paragon.level)
+  const clash = refinement.sure && refinement.level > (top ?? -1)
+  const levels: UpgradeKind[] = []
+  if (!paragon.answered && (!paragon.sure || clash)) levels.push('paragon')
+  if (top !== null && !refinement.answered && (!refinement.sure || clash)) levels.push('refinement')
+  return levels
+}
+
+/* The parts of a cell the review asks to confirm: the hero until read surely or
+ * edited, and its levels (doubtfulLevels). A cell removed in review, or that nobody
+ * recognised or picked, has none to confirm. */
 export const doubtfulParts = (cell: HeroReading, override: CellOverride = {}): ReviewPart[] => {
   if (override.characterId === null) return []
   if (override.characterId === undefined && !cell.recognised) return []
-  const parts: ReviewPart[] = []
-  if (override.characterId === undefined && !cell.sure) parts.push('hero')
-  const top = weaponTop(override.paragon ?? cell.paragon.level)
-  const asks = override.refinement === undefined && top !== null
-  const read = cell.refinement.sure && hasWeapon(cell.paragon.level)
-  const clash = asks && read && cell.refinement.level > top
-  if (override.paragon === undefined && (!cell.paragon.sure || clash)) parts.push('paragon')
-  if (asks && (!read || clash)) parts.push('refinement')
-  return parts
+  const levels = doubtfulLevels(saidLevels(cell, override))
+  return override.characterId === undefined && !cell.sure ? ['hero', ...levels] : levels
 }
 
 /* The correction a cell's asked parts are counted against: a removal, or a
@@ -114,7 +137,7 @@ export const reviewedCharacterId = (
 }
 
 // One screenshot's reading of a card as reviewed: the reading, and the hero and
-// levels it gives.
+// levels it gives, with those levels as read or answered (`said`).
 export interface ReviewedCard {
   shotId: string
   key: string
@@ -122,6 +145,7 @@ export interface ReviewedCard {
   characterId: number | null
   paragon: number
   refinement: number
+  said: SaidLevels
   state: CellState
   doubtful: ReviewPart[]
   asked: ReviewPart[]
@@ -140,6 +164,7 @@ export const reviewedCard = (
     cell,
     characterId: reviewedCharacterId(cell, override),
     ...reviewedLevels(cell, override),
+    said: saidLevels(cell, override),
     state: cellState(cell, override),
     doubtful: doubtfulParts(cell, override),
     asked: askedParts(cell, override),
@@ -155,7 +180,7 @@ export const reviewedLevels = (
 ): UpgradeLevels => {
   const paragon = override.paragon ?? cell?.paragon.level ?? 0
   const refinement = override.refinement ?? cell?.refinement.level ?? 0
-  return withPick({ paragon, refinement }, 'refinement', refinement)
+  return allowedLevels({ paragon, refinement })
 }
 
 // Those levels as a saved hero's attributes, which leave out a level of 0.

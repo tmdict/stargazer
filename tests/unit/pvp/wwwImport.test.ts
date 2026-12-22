@@ -90,8 +90,6 @@ describe('buildWwwImportPlan', () => {
     expect(plan.blocked).toBe(true)
   })
 
-  // Found when one screenshot read a hero at a tier with no EX weapon, in doubt, and
-  // another at P2 with three stars: the first one's lack of stars stood as a sure R0.
   it('asks both levels when two readings of a card make a pair the game does not allow', () => {
     const read = (paragon: number, refinement: number, doubt: 'paragon' | 'refinement') => {
       const panel = game(1)
@@ -110,6 +108,33 @@ describe('buildWwwImportPlan', () => {
     })
   })
 
+  // Found when fitting each pair first hid the difference, and R0 was saved unasked.
+  it('asks when two readings are sure of different stars, one in a pair the game does not allow', () => {
+    const again = game(1)
+    again.blue.cards![0] = heroReading(11, { paragon: 1, refinement: 3 })
+    const first = game(1)
+    first.blue.cards![0] = heroReading(11, { paragon: 1 })
+    const plan = buildWwwImportPlan([shot('a', [first]), shot('b', [again])])
+    expect(plan.games[0]!.a.slots[0]).toMatchObject({ issues: ['differ'] })
+    expect(plan.blocked).toBe(true)
+  })
+
+  // Found when such a hero was filled in as Epic with no question.
+  it('asks a tier with no EX weapon when another reading surely shows a full row of stars', () => {
+    const [epic, other] = [game(1), game(1)]
+    const cell = heroReading(11, { paragon: 3, refinement: 3 })
+    epic.blue.cards![0] = heroReading(11, { paragon: -7 })
+    other.blue.cards![0] = { ...cell, paragon: { ...cell.paragon, sure: false } }
+    const plan = buildWwwImportPlan([shot('a', [epic]), shot('b', [other])])
+    expect(plan.games[0]!.a.slots[0]).toMatchObject({
+      paragon: -7,
+      doubtful: ['paragon'],
+      issues: [],
+    })
+  })
+
+  // Found when one screenshot read a hero at a tier with no EX weapon, in doubt, and
+  // another at P2 with three stars: the first one's lack of stars stood as a sure R0.
   it('takes no stars from a reading at a tier with no EX weapon', () => {
     const tierOf = (card: HeroReading, sure: boolean) => ({
       ...card,

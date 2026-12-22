@@ -7,14 +7,22 @@
  * so the screenshots give the same plan whichever is read first. */
 
 import { ATTR_PARAGON, ATTR_REFINEMENT, type AttrRecord } from './characters/attributes'
-import { hasWeapon, UPGRADE_KINDS, withPick, type UpgradeKind } from './characters/upgradeLevels'
 import {
+  allowedLevels,
+  hasWeapon,
+  UPGRADE_KINDS,
+  type UpgradeKind,
+} from './characters/upgradeLevels'
+import {
+  doubtfulLevels,
   PART_STATE,
   REVIEW_PARTS,
   reviewedCard,
   type CellOverride,
   type ReviewedCard,
   type ReviewPart,
+  type SaidLevel,
+  type SaidLevels,
 } from './import/review'
 import type { RosterReading, Slot } from './import/screens/roster/types'
 
@@ -101,35 +109,44 @@ const cardsOf = (shot: RosterShotInput): ReviewedCard[] =>
     return [reviewedCard(shot.id, key, slot.cell, override)]
   })
 
-/* A hero's cards with each level in doubt taken from its other screenshots, where
- * their sure readings agree on one. A card whose hero is in doubt settles nothing,
- * and one at a tier with no EX weapon says nothing of the stars. A paragon of one
- * card and a refinement of another can make a pair the game does not allow, which
- * asks both. */
-const settleLevels = (cards: readonly ReviewedCard[]): ReviewedCard[] => {
-  const agreed = (kind: UpgradeKind): number | null =>
-    only(
-      cards
-        .filter((c) => !c.doubtful.includes('hero') && !c.doubtful.includes(kind))
-        .filter((c) => kind === 'paragon' || hasWeapon(c.paragon))
-        .map((c) => c[kind]),
-    )
-  const sure = { paragon: agreed('paragon'), refinement: agreed('refinement') }
+// What a hero's cards say surely of one level. A card whose hero is in doubt says
+// nothing, and one at a tier with no EX weapon nothing of the stars.
+const saidSurely = (cards: readonly ReviewedCard[], kind: UpgradeKind): SaidLevel[] =>
+  cards
+    .filter((c) => !c.doubtful.includes('hero') && c.said[kind].sure)
+    .filter((c) => kind === 'paragon' || hasWeapon(c.said.paragon.level))
+    .map((c) => c.said[kind])
+
+const disagree = (cards: readonly ReviewedCard[]): boolean =>
+  UPGRADE_KINDS.some((kind) => new Set(saidSurely(cards, kind).map((l) => l.level)).size > 1)
+
+/* A hero's cards with each level in doubt taken from its other cards, where they are
+ * sure of it. Cards sure of different levels settle nothing and stay as read, for the
+ * review to show what each one says. A paragon of one card and a refinement of
+ * another can make a pair the game does not allow, which asks both. */
+const settleLevels = (cards: ReviewedCard[]): ReviewedCard[] => {
+  if (disagree(cards)) return cards
+  const agreed = (kind: UpgradeKind): SaidLevel | undefined => {
+    const sure = saidSurely(cards, kind)
+    return sure.find((l) => l.answered) ?? sure[0]
+  }
+  const [paragon, refinement] = [agreed('paragon'), agreed('refinement')]
   return cards.map((card) => {
-    const inDoubt = card.doubtful.includes('paragon')
-    const paragon = inDoubt ? (sure.paragon ?? card.paragon) : card.paragon
-    const starsRead = hasWeapon(card.paragon) && !card.doubtful.includes('refinement')
-    const read = starsRead ? card.refinement : (sure.refinement ?? card.refinement)
-    const levels = withPick({ paragon, refinement: read }, 'refinement', read)
-    const armed = hasWeapon(paragon)
-    const clash = armed && levels.refinement !== read
-    const doubtful: ReviewPart[] = card.doubtful.filter((part) => part === 'hero')
-    if (clash || (inDoubt && sure.paragon === null)) doubtful.push('paragon')
-    if (clash || (armed && !starsRead && sure.refinement === null)) doubtful.push('refinement')
+    const said: SaidLevels = {
+      paragon: card.said.paragon.sure ? card.said.paragon : (paragon ?? card.said.paragon),
+      refinement: card.said.refinement.sure
+        ? card.said.refinement
+        : (refinement ?? card.said.refinement),
+    }
+    const doubtful: ReviewPart[] = [
+      ...card.doubtful.filter((part) => part === 'hero'),
+      ...doubtfulLevels(said),
+    ]
     const answered = card.asked.filter((part) => !card.doubtful.includes(part))
     return {
       ...card,
-      ...levels,
+      ...allowedLevels({ paragon: said.paragon.level, refinement: said.refinement.level }),
+      said,
       doubtful,
       asked: REVIEW_PARTS.filter((part) => doubtful.includes(part) || answered.includes(part)),
       state: doubtful.length ? PART_STATE[doubtful[0]!] : 'sure',
@@ -154,7 +171,7 @@ export function buildRosterImportPlan(shots: readonly RosterShotInput[]): Roster
     const refinement = only(cards.map((c) => c.refinement))
     const issues: EntryIssue[] = []
     if (cards.length > 1 && cards.some((c) => c.state === 'review')) issues.push('repeat')
-    if (paragon === null || refinement === null) issues.push('levels')
+    if (paragon === null || refinement === null || disagree(cards)) issues.push('levels')
     if (new Set(cards.map((c) => c.shotId)).size < cards.length) issues.push('twice')
     return {
       characterId,
