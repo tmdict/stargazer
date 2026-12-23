@@ -27,6 +27,7 @@ import RenameButton from '@/components/ui/RenameButton.vue'
 import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
 import TextMarked from '@/components/ui/TextMarked.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
+import { useDriveSync } from '@/composables/useDriveSync'
 import { holdsUnsavedBoards } from '@/composables/useGridPersistence'
 import { useInlineRename } from '@/composables/useInlineRename'
 import { useTeamsTransfer } from '@/composables/useLibraryTransfer'
@@ -288,6 +289,13 @@ const handleExport = (): void => {
   }
 }
 
+const { account } = useDriveSync()
+const storageHint = computed((): string =>
+  account.value
+    ? `${i18n.t('app.storage-hint-drive')} ${i18n.t('app.data-delete-all-drive')}`
+    : i18n.t('app.storage-hint'),
+)
+
 const exportTip = computed((): string =>
   exportFiltered.value
     ? i18n.t('app.tooltip-export-filtered', { filters: filterSummary.value })
@@ -304,9 +312,7 @@ const exportTip = computed((): string =>
             <span class="library-count" :class="{ warn: nearCap }">
               {{ library.count }} / {{ MAX_SAVED_TEAMS }}
             </span>
-            <InfoTipButton :label="i18n.t('app.storage-hint')">{{
-              i18n.t('app.storage-hint')
-            }}</InfoTipButton>
+            <InfoTipButton :label="storageHint">{{ storageHint }}</InfoTipButton>
             <PageControlsItem place="settings">
               <ChoicePicker
                 v-if="library.count > 1"

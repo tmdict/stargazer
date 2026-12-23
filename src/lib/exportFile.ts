@@ -26,7 +26,8 @@ export function readExportFile(raw: string, kind: string, listKey: string): unkn
 export interface MergeResult<T> {
   accepted: T[]
   skipped: number
-  conflicts: number
+  // The accepted records whose names were marked "(imported)".
+  renamed: ReadonlySet<T>
 }
 
 export interface ImportOutcome {
@@ -48,14 +49,16 @@ export function importInto<T>(
   if (!merged) return { imported: 0, skipped: 0, conflicts: 0, invalid: true }
   let imported = 0
   let skipped = merged.skipped
+  let conflicts = 0
   for (const record of merged.accepted) {
     if (library.length >= cap) skipped++
     else {
       library.push(record)
       imported++
+      if (merged.renamed.has(record)) conflicts++
     }
   }
-  return { imported, skipped, conflicts: merged.conflicts, invalid: false }
+  return { imported, skipped, conflicts, invalid: false }
 }
 
 // Ids are inert strings (only compared and used as keys), so shape needs no
@@ -67,7 +70,7 @@ const MAX_ID_LENGTH = 64
  * never collide with an existing record) or overlong; those get fresh ids. An
  * id held by an existing record is the same-lineage case (an old export of a
  * record edited since, which the content-plus-name dedupe can't catch), so
- * the incoming record also gets a marked name and counts in `conflicts`;
+ * the incoming record also gets a marked name and is listed in `renamed`;
  * otherwise the library would show two same-named records with no
  * explanation. `skipped`
  * counts invalid records and duplicates (same content key and name as an
@@ -87,8 +90,8 @@ export function mergeImport<T extends { id: string; name: string }>(
   const existingIds = new Set(existing.map((record) => record.id))
   const takenIds = new Set(existingIds)
   const accepted: T[] = []
+  const renamed = new Set<T>()
   let skipped = 0
-  let conflicts = 0
 
   for (const record of records) {
     // A validator may throw on a record it cannot read; that record drops alone.
@@ -119,8 +122,9 @@ export function mergeImport<T extends { id: string; name: string }>(
       }
       seen.add(key)
       seen.add(markedKey)
-      conflicts++
-      accepted.push({ ...valid, id: crypto.randomUUID(), name })
+      const marked = { ...valid, id: crypto.randomUUID(), name }
+      renamed.add(marked)
+      accepted.push(marked)
       continue
     }
     seen.add(key)
@@ -130,5 +134,5 @@ export function mergeImport<T extends { id: string; name: string }>(
     accepted.push({ ...valid, id })
   }
 
-  return { accepted, skipped, conflicts }
+  return { accepted, skipped, renamed }
 }

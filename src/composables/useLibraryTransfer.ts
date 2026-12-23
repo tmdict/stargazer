@@ -40,11 +40,14 @@ function useLibraryTransfer({
     const file = input.files?.[0]
     input.value = '' // allow re-importing the same file
     if (!file) return
-    const { imported, skipped, conflicts, invalid } = importFile(await file.text())
-    if (invalid) {
+    // A file that was moved, or is not on the device, fails to read.
+    const raw = await file.text().catch(() => null)
+    const outcome = raw === null ? null : importFile(raw)
+    if (!outcome || outcome.invalid) {
       error(i18n.t(messages.invalid))
       return
     }
+    const { imported, skipped, conflicts } = outcome
     report(
       conflicts > 0
         ? i18n.t(messages.successConflicts, { imported, skipped, conflicts })

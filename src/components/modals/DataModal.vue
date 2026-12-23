@@ -181,12 +181,18 @@ const clearData = (): void => {
           <button
             type="button"
             class="solid-btn danger data-btn"
+            :disabled="syncing"
             @click="drive.answerDelete('apply')"
           >
             <IconTrash :size="14" aria-hidden="true" />
             {{ i18n.t('app.delete-here') }}
           </button>
-          <button type="button" class="glass-button data-btn" @click="drive.answerDelete('keep')">
+          <button
+            type="button"
+            class="glass-button data-btn"
+            :disabled="syncing"
+            @click="drive.answerDelete('keep')"
+          >
             {{ i18n.t('app.keep-mine') }}
           </button>
         </div>

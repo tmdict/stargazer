@@ -63,6 +63,9 @@ describe('naming', () => {
   it('sanitizeName trims, clamps to 60, and rejects empties', () => {
     expect(sanitizeName('  My Team  ')).toBe('My Team')
     expect(sanitizeName('x'.repeat(80))).toHaveLength(60)
+    // Cut after a space, and through the middle of an emoji.
+    expect(sanitizeName(`${'x'.repeat(59)} yz`)).toBe('x'.repeat(59))
+    expect(sanitizeName(`${'x'.repeat(59)}😀`)).toBe('x'.repeat(59))
     expect(sanitizeName('   ')).toBeNull()
     expect(sanitizeName(undefined)).toBeNull()
     expect(sanitizeName(42)).toBeNull()

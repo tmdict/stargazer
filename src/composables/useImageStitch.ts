@@ -3,9 +3,13 @@ import { computed, onUnmounted, ref } from 'vue'
 export type StitchDirection = 'vertical' | 'horizontal'
 export type StitchFit = 'scale' | 'original'
 
+// In pixels.
+export const MAX_STITCH_GAP = 200
+
 export interface StitchSettings {
   direction: StitchDirection
-  gap: number
+  // Empty while its field is, and whatever number was typed.
+  gap: number | ''
   background: string
   fit: StitchFit
 }
@@ -33,6 +37,10 @@ export function useImageStitch() {
     background: 'transparent',
     fit: 'scale',
   })
+
+  const gap = computed(() =>
+    Math.min(MAX_STITCH_GAP, Math.max(0, Math.round(Number(settings.value.gap)))),
+  )
 
   let nextId = 0
 
@@ -112,10 +120,10 @@ export function useImageStitch() {
     const list = images.value
     if (list.length === 0) return null
 
-    const { direction, gap, fit } = settings.value
+    const { direction, fit } = settings.value
     const cross = crossTarget(list, direction)
     const sizes = list.map((img) => drawnSize(img, direction, fit, cross))
-    const totalGap = gap * (list.length - 1)
+    const totalGap = gap.value * (list.length - 1)
 
     if (direction === 'vertical') {
       return {
@@ -147,7 +155,7 @@ export function useImageStitch() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return null
 
-    const { direction, gap, background, fit } = settings.value
+    const { direction, background, fit } = settings.value
     if (background !== 'transparent') {
       ctx.fillStyle = background
       ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -161,7 +169,7 @@ export function useImageStitch() {
       const x = direction === 'vertical' ? Math.round((canvas.width - w) / 2) : offset
       const y = direction === 'vertical' ? offset : Math.round((canvas.height - h) / 2)
       ctx.drawImage(img.bitmap, x, y, w, h)
-      offset += (direction === 'vertical' ? h : w) + gap
+      offset += (direction === 'vertical' ? h : w) + gap.value
     }
 
     return canvas

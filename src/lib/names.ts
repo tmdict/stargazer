@@ -2,9 +2,17 @@
 
 export const MAX_NAME_LENGTH = 60
 
+// Cut to `length`, without the half an emoji leaves when the cut splits it and
+// without a space at the end.
+const cutName = (name: string, length: number): string =>
+  name
+    .slice(0, length)
+    .replace(/[\uD800-\uDBFF]$/, '')
+    .trimEnd()
+
 export function sanitizeName(raw: unknown): string | null {
   if (typeof raw !== 'string') return null
-  const name = raw.trim().slice(0, MAX_NAME_LENGTH)
+  const name = cutName(raw.trim(), MAX_NAME_LENGTH)
   return name.length > 0 ? name : null
 }
 
@@ -19,7 +27,7 @@ export function nextAutoName(existingNames: readonly string[], base: string): st
 // Truncate the base, not the suffix, so a max-length name still gets a
 // visibly distinct derived name.
 export function suffixedName(name: string, suffix: string): string {
-  return `${name.slice(0, MAX_NAME_LENGTH - suffix.length)}${suffix}`
+  return `${cutName(name, MAX_NAME_LENGTH - suffix.length)}${suffix}`
 }
 
 // `base` itself when free, else "base - 2", "base - 3", and so on.

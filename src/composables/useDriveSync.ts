@@ -47,7 +47,7 @@ export type LibraryKey = 'teams' | 'rosters'
 // every sync.
 type DriveProblem =
   | {
-      kind: 'unreachable' | 'blocked' | 'refused' | 'unreadable' | 'failed' | 'not-stored'
+      kind: 'unreachable' | 'blocked' | 'refused' | 'unreadable' | 'full' | 'failed' | 'not-stored'
       library?: LibraryKey
     }
   | { kind: 'over-limit'; library: LibraryKey; total: number; limit: number; excess: number }
@@ -124,9 +124,14 @@ function createDriveSync() {
 
   /* A pass counts only for the account it was given for. The connection can
    * change under it, when another tab connects another account, and a pass
-   * used against notes taken for another account would merge the wrong Drive. */
-  const livePass = (): HeldPass | null =>
-    held.value && held.value.account === connection.value?.account ? held.value : null
+   * used against notes taken for another account would merge the wrong Drive.
+   * The time is read too, because `passTimer` stands still while the computer
+   * sleeps. */
+  const livePass = (): HeldPass | null => {
+    const pass = held.value
+    if (!pass || pass.account !== connection.value?.account) return null
+    return pass.granted.expiresAt - PASS_MARGIN_MS > Date.now() ? pass : null
+  }
 
   const pending = computed(() => {
     const state = connection.value
@@ -172,6 +177,7 @@ function createDriveSync() {
         blocked: 'app.drive-popup-blocked',
         refused: 'app.drive-signin-unfinished',
         unreadable: 'app.drive-unreadable',
+        full: 'app.drive-full',
         failed: 'app.drive-failed',
       }[found.kind],
     )
@@ -229,6 +235,7 @@ function createDriveSync() {
       }
       if (kind === 'expired') {
         hold(null)
+        if (announce) toast.error(i18n.t('app.drive-signin-ended'), 6000)
         return
       }
       if (!(error instanceof DriveError)) console.error('Drive sync failed:', error)
@@ -480,8 +487,14 @@ function createDriveSync() {
     watchSyncState(() => {
       const stored = readSyncState()
       if (!stored) return forget()
-      // Another tab finished a sync, so what went wrong here is settled.
-      if (stored.syncedAt > (connection.value?.syncedAt ?? 0)) problem.value = null
+      // Another tab finished a sync, so what went wrong or was asked here is
+      // settled, and the stored libraries stand as its notes say.
+      if (stored.syncedAt > (connection.value?.syncedAt ?? 0)) {
+        problem.value = null
+        deleteQuestion.value = null
+        library.syncedElsewhere()
+        rosters.syncedElsewhere()
+      }
       connection.value = stored
     })
     /* The signature, not the count: a second edit to a record that is already

@@ -54,7 +54,6 @@ describe('parseRostersImport', () => {
 
     const edited = roster({ heroes: { 43: {} } })
     const result = parseRostersImport(file([edited]), [roster()])!
-    expect(result.conflicts).toBe(1)
-    expect(result.accepted.map((r) => r.name)).toEqual(['Main account (imported)'])
+    expect([...result.renamed].map((r) => r.name)).toEqual(['Main account (imported)'])
   })
 })

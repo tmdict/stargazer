@@ -180,6 +180,12 @@ export const useRosters = defineStore('rosters', () => {
     return outcome
   }
 
+  // Another tab's sync has just written the stored list, so a value this tab
+  // found missing earlier no longer says anything about it.
+  const syncedElsewhere = (): void => {
+    unreadable = false
+  }
+
   return {
     rosters,
     persisted,
@@ -198,5 +204,6 @@ export const useRosters = defineStore('rosters', () => {
     exportRosters,
     importRosters,
     applySync,
+    syncedElsewhere,
   }
 })

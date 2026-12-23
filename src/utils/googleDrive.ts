@@ -26,6 +26,8 @@ export type DriveFailure =
   | 'refused'
   // The pass ran out or was withdrawn.
   | 'expired'
+  // The visitor's Drive has no room left.
+  | 'full'
   | 'failed'
 
 export class DriveError extends Error {
@@ -170,20 +172,25 @@ export async function revokePass(pass: DrivePass): Promise<void> {
   if (!successful) throw new DriveError('failed', 'revoke')
 }
 
-async function call(pass: DrivePass, url: string, init: RequestInit = {}): Promise<Response> {
+// The answer's text, read here so that a connection lost halfway through it
+// counts as one, like a request that never arrived.
+async function call(pass: DrivePass, url: string, init: RequestInit = {}): Promise<string> {
   let response: Response
+  let text: string
   try {
     response = await fetch(url, {
       ...init,
       headers: { ...init.headers, Authorization: `Bearer ${pass.token}` },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     })
+    text = await response.text()
   } catch {
     throw new DriveError('unreachable')
   }
   if (response.status === 401) throw new DriveError('expired')
+  if (response.status === 403 && text.includes('storageQuotaExceeded')) throw new DriveError('full')
   if (!response.ok) throw new DriveError('failed', `${response.status}`)
-  return response
+  return text
 }
 
 const query = (params: Record<string, string>): string => new URLSearchParams(params).toString()
@@ -199,7 +206,7 @@ const asDriveFile = ({ id, md5Checksum }: ListedFile): DriveFile => ({
 })
 
 async function list(pass: DrivePass, name: string): Promise<ListedFile[]> {
-  const response = await call(
+  const answer = await call(
     pass,
     `${API}/files?${query({
       spaces: FOLDER,
@@ -210,7 +217,7 @@ async function list(pass: DrivePass, name: string): Promise<ListedFile[]> {
       fields: 'files(id,md5Checksum)',
     })}`,
   )
-  const { files } = (await response.json()) as { files?: ListedFile[] }
+  const { files } = JSON.parse(answer) as { files?: ListedFile[] }
   return files ?? []
 }
 
@@ -224,8 +231,8 @@ export interface Drive extends DriveFiles {
 export function driveWith(pass: DrivePass): Drive {
   return {
     async account() {
-      const response = await call(pass, `${API}/about?${query({ fields: 'user(emailAddress)' })}`)
-      const { user } = (await response.json()) as { user?: { emailAddress?: string } }
+      const answer = await call(pass, `${API}/about?${query({ fields: 'user(emailAddress)' })}`)
+      const { user } = JSON.parse(answer) as { user?: { emailAddress?: string } }
       if (!user?.emailAddress) throw new DriveError('failed', 'no address')
       return user.emailAddress
     },
@@ -235,32 +242,29 @@ export function driveWith(pass: DrivePass): Drive {
       return oldest ? asDriveFile(oldest) : null
     },
 
-    async download(id) {
-      const response = await call(pass, `${API}/files/${id}?${query({ alt: 'media' })}`)
-      return response.text()
-    },
+    download: (id) => call(pass, `${API}/files/${id}?${query({ alt: 'media' })}`),
 
     async upload(name, id, text) {
       const fields = query({ fields: 'id,md5Checksum' })
       if (id !== null) {
-        const response = await call(pass, `${UPLOAD_API}/files/${id}?uploadType=media&${fields}`, {
+        const answer = await call(pass, `${UPLOAD_API}/files/${id}?uploadType=media&${fields}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: text,
         })
-        return asDriveFile((await response.json()) as ListedFile)
+        return asDriveFile(JSON.parse(answer) as ListedFile)
       }
       const boundary = `stargazer-${crypto.randomUUID()}`
       const metadata = JSON.stringify({ name, parents: [FOLDER] })
       const body =
         `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n` +
         `--${boundary}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${boundary}--`
-      const response = await call(pass, `${UPLOAD_API}/files?uploadType=multipart&${fields}`, {
+      const answer = await call(pass, `${UPLOAD_API}/files?uploadType=multipart&${fields}`, {
         method: 'POST',
         headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
         body,
       })
-      return asDriveFile((await response.json()) as ListedFile)
+      return asDriveFile(JSON.parse(answer) as ListedFile)
     },
 
     async remove(name) {

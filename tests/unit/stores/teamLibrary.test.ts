@@ -161,10 +161,11 @@ describe('useTeamLibrary export/import', () => {
     const file = JSON.stringify({
       app: 'stargazer',
       kind: 'saved-teams',
-      teams: [record('x', 'New One'), record('y', 'New Two')],
+      // Older versions of two teams, of which only the first copy fits.
+      teams: [record('id-0', 'New One'), record('id-1', 'New Two')],
     })
     const result = library.importTeams(file)
-    expect(result).toEqual({ imported: 1, skipped: 1, conflicts: 0, invalid: false })
+    expect(result).toEqual({ imported: 1, skipped: 1, conflicts: 1, invalid: false })
     expect(library.saveAsNew('1v1', CANONICAL_1V1)).toBeNull()
     expect(library.duplicate('id-0')).toBeNull()
     expect(library.count).toBe(MAX_SAVED_TEAMS)

@@ -148,8 +148,6 @@ describe('useDriveSync', () => {
     expect(google.folders.get('first@example.com')!.get(TEAMS_SYNC.file)).toContain(added.id)
   })
 
-  /* A pass kept before Google has said whose it is would act on that account
-   * while the page still shows, and holds notes for, the connected one. */
   it('keeps boards tied to a team that takes the id of the same team on Drive', async () => {
     await connectFirst()
     storage.clear()
@@ -163,6 +161,8 @@ describe('useDriveSync', () => {
     expect(readEnvelope(storage, '1v1')).toEqual({ ...slot, sourceId: 'x' })
   })
 
+  /* A pass kept before Google has said whose it is would act on that account
+   * while the page still shows, and holds notes for, the connected one. */
   it('keeps no pass whose account it could not learn', async () => {
     const drive = await connectFirst()
     await vi.advanceTimersByTimeAsync(3_600_000)
@@ -197,6 +197,23 @@ describe('useDriveSync', () => {
     await deleting
 
     expect(google.folders.get('second@example.com')!.get(TEAMS_SYNC.file)).toBe(secondsFile)
+  })
+
+  // A team deleted in a tab opened before the first save came back at its sync.
+  it('keeps a delete made in a tab that was open before the first save', async () => {
+    const { useDriveSync } = await import('@/composables/useDriveSync')
+    const drive = useDriveSync()
+    const library = useTeamLibrary()
+    vi.resetModules()
+    setActivePinia(createPinia())
+    await connectFirst()
+    for (const key of ['stargazer.teams.saved', 'stargazer.sync']) {
+      window.dispatchEvent(new StorageEvent('storage', { key }))
+    }
+
+    library.remove('x')
+    await drive.sync()
+    expect(library.teams.map((t) => t.id)).toEqual(['y', 'w'])
   })
 
   /* A button's dot speaks for the library beside it, and a page that has not

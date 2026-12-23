@@ -171,6 +171,12 @@ export const useTeamLibrary = defineStore('teamLibrary', () => {
     return outcome
   }
 
+  // Another tab's sync has just written the stored list, so a value this tab
+  // found missing earlier no longer says anything about it.
+  const syncedElsewhere = (): void => {
+    unreadable = false
+  }
+
   return {
     teams,
     persisted,
@@ -185,5 +191,6 @@ export const useTeamLibrary = defineStore('teamLibrary', () => {
     exportTeams,
     importTeams,
     applySync,
+    syncedElsewhere,
   }
 })

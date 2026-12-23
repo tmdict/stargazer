@@ -22,19 +22,15 @@ const emit = defineEmits<{
 
 const i18n = useI18nStore()
 
-const previewBox = ref<HTMLElement>()
+// Holds the canvas alone: mounting one replaces whatever is in here.
+const canvasSlot = ref<HTMLElement>()
 
 // Mount the full-resolution canvas; CSS scales it to fit the box. Mount on first
 // render (the template ref isn't set yet when a watcher's initial run fires) and
 // on every subsequent canvas update.
 const mountCanvas = (canvas: HTMLCanvasElement | null) => {
-  if (!previewBox.value) return
-  if (canvas) {
-    canvas.classList.add('preview-canvas')
-    previewBox.value.replaceChildren(canvas)
-  } else {
-    previewBox.value.replaceChildren()
-  }
+  canvas?.classList.add('preview-canvas')
+  canvasSlot.value?.replaceChildren(...(canvas ? [canvas] : []))
 }
 
 onMounted(() => mountCanvas(props.canvas))
@@ -59,7 +55,8 @@ const download = () => downloadImage(stitchedBlob(), 'teams')
         })
       }}
     </div>
-    <div v-else ref="previewBox" class="preview-box">
+    <div v-else class="preview-box">
+      <div ref="canvasSlot" class="canvas-slot" />
       <span v-if="dimensions" class="dim-badge"
         >{{ dimensions.width }} × {{ dimensions.height }}</span
       >
@@ -124,6 +121,10 @@ const download = () => downloadImage(stitchedBlob(), 'teams')
     0 8px,
     8px -8px,
     -8px 0;
+}
+
+.canvas-slot {
+  display: contents;
 }
 
 .preview-box :deep(.preview-canvas) {
