@@ -40,27 +40,24 @@ export function useArtifactPlaces(ctx: GridContext) {
     return styles
   }
 
-  // Host cells are never a hex-pipeline drop target.
-  const place = (team: Team) => {
-    const hex = computed(() => artifactHostHex(ctx.grid, team))
-    const center = computed(() => ctx.layout.hexToPixel(hex.value))
-    return {
-      center,
-      points: computed(() => ctx.layout.polygonPoints(hex.value)),
-      style: computed(() => iconStyle(center.value)),
-    }
-  }
+  // The sides the board shows; team view hides the enemy's.
+  const sides = computed(() =>
+    [Team.ALLY, Team.ENEMY]
+      .filter((team) => team === Team.ALLY || !ctx.teamView)
+      .map((team) => {
+        const hex = artifactHostHex(ctx.grid, team)
+        const center = ctx.layout.hexToPixel(hex)
+        return {
+          team,
+          // The place at the screen-bottom (near) edge, which must sit above the
+          // sprites behind it; the inverted view rotates the enemy's down there.
+          front: (team === Team.ENEMY) === ctx.inverted,
+          center,
+          points: ctx.layout.polygonPoints(hex),
+          style: iconStyle(center),
+        }
+      }),
+  )
 
-  return {
-    gridPixelSize,
-    ally: place(Team.ALLY),
-    enemy: place(Team.ENEMY),
-    // "Front" is the slot that renders at the screen-bottom (near) edge, which
-    // must sit above the sprites behind it; the inverted view rotates the enemy
-    // cell down there. The ally slot is always visible: team view shows your
-    // team.
-    allyInFront: computed(() => !ctx.inverted),
-    enemyInFront: computed(() => ctx.inverted),
-    enemyVisible: computed(() => !ctx.teamView),
-  }
+  return { gridPixelSize, sides }
 }

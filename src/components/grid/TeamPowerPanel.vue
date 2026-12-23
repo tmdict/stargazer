@@ -82,6 +82,7 @@ const allyRivalryStat = computed(() =>
 )
 
 const canEdit = computed(() => !props.readonly && props.showUpgrades)
+const asButton = computed(() => canEdit.value && !grouped.value)
 
 const sides = computed(() => [
   { team: Team.ALLY, klass: 'ally', heroes: allyHeroes.value, rivalryStat: allyRivalryStat.value },
@@ -204,11 +205,11 @@ const hoveredStat = computed(
       </div>
       <div class="heroes">
         <component
-          :is="grouped ? 'div' : 'button'"
+          :is="asButton ? 'button' : 'div'"
           v-for="hero in side.heroes"
           :key="hero.characterId"
-          :type="grouped ? undefined : 'button'"
-          :role="grouped ? 'group' : undefined"
+          :type="asButton ? 'button' : undefined"
+          :role="asButton ? undefined : 'group'"
           class="hero inspectable"
           :class="{ static: !canEdit }"
           :aria-label="heroAria(hero)"

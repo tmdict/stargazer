@@ -12,6 +12,8 @@ import {
   BEVEL_INSET,
   getTileHatchPoints,
   getWallHatchFill,
+  insetPoints,
+  OUTLINE_INSET,
   TEAM_COLORS,
   UNIT_FRAME_COLORS,
 } from '@/utils/tileStateFormatting'
@@ -168,9 +170,6 @@ const RINGS = {
   fine: { ring: 0.1, edge: 0.2, blur: 0.04 },
 }
 
-// Inside the tile's border and bevel, which would hide the dashes.
-const OUTLINE_INSET = 4.5 / 18
-
 // Tile numbers sit in the hex's lower half on a dark halo, so they read over
 // portraits and pale tiles alike.
 const NUMBER_DROP_RATIO = 0.48
@@ -292,7 +291,7 @@ const outlinedTiles = computed(() =>
             hexId,
             better,
             tile: geometry.value.points.get(hexId)!,
-            inner: hexAt(center, hexSize * (1 - OUTLINE_INSET)),
+            inner: insetPoints(geometry.value.corners.get(hexId)!, OUTLINE_INSET),
           },
         ]
       : []

@@ -294,6 +294,16 @@ describe('a Trial pick', () => {
 
     expect(grids.routeDrop({ characterId: toTrialPick(ALLY_B, 2) }, ctx.id, 1)).toBe(true)
     expect(onScreen().units).toEqual([unit(1, Team.ALLY, ALLY_B, { trial: true, tier: 2 })])
+
+    // With every copy number held, the unit on the tile gives its own up.
+    for (const hexId of [2, 3, 4, 5]) {
+      expect(grids.placePick(ctx, toTrialPick(ALLY_B, 2), Team.ALLY, hexId)).toBe(true)
+    }
+    for (const hexId of [30, 33, 34, 36, 37]) {
+      expect(grids.placePick(ctx, toTrialPick(ALLY_B, 2), Team.ENEMY, hexId)).toBe(true)
+    }
+    expect(grids.routeDrop({ characterId: toTrialPick(ALLY_C, 2) }, ctx.id, 3)).toBe(true)
+    expect(onScreen().units).toContainEqual(unit(3, Team.ALLY, ALLY_C, { trial: true, tier: 2 }))
   })
 
   it('places no unit its source does not bring, as a restore would drop it', () => {

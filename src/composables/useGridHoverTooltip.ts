@@ -11,7 +11,7 @@ import { useDragDrop } from './useDragDrop'
  * cursor (removal, swap, team-view crop) fires no mouseleave.
  *
  * @param dismissWhenChanges reactive source whose every change hides the tooltip (the
- * placement set for characters and buff tiles, the artifact ids for artifacts).
+ * placement set for characters, with the buffs for buff tiles, the artifact ids for artifacts).
  */
 export function useGridHoverTooltip<T, E extends Element = HTMLElement>(
   dismissWhenChanges: WatchSource,

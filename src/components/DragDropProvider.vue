@@ -5,20 +5,13 @@ import { provideDragDropRegistration, useDragDrop } from '@/composables/useDragD
 
 const { isDragging, hoveredHexId, hoveredGridId, setHoveredHex, dropHandled } = useDragDrop()
 
-// Per-board registration slots (pointer→hex detection + drop logic), filled by
-// each GridManager under its own board id.
-const { detectors, dropHandlers } = provideDragDropRegistration()
+const boards = provideDragDropRegistration()
 
-// First board whose detector reports a hex under the pointer wins.
 const detectHex = (x: number, y: number) => {
-  for (const [gridId, detector] of detectors) {
-    const hexId = detector(x, y)
-    if (hexId !== null) {
-      setHoveredHex(hexId, gridId)
-      return
-    }
-  }
-  setHoveredHex(null)
+  const top = document.elementFromPoint(x, y)
+  const [gridId, board] = [...boards].find(([, { element }]) => element.contains(top)) ?? []
+  const hexId = board?.hexAt(x, y) ?? null
+  setHoveredHex(hexId, hexId === null ? null : gridId)
 }
 
 // Global mouse tracking for hex detection during drag
@@ -44,7 +37,7 @@ const handleGlobalDrop = (event: DragEvent) => {
 
   // Route to the board under the pointer (position-based detection).
   if (hoveredHexId.value !== null && hoveredGridId.value !== null) {
-    dropHandlers.get(hoveredGridId.value)?.(event)
+    boards.get(hoveredGridId.value)?.drop(event)
   }
 }
 

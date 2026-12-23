@@ -14,6 +14,7 @@ import { TEAM_VARIANTS } from '@/lib/teams/modes'
 import type { SideLoadBoard } from '@/lib/teams/sideLoad'
 import type { BoardLineup, TeamImportPlan } from '@/lib/teams/teamImport'
 import { Team } from '@/lib/types/team'
+import { useGameDataStore } from '@/stores/gameData'
 import { useGrids } from '@/stores/grids'
 import { useRosters } from '@/stores/rosters'
 import {
@@ -22,6 +23,7 @@ import {
   ALLY_C,
   ENEMY_A,
   ENEMY_B,
+  KULU,
   PHRAESTO,
   PHRAESTO_COMPANION,
 } from '../fixtures/characters'
@@ -319,6 +321,50 @@ describe('useGrids.routeDrop cross-board hero/phantimal swap', () => {
     expect(getCharacter(a.grid, 5)).toBe(toPhantimalId(1))
     expect(findCharacterHex(b.grid, PHRAESTO_COMPANION, Team.ALLY)).not.toBeNull()
     expect(findCharacterHex(a.grid, PHRAESTO_COMPANION, Team.ALLY)).toBeNull()
+  })
+})
+
+describe('useGrids.routeDrop phantimal onto a hero', () => {
+  // The drop used to take both off: the hero it replaced was still counted as
+  // one of the three the phantimal needs.
+  it('refuses a phantimal in place of a hero its team needs, from the picker or another board', () => {
+    const factionOf = (id: number) => (id === ENEMY_B ? 'wilder' : 'lightbearer')
+    const gameData = useGameDataStore()
+    vi.spyOn(gameData, 'getCharacterFaction').mockImplementation(factionOf)
+    vi.spyOn(gameData, 'getPhantimalById').mockReturnValue({
+      id: 1,
+      name: 'aurelian',
+      season: 7,
+      range: 20,
+      damage: 'magic',
+      faction: 'lightbearer',
+      class: 'mage',
+    })
+    const { grids, a, b } = setupBoards()
+    const phantimal = toPhantimalId(1)
+    // Phraesto goes last: his companion spawns on any free tile.
+    for (const [ctx, heroes] of [
+      [a, [ALLY_A, ALLY_B, ENEMY_B, PHRAESTO]],
+      [b, [ALLY_C, ENEMY_A, KULU]],
+    ] as const) {
+      expect(ctx.place(9, phantimal, Team.ALLY)).toBe(true)
+      heroes.forEach((id, i) => expect(ctx.place(i + 1, id, Team.ALLY)).toBe(true))
+    }
+    const companionHex = findCharacterHex(a.grid, PHRAESTO_COMPANION, Team.ALLY)!
+    const before = lineup(a.grid)
+
+    for (const hex of [1, companionHex]) {
+      expect(grids.canDropCharacter(phantimal, undefined, undefined, 0, hex)).toBe(false)
+      expect(grids.routeDrop(pickerPayload(phantimal), 0, hex)).toBe(false)
+    }
+    // Swapped with the other board's phantimal, each board keeps its count.
+    expect(grids.canDropCharacter(phantimal, 1, 9, 0, 1)).toBe(false)
+    expect(grids.canDropCharacter(ALLY_A, 0, 1, 1, 9)).toBe(false)
+    expect(lineup(a.grid)).toEqual(before)
+
+    // A hero of another faction still gives its tile up.
+    expect(grids.routeDrop(pickerPayload(phantimal), 0, 3)).toBe(true)
+    expect(getCharacter(a.grid, 3)).toBe(phantimal)
   })
 })
 

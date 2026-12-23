@@ -62,7 +62,7 @@ const i18n = useI18nStore()
 const { copyToClipboard, downloadAsImage } = useGridExport()
 const { success, error, show } = useToast()
 const { report } = useTeamLibraryFeedback()
-const { clearTargetHex, clearLiftedHex } = useSelectionState()
+const { clearTargets, clearLiftedHex } = useSelectionState()
 const { cancel: cancelSwap } = useGridSwap()
 const shareLink = useShareLink()
 
@@ -272,7 +272,7 @@ if (gameDataStore.dataLoaded) {
 // count clobbered the way a deferred onUnmounted would.
 onScopeDispose(() => {
   grids.setGridCount(1)
-  clearTargetHex()
+  clearTargets()
   clearLiftedHex()
   cancelSwap() // drop any in-flight swap + its document listeners on leave
 })

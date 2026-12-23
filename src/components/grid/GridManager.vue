@@ -21,8 +21,7 @@ import { buffAt } from '@/lib/mapModeLists'
 import { getTeamFromTileState } from '@/lib/types/state'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
-import { useMapEditorStore } from '@/stores/mapEditor'
-import { svgPointToScreen } from '@/utils/gridScreenPosition'
+import { screenPointToSvg, svgPointToScreen, visibleHexAt } from '@/utils/gridScreenPosition'
 import { defineLazyComponent } from '@/utils/lazyComponent'
 import { isTouchClick } from '@/utils/pointer'
 
@@ -47,11 +46,11 @@ const DuelArtifacts = defineLazyComponent(() => import('@/components/hd/DuelArti
 const ctx = useGridContext()
 const grids = useGrids()
 const i18n = useI18nStore()
-const mapEditorStore = useMapEditorStore()
 
 const { hoveredHexId, handleDrop, dropHandled, setDropHandled } = useDragDrop()
-const { registerHexDetector, unregisterHexDetector, registerDropHandler, unregisterDropHandler } =
-  useDragDropRegistration()
+const { registerBoard, unregisterBoard } = useDragDropRegistration()
+
+const rootEl = ref<HTMLElement | null>(null)
 
 // GridTiles exposes its root SVG for screen→SVG coordinate conversion
 const gridTilesRef = ref<InstanceType<typeof GridTiles> | null>(null)
@@ -84,7 +83,7 @@ const {
   hovered: buffTileCard,
   show: showBuffTileCard,
   hide: hideBuffTileCard,
-} = useGridHoverTooltip<string, Element>(() => ctx.placements)
+} = useGridHoverTooltip<string, Element>(() => [ctx.placements, ctx.buffs])
 
 const handleTileEnter = (event: MouseEvent, hexId: number) => {
   if (props.info.buffTiles && !hasCharacter(ctx.grid, hexId)) {
@@ -105,14 +104,8 @@ const { liftedHexId, liftedGridId, setTargetHex, clearLiftedHex } = useSelection
  * exists on any layout (touch gestures lift everywhere), so the drop runs
  * before the layout branch. */
 const handleHexClick = (hex: Hex, event: MouseEvent) => {
-  if (props.readonly) {
-    return
-  }
-
-  if (props.isMapEditorMode) {
-    mapEditorStore.paint(hex.getId())
-    return
-  }
+  // GridTiles paints on the press.
+  if (props.readonly || props.isMapEditorMode) return
 
   const tile = ctx.grid.getTileById(hex.getId())
   const tileTeam = getTeamFromTileState(tile.state)
@@ -173,63 +166,9 @@ const closeCharacterModal = () => {
   modalHex.value = null
 }
 
-// Finds the hex under a screen point by converting the point into SVG space
-// and testing it against each hex polygon. No perspective adjustment is needed:
-// getScreenCTM already includes the perspective transform.
-const findHexUnderMouse = (x: number, y: number): number | null => {
-  const svgElement = gridTilesRef.value?.svgEl
-  if (!svgElement) return null
-
-  const pt = svgElement.createSVGPoint()
-  pt.x = x
-  pt.y = y
-
-  const screenCTM = svgElement.getScreenCTM()
-  if (!screenCTM) return null
-  const svgPt = pt.matrixTransform(screenCTM.inverse())
-
-  for (const hex of ctx.grid.keys()) {
-    const corners = ctx.layout.polygonCorners(hex)
-
-    if (isPointInPolygon({ x: svgPt.x, y: svgPt.y }, corners)) {
-      return hex.getId()
-    }
-  }
-
-  return null
-}
-
-// Ray-casting point-in-polygon.
-const isPointInPolygon = (
-  point: { x: number; y: number },
-  vertices: { x: number; y: number }[],
-): boolean => {
-  let inside = false
-  const n = vertices.length
-
-  for (let i = 0, j = n - 1; i < n; j = i++) {
-    const vertexI = vertices[i]
-    const vertexJ = vertices[j]
-    if (!vertexI || !vertexJ) {
-      console.warn('GridManager: Skipping undefined vertices in point-in-polygon check', {
-        i,
-        j,
-        verticesLength: vertices.length,
-      })
-      continue
-    }
-
-    const xi = vertexI.x
-    const yi = vertexI.y
-    const xj = vertexJ.x
-    const yj = vertexJ.y
-
-    if (yi > point.y !== yj > point.y && point.x < ((xj - xi) * (point.y - yi)) / (yj - yi) + xi) {
-      inside = !inside
-    }
-  }
-
-  return inside
+const hexUnderPointer = (x: number, y: number): number | null => {
+  const point = screenPointToSvg({ x, y }, gridTilesRef.value?.svgEl)
+  return point && visibleHexAt(ctx, point)
 }
 
 // Called by DragDropProvider when a drop lands outside a hex tile.
@@ -242,23 +181,20 @@ const handleDetectedHexDrop = (event: DragEvent) => {
   }
 }
 
-// Register this board's hex detector and drop handler with DragDropProvider
-// (only if interactive); unregister on unmount so detached boards aren't probed.
 onMounted(() => {
-  if (!props.readonly) {
-    registerHexDetector(ctx.id, findHexUnderMouse)
-    registerDropHandler(ctx.id, handleDetectedHexDrop)
-  }
+  if (props.readonly || !rootEl.value) return
+  registerBoard(ctx.id, {
+    element: rootEl.value,
+    hexAt: hexUnderPointer,
+    drop: handleDetectedHexDrop,
+  })
 })
 
-onUnmounted(() => {
-  unregisterHexDetector(ctx.id)
-  unregisterDropHandler(ctx.id)
-})
+onUnmounted(() => unregisterBoard(ctx.id))
 </script>
 
 <template>
-  <div class="grid-map">
+  <div ref="rootEl" class="grid-map">
     <!-- Grid tiles (base layer) -->
     <GridTiles
       ref="gridTilesRef"
@@ -278,8 +214,6 @@ onUnmounted(() => {
          front/back are handled inside GridArtifacts. -->
     <GridArtifacts
       v-if="ctx.kind === 'arena'"
-      :ally-artifact-id="ctx.artifacts.ally"
-      :enemy-artifact-id="ctx.artifacts.enemy"
       :show-hover="info.hover"
       :show-rules="info.rules"
       :rules-mark="rulesArtifactMark"

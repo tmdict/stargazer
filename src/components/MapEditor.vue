@@ -111,6 +111,7 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
           class="state-button"
           :class="{ active: isPicked(option) }"
           :disabled="!editorEnabled"
+          :aria-pressed="isPicked(option)"
           @click="editor.brush = option.brush"
         >
           <div class="hex-preview">
@@ -209,8 +210,8 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
   align-items: center;
   gap: 0.5rem;
   padding: 0.875rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--color-contrast) 6%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--color-contrast) 10%, transparent);
   border-radius: 0.5rem;
   cursor: pointer;
   transition: all 0.2s;
@@ -219,8 +220,8 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
 }
 
 .state-button:not(:disabled):hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--color-contrast) 10%, transparent);
+  border-color: color-mix(in srgb, var(--color-contrast) 20%, transparent);
   transform: translateY(-1px);
 }
 
@@ -232,9 +233,9 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
 }
 
 .state-button.active {
-  border-color: #3b82f6;
-  background: rgba(59, 130, 246, 0.15);
-  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.3);
+  border-color: var(--card-picked);
+  background: color-mix(in srgb, var(--card-picked) 15%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-picked) 30%, transparent);
 }
 
 .hex-preview {

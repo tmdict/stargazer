@@ -2,6 +2,7 @@ import type { Grid } from '../grid'
 import type { PhantimalType } from '../types/phantimal'
 import type { Team } from '../types/team'
 import { getTilesWithCharacters, isCompanionId } from './character'
+import { getMainCharacterId } from './companion'
 import { isPhantimalId } from './phantimal'
 
 // A phantimal can only be on a team that fields at least this many characters of
@@ -67,11 +68,20 @@ export function lineupQualifies(
 }
 
 // Whether a team on the board fields enough of a phantimal's faction(s) for it.
+// `leavingId` is a unit the phantimal takes the tile of, a companion standing
+// for its hero: it is still on the board but no longer counts.
 export function teamQualifies(
   grid: Grid,
   team: Team,
   phantimal: Pick<PhantimalType, 'faction' | 'qualifyingFactions'> | undefined,
   factionOf: (characterId: number) => string | undefined,
+  leavingId?: number,
 ): boolean {
-  return lineupQualifies(phantimal, teamHeroIds(grid, team), factionOf)
+  const heroIds = teamHeroIds(grid, team)
+  const leavingHero = leavingId === undefined ? undefined : getMainCharacterId(leavingId)
+  return lineupQualifies(
+    phantimal,
+    heroIds.filter((id) => id !== leavingHero),
+    factionOf,
+  )
 }

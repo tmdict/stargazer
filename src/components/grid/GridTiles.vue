@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, useId, watchEffect } from 'vue'
+import { computed, ref, useId, watchEffect } from 'vue'
 
 import BuffTileMarks from './BuffTileMarks.vue'
 import TileBevel from './TileBevel.vue'
@@ -23,6 +23,8 @@ import {
   getTileFillColor,
   getTileStrokeColor,
   getWallStrokeColor,
+  insetPoints,
+  OUTLINE_INSET,
 } from '@/utils/tileStateFormatting'
 
 interface Props {
@@ -86,10 +88,9 @@ const { targetHexId, targetGridId, liftedHexId, liftedGridId } = useSelectionSta
 // Non-drag hover; drag hover is the shared hoveredHexId.
 const hoveredHex = ref<number | null>(null)
 
-// Map editor drag-to-paint: holding the mouse button paints every hex it
-// crosses, each once per drag session.
+// Map editor drag-to-paint: a press with the main button on the board paints
+// the tile under it and every tile it crosses until it ends.
 const isMapEditorDragging = ref(false)
-const paintedHexes = ref(new Set<number>())
 
 const textTransform = (hex: Hex) => {
   const pos = ctx.layout.hexToPixel(hex)
@@ -135,19 +136,7 @@ const scaledStrokeWidth = computed(() => {
   return Math.max(1, BASE_STROKE_WIDTH * scale)
 })
 
-// Inside the tile's border and bevel, which would hide the dashes.
-const OUTLINE_SCALE = 0.75
-
-const scaledCorners = (hexId: number, scale = 1): Point[] => {
-  const hex = ctx.grid.getHexById(hexId)
-  const center = ctx.layout.hexToPixel(hex)
-  return ctx.layout.polygonCorners(hex).map((p) => ({
-    x: center.x + (p.x - center.x) * scale,
-    y: center.y + (p.y - center.y) * scale,
-  }))
-}
-
-const cornerPoints = (hexId: number, scale = 1): string => toPoints(scaledCorners(hexId, scale))
+const cornersOf = (hexId: number): Point[] => ctx.layout.polygonCorners(ctx.grid.getHexById(hexId))
 
 const rulesMarks = computed(() => {
   const rules = props.rules
@@ -160,12 +149,12 @@ const rulesMarks = computed(() => {
     ].map(({ hexId, better }) => ({
       hexId,
       better,
-      tile: cornerPoints(hexId),
-      inner: cornerPoints(hexId, OUTLINE_SCALE),
+      tile: toPoints(cornersOf(hexId)),
+      inner: insetPoints(cornersOf(hexId), OUTLINE_INSET),
     })),
     // A focus ring comes last, so it keeps an edge it shares with an amber one.
     rings: [...[...rules.named].filter((hexId) => !rules.own.has(hexId)), ...rules.own].map(
-      (hexId) => ({ hexId, focus: rules.own.has(hexId), points: cornerPoints(hexId) }),
+      (hexId) => ({ hexId, focus: rules.own.has(hexId), points: toPoints(cornersOf(hexId)) }),
     ),
     dash: `${5 * scale} ${4 * scale}`,
     outline: 2.4 * scale,
@@ -205,18 +194,19 @@ watchEffect(() => {
   }
 })
 
-const handleHexMouseEnter = (hex: Hex) => {
+const handleHexMouseEnter = (event: MouseEvent, hex: Hex) => {
   if (!blockHover.value) {
     hoveredHex.value = hex.getId()
   }
 
-  if (props.isMapEditorMode && isMapEditorDragging.value) {
-    const hexId = hex.getId()
-    if (!paintedHexes.value.has(hexId)) {
-      mapEditorStore.paint(hexId)
-      paintedHexes.value.add(hexId)
-    }
+  // `buttons` also ends a stroke whose release the board never saw.
+  if (props.isMapEditorMode && isMapEditorDragging.value && event.buttons & 1) {
+    mapEditorStore.paint(hex.getId())
   }
+}
+
+const handleHexMouseDown = (event: MouseEvent, hex: Hex) => {
+  if (props.isMapEditorMode && event.button === 0) mapEditorStore.paint(hex.getId())
 }
 
 const handleHexMouseLeave = (hex: Hex) => {
@@ -226,7 +216,7 @@ const handleHexMouseLeave = (hex: Hex) => {
 }
 
 const handleTileEnter = (event: MouseEvent, hex: Hex) => {
-  if (!props.readonly) handleHexMouseEnter(hex)
+  if (!props.readonly) handleHexMouseEnter(event, hex)
   emit('tileEnter', event, hex.getId())
 }
 
@@ -235,24 +225,13 @@ const handleTileLeave = (hex: Hex) => {
   emit('tileLeave')
 }
 
-const handleMapEditorMouseDown = () => {
-  if (props.isMapEditorMode) {
-    isMapEditorDragging.value = true
-    paintedHexes.value.clear()
-  }
+const handleMapEditorMouseDown = (event: MouseEvent) => {
+  isMapEditorDragging.value = props.isMapEditorMode && event.button === 0
 }
 
 const handleMapEditorMouseUp = () => {
-  if (props.isMapEditorMode) {
-    isMapEditorDragging.value = false
-    paintedHexes.value.clear()
-  }
-}
-
-onBeforeUnmount(() => {
   isMapEditorDragging.value = false
-  paintedHexes.value.clear()
-})
+}
 
 // Hybrid drag detection: the tile's own SVG events plus the provider's
 // position-based detection, which still sees the hex when a character
@@ -551,6 +530,7 @@ defineExpose({ svgEl, unitEnter, unitLeave })
             stroke="transparent"
             stroke-width="0"
             @click="!readonly && emit('hexClick', hex, $event)"
+            @mousedown="handleHexMouseDown($event, hex)"
             @mouseenter="handleTileEnter($event, hex)"
             @mouseleave="handleTileLeave(hex)"
             @dragover="!readonly && handleHexDragOver($event, hex)"

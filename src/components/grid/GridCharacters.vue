@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 
 import CharacterTooltip from '../CharacterTooltip.vue'
 import PhantimalTooltip from '../PhantimalTooltip.vue'
+import PortraitImage from '../PortraitImage.vue'
 import HoldRing from '../ui/HoldRing.vue'
 import IconInfo from '../ui/IconInfo.vue'
 import TooltipPopup from '../ui/TooltipPopup.vue'
@@ -233,6 +234,9 @@ const characterDimensions = computed(() => {
     borderWidth: Math.max(2, 3 * scale),
   }
 })
+
+// For a unit drawn as its name, which has no picture to show.
+const nameSize = computed(() => ({ fontSize: `${characterDimensions.value.size * 0.2}px` }))
 
 // The mode button reaches past its drawn badge, so a near miss lands on the
 // button rather than on the portrait, where a click removes the hero.
@@ -636,19 +640,20 @@ const liftedMode = computed(() =>
         >
           ?
         </span>
-        <img
+        <PortraitImage
           v-else-if="inPhantimalBand(characterId)"
           :src="phantimalUrl(characterId)"
-          :alt="unitName(characterId)"
+          :name="unitName(characterId)"
           class="character-image phantimal"
+          :style="nameSize"
           draggable="false"
         />
-        <img
+        <PortraitImage
           v-else
           :src="getUnitImage(characterId, hexId)"
-          :alt="unitName(characterId)"
+          :name="unitName(characterId)"
           class="character-image"
-          :style="{ backgroundImage: duelBackdrops.get(hexId) }"
+          :style="[nameSize, { backgroundImage: duelBackdrops.get(hexId) }]"
           draggable="false"
         />
         <GridPointer v-if="ctx.perspective" />

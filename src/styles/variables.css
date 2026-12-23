@@ -202,6 +202,8 @@
   --color-text-muted: #484848;
 
   --color-contrast: #000;
+  /* The chosen one of the map editor's tile types and maps. */
+  --card-picked: #3b82f6;
 
   --placed-filter: grayscale(1);
   --placed-overlay: rgba(0, 0, 0, 0.12);

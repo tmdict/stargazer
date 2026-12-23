@@ -175,7 +175,7 @@ export interface GridContext {
   autoPlace: (characterId: number, team: Team, avoid?: ReadonlySet<number>) => boolean
   placePhantimal: (hexId: number, phantimalId: number, team?: Team) => boolean
   autoPlacePhantimal: (phantimalId: number, team: Team, avoid?: ReadonlySet<number>) => boolean
-  phantimalCanJoinTeam: (phantimalId: number, team: Team) => boolean
+  phantimalCanJoinTeam: (phantimalId: number, team: Team, leavingId?: number) => boolean
   phantimalFactionCount: (phantimalId: number, team: Team) => number
   seedPhantimalBaseline: (team?: Team) => void
   // Placement operations refresh the skill results themselves; raw tile edits
@@ -301,7 +301,7 @@ export function createGridContext(
     return ranges
   }
 
-  const phantimalCanJoinTeam = (phantimalId: number, team: Team): boolean =>
+  const phantimalCanJoinTeam = (phantimalId: number, team: Team, leavingId?: number): boolean =>
     kind === 'arena' &&
     !globals.nonSeasonal?.value &&
     teamQualifies(
@@ -309,6 +309,7 @@ export function createGridContext(
       team,
       gameDataStore.getPhantimalById(phantimalId),
       gameDataStore.getCharacterFaction,
+      leavingId,
     )
 
   const phantimalFactionCount = (phantimalId: number, team: Team): number => {
@@ -435,7 +436,7 @@ export function createGridContext(
   }
 
   const placePhantimal = (hexId: number, phantimalId: number, team: Team = Team.ALLY): boolean => {
-    if (!phantimalCanJoinTeam(phantimalId, team)) return false
+    if (!phantimalCanJoinTeam(phantimalId, team, getCharacter(grid, hexId))) return false
     clearTeamPhantimal(team, hexId)
     return place(hexId, phantimalId, team)
   }

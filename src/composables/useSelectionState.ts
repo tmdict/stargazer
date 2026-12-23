@@ -74,8 +74,10 @@ export function useSelectionState() {
   const artifactStore = useArtifactStore()
   const grids = useGrids()
 
-  // Click-to-add fills the ally side first, then the enemy side.
+  // The order a list's click looks for a placed piece in.
   const fillOrder: Team[] = [Team.ALLY, Team.ENEMY]
+  // The order it places in, leaving out a side the board hides.
+  const placeOrder = computed(() => (grids.teamView ? [Team.ALLY] : fillOrder))
 
   const targetTile = computed(() => {
     const hexId = targetHexId.value
@@ -137,6 +139,7 @@ export function useSelectionState() {
     targetArtifactTeam,
     targetArtifactGridId,
     fillOrder,
+    placeOrder,
     targetHexId,
     targetGridId,
     targetTile,

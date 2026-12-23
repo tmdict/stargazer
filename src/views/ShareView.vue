@@ -18,7 +18,6 @@ import {
   duelGridInfoView,
   useGridInfoPrefs,
 } from '@/composables/useGridInfoPrefs'
-import { useSelectionState } from '@/composables/useSelectionState'
 import { useToast } from '@/composables/useToast'
 import { HONOR_DUEL_IN_PACK } from '@/lib/hd/pack'
 import { SITE_ORIGIN } from '@/lib/site'
@@ -63,10 +62,8 @@ if (!isMultiBoard.value) {
   grids.setGridCount(1)
   grids.hexSizeMode = 'breakpoint'
 }
-// The viewer opens flat, and a lift made on the page that opened it would
-// otherwise stay on this read-only board, controls included.
+// The viewer opens flat.
 grids.perspective = false
-useSelectionState().clearLiftedHex()
 const activeContext = computed(() => grids.active!)
 
 // Set canonical link for share page
@@ -133,6 +130,8 @@ onMounted(() => {
   // Check if we came from copy link action
   if (history.state?.linkCopied) {
     success(i18nStore.t('app.copied-clipboard'))
+    // The browser keeps the state across a reload, which copies nothing.
+    history.replaceState({ ...history.state, linkCopied: false }, '')
   }
 })
 

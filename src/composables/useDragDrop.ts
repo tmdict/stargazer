@@ -92,7 +92,7 @@ const endDrag = (event: DragEvent) => {
   hoveredGridId.value = null
 
   if (event.target instanceof HTMLElement) {
-    event.target.style.opacity = '1'
+    event.target.style.opacity = ''
   }
 
   document.removeEventListener('dragover', handleGlobalDragOver)
@@ -209,52 +209,42 @@ export const useDragDrop = () => {
 // ---------------------------------------------------------------------------
 // Provider registration channel
 //
-// The grid registers its pointer→hex detector and drop handler with
-// DragDropProvider, whose document-level listeners are scoped to its mount:
-// its global dragover preventDefault must not outlive the drag UI, so this
-// stays a component-provided API rather than module state.
+// Each interactive board registers with DragDropProvider, whose document-level
+// listeners are scoped to its mount: its global dragover preventDefault must
+// not outlive the drag UI, so this stays a component-provided API rather than
+// module state.
 
-export type HexDetector = (x: number, y: number) => number | null
-export type DropHandler = (event: DragEvent) => void
+export interface DropBoard {
+  // What draws the board. Anything over it on the page, such as the bottom
+  // sheet, takes the drop away from it.
+  element: HTMLElement
+  hexAt: (x: number, y: number) => number | null
+  drop: (event: DragEvent) => void
+}
 
-// Each board registers under its own id so multiple boards coexist; the provider
-// probes every detector to find which board (and hex) the pointer is over.
-export interface DragDropRegistration {
-  registerHexDetector: (gridId: number, detector: HexDetector) => void
-  unregisterHexDetector: (gridId: number) => void
-  registerDropHandler: (gridId: number, handler: DropHandler) => void
-  unregisterDropHandler: (gridId: number) => void
+// Boards register under their own ids, so several coexist on a page.
+interface DragDropRegistration {
+  registerBoard: (gridId: number, board: DropBoard) => void
+  unregisterBoard: (gridId: number) => void
 }
 
 const DragDropRegistrationKey: InjectionKey<DragDropRegistration> = Symbol('dragDropRegistration')
 
 /**
  * Called by DragDropProvider: provides the registration API to descendants and
- * returns the per-board maps its own document listeners read.
+ * returns the boards its own document listeners read.
  */
-export function provideDragDropRegistration(): {
-  detectors: Map<number, HexDetector>
-  dropHandlers: Map<number, DropHandler>
-} {
-  const detectors = new Map<number, HexDetector>()
-  const dropHandlers = new Map<number, DropHandler>()
-
+export function provideDragDropRegistration(): ReadonlyMap<number, DropBoard> {
+  const boards = new Map<number, DropBoard>()
   provide(DragDropRegistrationKey, {
-    registerHexDetector: (gridId, detector) => {
-      detectors.set(gridId, detector)
+    registerBoard: (gridId, board) => {
+      boards.set(gridId, board)
     },
-    unregisterHexDetector: (gridId) => {
-      detectors.delete(gridId)
-    },
-    registerDropHandler: (gridId, handler) => {
-      dropHandlers.set(gridId, handler)
-    },
-    unregisterDropHandler: (gridId) => {
-      dropHandlers.delete(gridId)
+    unregisterBoard: (gridId) => {
+      boards.delete(gridId)
     },
   })
-
-  return { detectors, dropHandlers }
+  return boards
 }
 
 export function useDragDropRegistration(): DragDropRegistration {

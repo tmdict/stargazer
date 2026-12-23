@@ -8,7 +8,7 @@ import type { Team } from '@/lib/types/team'
 import { useGrids } from '@/stores/grids'
 
 export function usePickerPlacement() {
-  const { fillOrder, targetHexId, targetTile, clearTargetHex } = useSelectionState()
+  const { fillOrder, placeOrder, targetHexId, targetTile, clearTargetHex } = useSelectionState()
   const grids = useGrids()
 
   // Placement, uniqueness, and removal are page-wide (across every board); on
@@ -29,7 +29,7 @@ export function usePickerPlacement() {
   }
 
   const placeOnFirstSide = (characterId: number): void => {
-    for (const team of fillOrder) {
+    for (const team of placeOrder.value) {
       if (grids.placeOnActive(characterId, team)) break
     }
   }

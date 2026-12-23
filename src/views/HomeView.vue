@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 
@@ -142,6 +142,12 @@ const tabs = computed(() => [
 const { targetHexId, liftedHexId, tabRequest, clearTargetHex, clearTargets, clearLiftedHex } =
   useSelectionState()
 const sheetExpanded = ref(false)
+// The gestures are shared state, so one left pending would still be there on the
+// next visit.
+onScopeDispose(() => {
+  clearTargets()
+  clearLiftedHex()
+})
 
 // Tapping a grid cell targets it: jump to the picker, open the sheet; placing
 // (which clears the target) collapses it so the grid result is visible. The

@@ -48,6 +48,7 @@ const handleArenaClick = (mapKey: string) => {
         class="arena-thumbnail"
         :class="{ active: (selected ?? gridStore.currentMap) === arena.key }"
         :aria-label="bare ? arena.label : undefined"
+        :aria-pressed="(selected ?? gridStore.currentMap) === arena.key"
         @click="handleArenaClick(arena.key)"
       >
         <BoardThumbnail
@@ -91,9 +92,9 @@ const handleArenaClick = (mapKey: string) => {
 }
 
 .arena-thumbnail.active {
-  border-color: #3b82f6;
-  background: rgba(59, 130, 246, 0.08);
-  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.3);
+  border-color: var(--card-picked);
+  background: color-mix(in srgb, var(--card-picked) 8%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-picked) 30%, transparent);
 }
 
 .arena-svg {

@@ -92,8 +92,8 @@ const PAINT = [
 }
 
 .help-tile-type.on {
-  border-color: #3b82f6;
-  background: rgba(59, 130, 246, 0.15);
+  border-color: var(--card-picked);
+  background: color-mix(in srgb, var(--card-picked) 15%, transparent);
 }
 
 .help-editor-btn {

@@ -26,15 +26,20 @@ SVG has no z-index, so `GridTiles` stacks its layers by draw order. The visual p
 
 One drag exists at a time, so `useDragDrop` keeps its state and document handlers at module level. That way the listener that one component adds is the same function another component removes. The payload goes into `dataTransfer` under `application/character` with a transparent drag image, and `DragPreview` (mounted in `App.vue`) draws the ghost instead.
 
-`DragDropProvider` is mounted once per page (`HomeView`, `TeamsView`, `ShareView`) around the boards and the picker. It owns the document `drop`, `dragover` and `mousemove` listeners. Its `dragover` calls `preventDefault()`, which makes the whole page a drop target, so those listeners live and die with the provider's mount instead of the module. Each interactive `GridManager` registers a hex detector and a drop handler under its board id, and readonly boards register neither.
+`DragDropProvider` is mounted once per page (`HomeView`, `TeamsView`, `ShareView`) around the boards and the picker. It owns the document `drop`, `dragover` and `mousemove` listeners. Its `dragover` calls `preventDefault()`, which makes the whole page a drop target, so those listeners live and die with the provider's mount instead of the module. Each interactive `GridManager` registers its element, a tile lookup and a drop handler under its board id, and readonly boards register nothing.
 
-Hover detection is hybrid. A tile's own `dragover` answers directly. On every `mousemove` and `dragover` the provider also asks each board's detector, which maps the screen point into SVG space through `getScreenCTM()` (the perspective squash included; its tilt is already in the layout's polygons) and ray-casts it against each hex polygon. The first board to report a hex wins. A drop on a tile stops propagation and sets `dropHandled`, two separate guards against the provider's document `drop` handling the same event. A drop anywhere else goes to the handler of the board under the pointer.
+Hover detection is hybrid. A tile's own `dragover` answers directly. On every `mousemove` and `dragover` the provider also looks up what is on top of the page at the pointer and asks the board that contains it, so a board under the open bottom sheet takes no drop. The board maps the screen point into SVG space through `getScreenCTM()` (the perspective squash included; its tilt is already in the layout's polygons), and `visibleHexAt` ray-casts it against the polygons of the tiles the board shows. A tile the Team toggle hides is never found. A drop on a tile stops propagation and sets `dropHandled`, two separate guards against the provider's document `drop` handling the same event. A drop anywhere else goes to the handler of the board under the pointer.
 
 A tile's `dragleave` clears the hover only when position detection disagrees, because `dragleave` also fires when the pointer moves onto the portrait above the same tile.
 
 ### The frozen ghost
 
-`startDrag` adds a once-only document `dragend` listener, so the drag state resets even if the source element's own `@dragend` binding is gone by the end of the drag. `endDrag` is idempotent because both can fire. This safety net depends on `dragend` bubbling to the document, which only works while the source node is still attached. Browsers pick the innermost draggable element as the source, and images are draggable by default. The `<img>`s inside grid drag wrappers therefore set `draggable="false"`, keeping the keyed wrapper as the source. Without it, a drop that swaps the image node mid-drag (a hero and a phantimal trading places flips a `v-if`) orphans the source, `dragend` reaches no listener, and the ghost freezes on screen.
+Two listeners can end a drag, and `endDrag` is idempotent because both can fire. The source element has its own `@dragend`, and `startDrag` adds a once-only one on the document.
+
+- The document's covers a source whose own binding is gone by the end of the drag. It needs `dragend` to bubble, so the source must still be attached.
+- The element's own covers a source that a drop removes, as a move to an empty tile does. `dragend` still fires on the detached element, but goes no further.
+
+Browsers pick the innermost draggable element as the source, and images are draggable by default. The `<img>`s inside grid drag wrappers therefore set `draggable="false"`, keeping the wrapper with the listener as the source. Without it, a drop that swaps the image node mid-drag (a hero and a phantimal trading places flips a `v-if`) orphans the source, `dragend` reaches no listener, and the ghost freezes on screen.
 
 ### Hover after a drop
 
@@ -98,7 +103,7 @@ Android reports a touch long-press as a `contextmenu` event, sometimes before th
 
 A board's layers report input to `GridManager` with ordinary component events, and all state changes happen there. `GridTiles` emits `hexClick`, which passes the DOM event along so the handler can call `isTouchClick`. `GridCharacters` emits `unitEnter` and `unitLeave`, and `GridArtifacts` emits `artifactEnter` and `artifactLeave`. `GridManager` hands the unit events to `GridTiles`, which lights the tile under a hovered portrait, and all four to Placement tips. A component that can reach a store calls its actions directly.
 
-`GridManager` owns every click decision in its one `hexClick` handler: map-editor paint, the lifted-hero drop, tap targeting, and the wide-layout remove or picker.
+`GridManager` owns every click decision in its one `hexClick` handler: the lifted-hero drop, tap targeting, and the wide-layout remove or picker.
 
 Readonly gating happens on different sides. `GridTiles` emits `hexClick` only on interactive boards. `GridCharacters` emits hover events on every board, and `GridTiles` ignores them on readonly boards and during the post-drag grace period. Removal is not an event: `GridCharacters` and `GridArtifacts` call `ctx.remove()` and `ctx.removeArtifact()` on their injected context directly.
 

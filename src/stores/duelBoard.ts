@@ -120,14 +120,15 @@ export const duelArtifactSide = (
 ): Team | null => sides.find((team) => artifactSlot(ctx.duelArtifacts, team)?.id === id) ?? null
 
 /* A list's click on an artifact, by the Arena list's rule: one a side holds
- * comes off it, and any other goes at level 1 to the first of `sides` whose
- * place shows none. With an artifact on every side the click changes nothing.
+ * comes off it, and any other goes at level 1 to the first of `openSides` whose
+ * place shows none. With an artifact on each of those the click changes nothing.
  * A place shows none for an id that names no artifact, and `names` tells
  * which do: the catalog that knows stays out of this file. */
 export function toggleDuelArtifact(
   ctx: GridContext,
   id: number,
   sides: readonly Team[],
+  openSides: readonly Team[],
   names: (id: number) => boolean,
 ): void {
   const held = duelArtifactSide(ctx, id, sides)
@@ -135,7 +136,7 @@ export function toggleDuelArtifact(
     ctx.setDuelArtifact(held, null)
     return
   }
-  const free = sides.find((team) => {
+  const free = openSides.find((team) => {
     const slot = artifactSlot(ctx.duelArtifacts, team)
     return slot === null || !names(slot.id)
   })

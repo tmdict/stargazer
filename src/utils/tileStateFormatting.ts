@@ -66,8 +66,11 @@ export const compareWallDrawOrder = (a: State, b: State): number =>
 // radius.
 const HATCH_INSET = 4 / 18
 export const BEVEL_INSET = 2.5 / 18
+// The outline Placement tips and the rules page draw in a tile, inside its border
+// and bevel, which would hide the dashes.
+export const OUTLINE_INSET = 4.5 / 18
 
-const insetPoints = (corners: Point[], inset: number): string => {
+export const insetPoints = (corners: Point[], inset: number): string => {
   const cx = corners.reduce((sum, p) => sum + p.x, 0) / corners.length
   const cy = corners.reduce((sum, p) => sum + p.y, 0) / corners.length
   const k = 1 - inset

@@ -41,7 +41,7 @@ const props = defineProps<{
 const ctx = useGridContext()
 const gameData = useGameDataStore()
 const i18n = useI18nStore()
-const places = useArtifactPlaces(ctx)
+const { gridPixelSize, sides: places } = useArtifactPlaces(ctx)
 
 interface Held {
   slot: DuelArtifactSlot
@@ -60,24 +60,11 @@ const heldOf = (team: Team): Held | null => {
 }
 
 const sides = computed(() =>
-  [
-    { team: Team.ALLY, place: places.ally, front: places.allyInFront.value, visible: true },
-    {
-      team: Team.ENEMY,
-      place: places.enemy,
-      front: places.enemyInFront.value,
-      visible: places.enemyVisible.value,
-    },
-  ]
-    .filter((side) => side.visible)
-    .map(({ team, place, front }) => ({
-      team,
-      front,
-      points: place.points.value,
-      style: place.style.value,
-      held: heldOf(team),
-      bonus: duelFactionBonus(ctx, team),
-    })),
+  places.value.map((side) => ({
+    ...side,
+    held: heldOf(side.team),
+    bonus: duelFactionBonus(ctx, side.team),
+  })),
 )
 
 const {
@@ -131,8 +118,8 @@ const bonusRows = computed(() =>
     <svg
       v-if="!readonly"
       class="artifact-cell-layer"
-      :width="places.gridPixelSize.value"
-      :height="places.gridPixelSize.value"
+      :width="gridPixelSize"
+      :height="gridPixelSize"
     >
       <polygon
         v-for="side in sides"

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 
 import CharacterTooltip from './CharacterTooltip.vue'
+import PortraitImage from './PortraitImage.vue'
 import HoldRing from './ui/HoldRing.vue'
 import { useDragDrop } from '@/composables/useDragDrop'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
@@ -88,11 +89,7 @@ const handleMouseLeave = () => {
   closeNote()
 }
 
-// A hero can join the hero list before its portrait ships, and a portrait can
-// fail to load; the tile shows the name instead of describing the portrait by it.
 const portraitUrl = computed(() => gameDataStore.getCharacterImage(props.character.name))
-const portraitFailed = ref(false)
-watch(portraitUrl, () => (portraitFailed.value = false))
 const displayName = computed(() => characterDisplayName(i18n.t, props.character))
 
 // The outfit takes the portrait's place only while hovered, so each one
@@ -109,7 +106,6 @@ const showingOutfit = computed(() => hovered.value && !!outfitUrl.value && !outf
 const onPointerEnter = (event: PointerEvent) => (hovered.value = event.pointerType === 'mouse')
 const onImageError = () => {
   if (showingOutfit.value) outfitFailed.value = true
-  else portraitFailed.value = true
 }
 
 const energyIcon = computed(() => gameDataStore.getIcon('initial-energy'))
@@ -178,18 +174,16 @@ const handleDragEnd = (event: DragEvent) => {
       >
         <!-- The image drags only where the tile does: elsewhere a native image
              drag would start inside the hold's move tolerance and abandon it. -->
-        <img
-          v-if="portraitUrl && !portraitFailed"
+        <PortraitImage
           :src="showingOutfit ? outfitUrl : portraitUrl"
+          :name="alt ?? displayName"
           loading="lazy"
           decoding="async"
-          :alt="alt ?? displayName"
           :lang="altLang"
           class="portrait"
           :draggable="isDraggable"
           @error="onImageError"
         />
-        <span v-else class="portrait-name" :lang="altLang">{{ alt ?? displayName }}</span>
       </div>
       <HoldRing v-if="pressing" />
       <span v-if="tickable" class="tick" :class="{ on: ticked }" aria-hidden="true">
@@ -262,28 +256,20 @@ const handleDragEnd = (event: DragEvent) => {
 }
 
 .portrait {
-  width: calc(var(--hero-icon-size) + 10px);
-  height: calc(var(--hero-icon-size) + 10px);
-  object-fit: cover;
   z-index: 1;
 }
 
-.portrait-name {
+img.portrait {
+  width: calc(var(--hero-icon-size) + 10px);
+  height: calc(var(--hero-icon-size) + 10px);
+  object-fit: cover;
+}
+
+span.portrait {
   position: relative;
-  z-index: 1;
   max-width: 100%;
-  box-sizing: border-box;
   padding: 6px;
   font-size: 0.8rem;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-  color: #333;
-  text-shadow:
-    -1px -1px 0 #fff,
-    1px -1px 0 #fff,
-    -1px 1px 0 #fff,
-    1px 1px 0 #fff,
-    0 0 3px #fff;
 }
 
 .character-display {
@@ -421,7 +407,7 @@ const handleDragEnd = (event: DragEvent) => {
     height: 20px;
   }
 
-  .portrait {
+  img.portrait {
     width: 55px;
     height: 55px;
   }

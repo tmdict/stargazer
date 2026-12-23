@@ -16,15 +16,13 @@ import { useSelectionState } from '@/composables/useSelectionState'
 import type { ArtifactType } from '@/lib/types/artifact'
 import { Team } from '@/lib/types/team'
 import { useGameDataStore } from '@/stores/gameData'
-import { useGrids, type ArtifactDragPayload } from '@/stores/grids'
+import { artifactSlot, useGrids, type ArtifactDragPayload } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { svgPointToScreen } from '@/utils/gridScreenPosition'
 
 import '@/styles/grid-artifact.css'
 
 const props = defineProps<{
-  allyArtifactId?: number | null
-  enemyArtifactId?: number | null
   // Gates the hover card only; placement interactions are unaffected.
   showHover: boolean
   // Placement tips, whose card the board draws for the ally artifact, so only
@@ -49,6 +47,19 @@ const i18n = useI18nStore()
 const grids = useGrids()
 const { setArtifactTarget, requestTab } = useSelectionState()
 const { artifactDragPayload } = useDragDrop()
+const { gridPixelSize, sides: places } = useArtifactPlaces(ctx)
+
+// An id with no record is retired seasonal content: the slot stays occupied
+// (click still removes, placing another artifact still replaces) and renders a
+// placeholder instead of nothing.
+const sides = computed(() =>
+  places.value.map((side) => {
+    const id = artifactSlot(ctx.artifacts, side.team)
+    const artifact = (id !== null && gameDataStore.getArtifactById(id)) || null
+    return { ...side, artifact, occupied: id !== null }
+  }),
+)
+type ArtifactSide = (typeof sides.value)[number]
 
 // Hover tooltip: the same artifact card as the picker, shown only on a still
 // hover and only while the hover pref is on. Native HTML5 drag suppresses
@@ -59,7 +70,7 @@ const {
   hovered: hoveredArtifact,
   show,
   hide: hideArtifactTooltip,
-} = useGridHoverTooltip<ArtifactType>(() => [props.allyArtifactId, props.enemyArtifactId])
+} = useGridHoverTooltip<ArtifactType>(() => [ctx.artifacts.ally, ctx.artifacts.enemy])
 
 // Runs on readonly boards too: the card is pure information, gated by the
 // pref alone.
@@ -78,44 +89,12 @@ const hideArtifactHover = () => {
 // board (its coordinate space matches the layout, like GridTiles).
 const cellLayerRef = ref<SVGSVGElement | null>(null)
 
-// The host cells accept artifact drops via the separate artifact pipeline
-// below.
-const {
-  gridPixelSize,
-  ally: { center: allyCenter, points: allyCellPoints, style: getAllyStyles },
-  enemy: { center: enemyCenter, points: enemyCellPoints, style: getEnemyStyles },
-  allyInFront: allySlotInFront,
-  enemyInFront: enemySlotInFront,
-  enemyVisible: enemySlotVisible,
-} = useArtifactPlaces(ctx)
-
-const allyArtifact = computed(() => {
-  if (props.allyArtifactId === null || props.allyArtifactId === undefined) return null
-  return gameDataStore.getArtifactById(props.allyArtifactId) ?? null
-})
-
-const enemyArtifact = computed(() => {
-  if (props.enemyArtifactId === null || props.enemyArtifactId === undefined) return null
-  return gameDataStore.getArtifactById(props.enemyArtifactId) ?? null
-})
-
-// An id with no record is retired seasonal content: the slot stays occupied
-// (click still removes, placing another artifact still replaces) and renders a
-// placeholder instead of nothing.
-const allyRetired = computed(
-  () => props.allyArtifactId !== null && props.allyArtifactId !== undefined && !allyArtifact.value,
-)
-const enemyRetired = computed(
-  () =>
-    props.enemyArtifactId !== null && props.enemyArtifactId !== undefined && !enemyArtifact.value,
-)
-
 // Inspect: long-press or right-click opens the artifact's details. A retired
 // artifact has no record and so no details.
 const { inspect } = useInspect()
 
 const inspectArtifact = (team: Team): void => {
-  const artifact = team === Team.ALLY ? allyArtifact.value : enemyArtifact.value
+  const artifact = sides.value.find((side) => side.team === team)?.artifact
   if (!artifact) return
   hideArtifactTooltip()
   void inspect({ kind: 'artifact', artifact })
@@ -124,19 +103,13 @@ const inspectArtifact = (team: Team): void => {
 const { pressing: holdingTeam, start: startHold, onContextMenu } = useLongPress(inspectArtifact)
 
 const showPlaceholders = computed(() => !props.readonly && !props.isMapEditorMode)
-const showEnemyCell = computed(() => enemySlotVisible.value && showPlaceholders.value)
 
 // An empty host cell opens the artifact picker; a filled cell's icon handles
 // removal (handleArtifactClick), mirroring the mouse character flow (empty hex
 // → picker, placed hero → remove). Unlike heroes, artifacts have no tap-lift:
 // a touch tap on a filled cell also removes, so touch can add and delete
 // artifacts but only a mouse drag repositions one (an intended scope cut).
-const allyCellClickable = computed(
-  () => showPlaceholders.value && !allyArtifact.value && !allyRetired.value,
-)
-const enemyCellClickable = computed(
-  () => showEnemyCell.value && !enemyArtifact.value && !enemyRetired.value,
-)
+const isClickable = (side: ArtifactSide): boolean => showPlaceholders.value && !side.occupied
 
 const showPopup = ref(false)
 const popupTeam = ref<Team | null>(null)
@@ -161,6 +134,7 @@ const closePopup = () => {
 }
 
 const handleArtifactClick = (team: Team) => {
+  if (!showPlaceholders.value) return
   hideArtifactTooltip()
   ctx.removeArtifact(team)
 }
@@ -173,10 +147,6 @@ const handleArtifactClick = (team: Team) => {
 const ARTIFACT_MIME = 'application/artifact'
 
 const canDrag = computed(() => showPlaceholders.value && !props.tapMode)
-const allyDroppable = computed(() => canDrag.value && !allyArtifact.value)
-const enemyDroppable = computed(
-  () => canDrag.value && enemySlotVisible.value && !enemyArtifact.value,
-)
 
 const handleArtifactDragStart = (event: DragEvent, team: Team) => {
   hideArtifactTooltip()
@@ -239,91 +209,58 @@ const handleArtifactDrop = (event: DragEvent, targetTeam: Team) => {
       :height="gridPixelSize"
     >
       <polygon
+        v-for="side in sides"
+        :key="side.team"
         class="artifact-cell"
         :class="{
-          clickable: allyCellClickable,
-          droppable: allyDroppable,
-          'invalid-drop': invalidDrop(Team.ALLY),
+          clickable: isClickable(side),
+          droppable: canDrag && !side.artifact,
+          'invalid-drop': invalidDrop(side.team),
         }"
-        :points="allyCellPoints"
-        @click="allyCellClickable && openPopup(Team.ALLY, allyCenter)"
-        @dragover="allowArtifactDrop($event, Team.ALLY)"
+        :points="side.points"
+        @click="isClickable(side) && openPopup(side.team, side.center)"
+        @dragover="allowArtifactDrop($event, side.team)"
         @dragleave="clearInvalidDrop"
-        @drop="handleArtifactDrop($event, Team.ALLY)"
-      />
-      <polygon
-        v-if="showEnemyCell"
-        class="artifact-cell"
-        :class="{
-          clickable: enemyCellClickable,
-          droppable: enemyDroppable,
-          'invalid-drop': invalidDrop(Team.ENEMY),
-        }"
-        :points="enemyCellPoints"
-        @click="enemyCellClickable && openPopup(Team.ENEMY, enemyCenter)"
-        @dragover="allowArtifactDrop($event, Team.ENEMY)"
-        @dragleave="clearInvalidDrop"
-        @drop="handleArtifactDrop($event, Team.ENEMY)"
+        @drop="handleArtifactDrop($event, side.team)"
       />
     </svg>
 
-    <!-- Ally artifact (host cell: left of cell 1). `front` lifts it above the
-         character layer so the icon isn't covered in perspective; it applies to
-         whichever cell renders at the near (screen-bottom) edge. -->
-    <div
-      v-if="allyArtifact || allyRetired"
-      class="grid-artifact inspectable"
-      :class="[
-        { readonly, front: allySlotInFront, 'invalid-drop': invalidDrop(Team.ALLY) },
-        rulesMark && `rules-${rulesMark}`,
-      ]"
-      :style="getAllyStyles"
-      :draggable="canDrag && !!allyArtifact"
-      @click="!readonly && handleArtifactClick(Team.ALLY)"
-      @dragstart="handleArtifactDragStart($event, Team.ALLY)"
-      @dragend="handleArtifactDragEnd"
-      @dragover="allowArtifactDrop($event, Team.ALLY)"
-      @dragleave="clearInvalidDrop"
-      @drop="handleArtifactDrop($event, Team.ALLY)"
-      @mouseenter="showArtifactTooltip($event, allyArtifact, Team.ALLY)"
-      @mouseleave="hideArtifactHover"
-      @pointerdown="allyArtifact && startHold($event, Team.ALLY)"
-      @contextmenu="allyArtifact && onContextMenu($event, Team.ALLY)"
-    >
-      <div class="artifact-circle">
-        <ArtifactImage v-if="allyArtifact" :artifact="allyArtifact" />
-        <span v-else class="retired-artifact" :title="i18n.t('app.retired')">?</span>
+    <!-- `front` lifts the icon above the character layer, which would cover it
+         in perspective. -->
+    <template v-for="side in sides" :key="side.team">
+      <div
+        v-if="side.occupied"
+        class="grid-artifact inspectable"
+        :class="[
+          {
+            readonly,
+            'map-editor-disabled': isMapEditorMode,
+            front: side.front,
+            'invalid-drop': invalidDrop(side.team),
+          },
+          side.team === Team.ALLY && rulesMark && `rules-${rulesMark}`,
+        ]"
+        :style="side.style"
+        :draggable="canDrag && !!side.artifact"
+        @click="handleArtifactClick(side.team)"
+        @dragstart="handleArtifactDragStart($event, side.team)"
+        @dragend="handleArtifactDragEnd"
+        @dragover="allowArtifactDrop($event, side.team)"
+        @dragleave="clearInvalidDrop"
+        @drop="handleArtifactDrop($event, side.team)"
+        @mouseenter="showArtifactTooltip($event, side.artifact, side.team)"
+        @mouseleave="hideArtifactHover"
+        @pointerdown="side.artifact && startHold($event, side.team)"
+        @contextmenu="side.artifact && onContextMenu($event, side.team)"
+      >
+        <div class="artifact-circle">
+          <ArtifactImage v-if="side.artifact" :artifact="side.artifact" />
+          <span v-else class="retired-artifact" :title="i18n.t('app.retired')">?</span>
+        </div>
+        <GridPointer v-if="ctx.perspective" />
+        <HoldRing v-if="holdingTeam === side.team" />
       </div>
-      <GridPointer v-if="ctx.perspective" />
-      <HoldRing v-if="holdingTeam === Team.ALLY" />
-    </div>
-
-    <!-- Enemy artifact (host cell: right of cell 45). Behind the character layer
-         (DOM order) unless the inverted view rotates it to the near edge. -->
-    <div
-      v-if="(enemyArtifact || enemyRetired) && enemySlotVisible"
-      class="grid-artifact inspectable"
-      :class="{ readonly, front: enemySlotInFront, 'invalid-drop': invalidDrop(Team.ENEMY) }"
-      :style="getEnemyStyles"
-      :draggable="canDrag && !!enemyArtifact"
-      @click="!readonly && handleArtifactClick(Team.ENEMY)"
-      @dragstart="handleArtifactDragStart($event, Team.ENEMY)"
-      @dragend="handleArtifactDragEnd"
-      @dragover="allowArtifactDrop($event, Team.ENEMY)"
-      @dragleave="clearInvalidDrop"
-      @drop="handleArtifactDrop($event, Team.ENEMY)"
-      @mouseenter="showArtifactTooltip($event, enemyArtifact, Team.ENEMY)"
-      @mouseleave="hideArtifactHover"
-      @pointerdown="enemyArtifact && startHold($event, Team.ENEMY)"
-      @contextmenu="enemyArtifact && onContextMenu($event, Team.ENEMY)"
-    >
-      <div class="artifact-circle">
-        <ArtifactImage v-if="enemyArtifact" :artifact="enemyArtifact" />
-        <span v-else class="retired-artifact" :title="i18n.t('app.retired')">?</span>
-      </div>
-      <GridPointer v-if="ctx.perspective" />
-      <HoldRing v-if="holdingTeam === Team.ENEMY" />
-    </div>
+    </template>
 
     <ArtifactTooltip
       v-if="hoveredEl && hoveredArtifact"
@@ -357,6 +294,10 @@ const handleArtifactDrop = (event: DragEvent, targetTeam: Team) => {
   stroke: var(--color-danger-text);
   stroke-width: var(--tile-highlight-stroke-width);
   filter: var(--invalid-drop-glow);
+}
+
+.grid-artifact.map-editor-disabled {
+  pointer-events: none;
 }
 
 .grid-artifact.invalid-drop {

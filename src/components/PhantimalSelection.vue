@@ -25,7 +25,8 @@ const { phantimals, isDraggable = false } = defineProps<{
 const gameDataStore = useGameDataStore()
 const grids = useGrids()
 const i18n = useI18nStore()
-const { fillOrder, targetHexId, targetTile, clearTargetHex, characterStore } = useSelectionState()
+const { fillOrder, placeOrder, targetHexId, targetTile, clearTargetHex, characterStore } =
+  useSelectionState()
 const { startDrag, endDrag } = useDragDrop()
 
 const sorted = computed(() => [...phantimals].sort((a, b) => a.id - b.id))
@@ -49,7 +50,7 @@ const placedHexForTeam = (phantimal: PhantimalType, team: Team) => {
 const openTeam = (phantimal: PhantimalType): Team | null => {
   const id = toPhantimalId(phantimal.id)
   return (
-    fillOrder.find(
+    placeOrder.value.find(
       (team) =>
         characterStore.findTeamPhantimalHex(team) === null &&
         characterStore.phantimalCanJoinTeam(id, team),
@@ -100,7 +101,7 @@ const handlePhantimalClick = (phantimal: PhantimalType) => {
   }
   // Standing nowhere with no side open, it replaces the phantimal of the first
   // side it can join.
-  for (const team of fillOrder) {
+  for (const team of placeOrder.value) {
     if (characterStore.autoPlacePhantimal(id, team)) break
   }
 }

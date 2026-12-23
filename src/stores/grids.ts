@@ -30,7 +30,7 @@ import {
   isCompanionId,
   resolvePlacement,
 } from '@/lib/characters/character'
-import { getCompanions, repositionCompanions } from '@/lib/characters/companion'
+import { getCompanions, getMainCharacterId, repositionCompanions } from '@/lib/characters/companion'
 import { canMoveCharacter } from '@/lib/characters/move'
 import { isPhantimalId } from '@/lib/characters/phantimal'
 import { resolveReplacement } from '@/lib/characters/place'
@@ -356,13 +356,19 @@ export const useGrids = defineStore('grids', () => {
   // itself, or for a Trial pick a new copy of its unit under the board's lowest
   // free copy number. Null where the board takes no such unit: a Trial pick on
   // an Arena board or with every copy number held, and on an Honor Duel board a
-  // unit its source does not bring, which a restore of the board would drop.
-  const pickUnitId = (ctx: GridContext, pickId: number): number | null => {
+  // unit its source does not bring, which a restore of the board would drop. A
+  // unit on the target tile gives its number up when no other is free.
+  const pickUnitId = (ctx: GridContext, pickId: number, targetHexId?: number): number | null => {
     const pick = trialPickOf(pickId)
     if (ctx.kind !== 'honorDuel') return pick ? null : pickId
     let unitId = pickId
     if (pick) {
-      const copy = freeTrialCopy(getTilesWithCharacters(ctx.grid).map((tile) => tile.characterId!))
+      const unitIds = getTilesWithCharacters(ctx.grid).map((tile) => tile.characterId!)
+      const occupantId = targetHexId === undefined ? undefined : getCharacter(ctx.grid, targetHexId)
+      const leavingId = occupantId === undefined ? undefined : getMainCharacterId(occupantId)
+      const copy =
+        freeTrialCopy(unitIds) ??
+        freeTrialCopy(unitIds.filter((id) => getMainCharacterId(id) !== leavingId))
       if (copy === null) return null
       unitId = toTrialId(pick.baseId, copy)
     }
@@ -381,7 +387,7 @@ export const useGrids = defineStore('grids', () => {
     team: Team,
     targetHexId?: number,
   ): number | null => {
-    const unitId = pickUnitId(ctx, characterId)
+    const unitId = pickUnitId(ctx, characterId, targetHexId)
     if (unitId === null) return null
     const resolved =
       targetHexId === undefined
@@ -886,7 +892,10 @@ export const useGrids = defineStore('grids', () => {
 
     // Picker placement (an occupied target is a replace).
     if (sourceGridId === undefined || sourceHexId === undefined) {
-      if (isPhantimalId(characterId)) return targetCtx.phantimalCanJoinTeam(characterId, destTeam)
+      if (isPhantimalId(characterId)) {
+        const occupantId = getCharacter(targetCtx.grid, targetHexId)
+        return targetCtx.phantimalCanJoinTeam(characterId, destTeam, occupantId)
+      }
       return resolvePick(targetCtx, characterId, destTeam, targetHexId) !== null
     }
 
@@ -934,10 +943,16 @@ export const useGrids = defineStore('grids', () => {
     const residentTeam = getCharacterTeam(targetCtx.grid, targetHexId)
     if (residentTeam === undefined) return false
     if (isCompanionId(residentId) || isSynergyHeroId(residentId)) return false
-    if (isPhantimalId(movingId) && !targetCtx.phantimalCanJoinTeam(movingId, residentTeam)) {
+    if (
+      isPhantimalId(movingId) &&
+      !targetCtx.phantimalCanJoinTeam(movingId, residentTeam, residentId)
+    ) {
       return false
     }
-    if (isPhantimalId(residentId) && !sourceCtx.phantimalCanJoinTeam(residentId, sourceTeam)) {
+    if (
+      isPhantimalId(residentId) &&
+      !sourceCtx.phantimalCanJoinTeam(residentId, sourceTeam, movingId)
+    ) {
       return false
     }
     if (
@@ -988,7 +1003,7 @@ export const useGrids = defineStore('grids', () => {
       // for.
       let dropped = payload
       if (sourceHexId === undefined) {
-        const unitId = pickUnitId(targetCtx, payload.characterId)
+        const unitId = pickUnitId(targetCtx, payload.characterId, targetHexId)
         if (unitId === null) return false
         dropped = { ...payload, characterId: unitId }
       }

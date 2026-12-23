@@ -152,6 +152,14 @@ export function useGridExport() {
         borderColor: 'transparent',
         background: 'transparent',
       }),
+      // A lifted hero's raised look, and the marks of an open Placement tip.
+      overrideForCapture(containerElement, '.character-content', {
+        transition: 'none',
+        transform: 'none',
+        filter: 'none',
+      }),
+      overrideForCapture(containerElement, '.rules-faded', { transition: 'none', opacity: '1' }),
+      overrideForCapture(containerElement, '.artifact-circle', { boxShadow: 'none' }),
       overrideForCapture(containerElement, SVG_SHAPES, stylesheetPaint),
       ...(isWebKit()
         ? [overrideForCapture(containerElement, '.character-image', PORTRAIT_DISC_OUTLINE)]
@@ -169,6 +177,8 @@ export function useGridExport() {
       backgroundColor: 'transparent',
       filter: excludeMarkedChrome,
       includeStyleProperties: copiedStyleProperties(),
+      // Without it, one picture that fails to load would cost the whole image.
+      onImageErrorHandler: () => {},
     }
 
     // WebKit rasterizes the foreignObject snapshot before its embedded images

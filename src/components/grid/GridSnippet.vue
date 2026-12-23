@@ -6,7 +6,6 @@
 import { computed, useId } from 'vue'
 
 import { Grid, type GridTile } from '@/lib/grid'
-import { Hex } from '@/lib/hex'
 import type { Point } from '@/lib/layout'
 import { DEFAULT_MAP, MAPS } from '@/lib/maps'
 import { State } from '@/lib/types/state'
@@ -59,16 +58,6 @@ const WALL_FILL = 'rgba(152, 163, 185, 0.34)'
 const ARROW_GAP = 10
 const ARROW_PORTRAIT_GAP = 18
 const CROSS_ARM = 4
-
-// Cube-coordinate steps to a neighbour, clockwise from top-right.
-const NEIGHBOUR_STEPS = [
-  [1, -1, 0],
-  [1, 0, -1],
-  [0, 1, -1],
-  [-1, 1, 0],
-  [-1, 0, 1],
-  [0, -1, 1],
-] as const
 
 const grid = computed(() => new Grid(undefined, MAPS[props.gridStyle.map ?? ''] ?? DEFAULT_MAP))
 
@@ -197,9 +186,7 @@ const arrows = computed(() => {
 
 const outsideHexes = computed(() =>
   (props.gridStyle.imaginaryHexes ?? []).map((config) => {
-    const base = grid.value.getHexById(config.relativeToHex)
-    const [q, r, s] = NEIGHBOUR_STEPS[config.direction - 1]!
-    const hex = new Hex(base.q + q, base.r + r, base.s + s, -1)
+    const hex = grid.value.getHexById(config.relativeToHex).neighbor(config.direction - 1)
     return {
       center: snippetLayout.hexToPixel(hex),
       corners: snippetLayout.polygonCorners(hex),
