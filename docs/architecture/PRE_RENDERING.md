@@ -14,7 +14,7 @@ The hard rule is that the client's first render must equal the baked HTML, or th
   │
   ├──▶ SSR build, then per route ─────────▶ dist/**/*.html
   │    each getSSGRoutes path is rendered,
-  │    then processRenderedPage (reads dist/assets/)
+  │    then processRenderedPage (reads the manifest in dist/.vite/)
   │
   └──▶ onFinished: sitemap and robots.txt
        from every .html in dist/,

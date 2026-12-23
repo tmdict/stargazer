@@ -57,15 +57,15 @@ A skill that needs data-store facts reads them from `ctx.lookups`, never from th
 
 `src/lib/skills/utils/builders.ts` covers the common shapes: one target with an optional arrow, one highlighted tile, a set of drawn effects (tile paints, lines and unit badges), and companions. Target helpers are documented in [Targeting](./skills/TARGETING.md).
 
-The registry allows one skill per character, so a hero with several behaviors decorates a base skill. `withEffects` writes the tile paints, lines and unit badges its `calculate` returns after the base hooks on activate and update, and clears them before the base on deactivate. Elijah-Lailah, for example, is a companion skill decorated with its tiles and lines. `createEffectsSkill` is the same decorator over an empty base, and a skill with a lifecycle of its own, such as Kulu's, passes a hand-written object to `registerSkill`.
+The registry allows one skill per character, so a hero with several behaviors decorates a base skill. `withEffects` writes the tile paints, lines and unit badges its `calculate` returns after the base hooks on activate and update, and clears them before the base on deactivate. Elijah-Lailah, for example, is a companion skill decorated with its tiles and lines. `createEffectsSkill` is the same decorator over an empty base. A skill no builder fits passes a hand-written object to `registerSkill`.
 
 A companion's id is `N × COMPANION_ID_OFFSET + characterId`, so lookups resolve it to its main hero. The synergy and phantimal bands mirror this arithmetic, so it holds inside them too ([Seasonal Content](./SEASONAL.md)). `createCompanionSkill` raises team capacity by its count unless `raisesCapacity: false`, which a phantimal uses because it holds no team slot.
 
 ### Paint channels and lines
 
-A tile has two paint channels, `tileColorModifiers` for the border and `tileFillModifiers` for the fill. Each maps a hex to its colors with a refcount per color, so independent skills can paint the same color on one tile and one skill's cleanup never removes another's paint. Kulu depends on this: its two teams' zones overlap, and it never repaints on update. `paintTiles` diffs against the set the instance painted last time, and `TilePaint.fill` picks the channel for both the add and the remove, so a tile always leaves the channel it entered.
+A tile has two paint channels, `tileColorModifiers` for the border and `tileFillModifiers` for the fill. Each maps a hex to its colors with a refcount per color, so independent skills can paint the same color on one tile and one skill's cleanup never removes another's paint. Kulu depends on this, since its two teams' zones overlap. `paintTiles` takes off everything the instance painted last time and paints the new set, and `TilePaint.fill` picks the channel for both the add and the remove, so a tile always leaves the channel it entered.
 
-Lines need no diff: `setSkillLines` replaces the instance's set outright and the renderer draws the flattened list. A `SkillLine` runs between hex centers by default, or between hex corners with `fromCorner` and `toCorner`, which is how tile edges, zone outlines and lane boundaries are drawn. A tile edge is drawn as an outline just inside its tile, or with `edge` as a dashed border on the edge at a border's width, for a tile that continues the skill's bordered area.
+Lines are not shared between skills, so `setSkillLines` replaces the instance's set outright, and the renderer draws the flattened list. A `SkillLine` runs between hex centers by default, or between hex corners with `fromCorner` and `toCorner`, which is how tile edges, zone outlines and lane boundaries are drawn. A tile edge is drawn as an outline just inside its tile, or with `edge` as a dashed border on the edge at a border's width, for a tile that continues the skill's bordered area.
 
 A skill that acts on a group of tiles it does not paint, such as the band Zandrok outlines or the three lanes Thane duels in, also returns those tiles from `withEffects`' `calculate` as its `zone`. Nothing draws a zone. `getMarkedTiles` gives the tiles a skill instance acts on, those it paints, those of the units it badges and its zone, each once, which the placement engine reads ([Placement](./PLACEMENT.md)).
 
@@ -191,7 +191,7 @@ Initial energy has a separate source: the hero data file's first `energy` number
 
 For every language in `SKILL_LOCALES` that the pack holds, `npm run data` writes an index file that eagerly imports the language's folder into one lazy chunk. `loadSkillLocale` shares a promise per language and drops rejected promises for retry. `SkillSections` reads synchronously and takes heroes, terms, glossary and charms from one loaded language, falling back together to English if available.
 
-`warmSkillLocale` in `src/router/routes.ts` awaits the chunk before rendering a skill route. Without it, vite-ssg's single pass would bake missing text and descriptions. It uses global `beforeResolve` because `beforeEnter` skips language switches that change only route parameters. A failed mid-session load hard-navigates to fresh HTML; an initial-load failure allows the reader's fallback or load-error message.
+`warmSkillPage` in `src/router/routes.ts` awaits the chunk before rendering a skill route. Without it, vite-ssg's single pass would bake missing text and descriptions. It uses global `beforeResolve` because `beforeEnter` skips language switches that change only route parameters. A failed mid-session load hard-navigates to fresh HTML; an initial-load failure allows the reader's fallback or load-error message.
 
 `useModalSkillLocale` keeps the previous text during a switch, ignores outdated load results and tries English on failure. Outside skill routes, `App.vue` warms `effectiveSkillLocale` after the initial route settles.
 
@@ -252,7 +252,7 @@ Hero-list links retain a hero page's text locale; elsewhere they use `effectiveS
 
 `setupSkillContentMeta` sets page titles, Open Graph tags, canonical URLs and language alternates. It owns `<html lang>` through a token so an older reader's unmount cannot clear a newer reader's language. Modals provide `ContentInModalKey` to leave the host page's head untouched.
 
-Descriptions are extracted at build time from the first article's first two skill-text paragraphs, excluding `.skill-meta`, then stripped and truncated at 150 characters. `SkillSections` must remain the only `<article>` on a skill page, or this extraction can silently read the wrong content. A miss warns and retains the default description.
+Descriptions are extracted at build time from the first two paragraphs with the class `skill-level-desc` in the page's first article, then stripped and truncated at 150 characters. `SkillSections` must remain the only `<article>` on a skill page, or this extraction can silently read the wrong content. A miss warns and retains the default description.
 
 ### Commentary snippets
 

@@ -30,15 +30,18 @@ Each system has its own doc under `docs/architecture/`; the index is in `AGENTS.
 
 Arrows show import direction.
 
-| Layer                | Path                            | Imports                         | Never imports                                      |
-| -------------------- | ------------------------------- | ------------------------------- | -------------------------------------------------- |
-| Views and components | `src/views/`, `src/components/` | composables, stores, lib, utils |                                                    |
-| Composables          | `src/composables/`              | stores, lib, utils              | `.vue` components                                  |
-| Stores               | `src/stores/`                   | other stores, lib, utils        | composables, components                            |
-| Domain               | `src/lib/`                      | lib, `src/data/` JSON           | Vue, Pinia, stores, composables, components, utils |
-| Utilities            | `src/utils/`                    | lib, utils, Vue reactivity      | composables, components                            |
+| Layer                | Path                                            | Imports                                             | Never imports                                      |
+| -------------------- | ----------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
+| Views and components | `src/views/`, `src/components/`, `src/content/` | composables, stores, lib, utils                     |                                                    |
+| Composables          | `src/composables/`                              | stores, lib, utils, workers                         | `.vue` components                                  |
+| Stores               | `src/stores/`                                   | other stores, lib, utils                            | composables, components                            |
+| Workers              | `src/workers/`                                  | lib, other workers                                  | everything else                                    |
+| Domain               | `src/lib/`                                      | lib, `src/data/` JSON, the data pack in `src/pack/` | Vue, Pinia, stores, composables, components, utils |
+| Utilities            | `src/utils/`                                    | lib, utils, Vue reactivity, the data pack           | composables, components                            |
 
-A few exceptions are deliberate. `src/stores/mapEditor.ts` imports the `useArenaPick` composable, which holds the Arena's map pick, and no other store imports a composable. `src/utils/contentMeta.ts` reads the i18n store, and every other utility is store-free. `useThumbnailExport` imports the `TeamPreview` component it renders off-screen for a picture, and `usePreviewImages` takes its types from `BoardThumbnail`. The domain imports no utility but `fileStem`, which only cuts a file's name out of its path, so it knows nothing of the browser page around it.
+A few exceptions are deliberate. `src/stores/mapEditor.ts` imports the `useArenaPick` composable, which holds the Arena's map pick, and no other store imports a composable. `src/utils/contentMeta.ts` reads the i18n store, and every other utility is store-free. Two utilities read `src/content/`: `guideMenu.ts` takes the list of PvP seasons from it, and `skillNotes.ts` loads the skill notes. `useThumbnailExport` imports the `TeamPreview` component it renders off-screen for a picture, and `usePreviewImages` takes its types from `BoardThumbnail`. The domain imports no utility but `fileStem`, which only cuts a file's name out of its path, so it knows nothing of the browser page around it. The one thing it takes from `src/locales/` is which buffs have a text, by their files' names (`mapModeLists.ts`).
+
+Only composables start the workers a page uses and talk to them (`useImportEngine`, `useShopEngine`, `useSlEngine`).
 
 The code in `src/lib/pvp/` that the PvP team generator and Who Would Win? share is split by job into `data/` (the data file and its shape check), `model/` (the model's answers), `generator/` (the set search) and `www/` (Who Would Win?'s result). Each folder imports only from the folders before it in that order, so both pages read the file and the model through the same code. The rules in `leaveOut.ts`, beside the folders and importing none of them, say which heroes a generated set leaves out at their levels: the always-on ones (below Supreme+, or under three EX stars), and on the generator page a lowest paragon the visitor picks, which starts at 0+ on each visit and is kept nowhere. A hero left out stays in the roster as it is, and the generator's result says how many the rules left out. Who Would Win? brings a hero the always-on rules leave out in at Supreme+ with six stars.
 

@@ -2,7 +2,7 @@
  *
  * Owns the array of GridContext boards, the active-board pointer, and the global
  * state shared by every board (hex size, team view, invert). Per-board state and
- * operations live on each GridContext (see useGridContext); this store holds only
+ * operations live on each GridContext (createGridContext); this store holds only
  * what spans boards: the array, the active pointer, and the cross-board rules
  * (page-wide character + artifact uniqueness, drop routing and its validation
  * gates, place-on-active, remove-from-any-board).

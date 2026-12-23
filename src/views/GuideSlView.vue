@@ -9,10 +9,10 @@
    (lib/pvp/generator/handover) are drawn on arrival. The picker edits the
    active roster, or under All heroes a draft (useSlRoster). The set is chosen
    only on Generate and stays as it is while the selection, the mode or the
-   maps change. A board draws the formation of its team's recorded game where
-   the team was recorded on its map, and the engine's elsewhere; the engine's
-   formations of the recorded boards, which their switches show, are worked
-   out in the worker once the set is drawn.
+   maps change. Where a board's team was recorded on its map, a comparison
+   picks that game's formation or the engine's (lib/pvp/generator/formation);
+   elsewhere the engine's is the only one. The worker makes them all before the
+   set is shown.
    The page is pre-rendered with its heading alone: the picker and the set
    follow the visitor's rosters, which the browser holds, so they are drawn
    after mount. */

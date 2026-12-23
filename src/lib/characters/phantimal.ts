@@ -1,11 +1,11 @@
 // Phantimals share the grid's single unit slot with characters, tagged by an ID
-// namespace. A tile whose characterId is
-// in the phantimal band holds a phantimal, so occupancy, move, targeting
-// and pathfinding treat it like any other unit for free. The differences are
-// enforced elsewhere and are deliberately small: phantimals are exempt from the
-// team-size limit (canPlaceCharacterOnTeam), capped at one per team by the
-// character store's placement helpers, and swappable only within their own
-// team (executeSwapCharacters).
+// namespace. A tile whose characterId is in the phantimal band holds a
+// phantimal, so occupancy, move, targeting and pathfinding treat it like any
+// other unit for free. The differences are enforced elsewhere and are
+// deliberately small: phantimals are exempt from the team-size limit
+// (canPlaceCharacterOnTeam), capped at one per team by the board's own
+// operations (stores/gridContext.ts), and swappable only within their own team
+// (executeSwapCharacters).
 // Keeping these as pure id-math (no Grid dependency) lets the serializer
 // import them.
 //

@@ -63,7 +63,8 @@ import type { BoardState, GridState } from './gridStateSerializer'
  * payload without companions leaves bit 6 unset.
  *
  * The 16-bit character field also carries companion ids (N * 10000 + base,
- * see grid.ts), which caps companion index N at 6 for base ids below 5536.
+ * see characters/unitIds.ts), which caps companion index N at 6 for base ids
+ * below 5536.
  *
  * Decoding is STRICT — a payload either is a link this encoder could have
  * produced, or it rejects. An unknown mode or map rejects;

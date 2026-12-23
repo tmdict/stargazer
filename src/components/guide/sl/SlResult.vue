@@ -9,7 +9,7 @@ import type { TeamModeKey, VariantMatch } from '@/lib/teams/modes'
 // board's formations.
 export interface SlShownTeam
   extends Pick<SlChoiceTeam, 'comp' | 'games' | 'core' | 'flex' | 'pairs' | 'chance'>, BoardDraw {
-  // The map's place in the set's type's list.
+  // The map's place in the set's list.
   map: number
   group: Pick<SlFamily, 'name' | 'core'> | null
   // The lineups the visit found the board's map does not take, for the debug

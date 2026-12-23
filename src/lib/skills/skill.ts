@@ -147,7 +147,7 @@ export class SkillManager {
   private tileColorModifiers: Map<number, Map<string, number>> = new Map()
   private tileFillModifiers: Map<number, Map<string, number>> = new Map()
   private skillTargets: Map<string, SkillTargetInfo> = new Map()
-  // Tiles each skill instance (characterId-team) has painted, for diff-based cleanup
+  // Tiles each skill instance (characterId-team) has painted, to take off again
   private skillPaintedTiles: Map<string, TilePaint[]> = new Map()
   // Connection lines each skill instance draws (rendered by SkillTargeting and SkillCornerLines)
   private skillLines: Map<string, SkillLine[]> = new Map()
@@ -348,8 +348,8 @@ export class SkillManager {
     this.removeTileColor(this.tileChannel(tile), tile.hexId, tile.color)
   }
 
-  // Lines render straight from the flattened set, so this just replaces the
-  // instance's entry; no per-line diff like paintTiles needs.
+  // No refcount as for tiles: lines render straight from the flattened set, so
+  // replacing the instance's entry takes its old ones off.
   setSkillLines(characterId: number, team: Team, lines: SkillLine[]): void {
     const key = this.getSkillKey(characterId, team)
     if (lines.length) this.skillLines.set(key, lines)
