@@ -206,9 +206,10 @@ export function assignUnits(
 
 /* A lineup from the portraits alone, for a board with neither a result shot
  * nor a card row: the heroes picked in review, then the best hero of each
- * portrait without a pick, surest portraits first. A portrait whose best hero
- * is already taken and spawns companions is taken for one of them rather than
- * for another hero. */
+ * portrait without a pick, surest portraits first. A portrait that matches a
+ * companion or a phantimal best names no hero, since it resembles one well
+ * enough to fill a free place. One whose best hero is already taken and spawns
+ * companions is taken for one of them rather than for another hero. */
 export function heroesFromUnits(
   units: readonly UnitReading[],
   overrides: Readonly<Record<number, number | null>>,
@@ -219,14 +220,18 @@ export function heroesFromUnits(
   const heroes = [...new Set(picked)]
   const ranked = units
     .filter((_, i) => overrides[i] === undefined)
-    .map((unit) => unit.candidates.filter((c) => isBaseHeroId(c.characterId)))
-    .sort((a, b) => (b[0]?.score ?? 0) - (a[0]?.score ?? 0))
-  for (const candidates of ranked) {
+    .flatMap(({ candidates }) => {
+      const top = candidates[0]
+      return top && isBaseHeroId(top.characterId) ? [{ top, candidates }] : []
+    })
+    .sort((a, b) => b.top.score - a.top.score)
+  for (const { top, candidates } of ranked) {
     if (heroes.length >= BASE_TEAM_SIZE) break
-    const top = candidates[0]
-    if (!top || (heroes.includes(top.characterId) && companionIdsOf(top.characterId).length > 0))
-      continue
-    const pick = candidates.find((c) => c.score >= SURE_SCORE && !heroes.includes(c.characterId))
+    if (heroes.includes(top.characterId) && companionIdsOf(top.characterId).length > 0) continue
+    const pick = candidates.find(
+      (c) =>
+        isBaseHeroId(c.characterId) && c.score >= SURE_SCORE && !heroes.includes(c.characterId),
+    )
     if (pick) heroes.push(pick.characterId)
   }
   return heroes

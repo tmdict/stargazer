@@ -100,7 +100,7 @@ Every reference picture, the paragon frames included, is built into the site fro
 
 ## The team import
 
-A match starts from its result screenshots, which give both lineups with each hero's paragon and refinement, both artifacts, which map of the match each shows and who won it. Formation screenshots or replay frames then add where each unit stands, never both in one match. Formation screenshots can also be imported on their own, each filling its side from its own card row, or from its portraits when it shows no cards. Then the review can take a portrait for any hero, since no card limits the side.
+A match starts from its result screenshots, which give both lineups with each hero's paragon and refinement, both artifacts, which map of the match each shows and who won it. Formation screenshots or replay frames then add where each unit stands, never both in one match. Formation screenshots can also be imported on their own, each filling its side from its own card row, or from its portraits when it shows no cards. A portrait that matches a phantimal or a companion best names no hero. Then the review can take a portrait for any hero, since no card limits the side.
 
 A screenshot goes to the section the sorter places it in, whichever drop area it was added to. One the sorter cannot tell is read as the kind of the area it was dropped on. A paste the sorter cannot tell is read as a result, or as a formation screenshot while those are imported alone.
 

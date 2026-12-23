@@ -243,12 +243,14 @@ describe('portraitOptions', () => {
 })
 
 describe('heroesFromUnits', () => {
-  it("takes each portrait's best hero once, leaving a taken hero's companion to it", () => {
+  it("takes each hero's portrait once, leaving a companion's and a phantimal's to it", () => {
     const units = [
       unit(1, { 5: 0.9 }),
       unit(2, { 5: 0.7, 6: 0.65 }),
       unit(3, { [ELIJAH_LAILAH]: 0.9 }),
       unit(4, { [ELIJAH_LAILAH]: 0.8, 7: 0.75 }),
+      // It resembles a hero too, who must not fill a place that is free.
+      unit(5, { [WEDGE]: 0.9, 8: 0.7 }),
     ]
     expect(heroesFromUnits(units, {})).toEqual([5, ELIJAH_LAILAH, 6])
   })
