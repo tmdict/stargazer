@@ -8,6 +8,7 @@ import { computed } from 'vue'
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
 import IconChevronRight from '@/components/ui/IconChevronRight.vue'
 import IconSparkle from '@/components/ui/IconSparkle.vue'
+import { answerLink } from '@/composables/useDropdown'
 import { SL_RULES_PATH } from '@/lib/guide'
 import { unitPicture } from '../rules/useRules'
 import { readersOf, useListEditor, useListWords } from './useListEditor'
@@ -82,9 +83,10 @@ const broughtInto = (parent: { list: string; entry: number; below: boolean }) =>
       <li v-for="parent in parents" :key="parent.list" class="via">
         <p>
           {{ broughtInto(parent).before
-          }}<a :href="`#${parent.list}`" @click.prevent="emit('go', parent.list)">{{
-            listName(parent.list)
-          }}</a
+          }}<a
+            :href="`#${parent.list}`"
+            @click="answerLink($event, () => emit('go', parent.list))"
+            >{{ listName(parent.list) }}</a
           >{{ broughtInto(parent).after }}
         </p>
       </li>

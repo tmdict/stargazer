@@ -7,6 +7,7 @@ import { computed } from 'vue'
 
 import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
+import { answerLink } from '@/composables/useDropdown'
 import { entryKey, listDiff } from '@/lib/placement/listEdits'
 import type { ListEntry } from '@/lib/placement/types'
 import { SITE_LISTS, useListEditor, useListWords } from './useListEditor'
@@ -79,7 +80,9 @@ function resetAll(): void {
     </h2>
     <ul v-if="editor.changed.value.length" class="reading-secondary">
       <li v-for="name in editor.changed.value" :key="name">
-        <a :href="`#${name}`" @click.prevent="emit('go', name)">{{ listName(name) }}</a>
+        <a :href="`#${name}`" @click="answerLink($event, () => emit('go', name))">{{
+          listName(name)
+        }}</a>
         <span v-for="(line, index) in changes(name)" :key="index" class="line">{{ line }}</span>
         <span v-if="editor.isSiteChanged(name)" class="line reading-meta">
           {{ t('lists-changed-since') }}

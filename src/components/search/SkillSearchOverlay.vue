@@ -25,7 +25,7 @@ import { useI18nStore } from '@/stores/i18n'
 import { SPLIT_MIN_WIDTH } from '@/utils/breakpoints'
 import { guideMenu } from '@/utils/guideMenu'
 import { loadCharacterImages } from '@/utils/imageLoader'
-import { isComposing } from '@/utils/keyboard'
+import { isComposing, isTextField } from '@/utils/keyboard'
 import {
   DENSE_SCRIPT_RE,
   renderRichText,
@@ -581,14 +581,9 @@ const onGlobalKeydown = (e: KeyboardEvent) => {
   // Bare `/` only: not while typing elsewhere, and not as part of a browser
   // chord (Ctrl+/ or ⌘+/).
   if (e.key === '/' && !isOpen.value && !e.metaKey && !e.ctrlKey && !e.altKey) {
-    const t = e.target
-    const typing =
-      t instanceof HTMLElement &&
-      (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
-    if (!typing) {
-      e.preventDefault()
-      open()
-    }
+    if (isTextField(e.target)) return
+    e.preventDefault()
+    open()
   }
 }
 onMounted(() => window.addEventListener('keydown', onGlobalKeydown))
@@ -619,6 +614,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
               aria-controls="sso-list"
               :aria-activedescendant="rows.length ? `sso-opt-${selected}` : undefined"
               :placeholder="i18n.t('app.skill-search-placeholder')"
+              maxlength="100"
               autocomplete="off"
               spellcheck="false"
               @keydown="onInputKeydown"

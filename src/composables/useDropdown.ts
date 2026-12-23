@@ -79,6 +79,13 @@ export function opensElsewhere(e: MouseEvent): boolean {
   return e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
 }
 
+// A click on a link that the page answers itself, unless it opens elsewhere.
+export function answerLink(e: MouseEvent, answer: () => void): void {
+  if (opensElsewhere(e)) return
+  e.preventDefault()
+  answer()
+}
+
 export function useDropdown({
   rootRef,
   panelRef,

@@ -17,6 +17,7 @@ import {
   download,
   DownloadError,
   dropMarker,
+  hasOwnFiles,
   localPack,
   mirror,
   packCommit,
@@ -93,7 +94,9 @@ if (dir) {
   changed = writeStandIns(PACK) + writeGenerated(PACK)
   if (mode === 'build') fail(`no data pack; ${noPackFix}`)
   console.log(
-    `data: no data pack, so the app runs without game pictures or skill text; ${noPackFix}`,
+    hasOwnFiles(PACK)
+      ? `data: no data pack is set, so the copy already in src/pack is used as it is; ${noPackFix}`
+      : `data: no data pack, so the app runs without game pictures or skill text; ${noPackFix}`,
   )
 }
 

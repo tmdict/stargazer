@@ -66,7 +66,10 @@ watch(
 // Replaced, not pushed: a pick is not a step for Back to undo.
 watch(mechanicFilter, (pick) => {
   if (route.name !== 'skills') return
-  void router.replace({ query: pick ? toMechanicQuery(pick) : {} })
+  const cleared = { tag: undefined, mods: undefined, energy: undefined }
+  void router.replace({
+    query: { ...route.query, ...cleared, ...(pick ? toMechanicQuery(pick) : {}) },
+  })
 })
 </script>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /* A sentence whose parts link to a unit's rules or open a list. */
 
+import { answerLink } from '@/composables/useDropdown'
 import type { RulesLink } from './useRules'
 
 defineProps<{ parts: RulesLink[] }>()
@@ -11,9 +12,11 @@ const emit = defineEmits<{ go: [unit: string]; open: [list: string] }>()
 <template>
   <p class="reading-meta">
     <template v-for="(part, i) in parts" :key="i"
-      ><a v-if="part.go" :href="`#${part.go}`" @click.prevent="emit('go', part.go)">{{
-        part.text
-      }}</a
+      ><a
+        v-if="part.go"
+        :href="`#${part.go}`"
+        @click="answerLink($event, () => emit('go', part.go!))"
+        >{{ part.text }}</a
       ><button
         v-else-if="part.open"
         type="button"

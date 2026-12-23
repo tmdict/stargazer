@@ -51,7 +51,7 @@ const emit = defineEmits<{
   filter: brightness(1.2);
 }
 
-.artifact-item :deep(.artifact-frame) {
+.artifact-item :deep(.icon-disc-frame) {
   margin-top: 0;
 }
 

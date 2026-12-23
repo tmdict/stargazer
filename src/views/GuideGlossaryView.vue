@@ -13,6 +13,7 @@ import { useI18nStore } from '@/stores/i18n'
 import { setupGuideContentMeta } from '@/utils/contentMeta'
 import { glossaryColumns, glossaryGroups } from '@/utils/glossary'
 import { formatToCamelCase } from '@/utils/nameFormatting'
+import { foldText } from '@/utils/searchHighlight'
 import { appLabel } from '@/utils/skillLabels'
 
 import '@/styles/content.css'
@@ -54,16 +55,13 @@ const groups = computed(() => {
 const query = ref('')
 
 const found = computed(() => {
-  const wanted = query.value.trim().toLowerCase()
+  const wanted = foldText(query.value.trim())
+  const holds = (text?: string | null): boolean => !!text && foldText(text).includes(wanted)
   return groups.value
     .map(({ group, terms }) => ({
       group,
       terms: terms.filter(
-        (term) =>
-          !wanted ||
-          term.name.toLowerCase().includes(wanted) ||
-          term.description?.toLowerCase().includes(wanted) ||
-          term.note?.toLowerCase().includes(wanted),
+        (term) => !wanted || holds(term.name) || holds(term.description) || holds(term.note),
       ),
     }))
     .filter(({ terms }) => terms.length > 0)

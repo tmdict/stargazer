@@ -5,7 +5,7 @@
 
 import { computed } from 'vue'
 
-import { opensElsewhere } from '@/composables/useDropdown'
+import { answerLink } from '@/composables/useDropdown'
 import { useListEditor, useListWords } from './useListEditor'
 
 const { current } = defineProps<{ current: string }>()
@@ -27,11 +27,7 @@ const readers = (name: string): string =>
     editor.parentsOf(name).map((parent) => parent.list),
   )
 
-function go(event: MouseEvent, name: string): void {
-  if (opensElsewhere(event)) return
-  event.preventDefault()
-  emit('go', name)
-}
+const go = (event: MouseEvent, name: string): void => answerLink(event, () => emit('go', name))
 </script>
 
 <template>

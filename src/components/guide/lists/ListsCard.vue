@@ -73,6 +73,10 @@ const addsNothing = computed(
     row.items.every((item) => item.counted),
 )
 
+// The number in the place's field when it opens, empty for a hero without one.
+const shownPlace = computed(() =>
+  row.kind === 'hero' && !row.hero.counted && row.hero.place ? String(row.hero.place) : '',
+)
 const editing = ref(false)
 const input = useTemplateRef<HTMLInputElement>('input')
 
@@ -85,8 +89,9 @@ async function startRank(): Promise<void> {
 function commitRank(): void {
   if (!editing.value) return
   editing.value = false
-  const place = parseInt(input.value?.value ?? '', 10)
-  if (Number.isFinite(place)) emit('rank', place)
+  const typed = input.value?.value ?? ''
+  const place = parseInt(typed, 10)
+  if (Number.isFinite(place) && typed !== shownPlace.value) emit('rank', place)
 }
 
 const place = (item: { place: number; counted?: boolean }): string =>
@@ -113,7 +118,7 @@ const movedTag = computed(() => {
       class="rank-input"
       type="number"
       min="1"
-      :value="row.hero.counted ? '' : row.hero.place || ''"
+      :value="shownPlace"
       :aria-label="t('lists-new-place')"
       @keydown.enter.prevent="commitRank"
       @keydown.esc.stop="editing = false"

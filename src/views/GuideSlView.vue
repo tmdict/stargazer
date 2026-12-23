@@ -17,7 +17,16 @@
    follow the visitor's rosters, which the browser holds, so they are drawn
    after mount. */
 
-import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onScopeDispose,
+  ref,
+  shallowRef,
+  useTemplateRef,
+  watch,
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import SlAbout from '@/components/guide/sl/SlAbout.vue'
@@ -230,6 +239,12 @@ const picksOf = (
 ): SlPick[] =>
   slPicks(levels, (id) => gameData.getCharacterById(id)?.faction, locked.value.ids, rules)
 
+// A run left behind by leaving the page must not show its message on the next one.
+let live = true
+onScopeDispose(() => {
+  live = false
+})
+
 const generate = async (): Promise<void> => {
   const file = slFile()
   if (!file) return
@@ -247,7 +262,9 @@ const generate = async (): Promise<void> => {
       const chosenFor = { mode: mode.value, variant: variant.value }
       const boards = boardsFor(file)
       const { set, refused } = await generateSet(picks, boards)
+      if (!live) return
       const draws = set ? await placeSet(set, boards) : []
+      if (!live) return
       // Each swap is tried once per set and formation, when first shown.
       const tried = new Map<string, Promise<SwapPreview | null>>()
       const teams = (set?.teams ?? []).map((t, index): SlShownTeam => {
@@ -273,7 +290,10 @@ const generate = async (): Promise<void> => {
                 ([hexId, unit]): [number, number] => [hexId, unit],
               )
               const swap = { board, team: t, units, out: [...out], into: [...into] }
-              found = previewSwap(swap).catch(() => null)
+              found = previewSwap(swap).catch(() => {
+                tried.delete(key)
+                return null
+              })
               tried.set(key, found)
             }
             return found

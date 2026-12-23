@@ -141,7 +141,8 @@ function takeSite(): void {
 function onKey(event: KeyboardEvent): void {
   const target = event.target as HTMLElement
   if (!(event.metaKey || event.ctrlKey) || target.matches('input, textarea, select')) return
-  if (changesOpen.value || compareOpen.value) return
+  // An undo during a drag would move the entries the drop counts by.
+  if (changesOpen.value || compareOpen.value || drag.dragging()) return
   const key = event.key.toLowerCase()
   if (key === 'z') (event.shiftKey ? editor.redo : editor.undo)()
   else if (key === 'y') editor.redo()

@@ -18,17 +18,29 @@ const CHUNK_ERROR_RE =
 export const isChunkLoadError = (error: unknown): boolean =>
   error instanceof Error && CHUNK_ERROR_RE.test(error.message)
 
-// Remembering the last recovered URL keeps a persistent failure (offline, a
-// blocked chunk) from looping: its second failure stays with the caller.
 const CHUNK_RECOVERY_KEY = 'stargazer.chunk-recovery'
 
-/* Loads `fullPath` afresh from the current build, once per URL: false when
- * this URL was already recovered (or storage is refused), so the caller shows
- * its failure instead. A page whose own data file a deploy replaced recovers
+// The URL this page load recovered, if it did. Remembering it keeps a
+// persistent failure (offline, a blocked chunk) from looping: its second
+// failure stays with the caller. It leaves storage as it is read, so that a
+// tab open across a later deploy recovers the same URL again.
+const recoveredUrl = ((): string | null => {
+  try {
+    const url = sessionStorage.getItem(CHUNK_RECOVERY_KEY)
+    sessionStorage.removeItem(CHUNK_RECOVERY_KEY)
+    return url
+  } catch {
+    return null
+  }
+})()
+
+/* Loads `fullPath` afresh from the current build. False when this page load
+ * is already that recovery (or storage is refused), so the caller shows its
+ * failure instead. A page whose own data file a deploy replaced recovers
  * through it too. */
 export function reloadOntoCurrentBuild(fullPath: string): boolean {
+  if (recoveredUrl === fullPath) return false
   try {
-    if (sessionStorage.getItem(CHUNK_RECOVERY_KEY) === fullPath) return false
     sessionStorage.setItem(CHUNK_RECOVERY_KEY, fullPath)
   } catch {
     return false

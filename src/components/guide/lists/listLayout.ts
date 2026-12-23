@@ -85,3 +85,26 @@ export function listLayout(lists: Lists, name: string, heroesMatching: HeroesMat
   const under = [...places.values()].filter((at) => at === 0).length
   return { rows, total: places.size, ranked: rank, below: under, hasLine: lines > 0, places }
 }
+
+/** Where the entry at `from` goes to stand at `rank` among the heroes above
+ * the line: before the first entry that ranks there or lower. A list or every
+ * entry that ranks nobody takes no place, so it is passed by, unless it holds
+ * the hero that moves: behind it the hero would already be counted. */
+export function indexForRank(
+  lists: Lists,
+  name: string,
+  from: number,
+  rank: number,
+  heroesMatching: HeroesMatching,
+): number {
+  const entries = lists[name] ?? []
+  const moved = entries[from]
+  const rest = entries.filter((_, i) => i !== from)
+  const { rows } = listLayout({ ...lists, [name]: rest }, name, heroesMatching)
+  const at = rows.findIndex((row) => {
+    if (row.kind === 'line') return true
+    if (row.kind === 'hero') return !row.hero.counted && (!row.hero.place || row.hero.place >= rank)
+    return row.first !== undefined ? row.first >= rank : row.items.some((item) => item.id === moved)
+  })
+  return at < 0 ? rest.length : at
+}

@@ -8,7 +8,7 @@ import GuideSearch from '../GuideSearch.vue'
 import GuideDisc from '@/components/guide/GuideDisc.vue'
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
 import IconGem from '@/components/ui/IconGem.vue'
-import { opensElsewhere } from '@/composables/useDropdown'
+import { answerLink } from '@/composables/useDropdown'
 import { matchCharacterNames } from '@/composables/useSkillSearch'
 import type { RuleUnitKind } from '@/lib/placement/formationRules'
 import {
@@ -89,11 +89,7 @@ const shared = computed(() =>
 const how = computed(() => shown('how', t('rules-how')))
 const nothing = computed(() => !how.value && !groups.value.length && !shared.value.length)
 
-function go(event: MouseEvent, id: string): void {
-  if (opensElsewhere(event)) return
-  event.preventDefault()
-  emit('go', id)
-}
+const go = (event: MouseEvent, id: string): void => answerLink(event, () => emit('go', id))
 </script>
 
 <template>

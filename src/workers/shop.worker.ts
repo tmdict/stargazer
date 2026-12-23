@@ -66,7 +66,8 @@ async function answer(id: number, request: ShopRequest): Promise<void> {
       await heard()
       if (wanted !== id) return
     }
-  } catch {
+  } catch (error) {
+    console.error('Shop calculation failed:', error)
     scope.postMessage({ type: 'error', id })
   }
 }

@@ -69,7 +69,7 @@ A tab title starts with the page's own name, which is all a narrow tab shows. Af
 
 ## Chunk error recovery
 
-A deploy purges the previous build's hashed chunks, so a stale tab's next lazy route import fails: the host answers the miss with the not-found page, which fails as a module script, and vue-router swallows the aborted navigation. `installChunkErrorRecovery` completes that navigation as a full page load onto the new build. It remembers the last recovered route path in `sessionStorage` (`stargazer.chunk-recovery`, for example `"/teams"`), so a persistent failure does not loop. `reloadOntoCurrentBuild` (`src/utils/chunkRecovery.ts`) does the reloading. Components fetched on first use through `defineLazyComponent` call it with the page's own address when their file fails to load.
+A deploy purges the previous build's hashed chunks, so a stale tab's next lazy route import fails: the host answers the miss with the not-found page, which fails as a module script, and vue-router swallows the aborted navigation. `installChunkErrorRecovery` completes that navigation as a full page load onto the new build. It notes the route path in `sessionStorage` (`stargazer.chunk-recovery`, for example `"/teams"`) for the page load that follows, which takes the note and does not recover the same path again, so a persistent failure does not loop. A later page load has no note, so a tab open across several deploys recovers each time. `reloadOntoCurrentBuild` (`src/utils/chunkRecovery.ts`) does the reloading. Components fetched on first use through `defineLazyComponent` call it with the page's own address when their file fails to load.
 
 ## PvP reports
 

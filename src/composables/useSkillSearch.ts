@@ -7,6 +7,7 @@ import { loadCharacterLocales, loadCreatureLocales } from '@/utils/localeLoader'
 import {
   cleanSkillText,
   DENSE_SCRIPT_RE,
+  foldText,
   renderSnippet,
   wordStartTest,
   type Snippet,
@@ -40,6 +41,7 @@ export interface SearchResult {
 interface NameEntry {
   slug: string
   text: string
+  folded: string
 }
 interface DeepEntry {
   slug: string
@@ -48,7 +50,10 @@ interface DeepEntry {
   level?: number
   tier?: number
   text: string
+  folded: string
 }
+
+const searchable = (text: string) => ({ text, folded: foldText(text) })
 
 // Per-language index, built lazily on first query over whatever corpora are
 // warm; languages join as their chunks arrive. ~2.5k entries per language,
@@ -65,7 +70,7 @@ function curatedNames(lang: AppLocale): NameEntry[] {
     names = Object.entries(loadCharacterLocales())
       // A name file still missing this language must not break every search.
       .filter(([, name]) => name[lang])
-      .map(([slug, name]) => ({ slug, text: name[lang] }))
+      .map(([slug, name]) => ({ slug, ...searchable(name[lang]) }))
     curatedCache.set(lang, names)
   }
   return names
@@ -99,13 +104,13 @@ function buildIndex(lang: SkillLocale, dict: NonNullable<ReturnType<typeof getSk
 
   for (const slug of Object.keys(dict)) {
     const locale = dict[slug]
-    names.push({ slug, text: heroDisplayName(slug, lang) })
+    names.push({ slug, ...searchable(heroDisplayName(slug, lang)) })
 
     for (const slot of SLOT_ORDER) {
       const slotData = locale[slot]
       if (!slotData) continue
       if (slotData.n) {
-        deep.push({ slug, loc: 'skill-name', slot, text: cleanSkillText(slotData.n) })
+        deep.push({ slug, loc: 'skill-name', slot, ...searchable(cleanSkillText(slotData.n)) })
       }
       slotData.d.forEach((rawDesc, i) => {
         deep.push({
@@ -113,7 +118,7 @@ function buildIndex(lang: SkillLocale, dict: NonNullable<ReturnType<typeof getSk
           loc: 'description',
           slot,
           level: i + 1,
-          text: cleanSkillText(rawDesc),
+          ...searchable(cleanSkillText(rawDesc)),
         })
       })
       // EX refinement tiers: indexed so queries like "Rivalry Mode" or
@@ -125,7 +130,7 @@ function buildIndex(lang: SkillLocale, dict: NonNullable<ReturnType<typeof getSk
           loc: 'description',
           slot,
           tier: r.t,
-          text: cleanSkillText(r.d),
+          ...searchable(cleanSkillText(r.d)),
         })
       }
     }
@@ -135,7 +140,7 @@ function buildIndex(lang: SkillLocale, dict: NonNullable<ReturnType<typeof getSk
     const charm = getCharmForHero(slug)
     const charmTexts = charm ? getSkillCharms(lang)?.charms[charm.id] : undefined
     charmTexts?.forEach((text, i) => {
-      deep.push({ slug, loc: 'charm', tier: i + 1, text: cleanSkillText(text) })
+      deep.push({ slug, loc: 'charm', tier: i + 1, ...searchable(cleanSkillText(text)) })
     })
   }
 
@@ -177,15 +182,15 @@ function localesInPriority(textLang: SkillLocale, appLang: AppLocale): SkillLoca
  * Honor Duel's creatures by their site-language names.
  * Matches whatever is warm; never triggers corpus loads. */
 export function matchCharacterNames(query: string): Set<string> {
-  const lc = query.toLowerCase()
+  const wanted = foldText(query)
   const slugs = new Set<string>()
   for (const { code } of SKILL_LOCALES) {
     for (const e of nameEntries(code)) {
-      if (e.text.toLowerCase().includes(lc)) slugs.add(e.slug)
+      if (e.folded.includes(wanted)) slugs.add(e.slug)
     }
   }
   for (const [slug, names] of Object.entries(loadCreatureLocales())) {
-    if (Object.values(names).some((name) => name.toLowerCase().includes(lc))) slugs.add(slug)
+    if (Object.values(names).some((name) => foldText(name).includes(wanted))) slugs.add(slug)
   }
   return slugs
 }
@@ -220,8 +225,7 @@ export function useSkillSearch(
     // Re-run as background chunks arrive.
     void indexVersion.value
 
-    const lc = q.toLowerCase()
-    const includesQuery = (s: string) => s.toLowerCase().includes(lc)
+    const wanted = foldText(q)
     const startsWord = wordStartTest(q)
 
     // A hero's best match over every entry, kept hits or not: the reading
@@ -261,7 +265,7 @@ export function useSkillSearch(
     for (const locale of locales) {
       for (const e of nameEntries(locale)) {
         // A result opens the hero's skill page, which needs skill text.
-        if (!includesQuery(e.text) || !hasSkillLocale(e.slug)) continue
+        if (!e.folded.includes(wanted) || !hasSkillLocale(e.slug)) continue
         rankMatch(e.slug, e.text, locale)
         if (namedSlugs.has(e.slug)) continue
         const s = renderSnippet(e.text, q)
@@ -274,7 +278,7 @@ export function useSkillSearch(
     if (q.length >= deepSearchMinLength(q)) {
       for (const locale of locales) {
         for (const e of getIndex(locale)?.deep ?? []) {
-          if (!includesQuery(e.text)) continue
+          if (!e.folded.includes(wanted)) continue
           rankMatch(e.slug, e.text, locale)
           const s = renderSnippet(e.text, q)
           if (!s) continue

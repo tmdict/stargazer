@@ -43,7 +43,7 @@ import {
   useRulesNames,
   type RulesUnit,
 } from '../rules/useRules'
-import { listLayout, type ListLayout } from './listLayout'
+import { indexForRank, listLayout, type ListLayout } from './listLayout'
 
 export const SITE_LISTS: Lists = formationData?.lists ?? {}
 const HERO_IDS = new Set(RULE_HEROES.map((hero) => hero.id))
@@ -214,28 +214,8 @@ export function createListEditor(current: Readonly<Ref<string>>, events: ListEdi
     }, entryKey(list[from]!))
   }
 
-  // Where an entry taken from `from` goes to stand at `rank` among the
-  // heroes above the line: before the first entry that ranks there or lower.
-  function indexForRank(from: number, rank: number): number {
-    const rest = entries().filter((_, i) => i !== from)
-    const { rows } = listLayout(
-      { ...lists.value, [current.value]: rest },
-      current.value,
-      heroesMatching,
-    )
-    const at = rows.findIndex((row) => {
-      if (row.kind === 'line') return true
-      if (row.kind === 'hero')
-        return !row.hero.counted && (!row.hero.place || row.hero.place >= rank)
-      return row.first !== undefined
-        ? row.first >= rank
-        : row.items.some((item) => !item.counted && !item.place)
-    })
-    return at < 0 ? rest.length : at
-  }
-
   const moveToRank = (from: number, rank: number): void =>
-    move(from, indexForRank(from, Math.max(1, rank)))
+    move(from, indexForRank(lists.value, current.value, from, Math.max(1, rank), heroesMatching))
 
   function remove(index: number): void {
     const list = entries()
@@ -252,15 +232,9 @@ export function createListEditor(current: Readonly<Ref<string>>, events: ListEdi
   function addHero(id: number, at?: number): void {
     const list = entries()
     const was = list.indexOf(id)
-    if (was >= 0 && at === undefined) return flash(String(id))
-    step(() => {
-      let to = at ?? list.length
-      if (was >= 0) {
-        list.splice(was, 1)
-        if (to > was) to--
-      }
-      list.splice(to, 0, id)
-    }, String(id))
+    if (was < 0) step(() => list.splice(at ?? list.length, 0, id), String(id))
+    else if (at === undefined) flash(String(id))
+    else move(was, at > was ? at - 1 : at)
   }
 
   function addEntry(entry: ListEntry, withLine: boolean): void {

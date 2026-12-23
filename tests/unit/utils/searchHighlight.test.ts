@@ -57,12 +57,19 @@ describe('renderRichText', () => {
     ])
   })
 
-  it('keeps mark offsets exact after length-changing case folds', () => {
+  it('keeps mark offsets exact when case and accents are ignored', () => {
     expect(renderRichText('İlk vuruş kalıcı hasar', 'kalıcı')).toEqual([
       { text: 'İlk vuruş ', kind: 'plain', marked: false },
       { text: 'kalıcı', kind: 'plain', marked: true },
       { text: ' hasar', kind: 'plain', marked: false },
     ])
+    expect(renderRichText('Can İyileştirme', 'iyilestirme')).toEqual([
+      { text: 'Can ', kind: 'plain', marked: false },
+      { text: 'İyileştirme', kind: 'plain', marked: true },
+    ])
+    expect(findMatch('Dégâts physiques', 'degats')).toEqual({ start: 0, end: 6 })
+    // Taken apart, both words are ㅅ and ㅎ.
+    expect(findMatch('소환', '사회')).toBeNull()
   })
 })
 

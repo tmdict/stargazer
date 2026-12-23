@@ -13,6 +13,7 @@ import type { ListEditor } from './useListEditor'
 
 interface Drag {
   from: 'list' | 'pool'
+  pointerId: number
   index: number
   hero: number
   el: HTMLElement
@@ -64,6 +65,7 @@ export function useListDrag(root: Ref<HTMLElement | null>, editor: ListEditor) {
     if (touch && (hero || !target.closest('[data-grip]'))) return
     drag = {
       from: card ? 'list' : 'pool',
+      pointerId: event.pointerId,
       index: card ? Number(card.dataset.index) : -1,
       hero: hero ? Number(hero.dataset.hero) : -1,
       el: (card ?? hero)!,
@@ -97,7 +99,7 @@ export function useListDrag(root: Ref<HTMLElement | null>, editor: ListEditor) {
   }
 
   function onMove(event: PointerEvent): void {
-    if (!drag) return
+    if (event.pointerId !== drag?.pointerId) return
     pointer = { x: event.clientX, y: event.clientY }
     if (!drag.started) {
       if (Math.hypot(pointer.x - drag.x0, pointer.y - drag.y0) < 5) return
@@ -213,20 +215,25 @@ export function useListDrag(root: Ref<HTMLElement | null>, editor: ListEditor) {
   // A browser may fold the last moves into the lift, so the drop is placed
   // where the pointer comes up.
   function onUp(event: PointerEvent): void {
-    if (drag?.started) {
+    if (event.pointerId !== drag?.pointerId) return
+    if (drag.started) {
       pointer = { x: event.clientX, y: event.clientY }
       track(drag)
     }
     end(true)
   }
-  const onCancel = (): void => end(false)
+  const onCancel = (event: PointerEvent): void => {
+    if (event.pointerId === drag?.pointerId) end(false)
+  }
   const onKey = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') end(false)
   }
 
   onBeforeUnmount(() => end(false))
 
-  return { marker, removing, lifted, onDown }
+  const dragging = (): boolean => !!drag?.started
+
+  return { marker, removing, lifted, dragging, onDown }
 }
 
 type ListDrag = ReturnType<typeof useListDrag>

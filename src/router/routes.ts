@@ -95,8 +95,12 @@ export function installRouterGuards(router: Router): void {
 // alone: a page that wants another position on a change of content sets it
 // itself, as the skills page does when a hero is picked (SkillsBrowser).
 // Shared by both entries like the routes and the warm-up guard.
-export const scrollBehavior: RouterScrollBehavior = (to, _from, savedPosition) => {
+export const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
   if (savedPosition) return savedPosition
+  // A change of language keeps the address's hash, and the reader's place.
+  if (to.path === from.path && to.hash === from.hash && to.query.lang !== from.query.lang) {
+    return false
+  }
   if (to.hash) return anchorPosition(to.hash)
   return false
 }

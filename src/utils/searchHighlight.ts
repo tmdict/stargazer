@@ -24,12 +24,25 @@ export interface TextRange {
 
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** First case-insensitive occurrence, located on the original string: index
- * arithmetic on toLowerCase output shifts under length-changing folds (İ). */
+const ACCENTED_LATIN_RE = /[À-ɏḀ-ỿ]/g
+// Letters that Unicode does not take apart into a letter and its mark.
+const BARE_LETTERS: Record<string, string> = { ı: 'i', ł: 'l', Ł: 'l', đ: 'd', Đ: 'd' }
+
+/** Text as the searches compare it: lower case, with no accents on its Latin
+ * letters. Every character keeps its place, so an index found here holds in
+ * `text`; toLowerCase alone would shift them, as it makes two of İ. Other
+ * scripts keep their marks, which make different letters: が is not か, and a
+ * Korean syllable would be left with its first consonant. */
+export const foldText = (text: string): string =>
+  text
+    .replace(ACCENTED_LATIN_RE, (letter) => BARE_LETTERS[letter] ?? letter.normalize('NFD')[0]!)
+    .toLowerCase()
+
+/** The first occurrence, whatever the case and the accents. */
 export function findMatch(text: string, query: string): TextRange | null {
   if (!query) return null
-  const m = new RegExp(escapeRegExp(query), 'iu').exec(text)
-  return m ? { start: m.index, end: m.index + m[0].length } : null
+  const start = foldText(text).indexOf(foldText(query))
+  return start < 0 ? null : { start, end: start + query.length }
 }
 
 /** Han, kana and Hangul, which pack a word into a character or two. */
@@ -40,12 +53,12 @@ export const DENSE_SCRIPT_RE = /[぀-ヿ一-鿿가-힯]/
  * "チームHP", and a query in such a script matches anywhere, since its words
  * run together. */
 export function wordStartTest(query: string): (text: string) => boolean {
-  const escaped = escapeRegExp(query)
+  const escaped = escapeRegExp(foldText(query))
   const pattern = DENSE_SCRIPT_RE.test(query)
     ? escaped
     : `(?:^|[^\\p{L}\\p{N}\\p{M}]|${DENSE_SCRIPT_RE.source})${escaped}`
-  const re = new RegExp(pattern, 'iu')
-  return (text) => re.test(text)
+  const re = new RegExp(pattern, 'u')
+  return (text) => re.test(foldText(text))
 }
 
 /** A stretch of text, flagged when a search hit covers it. */
@@ -130,7 +143,7 @@ export function renderRichText(raw: string, query: string): RichPiece[] {
   return pieces
 }
 
-/** ±`context` chars around the first case-insensitive match. `text` is
+/** ±`context` chars around the first match. `text` is
  * expected to be already cleaned via {@link cleanSkillText}. */
 export function renderSnippet(text: string, query: string, context = 30): Snippet | null {
   const match = findMatch(text, query)

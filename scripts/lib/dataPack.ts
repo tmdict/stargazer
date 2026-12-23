@@ -186,6 +186,10 @@ export function writeStandIns(pack: string): number {
   return written
 }
 
+/** Whether the pack holds any file of its own among the ones that have stand-ins. */
+export const hasOwnFiles = (pack: string): boolean =>
+  Object.keys(STAND_INS).some((path) => hasFile(pack, path))
+
 const hasFile = (pack: string, path: string): boolean => {
   const file = join(pack, path)
   return (
@@ -531,16 +535,18 @@ export async function download(
   const work = mkdtempSync(join(tmpdir(), 'pack-'))
   try {
     let response: Response
+    let body: Buffer | null
     try {
       response = await fetch(`${url}/${version}`, {
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
       })
+      body = response.ok ? Buffer.from(await response.arrayBuffer()) : null
     } catch {
       throw new DownloadError('the download failed')
     }
-    if (!response.ok) throw new DownloadError(`the download failed (HTTP ${response.status})`)
+    if (!body) throw new DownloadError(`the download failed (HTTP ${response.status})`)
     const archive = join(work, 'pack.tar.gz')
-    writeFileSync(archive, Buffer.from(await response.arrayBuffer()))
+    writeFileSync(archive, body)
     try {
       execFileSync('tar', ['-xzf', archive, '-C', work], { stdio: 'ignore' })
     } catch {

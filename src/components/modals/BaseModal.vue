@@ -3,7 +3,7 @@ import { computed, ref, toRef, watch } from 'vue'
 
 import IconClose from '@/components/ui/IconClose.vue'
 import IconLink from '@/components/ui/IconLink.vue'
-import { closeDropdowns } from '@/composables/useDropdown'
+import { closeDropdowns, opensElsewhere } from '@/composables/useDropdown'
 import { useFocusTrap } from '@/composables/useFocusTrap'
 import { useOverlay } from '@/composables/useOverlay'
 import { useScrollLock } from '@/composables/useScrollLock'
@@ -58,9 +58,12 @@ useOverlay({ elementRef: modalRef, onClose: () => emit('close'), isOpen })
 const { trapTab } = useFocusTrap(modalRef, isOpen)
 // Lock the page behind so it can't scroll while the modal is open.
 useScrollLock(isOpen)
+const closeUnlessElsewhere = (event: MouseEvent): void => {
+  if (!opensElsewhere(event)) emit('close')
+}
 const onContentClick = (event: MouseEvent): void => {
-  if (!closeOnLink || event.metaKey || event.ctrlKey || event.shiftKey) return
-  if (event.target instanceof Element && event.target.closest('a')) emit('close')
+  if (!closeOnLink) return
+  if (event.target instanceof Element && event.target.closest('a')) closeUnlessElsewhere(event)
 }
 
 // A long press or right-click opens a modal with no click to close a dropdown
@@ -84,16 +87,16 @@ watch(isOpen, (open) => open && closeDropdowns(), { immediate: true })
         >
           <div class="buttons">
             <slot name="header-buttons" />
-            <a
-              v-if="linkParam"
-              :href="linkHref"
+            <RouterLink
+              v-if="linkHref"
+              :to="linkHref"
               class="button"
               :aria-label="i18n.t('app.link')"
               :title="i18n.t('app.link')"
-              @click="emit('close')"
+              @click="closeUnlessElsewhere"
             >
               <IconLink :size="16" />
-            </a>
+            </RouterLink>
             <button class="button" :aria-label="i18n.t('app.close')" @click="emit('close')">
               <IconClose />
             </button>

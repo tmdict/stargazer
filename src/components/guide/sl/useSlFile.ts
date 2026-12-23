@@ -69,7 +69,8 @@ export function useSlFile() {
     ids: withheldHeroes(heroes.value),
     note: i18n.t('app.sl-withheld'),
   }))
-  const ready = computed(() => !!heading.value && engine.status.value === 'ready')
+  // A failed worker counts as ready, since the next request starts another.
+  const ready = computed(() => !!heading.value && engine.status.value !== 'loading')
   const waiting = computed(() => !failed.value && engine.status.value === 'loading')
   const loadFailed = computed(() => failed.value || engine.status.value === 'failed')
 

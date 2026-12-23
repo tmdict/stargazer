@@ -29,6 +29,7 @@ import { useWhatsNew } from '@/composables/useWhatsNew'
 import { guidePath } from '@/lib/guide'
 import { APP_LOCALES } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
+import { isTextField } from '@/utils/keyboard'
 import { defineLazyComponent } from '@/utils/lazyComponent'
 import { splitLocalePath } from '@/utils/routeLocale'
 import { runSeasonRotationPass } from '@/utils/seasonRotation'
@@ -124,8 +125,8 @@ onMounted(() => {
 const handleKeyDown = (e: KeyboardEvent) => {
   // Alt+L (Option+L on macOS) steps to the next language in menu order. Match
   // the physical key via `code`: macOS composes a different `key` value when
-  // Option is held.
-  if (e.altKey && e.code === 'KeyL') {
+  // Option is held. In a text field that value is a letter, such as ł.
+  if (e.altKey && e.code === 'KeyL' && !isTextField(e.target)) {
     e.preventDefault()
     const next = APP_LOCALES.indexOf(i18n.currentLocale) + 1
     switchLocale(APP_LOCALES[next % APP_LOCALES.length]!)
@@ -199,7 +200,12 @@ onUnmounted(() => {
             </button>
           </li>
           <li class="menu-dropdown">
-            <HelpMenu @about="showAboutModal = true" @data="openData" @contact="openContact" />
+            <HelpMenu
+              @about="showAboutModal = true"
+              @whats-new="openWhatsNew"
+              @data="openData"
+              @contact="openContact"
+            />
           </li>
           <li class="menu-dropdown">
             <LocaleMenu

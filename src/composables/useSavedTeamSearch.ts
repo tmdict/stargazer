@@ -32,7 +32,7 @@ import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { loadArtifactLocales } from '@/utils/localeLoader'
 import { localizedDisplayName } from '@/utils/nameFormatting'
-import { findMatch, markRanges, type TextPiece } from '@/utils/searchHighlight'
+import { findMatch, foldText, markRanges, type TextPiece } from '@/utils/searchHighlight'
 import { curatedHeroName } from '@/utils/skillLabels'
 
 export interface SavedTeamSearchResult {
@@ -102,10 +102,10 @@ let artifactNames: { slug: string; text: string }[] | undefined
 // Artifact names exist in the site languages only.
 const matchArtifactNames = (query: string): Set<string> => {
   artifactNames ??= Object.entries(loadArtifactLocales()).flatMap(([slug, names]) =>
-    Object.values(names).map((text) => ({ slug, text: text.toLowerCase() })),
+    Object.values(names).map((text) => ({ slug, text: foldText(text) })),
   )
-  const lc = query.toLowerCase()
-  return new Set(artifactNames.filter(({ text }) => text.includes(lc)).map(({ slug }) => slug))
+  const wanted = foldText(query)
+  return new Set(artifactNames.filter(({ text }) => text.includes(wanted)).map(({ slug }) => slug))
 }
 
 const fields = (lineup: Lineup, { kind, slug }: PickRef): boolean =>
@@ -115,10 +115,11 @@ const names = (lineup: Lineup, { heroes, artifacts }: FieldedMatches): boolean =
   [...lineup.heroes].some((slug) => heroes.has(slug)) ||
   (lineup.artifact !== null && artifacts.has(lineup.artifact))
 
-// Text picks differing only in case are one term, as matching ignores case.
+// Text picks differing only in case or accents are one term, as matching
+// ignores both.
 const samePick = (a: PickRef, b: PickRef): boolean =>
   a.kind === b.kind &&
-  (a.kind === 'text' ? a.slug.toLowerCase() === b.slug.toLowerCase() : a.slug === b.slug)
+  (a.kind === 'text' ? foldText(a.slug) === foldText(b.slug) : a.slug === b.slug)
 
 export function useSavedTeamSearch(teams: () => readonly SavedTeam[]): {
   query: Ref<string>
@@ -285,8 +286,8 @@ export function useSavedTeamSearch(teams: () => readonly SavedTeam[]): {
         }
       }
     }
-    const lc = q.toLowerCase()
-    const rank = (pick: SearchPick): number => (pick.label.toLowerCase().startsWith(lc) ? 0 : 1)
+    const wanted = foldText(q)
+    const rank = (pick: SearchPick): number => (foldText(pick.label).startsWith(wanted) ? 0 : 1)
     return [...pool.values()]
       .map(labelled)
       .sort((a, b) => rank(a) - rank(b) || collator.value.compare(a.label, b.label))
