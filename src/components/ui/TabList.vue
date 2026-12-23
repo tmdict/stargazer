@@ -17,6 +17,8 @@ export interface TabItem {
 <script setup lang="ts" generic="T extends string">
 import { computed, onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 
+import { openTabOnKey } from '@/utils/keyboard'
+
 const { tabs, ariaId } = defineProps<{
   tabs: TabItem[]
   // Prefix linking each tab button to its TabView pane (aria-controls).
@@ -28,9 +30,15 @@ const active = defineModel<T>({ required: true })
 const showStrip = computed(() => tabs.length > 1)
 
 // Keys come from the host's own tabs array, so they satisfy the host's model type.
-const select = (tab: TabItem) => {
-  active.value = tab.key as T
+const select = (key: string) => {
+  active.value = key as T
 }
+const onKeydown = (event: KeyboardEvent): void =>
+  openTabOnKey(
+    event,
+    tabs.map((tab) => tab.key),
+    select,
+  )
 
 // A wide-screen strip too narrow for its tabs scrolls sideways and shows no
 // scrollbar, so the open tab is brought back into sight whenever it may have
@@ -58,7 +66,7 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
 
 <template>
   <div v-if="showStrip" class="tab-bar">
-    <div ref="strip" class="tab-buttons" role="tablist">
+    <div ref="strip" class="tab-buttons" role="tablist" @keydown="onKeydown">
       <template v-for="(tab, index) in tabs" :key="tab.key">
         <span v-if="index" class="tab-gap" role="presentation" />
         <button
@@ -66,9 +74,10 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
           type="button"
           role="tab"
           :aria-selected="active === tab.key"
+          :tabindex="active === tab.key ? undefined : -1"
           :aria-controls="ariaId ? `${ariaId}-panel-${tab.key}` : undefined"
           :class="['tab-btn', { active: active === tab.key }]"
-          @click="select(tab)"
+          @click="select(tab.key)"
         >
           <span :class="{ 'tab-label-long': tab.shortLabel }">{{ tab.label }}</span>
           <span v-if="tab.shortLabel" class="tab-label-short">{{ tab.shortLabel }}</span>

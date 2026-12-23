@@ -5,18 +5,22 @@
  * singleton (like useDragDrop) since at most one swap is in flight and the document
  * listeners must share identity across the boards that add/remove them.
  *
- * Three ways to pick a target, sharing one armed-source state:
+ * Four ways to pick a target, sharing one armed-source state:
  *  - Desktop drag: press-and-drag the swap button, drop over another board.
  *  - Desktop click: arm via the button, then click another board's overlay to swap.
  *  - Tap layout (sheet): arm, then tap a board to preview it (highlight + label) and
  *    tap it again to confirm. A board tap registers only on release without travel,
  *    so swiping between boards in the horizontal row never selects or cancels, and the
  *    two-step keeps a far board from committing on the first touch.
+ *  - Keyboard: arm with the button, then press another board's overlay.
+ *
+ * Escape, a press outside every board and a press the browser takes away cancel.
  */
 
 import { computed, ref } from 'vue'
 
 import { useGrids } from '@/stores/grids'
+import { isKeyClick } from '@/utils/keyboard'
 
 // Pointer travel (px) before a button press is treated as a drag rather than a click.
 const DRAG_THRESHOLD = 6
@@ -51,10 +55,11 @@ const detachDragListeners = (): void => {
   if (import.meta.env.SSR) return
   document.removeEventListener('pointermove', onPointerMove)
   document.removeEventListener('pointerup', onPointerUp)
+  document.removeEventListener('pointercancel', reset)
 }
 
 // Tear down all swap state and listeners; safe to call from any exit path.
-const reset = (): void => {
+function reset(): void {
   sourceId.value = null
   pendingId.value = null
   dragging.value = false
@@ -62,7 +67,10 @@ const reset = (): void => {
   overlayPress = null
   allowDrag = false
   twoStep = false
-  if (!import.meta.env.SSR) document.removeEventListener('pointerdown', onOutsidePointerDown)
+  if (!import.meta.env.SSR) {
+    document.removeEventListener('pointerdown', reset)
+    document.removeEventListener('keydown', onKeyDown)
+  }
   detachDragListeners()
 }
 
@@ -73,7 +81,10 @@ const arm = (boardId: number, confirmTap: boolean): void => {
   twoStep = confirmTap
   // Bubble phase: overlays stopPropagation, so this only fires for a press that lands
   // outside every board, which cancels the swap.
-  if (!import.meta.env.SSR) document.addEventListener('pointerdown', onOutsidePointerDown)
+  if (!import.meta.env.SSR) {
+    document.addEventListener('pointerdown', reset)
+    document.addEventListener('keydown', onKeyDown)
+  }
 }
 
 // Resolve a chosen target: swap when it differs from the source, otherwise (the
@@ -100,8 +111,8 @@ const tapBoard = (boardId: number): void => {
   pendingId.value = boardId
 }
 
-function onOutsidePointerDown(): void {
-  reset()
+function onKeyDown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') reset()
 }
 
 function onPointerMove(event: PointerEvent): void {
@@ -143,6 +154,11 @@ const onOverlayUp = (boardId: number, event: PointerEvent): void => {
   tapBoard(boardId)
 }
 
+// The pointer's own click follows a release that has been answered.
+const onOverlayClick = (boardId: number, event: MouseEvent): void => {
+  if (isKeyClick(event)) tapBoard(boardId)
+}
+
 const clearOverlayPress = (): void => {
   overlayPress = null
 }
@@ -164,7 +180,15 @@ export function useGridSwap() {
     if (draggable && !import.meta.env.SSR) {
       document.addEventListener('pointermove', onPointerMove)
       document.addEventListener('pointerup', onPointerUp)
+      document.addEventListener('pointercancel', reset)
     }
+  }
+
+  // The button's click, which the press has answered but for a key's.
+  const startFromKey = (boardId: number, event: MouseEvent): void => {
+    if (!isKeyClick(event)) return
+    if (sourceId.value === boardId) reset()
+    else arm(boardId, false)
   }
 
   return {
@@ -174,8 +198,10 @@ export function useGridSwap() {
     dragging,
     dragPosition,
     startFromButton,
+    startFromKey,
     onOverlayDown,
     onOverlayUp,
+    onOverlayClick,
     clearOverlayPress,
     cancel: reset,
   }

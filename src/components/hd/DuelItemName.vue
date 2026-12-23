@@ -12,6 +12,7 @@ import { useHoverTooltip } from '@/composables/useHoverTooltip'
 import { useInspect } from '@/composables/useInspect'
 import { useI18nStore } from '@/stores/i18n'
 import { duelItemByName, duelItemName } from '@/utils/duelCatalog'
+import { clickOnKey } from '@/utils/keyboard'
 
 // The item's file name in src/data/hd/: an artifact's, switched off or not, or
 // a piece of equipment's.
@@ -48,7 +49,7 @@ const open = (): void => {
     role="button"
     tabindex="0"
     @click="open"
-    @keydown.enter="open"
+    @keydown="clickOnKey"
     @mouseenter="onMouseEnter"
     @mouseleave="onMouseLeave"
   >

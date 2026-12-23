@@ -95,6 +95,7 @@ const seasonLabel = (season: number): string =>
           <ArtifactIcon
             :artifact
             :dimmed="isDimmed(artifact.id)"
+            :pressed="placedTeam(artifact.id) !== null"
             inspectable
             @artifact-click="handleArtifactClick"
           />

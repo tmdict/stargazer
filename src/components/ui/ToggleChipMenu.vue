@@ -119,7 +119,6 @@ const panelShift = usePanelClamp(
       :label
       :aria-expanded="panelOpen"
       :aria-controls="panelId"
-      aria-haspopup="true"
       @click="togglePanel"
     />
     <button
@@ -129,7 +128,6 @@ const panelShift = usePanelClamp(
       :class="{ active: master }"
       :aria-expanded="panelOpen"
       :aria-controls="panelId"
-      aria-haspopup="true"
       @click="togglePanel"
     >
       {{ label }}<span class="pill-caret"><IconCaret /></span>
@@ -143,7 +141,6 @@ const panelShift = usePanelClamp(
           :disabled="empty"
           :aria-expanded="panelOpen"
           :aria-controls="panelId"
-          aria-haspopup="true"
           :aria-label="optionsLabel"
           @click="togglePanel"
         >
@@ -163,7 +160,6 @@ const panelShift = usePanelClamp(
         v-bind="floating ? region() : undefined"
         @mouseenter="floating && onMouseEnter()"
         @mouseleave="floating && onMouseLeave()"
-        @click="floating && $event.stopPropagation()"
         @keydown.tab="tabOutOfPanel"
       >
         <template v-if="tray">
@@ -172,6 +168,7 @@ const panelShift = usePanelClamp(
             type="button"
             class="tray-chip"
             :class="{ on: master }"
+            :aria-pressed="master"
             @click="master = !master"
           >
             {{ label }}
@@ -187,6 +184,7 @@ const panelShift = usePanelClamp(
                   partial: group.parent.partial,
                   dim: group.parent.dim,
                 }"
+                :aria-pressed="group.parent.partial ? 'mixed' : group.parent.checked"
                 @click="emit('toggle', group.parent.key)"
               >
                 {{ group.parent.label }}
@@ -199,6 +197,7 @@ const panelShift = usePanelClamp(
                   type="button"
                   class="tray-chip"
                   :class="{ on: row.checked, dim: row.dim }"
+                  :aria-pressed="row.checked"
                   @click="emit('toggle', row.key)"
                 >
                   {{ row.label }}
@@ -214,6 +213,7 @@ const panelShift = usePanelClamp(
               type="button"
               class="tray-chip"
               :class="{ on: row.checked, dim: row.dim }"
+              :aria-pressed="row.checked"
               @click="emit('toggle', row.key)"
             >
               {{ row.label }}

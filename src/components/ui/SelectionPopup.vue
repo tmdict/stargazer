@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'vue'
 
+import { tabTrap } from '@/composables/useFocusTrap'
 import { useOverlay } from '@/composables/useOverlay'
+import type { Point } from '@/lib/layout'
 import { clampX, clampY, VIEWPORT_MARGIN, viewportHeight, viewportWidth } from '@/utils/viewport'
 
 import '@/styles/content.css'
@@ -15,7 +17,8 @@ import '@/styles/content.css'
 const props = defineProps<{
   // What a screen reader calls the popup.
   label: string
-  position: { x: number; y: number }
+  // Omit to open under the button that toggles the popup.
+  position?: Point
   // Layer above an open modal (the match import's review picker); the default
   // layer sits under the modal overlay.
   overModal?: boolean
@@ -28,9 +31,9 @@ const props = defineProps<{
   // The position is the popup's bottom left corner: it opens above what the
   // caller anchors it to.
   above?: boolean
-  // The button that opened the popup and toggles it. A press on it is the
-  // button's own, so the popup can hear outside presses before a surface
-  // around it (a modal's container, a floating menu) stops them.
+  // The button that opened the popup and toggles it. A click on it is the
+  // button's own, so the popup can hear every other click before what was
+  // clicked answers it, and another button's popup opens after this one closed.
   toggle?: HTMLElement | null
 }>()
 
@@ -44,9 +47,15 @@ const popupRef = ref<HTMLElement>()
 // mounted, by when a child's search box may have taken the focus.
 const opener = typeof document === 'undefined' ? null : document.activeElement
 
-// Keep the panel fully on screen: render at the caller's anchor, then shift it back
+const anchor = computed<Point>(() => {
+  if (props.position) return props.position
+  const rect = props.toggle?.getBoundingClientRect()
+  return rect ? { x: rect.left, y: rect.bottom + 4 } : { x: 0, y: 0 }
+})
+
+// Keep the panel fully on screen: render at the anchor, then shift it back
 // inside the viewport (minus a margin) if it would overflow an edge.
-const coords = ref({ ...props.position })
+const coords = ref({ ...anchor.value })
 
 const reposition = () => {
   const el = popupRef.value
@@ -57,8 +66,8 @@ const reposition = () => {
     return
   }
   coords.value = {
-    x: clampX(props.position.x, width, VIEWPORT_MARGIN),
-    y: clampY(props.position.y - (props.above ? height : 0), height, VIEWPORT_MARGIN),
+    x: clampX(anchor.value.x, width, VIEWPORT_MARGIN),
+    y: clampY(anchor.value.y - (props.above ? height : 0), height, VIEWPORT_MARGIN),
   }
 }
 
@@ -80,7 +89,6 @@ useOverlay({
   elementRef: popupRef,
   detachedRef: computed(() => props.toggle),
   onClose: () => emit('close'),
-  clickOutsideDelay: 100,
   capture: !!props.toggle,
 })
 
@@ -92,9 +100,11 @@ const onWindowResize = () => {
   reposition()
 }
 
+// Over a modal, the page's next control is one the modal covers.
+const trapTab = tabTrap(popupRef)
+
 // Focus lands in the panel unless a child (the character palette's search
-// box) already took it, so Escape reaches a consumer's keydown handler on
-// the panel before any document-level listener.
+// box) already took it.
 onMounted(() => {
   reposition()
   window.addEventListener('resize', onWindowResize)
@@ -106,13 +116,14 @@ onMounted(() => {
 // has already put it somewhere else.
 onBeforeUnmount(() => {
   if (!popupRef.value?.contains(document.activeElement)) return
-  if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
+  const held = opener instanceof HTMLElement || opener instanceof SVGElement ? opener : null
+  if (held?.isConnected) held.focus({ preventScroll: true })
 })
 onUnmounted(() => {
   window.removeEventListener('resize', onWindowResize)
   contentObserver?.disconnect()
 })
-watch(() => [props.position, props.centered], reposition)
+watch(() => [anchor.value, props.centered], reposition)
 </script>
 
 <template>
@@ -125,6 +136,7 @@ watch(() => [props.position, props.centered], reposition)
     :aria-label="label"
     tabindex="-1"
     data-dropdown-boundary
+    @keydown="overModal && trapTab($event)"
     @mouseleave="keepOnLeave || emit('close')"
   >
     <slot />

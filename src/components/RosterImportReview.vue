@@ -219,7 +219,7 @@ const ISSUE_TEXT: Record<EntryIssue, string> = {
 
 // The picker follows the card it opened on, so a screenshot read while it is
 // open, which can reorder or regroup that hero's cards, never loses its cell.
-const picker = ref<{ card: ShotRef; position: { x: number; y: number } } | null>(null)
+const picker = ref<{ card: ShotRef; toggle: HTMLElement } | null>(null)
 
 const holds = (cell: CellView, card: ShotRef): boolean =>
   cell.cards.some((c) => c.shotId === card.shotId && c.key === card.key)
@@ -238,12 +238,9 @@ const pickerCell = computed(() => {
 })
 
 const togglePicker = (cell: CellView, event: MouseEvent): void => {
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+  const toggle = event.currentTarget as HTMLElement
   const open = picker.value
-  picker.value =
-    open && holds(cell, open.card)
-      ? null
-      : { card: refs(cell.cards)[0]!, position: { x: rect.left, y: rect.bottom + 4 } }
+  picker.value = open && holds(cell, open.card) ? null : { card: refs(cell.cards)[0]!, toggle }
 }
 
 const setPicked = (characterId: number | null): void => {
@@ -290,17 +287,10 @@ const cellOn = (cell: CellView) => ({
   paragon: (level: number) => setLevel(cell, 'paragon', level),
   refinement: (level: number) => setLevel(cell, 'refinement', level),
 })
-
-// The modal stops clicks before they reach the document, where the popup's
-// own click-outside listens, so a tap elsewhere in the review closes it.
-const closePicker = (event: MouseEvent): void => {
-  if ((event.target as HTMLElement).closest('.cell-name, .group-pick')) return
-  picker.value = null
-}
 </script>
 
 <template>
-  <div class="roster-review" @click="closePicker">
+  <div class="roster-review">
     <template v-if="unnamed.length || groups.length || toCheck.length">
       <div class="group-head">
         <span class="group-label">{{ i18n.t('app.roster-import-check-first') }}</span>
@@ -429,7 +419,7 @@ const closePicker = (event: MouseEvent): void => {
 
     <ImportHeroPicker
       v-if="picker && pickerCell"
-      :position="picker.position"
+      :toggle="picker.toggle"
       :candidates="pickerCell.cards[0]!.cell.candidates"
       :removable="pickerCell.characterId !== null"
       @pick="setPicked"

@@ -36,6 +36,7 @@ const GROUPS: { kind: RuleUnitKind; label: () => string }[] = [
   { kind: 'charm', label: () => t('rules-charms') },
 ]
 
+const teamDots = computed(() => ({ ally: t('rules-on-ours'), enemy: t('rules-on-theirs') }))
 const teamsOf = (unit: RulesUnit) => [...new Set(unit.cards.map((card) => card.team))]
 
 // Heroes match by their name in any language, as the hero searches do; a unit
@@ -96,8 +97,9 @@ const go = (event: MouseEvent, id: string): void => answerLink(event, () => emit
   <div class="rules-index">
     <GuideSearch v-model="query" class="search" label="app.rules-find" />
     <p class="legend" data-theme="dark">
-      <span><i class="dot ally" />{{ t('rules-on-ours') }}</span>
-      <span><i class="dot enemy" />{{ t('rules-on-theirs') }}</span>
+      <span v-for="(label, team) in teamDots" :key="team"
+        ><i class="dot" :class="team" />{{ label }}</span
+      >
     </p>
 
     <a
@@ -132,7 +134,15 @@ const go = (event: MouseEvent, id: string): void => answerLink(event, () => emit
           <span v-if="unitSub(unit)" class="sub">{{ unitSub(unit) }}</span>
         </span>
         <span class="dots" data-theme="dark">
-          <i v-for="team in teamsOf(unit)" :key="team" class="dot" :class="team" />
+          <i
+            v-for="team in teamsOf(unit)"
+            :key="team"
+            class="dot"
+            :class="team"
+            role="img"
+            :aria-label="teamDots[team]"
+            :title="teamDots[team]"
+          />
         </span>
       </a>
     </template>

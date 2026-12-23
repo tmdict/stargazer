@@ -23,7 +23,6 @@ import ImportSideHead from '@/components/import/ImportSideHead.vue'
 import type { ShotRef } from '@/composables/useImportShotList'
 import type { WwwImportShot } from '@/composables/useWwwImport'
 import type { ReviewedCard } from '@/lib/import/review'
-import type { Point } from '@/lib/layout'
 import { SIDES, type TeamSide } from '@/lib/pvp/www/panel'
 import {
   filledSlots,
@@ -107,16 +106,11 @@ const artifacts = computed(() =>
   plan.games.map((game) => game && { a: artifactView(game.a), b: artifactView(game.b) }),
 )
 
-const anchorBelow = (event: MouseEvent): Point => {
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
-  return { x: rect.left, y: rect.bottom + 4 }
-}
-
 // The pickers follow the card, or the team's artifact, they opened on, so a
 // screenshot read while one is open, which can move a card to another game,
 // never loses it.
-const picker = ref<{ card: ShotRef; position: Point } | null>(null)
-const artifactPicker = ref<{ badge: ShotRef; position: Point } | null>(null)
+const picker = ref<{ card: ShotRef; toggle: HTMLElement } | null>(null)
+const artifactPicker = ref<{ badge: ShotRef; toggle: HTMLElement } | null>(null)
 
 const holds = (refs: readonly ShotRef[], ref: ShotRef): boolean =>
   refs.some((r) => r.shotId === ref.shotId && r.key === ref.key)
@@ -132,10 +126,9 @@ const artifactTeam = computed(() => {
 })
 
 const togglePicker = (slot: WwwSlot, event: MouseEvent): void => {
-  artifactPicker.value = null
+  const toggle = event.currentTarget as HTMLElement
   const { shotId, key } = slot.cards[0]!
-  picker.value =
-    pickerSlot.value === slot ? null : { card: { shotId, key }, position: anchorBelow(event) }
+  picker.value = pickerSlot.value === slot ? null : { card: { shotId, key }, toggle }
 }
 
 const setPicked = (characterId: number | null): void => {
@@ -145,10 +138,9 @@ const setPicked = (characterId: number | null): void => {
 }
 
 const toggleArtifactPicker = (team: WwwTeamPlan, event: MouseEvent): void => {
-  picker.value = null
+  const toggle = event.currentTarget as HTMLElement
   const { shotId, key } = team.badges[0]!
-  artifactPicker.value =
-    artifactTeam.value === team ? null : { badge: { shotId, key }, position: anchorBelow(event) }
+  artifactPicker.value = artifactTeam.value === team ? null : { badge: { shotId, key }, toggle }
 }
 
 const setArtifactPicked = (artifactId: number | null): void => {
@@ -156,19 +148,10 @@ const setArtifactPicked = (artifactId: number | null): void => {
   artifactPicker.value = null
   if (team) emit('setArtifact', team.badges, artifactId)
 }
-
-// The modal stops clicks before they reach the document, where the popup's
-// own click-outside listens, so a tap elsewhere in the review closes the
-// pickers here.
-const closePickers = (event: MouseEvent): void => {
-  if ((event.target as HTMLElement).closest('.cell-name, .artifact-btn')) return
-  picker.value = null
-  artifactPicker.value = null
-}
 </script>
 
 <template>
-  <div class="www-review" @click="closePickers">
+  <div class="www-review">
     <p v-if="plan.otherMatch" class="note error">{{ i18n.t('app.www-import-other-match') }}</p>
     <div v-if="plan.confirmable.length" class="group-head">
       <ImportCellState state="review" @confirm="emit('confirmAll')">
@@ -246,7 +229,7 @@ const closePickers = (event: MouseEvent): void => {
 
     <ImportHeroPicker
       v-if="picker && pickerSlot"
-      :position="picker.position"
+      :toggle="picker.toggle"
       :candidates="pickerSlot.cards[0]!.cell.candidates"
       :removable="pickerSlot.characterId !== null"
       @pick="setPicked"
@@ -254,7 +237,7 @@ const closePickers = (event: MouseEvent): void => {
     />
     <ImportArtifactPicker
       v-if="artifactPicker && artifactTeam"
-      :position="artifactPicker.position"
+      :toggle="artifactPicker.toggle"
       :removable="artifactTeam.artifactId !== null"
       @pick="setArtifactPicked"
       @close="artifactPicker = null"

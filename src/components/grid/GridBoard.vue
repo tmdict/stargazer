@@ -5,7 +5,7 @@
    which is what picker clicks and the maps list target. GridContainer
    provides the board's context to its descendants. */
 
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 
 import ArenaPreviewGrid from '@/components/grid/ArenaPreviewGrid.vue'
 import GridContainer from '@/components/grid/GridContainer.vue'
@@ -22,9 +22,11 @@ import { useGridExport } from '@/composables/useGridExport'
 import type { GridInfoView } from '@/composables/useGridInfoPrefs'
 import { useGridSwap } from '@/composables/useGridSwap'
 import { useSelectionState } from '@/composables/useSelectionState'
+import { getMapByKey } from '@/lib/maps'
 import type { GridContext } from '@/stores/gridContext'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
+import { mapDisplayName } from '@/utils/nameFormatting'
 import { VIEWPORT_MARGIN, viewportHeight } from '@/utils/viewport'
 
 const { context, info, showSkills, tapMode } = defineProps<{
@@ -43,8 +45,10 @@ const {
   sourceId,
   pendingId,
   startFromButton,
+  startFromKey,
   onOverlayDown,
   onOverlayUp,
+  onOverlayClick,
   clearOverlayPress,
 } = useGridSwap()
 const { copyToClipboard, downloadAsImage } = useGridExport()
@@ -53,6 +57,26 @@ const { requestTab, clearTargetHex } = useSelectionState()
 const isActive = computed(() => grids.activeId === context.id)
 const isSwapSource = computed(() => sourceId.value === context.id)
 const isSwapPending = computed(() => pendingId.value === context.id)
+
+const boardName = computed(() => {
+  const map = getMapByKey(context.currentMap)
+  return [
+    i18n.t('app.sl-map', { n: grids.contexts.indexOf(context) + 1 }),
+    ...(map ? [mapDisplayName(i18n.t, context.currentMap, map.name)] : []),
+  ].join(', ')
+})
+const swapLabel = computed(() =>
+  isSwapSource.value
+    ? i18n.t('app.cancel')
+    : `${i18n.t(isSwapPending.value ? 'app.swap-confirm' : 'app.swap')}: ${boardName.value}`,
+)
+
+// The overlays go as a swap ends, so the focus on one of them returns to the
+// button that started it.
+const swapButton = useTemplateRef<HTMLElement>('swapButton')
+watch(isSwapSource, (source) => {
+  if (!source && document.activeElement?.closest('.board-swap-overlay')) swapButton.value?.focus()
+})
 
 // Export only this board: its .perspective-container holds the grid without the
 // active ring (on .grid-board) or these action buttons (siblings). Mirrors the
@@ -116,15 +140,16 @@ const handleClear = (): void => {
     :class="{ active: isActive }"
     :data-grid-board-id="context.id"
     @pointerdown="grids.setActive(context.id)"
+    @focusin="grids.setActive(context.id)"
   >
-    <GridContainer :context :info :show-skills :tap-mode trim-sides />
+    <GridContainer :context :info :show-skills :tap-mode trim-sides :inert="isSwapping" />
 
     <template v-if="info.heroCard">
-      <TeamPowerPanel :context :show-upgrades="info.upgrades" />
-      <TeamPowerDock :context :show-upgrades="info.upgrades" />
+      <TeamPowerPanel :context :show-upgrades="info.upgrades" :inert="isSwapping" />
+      <TeamPowerDock :context :show-upgrades="info.upgrades" :inert="isSwapping" />
     </template>
 
-    <div class="board-actions capture-exclude">
+    <div class="board-actions capture-exclude" :inert="isSwapping && !isSwapSource">
       <!-- These clicks reach the document, where an open popup closes on a
            press outside it. -->
       <button
@@ -138,12 +163,13 @@ const handleClear = (): void => {
         <IconTiles :size="20" />
       </button>
       <button
+        ref="swapButton"
         type="button"
         class="board-action board-swap"
         :title="i18n.t('app.swap')"
         :aria-label="i18n.t('app.swap')"
         @pointerdown="startFromButton(context.id, $event, !tapMode)"
-        @click.stop
+        @click.stop="startFromKey(context.id, $event)"
       >
         <IconSwap :size="16" />
       </button>
@@ -200,10 +226,13 @@ const handleClear = (): void => {
          = targets) that also blocks cell input. Resolving on a tap rather than a press
          lets a swipe scroll the row instead of selecting; on the tap layout the first
          tap previews and a second confirms. -->
-    <div
+    <button
       v-if="isSwapping"
+      type="button"
       class="board-swap-overlay"
       :class="{ source: isSwapSource, pending: isSwapPending }"
+      :aria-label="swapLabel"
+      @click="onOverlayClick(context.id, $event)"
       @pointerdown.stop="onOverlayDown(context.id, $event)"
       @pointerup="onOverlayUp(context.id, $event)"
       @pointercancel="clearOverlayPress"
@@ -211,7 +240,7 @@ const handleClear = (): void => {
       <span v-if="!isSwapSource" class="board-swap-hint">
         {{ isSwapPending ? i18n.t('app.swap-confirm') : i18n.t('app.swap') }}
       </span>
-    </div>
+    </button>
   </div>
 </template>
 

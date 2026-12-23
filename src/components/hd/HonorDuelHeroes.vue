@@ -104,6 +104,7 @@ const handleClick = (character: CharacterType) => {
               :backdrop="duelPickBackdrop(character)"
               is-draggable
               :dimmed="isDimmed(character)"
+              :pressed="placedTeam(character.id) !== null"
               inspectable
               show-outfit
               @character-click="handleClick"

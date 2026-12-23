@@ -12,8 +12,6 @@ describe('BaseModal outside clicks', () => {
     unmountAll()
   })
 
-  // An overlay starts hearing clicks a moment after it opens.
-  const pastClickDelay = () => new Promise((resolve) => setTimeout(resolve, 60))
   const click = (el: Element, pressedOn = el): void => {
     pressedOn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
     el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
@@ -46,10 +44,8 @@ describe('BaseModal outside clicks', () => {
       createPinia(),
     )
 
-    await pastClickDelay()
     click(document.querySelector('.dropdown button')!)
     await nextTick()
-    await pastClickDelay()
     const row = document.querySelector('.list.floating button')!
     expect(row.closest('[role="dialog"]')).toBeNull()
     click(row)
@@ -58,13 +54,12 @@ describe('BaseModal outside clicks', () => {
     expect(closed).toBe(0)
   })
 
-  it('stays open when a press that began inside is let go on the backdrop', async () => {
+  it('stays open when a press that began inside is let go on the backdrop', () => {
     let closed = 0
     mountInPage(
       { render: () => h(BaseModal, { show: true, label: 'Import', onClose: () => closed++ }) },
       createPinia(),
     )
-    await pastClickDelay()
     const backdrop = document.querySelector('.overlay')!
     click(backdrop, document.querySelector('[role="dialog"]')!)
     expect(closed).toBe(0)

@@ -12,12 +12,14 @@ import { useGridContext } from '@/composables/useGridContext'
 import type { PlacementTip } from '@/composables/usePlacementTips'
 import { useSelectionState } from '@/composables/useSelectionState'
 import { useSkillOutlines } from '@/composables/useSkillOutlines'
+import { useUnitLabels } from '@/composables/useUnitLabels'
 import { hasCharacter } from '@/lib/characters/character'
 import type { Hex } from '@/lib/hex'
 import { BASE_HEX_RADIUS, BOARD_SIZE, insetPolygon, toPoints, type Point } from '@/lib/layout'
-import { State } from '@/lib/types/state'
+import { getTeamFromTileState, State } from '@/lib/types/state'
 import { useGrids } from '@/stores/grids'
 import { useMapEditorStore } from '@/stores/mapEditor'
+import { clickOnKey } from '@/utils/keyboard'
 import {
   compareWallDrawOrder,
   getTileFillColor,
@@ -79,11 +81,12 @@ const grids = useGrids()
 const arrowStyle = useArrowStyle()
 const outlines = useSkillOutlines()
 const mapEditorStore = useMapEditorStore()
+const { unitName, placeLabel } = useUnitLabels()
 
 // Mobile: the tile tapped to target placement (highlighted until a hero fills it).
 // Board-qualified so only this board's tapped tile lights up, not the same hex id
 // on every 5 v 5 board.
-const { targetHexId, targetGridId, liftedHexId, liftedGridId } = useSelectionState()
+const { targetHexId, targetGridId, liftedHexId, liftedGridId, clearLiftedHex } = useSelectionState()
 
 // Non-drag hover; drag hover is the shared hoveredHexId.
 const hoveredHex = ref<number | null>(null)
@@ -293,7 +296,29 @@ const getHexDropClass = (hex: Hex) => {
     'invalid-drop': isDragHover && !validDropZone,
     hover: hoveredHex.value === hexId,
     targeted: targetHexId.value === hexId && targetGridId.value === ctx.id,
-    lifted: liftedHexId.value === hexId && liftedGridId.value === ctx.id,
+    lifted: isLifted(hexId),
+  }
+}
+
+const isLifted = (hexId: number): boolean =>
+  liftedHexId.value === hexId && liftedGridId.value === ctx.id
+
+// A deployment tile is one stop for the Tab key, with a unit on it or not, so
+// the focus stays where it is as units come and go. The portrait over it takes
+// none, and a key press here is one on the unit (GridManager).
+const tileButton = (hex: Hex) => {
+  if (props.readonly || props.isMapEditorMode) return undefined
+  const { state, characterId } = ctx.grid.getTile(hex)
+  const team = getTeamFromTileState(state)
+  if (team === null) return undefined
+  const tile = hex.getId()
+  const occupied = characterId !== undefined
+  return {
+    role: 'button',
+    tabindex: 0,
+    'aria-label': placeLabel({ name: occupied ? unitName(characterId) : undefined, tile, team }),
+    'aria-pressed': occupied ? isLifted(tile) : undefined,
+    onKeydown: clickOnKey,
   }
 }
 
@@ -411,6 +436,7 @@ defineExpose({ svgEl, unitEnter, unitLeave })
     @mousedown="handleMapEditorMouseDown"
     @mouseup="handleMapEditorMouseUp"
     @mouseleave="handleMapEditorMouseUp"
+    @keydown.esc="clearLiftedHex"
   >
     <defs>
       <TileHatchPatterns :id="hatchId" :hex-size="ctx.layout.size.x" board />
@@ -529,6 +555,7 @@ defineExpose({ svgEl, unitEnter, unitLeave })
             fill="transparent"
             stroke="transparent"
             stroke-width="0"
+            v-bind="tileButton(hex)"
             @click="!readonly && emit('hexClick', hex, $event)"
             @mousedown="handleHexMouseDown($event, hex)"
             @mouseenter="handleTileEnter($event, hex)"
@@ -642,6 +669,7 @@ defineExpose({ svgEl, unitEnter, unitLeave })
     stroke-width 0.2s ease;
 }
 
+.grid-event-layer polygon:focus-visible,
 .grid-event-layer.drop-target.drag-hover polygon,
 .grid-event-layer.drop-target:not(.drag-hover).hover polygon {
   fill: var(--tile-highlight-fill);
@@ -663,7 +691,9 @@ defineExpose({ svgEl, unitEnter, unitLeave })
   filter: var(--invalid-drop-glow);
 }
 
+.grid-event-layer polygon:focus-visible,
 .grid-event-layer.drop-target:not(.drag-hover).hover polygon {
+  outline: none;
   stroke: var(--tile-highlight-stroke);
 }
 

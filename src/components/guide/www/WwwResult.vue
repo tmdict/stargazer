@@ -211,7 +211,7 @@ const warningText = (warning: WwwWarning): string => {
                       line.record ? recordText(line.record) : i18n.t('app.www-no-record')
                     }}</span>
                     <span class="www-name">{{ lineName(line) }}</span>
-                    <SlPortrait v-if="line.id !== null" :id="line.id" class="www-mini" />
+                    <SlPortrait v-if="line.id !== null" :id="line.id" decorative class="www-mini" />
                   </span>
                   <span class="www-strength"
                     ><i
@@ -245,7 +245,12 @@ const warningText = (warning: WwwWarning): string => {
                         line.record ? recordText(line.record) : i18n.t('app.www-few-games')
                       }}</span>
                       <span class="www-name">{{ lineName(line) }}</span>
-                      <SlPortrait v-if="line.id !== null" :id="line.id" class="www-mini" />
+                      <SlPortrait
+                        v-if="line.id !== null"
+                        :id="line.id"
+                        decorative
+                        class="www-mini"
+                      />
                     </span>
                     <span class="www-strength"
                       ><i
@@ -328,7 +333,7 @@ const warningText = (warning: WwwWarning): string => {
                   <span class="www-name">{{
                     hero.id === null ? i18n.t('app.www-empty-slot') : heroName(hero.id)
                   }}</span>
-                  <SlPortrait v-if="hero.id !== null" :id="hero.id" class="www-mini" />
+                  <SlPortrait v-if="hero.id !== null" :id="hero.id" decorative class="www-mini" />
                 </span>
               </span>
               <span class="c">{{ i18n.t('app.www-below-top') }}</span>

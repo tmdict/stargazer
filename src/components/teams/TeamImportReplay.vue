@@ -33,6 +33,7 @@ import { SIDES } from '@/lib/teams/teamImport'
 import { isWall, State } from '@/lib/types/state'
 import { Team, teamLabelKey } from '@/lib/types/team'
 import { useI18nStore } from '@/stores/i18n'
+import { clickOnKey } from '@/utils/keyboard'
 
 const { shot, mapKey, sides, placed } = defineProps<{
   shot: ImportShot
@@ -155,7 +156,7 @@ const {
   setPick: (side, hexId, unitId) => emit('setPick', shot.id, side, hexId, unitId),
 })
 
-const clickFrameTile = (tile: TileView, side: Team): void => {
+const clickFrameTile = (tile: TileView, side: Team, event: Event): void => {
   const box = view.value?.box
   if (!box) return
   clickTile({
@@ -163,6 +164,7 @@ const clickFrameTile = (tile: TileView, side: Team): void => {
     side,
     left: (tile.x - box.x) / box.w,
     top: (tile.y - box.y) / box.h,
+    opener: event.currentTarget as Element,
   })
 }
 
@@ -200,7 +202,7 @@ const tileBoxes = (): HTMLInputElement[] => [
         <svg
           class="frame-view"
           :viewBox="`${view.box.x} ${view.box.y} ${view.box.w} ${view.box.h}`"
-          role="img"
+          role="group"
           :aria-label="shot.name"
         >
           <defs>
@@ -233,8 +235,8 @@ const tileBoxes = (): HTMLInputElement[] => [
               role="button"
               tabindex="0"
               :aria-label="i18n.t('app.import-tile', { tile: tile.id })"
-              @click.stop="clickFrameTile(tile, tile.side)"
-              @keydown.enter.prevent="clickFrameTile(tile, tile.side)"
+              @click="clickFrameTile(tile, tile.side, $event)"
+              @keydown="clickOnKey"
               @mouseenter="hovered = { side: tile.side, hexId: tile.id }"
               @mouseleave="hovered = null"
             />
@@ -274,10 +276,12 @@ const tileBoxes = (): HTMLInputElement[] => [
         </svg>
         <TeamImportTilePicker
           v-if="picker"
+          :key="picker.hexId"
           :picker
           :items="pickerItems"
           :picked-here
           @pick="pick"
+          @close="picker = null"
         />
       </div>
       <p v-else class="note">{{ i18n.t('app.import-no-arena') }}</p>

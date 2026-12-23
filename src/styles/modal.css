@@ -21,6 +21,10 @@
   max-width: var(--skill-popup-width);
 }
 
+.overlay.is-modal > .container.narrow {
+  max-width: 420px;
+}
+
 .overlay.is-modal > .container:focus {
   outline: none;
 }

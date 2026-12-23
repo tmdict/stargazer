@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 
 import {
   SHEET_EXPANDED_FRACTION,
@@ -9,6 +9,9 @@ import {
 } from '@/composables/useBottomSheet'
 import { closeDropdowns } from '@/composables/useDropdown'
 import { useScrollLock } from '@/composables/useScrollLock'
+import { useI18nStore } from '@/stores/i18n'
+import { isComposing, isKeyClick } from '@/utils/keyboard'
+import { viewportHeight } from '@/utils/viewport'
 
 // Shared side panel: a card column or the panel of an edge drawer on desktop,
 // a drag-to-resize pull-up sheet on mobile.
@@ -43,6 +46,8 @@ const {
 const expanded = defineModel<boolean>('expanded', { default: false })
 
 const emit = defineEmits<{ dismiss: [] }>()
+
+const i18n = useI18nStore()
 
 const {
   expanded: sheetExpanded,
@@ -122,6 +127,46 @@ const onBackdropClick = () => {
   dismiss()
 }
 
+// A press on the handle is the drag's to answer, and only a key press is left
+// to the click. The collapsed sheet opens on any click (onSheetClickCapture).
+const onHandleClick = (e: MouseEvent) => {
+  if (isKeyClick(e)) sheetExpanded.value = false
+}
+
+// Heard last, on the window, so that a popup, a name being edited or the
+// roster's Select mode answers the key before the sheet does.
+const onKeyDown = (e: KeyboardEvent) => {
+  if (e.key !== 'Escape' || e.defaultPrevented || isComposing(e)) return
+  if (sheet.value?.contains(document.activeElement)) dismiss()
+}
+onMounted(() => window.addEventListener('keydown', onKeyDown))
+onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
+
+// The keyboard never works out of sight: a sheet opened with a key press on the
+// board takes the focus and gives it back as it closes, one that closes over
+// its own focus keeps it on the handle, and the focus going into the part a
+// collapsed sheet hides opens it.
+const handle = useTemplateRef<HTMLElement>('handle')
+let opener: HTMLElement | SVGElement | null = null
+watch(sheetExpanded, (open) => {
+  const active = document.activeElement
+  if (!narrow.value || !(active instanceof HTMLElement || active instanceof SVGElement)) return
+  const inside = !!sheet.value?.contains(active)
+  if (open) {
+    opener = !inside && active.matches(':focus-visible') ? active : null
+    if (opener) handle.value?.focus()
+    return
+  }
+  if (inside && (opener || active.matches(':focus-visible')))
+    (opener ?? handle.value)?.focus({ preventScroll: true })
+  opener = null
+})
+const onContentFocus = (e: FocusEvent) => {
+  const target = e.target as HTMLElement
+  if (!narrow.value || sheetExpanded.value || !target.matches(':focus-visible')) return
+  if (target.getBoundingClientRect().top >= viewportHeight()) sheetExpanded.value = true
+}
+
 // Imperative open for "tap the empty content to reveal the panel": a no-op on
 // desktop, where there is no sheet.
 const expand = () => {
@@ -168,8 +213,13 @@ const onSheetClickCapture = (e: MouseEvent) => {
     :style="[sheetVars, sheetStyle]"
     @click.capture="onSheetClickCapture"
   >
-    <div
+    <button
+      ref="handle"
+      type="button"
       class="sheet-handle-area"
+      :aria-label="i18n.t('app.sheet-panel')"
+      :aria-expanded="expanded"
+      @click="onHandleClick"
       @touchstart.passive="onTouchStart"
       @touchmove.passive="onTouchMove"
       @touchend="onTouchEnd"
@@ -177,7 +227,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
       @mousedown="onMouseDown"
     >
       <span class="sheet-handle" />
-    </div>
+    </button>
     <!-- Hosts the overscroll-to-collapse listeners; transparent to layout. -->
     <div
       class="sheet-content"
@@ -186,6 +236,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
       @touchend="onContentTouchEnd"
       @touchcancel="onContentTouchEnd"
       @mousedown="onContentMouseDown"
+      @focusin="onContentFocus"
     >
       <slot />
     </div>
@@ -272,7 +323,11 @@ const onSheetClickCapture = (e: MouseEvent) => {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
     height: 28px;
+    padding: 0;
+    border: none;
+    background: none;
     touch-action: none;
     cursor: grab;
   }

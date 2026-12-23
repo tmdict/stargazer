@@ -22,6 +22,7 @@ import { getTeamFromTileState } from '@/lib/types/state'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { screenPointToSvg, svgPointToScreen, visibleHexAt } from '@/utils/gridScreenPosition'
+import { isKeyClick } from '@/utils/keyboard'
 import { defineLazyComponent } from '@/utils/lazyComponent'
 import { isTouchClick } from '@/utils/pointer'
 
@@ -123,6 +124,13 @@ const handleHexClick = (hex: Hex, event: MouseEvent) => {
       grids.routeLiftDrop(liftedGridId.value, liftedHexId.value, ctx.id, hex.getId())
     }
     clearLiftedHex()
+    return
+  }
+
+  // The unit's tile stands in for it at the keyboard, which cannot drag, so a
+  // key press lifts it as a tap does.
+  if (tile.characterId !== undefined && isKeyClick(event)) {
+    gridCharactersRef.value?.pressUnit(hex.getId(), tile.characterId, true)
     return
   }
 

@@ -7,6 +7,7 @@ import IconPage from '@/components/ui/IconPage.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import { useGuideSearch, type PageMatch, type TermMatch } from '@/composables/useGuideSearch'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
+import { useOverlay } from '@/composables/useOverlay'
 import { useRecentHeroes } from '@/composables/useRecentHeroes'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { useSearchOverlay } from '@/composables/useSearchOverlay'
@@ -521,25 +522,13 @@ const visibleBox = computed(() =>
       },
 )
 
-// The overlay is the topmost layer (the shortcut can open it above SkillModal),
-// Escape is handled in capture phase and stopped before any other listener,
-// document-level ones included: one press closes only the overlay, never
-// what sits beneath.
-const onCaptureKeydown = (e: KeyboardEvent) => {
-  if (e.key !== 'Escape' || !isOpen.value || isComposing(e)) return
-  e.stopImmediatePropagation()
-  close()
-}
-onMounted(() => document.addEventListener('keydown', onCaptureKeydown, { capture: true }))
-onUnmounted(() => document.removeEventListener('keydown', onCaptureKeydown, { capture: true }))
+const panelRef = ref<HTMLElement | null>(null)
+useOverlay({ elementRef: panelRef, isOpen, onClose: close, modal: true })
 
-// Clicks never leave the overlay: document-level click-outside listeners on
-// surfaces beneath (BaseModal's useOverlay) would otherwise treat a click on
-// this body-teleported layer as "outside" and close themselves. The backdrop
-// itself closes only the overlay.
-const onBackdropClick = (e: MouseEvent) => {
-  e.stopPropagation()
-  if (e.target === e.currentTarget) close()
+// Focus stays in the field, which answers Tab and the arrow keys, wherever in
+// the panel the mouse is pressed.
+const keepFocus = (e: MouseEvent) => {
+  if (e.target !== inputRef.value) e.preventDefault()
 }
 
 // Navigations the overlay did not cause (back/forward) close it; leaving it
@@ -593,13 +582,15 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
 <template>
   <Teleport v-if="mounted" to="body">
     <Transition name="sso">
-      <div v-if="isOpen" class="sso-backdrop" :style="visibleBox" @click="onBackdropClick">
+      <div v-if="isOpen" class="sso-backdrop" :style="visibleBox">
         <div
+          ref="panelRef"
           class="sso-panel"
           :class="{ wide: paneVisible }"
           role="dialog"
           aria-modal="true"
           :aria-label="i18n.t('app.skill-search-placeholder')"
+          @mousedown="keepFocus"
         >
           <div class="sso-input-row">
             <IconSearch :size="18" class="sso-icon" />

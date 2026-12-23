@@ -13,6 +13,8 @@ export interface SecondaryTab {
    label starts a small step after the first main tab's label, whose start
    TabList keeps the same at every width. */
 
+import { openTabOnKey } from '@/utils/keyboard'
+
 const {
   tabs,
   label,
@@ -29,6 +31,13 @@ const {
 }>()
 
 const active = defineModel<string>({ required: true })
+
+const onKeydown = (event: KeyboardEvent): void =>
+  openTabOnKey(
+    event,
+    tabs.map((tab) => tab.key),
+    (key) => (active.value = key),
+  )
 </script>
 
 <template>
@@ -39,6 +48,7 @@ const active = defineModel<string>({ required: true })
     role="tablist"
     :aria-label="label"
     :data-sheet-no-drag="dock ? '' : undefined"
+    @keydown="onKeydown"
   >
     <button
       v-for="tab in tabs"
@@ -46,6 +56,7 @@ const active = defineModel<string>({ required: true })
       type="button"
       role="tab"
       :aria-selected="active === tab.key"
+      :tabindex="active === tab.key ? undefined : -1"
       :aria-controls="panelId"
       :class="['tab-secondary-btn', { active: active === tab.key }]"
       @click="active = tab.key"

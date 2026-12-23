@@ -14,45 +14,55 @@ import type { CharacterType } from '@/lib/types/character'
 import type { TagPick } from '@/lib/types/skill'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
+import { clickOnKey } from '@/utils/keyboard'
 import { characterDisplayName } from '@/utils/nameFormatting'
 import { heroBackdrop } from '@/utils/tierBackdrop'
 
-const props = defineProps<{
-  character: CharacterType
-  isDraggable?: boolean
-  // Greyed out: placed on the board in the picker, not owned in the Rosters tab.
-  dimmed?: boolean
-  isSelected?: boolean
-  showSimpleTooltip?: boolean
-  // No hover detail card, where a click already acts or opens the hero's page
-  // (the Rosters tab, the Skills hero list).
-  hideTooltip?: boolean
-  // Right-click or hold opens the hero's skills, as on the board. Off where it
-  // would fight the host: the Skills hero list's icons are links, and the
-  // empty-tile popup closes when the pointer leaves it.
-  inspectable?: boolean
-  // Tag chips the skills open on (a host's tag filter, the Mechanics guide's
-  // picks). Unset opens the full page.
-  inspectChips?: readonly TagPick[]
-  showEnergy?: boolean
-  // The Rosters tab while selecting: an empty tick circle, filled and with the
-  // ring in the selection colour once the hero is ticked.
-  tickable?: boolean
-  ticked?: boolean
-  // A mouse resting on the icon shows the hero's outfit.
-  showOutfit?: boolean
-  // Greyed and never picked: hovering, a click or a tap shows this line under
-  // the hero's name instead.
-  lockedNote?: string
-  // The name that describes the portrait, and stands in for a missing one, in
-  // place of the site-language name, and the language it is written in: a link
-  // holding only the portrait is read out and indexed by it.
-  alt?: string
-  altLang?: string
-  // Takes the place of the hero's own rarity fill, in the icon and in the
-  // picture a drag of it carries.
-  backdrop?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    character: CharacterType
+    // Sits in a link, which takes the focus and the keys. Anywhere else the icon
+    // is the button.
+    inLink?: boolean
+    // For an icon whose click puts the hero somewhere and takes it off again:
+    // whether it is there.
+    pressed?: boolean
+    isDraggable?: boolean
+    // Greyed out: placed on the board in the picker, not owned in the Rosters tab.
+    dimmed?: boolean
+    isSelected?: boolean
+    showSimpleTooltip?: boolean
+    // No hover detail card, where a click already acts or opens the hero's page
+    // (the Rosters tab, the Skills hero list).
+    hideTooltip?: boolean
+    // Right-click or hold opens the hero's skills, as on the board. Off where it
+    // would fight the host: the Skills hero list's icons are links, and the
+    // empty-tile popup closes when the pointer leaves it.
+    inspectable?: boolean
+    // Tag chips the skills open on (a host's tag filter, the Mechanics guide's
+    // picks). Unset opens the full page.
+    inspectChips?: readonly TagPick[]
+    showEnergy?: boolean
+    // The Rosters tab while selecting: an empty tick circle, filled and with the
+    // ring in the selection colour once the hero is ticked.
+    tickable?: boolean
+    ticked?: boolean
+    // A mouse resting on the icon shows the hero's outfit.
+    showOutfit?: boolean
+    // Greyed and never picked: hovering, a click or a tap shows this line under
+    // the hero's name instead.
+    lockedNote?: string
+    // The name that describes the portrait, and stands in for a missing one, in
+    // place of the site-language name, and the language it is written in: a link
+    // holding only the portrait is read out and indexed by it.
+    alt?: string
+    altLang?: string
+    // Takes the place of the hero's own rarity fill, in the icon and in the
+    // picture a drag of it carries.
+    backdrop?: string
+  }>(),
+  { pressed: undefined },
+)
 
 const emit = defineEmits<{
   characterClick: [character: CharacterType, event: MouseEvent]
@@ -162,6 +172,11 @@ const handleDragEnd = (event: DragEvent) => {
         }"
         :style="{ background: backdrop ?? heroBackdrop(character.level) }"
         :draggable="isDraggable"
+        :role="inLink ? undefined : 'button'"
+        :tabindex="inLink ? undefined : 0"
+        :aria-pressed="inLink ? undefined : pressed"
+        :aria-disabled="lockedNote ? true : undefined"
+        @keydown="inLink || clickOnKey($event)"
         @dragstart="handleDragStart"
         @dragend="handleDragEnd"
         @click="handleClick"
@@ -204,7 +219,7 @@ const handleDragEnd = (event: DragEvent) => {
     </div>
 
     <div v-if="showEnergy" class="character-energy" :class="{ dimmed }">
-      <img :src="energyIcon" alt="Energy" class="energy-icon" />
+      <img :src="energyIcon" :alt="i18n.t('game.energy')" class="energy-icon" />
       <span class="energy-value">{{ totalEnergy(character) }}</span>
     </div>
 

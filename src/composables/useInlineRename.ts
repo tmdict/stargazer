@@ -54,6 +54,7 @@ export function useInlineRename(options: {
       event.preventDefault()
       commit()
     } else if (event.key === 'Escape') {
+      event.preventDefault()
       cancel()
     }
   }

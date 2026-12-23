@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /* Full-screen view of one image over whatever opened it: fitted to the
-   viewport, a click on the image toggles 1:1 (scrollable), and Escape, the
+   viewport, a press of the image toggles 1:1 (scrollable), and Escape, the
    close button, or a click on the backdrop dismisses. Layered above the modal
    overlay, since the match import opens it from inside a modal. */
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
 
 import IconClose from '@/components/ui/IconClose.vue'
 import { useFocusTrap } from '@/composables/useFocusTrap'
+import { useOverlay } from '@/composables/useOverlay'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -26,17 +27,8 @@ const natural = ref(false)
 
 useScrollLock(ref(true))
 
-// Focus lives here while open so Escape is handled (and stopped) before it
-// reaches a parent overlay's document-level listener. The trap never sees a
-// close, as closing unmounts the lightbox, so the return to the opener is here.
 const { trapTab } = useFocusTrap(root, ref(true))
-let opener: Element | null = null
-onMounted(() => {
-  opener = document.activeElement
-})
-onBeforeUnmount(() => {
-  if (opener instanceof HTMLElement) opener.focus({ preventScroll: true })
-})
+useOverlay({ elementRef: root, onClose: () => emit('close'), modal: true })
 </script>
 
 <template>
@@ -48,17 +40,25 @@ onBeforeUnmount(() => {
       aria-modal="true"
       :aria-label="alt"
       tabindex="-1"
-      @click.stop="emit('close')"
-      @keydown.esc.stop.prevent="emit('close')"
+      @click.self="emit('close')"
       @keydown="trapTab"
     >
-      <img class="lightbox-image" :class="{ natural }" :src :alt @click.stop="natural = !natural" />
+      <button
+        type="button"
+        class="lightbox-zoom"
+        :class="{ natural }"
+        :aria-pressed="natural"
+        :aria-label="i18n.t('app.import-view-full')"
+        @click="natural = !natural"
+      >
+        <img class="lightbox-image" :src :alt />
+      </button>
       <button
         type="button"
         class="lightbox-close"
         :aria-label="i18n.t('app.close')"
         :title="i18n.t('app.close')"
-        @click.stop="emit('close')"
+        @click="emit('close')"
       >
         <IconClose :size="18" />
       </button>
@@ -81,21 +81,34 @@ onBeforeUnmount(() => {
   animation: lightbox-in 0.15s ease;
 }
 
-.lightbox-image {
-  display: block;
-  margin: auto;
+.lightbox-zoom {
+  flex-shrink: 0;
   max-width: 100%;
-  max-height: calc(100vh - 48px);
-  object-fit: contain;
+  margin: auto;
+  padding: 0;
+  border: none;
   border-radius: var(--radius-medium);
-  box-shadow: var(--shadow-float);
+  background: none;
   cursor: zoom-in;
 }
 
-.lightbox-image.natural {
+.lightbox-image {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 48px);
+  object-fit: contain;
+  border-radius: inherit;
+  box-shadow: var(--shadow-float);
+}
+
+.lightbox-zoom.natural {
+  max-width: none;
+  cursor: zoom-out;
+}
+
+.natural .lightbox-image {
   max-width: none;
   max-height: none;
-  cursor: zoom-out;
 }
 
 .lightbox-close {

@@ -14,10 +14,10 @@ import type { HeroCandidate } from '@/lib/import/card/types'
 import type { CharacterType } from '@/lib/types/character'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
-import { isComposing } from '@/utils/keyboard'
 
 const { candidates } = defineProps<{
-  position: { x: number; y: number }
+  // The button that opened the picker, which it opens under.
+  toggle: HTMLElement
   candidates: readonly HeroCandidate[]
   removable: boolean
 }>()
@@ -39,17 +39,13 @@ const pinned = computed(() =>
 </script>
 
 <template>
-  <!-- Outside the modal's container, so its clicks and Escape are stopped
-       here rather than reaching the modal's own close listeners on document. -->
   <Teleport to="body">
     <SelectionPopup
       :label="i18n.t('app.pick-hero')"
-      :position
+      :toggle
       over-modal
       keep-on-leave
       @close="emit('close')"
-      @click.stop
-      @keydown.esc.stop="isComposing($event) || emit('close')"
     >
       <CharacterSelectionPalette
         :characters="heroes"

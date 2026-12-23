@@ -36,7 +36,6 @@ defineProps<{
     :class="[side === Team.ALLY ? 'ally' : 'enemy', { active }]"
     :points
     :style="{ '--edge': `${tileWidth * TILE_EDGE}px` }"
-    data-board-popup-opener
   />
 </template>
 

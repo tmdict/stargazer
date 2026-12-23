@@ -15,9 +15,12 @@ const {
   id,
   titled = true,
   inspectable = false,
+  decorative = false,
 } = defineProps<{
   id: number
   titled?: boolean
+  // Leaves the picture undescribed, for use beside the hero's printed name.
+  decorative?: boolean
   // Right-click or a hold opens the hero's skills.
   inspectable?: boolean
 }>()
@@ -25,6 +28,7 @@ const {
 const gameData = useGameDataStore()
 const i18n = useI18nStore()
 const slug = computed(() => gameData.getCharacterNameById(id) ?? '')
+const name = computed(() => curatedHeroName(slug.value, i18n.currentLocale))
 
 const target = computed(() => (inspectable ? unitInspectTarget(id) : null))
 const { inspect } = useInspect()
@@ -41,8 +45,12 @@ const { pressing, start, onContextMenu } = useLongPress<InspectTarget>(
     @pointerdown="target && start($event, target)"
     @contextmenu="target && onContextMenu($event, target)"
   >
-    <span class="pt" :title="titled ? curatedHeroName(slug, i18n.currentLocale) : undefined">
-      <img :src="gameData.getCharacterImage(slug)" alt="" draggable="false" />
+    <span class="pt" :title="titled ? name : undefined">
+      <img
+        :src="gameData.getCharacterImage(slug)"
+        :alt="decorative ? '' : name"
+        draggable="false"
+      />
     </span>
     <HoldRing v-if="pressing" />
   </span>

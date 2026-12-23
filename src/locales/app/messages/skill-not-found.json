@@ -1,0 +1,6 @@
+{
+  "en": "Content not found for skill: {name}",
+  "ja": "スキルの内容が見つかりません：{name}",
+  "ko": "스킬 내용을 찾을 수 없습니다: {name}",
+  "zh": "未找到技能内容：{name}"
+}

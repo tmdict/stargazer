@@ -83,6 +83,8 @@ Moving and removing work through a lift. A tap on a placed hero lifts it, and a 
 
 A lift records its board, hex and unit id. Placements also change under a lift without any tap, such as a map switch or a board swap. `useLiftGuard`, installed once in `App.vue`, drops the lift as soon as its cell stops holding the lifted unit, so a stale lift can never eat a tap or move a hero the user did not lift.
 
+The keyboard has no drag, so it works through lifts at every width. Each deployment tile is one stop for the Tab key, with a unit on it or not, and it is the tile that is named to a screen reader. The portrait drawn over it takes no focus, because it goes when its unit moves and would take the focus with it. A key press on a tile with a unit lifts the unit, a second one removes it, and a press on another tile moves or swaps it. On a wide layout a press on an empty tile opens the hero picker beside it, on a tap layout it targets the tile, and Escape drops a lift.
+
 Every placement surface resolves a pick through `resolvePick`, so the picker, the popup and the targeted tile agree on what a pick does, including when it places a synergy copy.
 
 `isTouchClick` (`src/utils/pointer.ts`) decides whether a click came from touch. It records the type of the last `pointerdown` or `pointerup` document-wide in the capture phase, and a recent press outranks the click's own `pointerType`. Safari before 18.4 synthesizes tap clicks with a missing or wrong `pointerType`, so trusting the click alone would read every tap as a mouse.
@@ -103,7 +105,7 @@ Android reports a touch long-press as a `contextmenu` event, sometimes before th
 
 A board's layers report input to `GridManager` with ordinary component events, and all state changes happen there. `GridTiles` emits `hexClick`, which passes the DOM event along so the handler can call `isTouchClick`. `GridCharacters` emits `unitEnter` and `unitLeave`, and `GridArtifacts` emits `artifactEnter` and `artifactLeave`. `GridManager` hands the unit events to `GridTiles`, which lights the tile under a hovered portrait, and all four to Placement tips. A component that can reach a store calls its actions directly.
 
-`GridManager` owns every click decision in its one `hexClick` handler: the lifted-hero drop, tap targeting, and the wide-layout remove or picker.
+`GridManager` owns every click decision in its one `hexClick` handler: the lifted-hero drop, a key press on a unit's tile, tap targeting, and the wide-layout remove or picker.
 
 Readonly gating happens on different sides. `GridTiles` emits `hexClick` only on interactive boards. `GridCharacters` emits hover events on every board, and `GridTiles` ignores them on readonly boards and during the post-drag grace period. Removal is not an event: `GridCharacters` and `GridArtifacts` call `ctx.remove()` and `ctx.removeArtifact()` on their injected context directly.
 
@@ -120,3 +122,5 @@ A piece dragged from the Honor Duel list onto a unit also uses element-level nat
 ## Board swap
 
 Swapping two Teams boards (`useGridSwap`, committed by `grids.swapBoards`) uses pointer events instead of HTML5 drag, with module-level state for the same listener-identity reason. A press on a board's swap button that travels becomes a drag, and the release picks the board under the pointer through `[data-grid-board-id]`. Otherwise the button arms the swap and a click on another board completes it. On tap layouts a release counts as a tap only under a small travel limit, so swiping the board row neither selects nor cancels.
+
+While a swap is armed, every board is covered by a button and what is under it is `inert`, so Tab goes from board to board. A key press on one completes the swap, with no second press on tap layouts, since the focused button already says which board it is. Escape, a press outside every board and a drag the browser cancels end the swap without a change.

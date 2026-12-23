@@ -30,19 +30,12 @@ import { useI18nStore } from '@/stores/i18n'
 import { upgradeImages } from '@/utils/imageAssets'
 import { onPhone } from '@/utils/popupLayout'
 
-const {
-  heroes,
-  toggle,
-  lowerLevels = true,
-} = defineProps<{
+const { heroes, lowerLevels = true } = defineProps<{
   heroes: readonly UpgradeLevels[]
   // The button that opened the window, which it opens under.
   toggle: HTMLElement
   lowerLevels?: boolean
 }>()
-
-const rect = toggle.getBoundingClientRect()
-const position = { x: rect.left, y: rect.bottom + 4 }
 
 const emit = defineEmits<{ pick: [kind: UpgradeKind, level: number]; close: [] }>()
 
@@ -112,18 +105,13 @@ const hover = (event: MouseEvent, kind: UpgradeKind, choice: Choice): void => {
 </script>
 
 <template>
-  <!-- Outside any modal's container, so its clicks and Escape are stopped here
-       rather than reaching the modal's own close listeners on document. -->
   <Teleport to="body">
     <SelectionPopup
       :label="i18n.t('app.pick-level')"
-      :position
       :centered="onPhone()"
       :toggle
       over-modal
       @close="emit('close')"
-      @click.stop
-      @keydown.esc.stop="emit('close')"
     >
       <div class="level-picker" :class="{ 'top-only': !lowerLevels }">
         <template v-for="(rows, index) in sections" :key="index">

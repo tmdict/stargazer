@@ -6,6 +6,7 @@ import SkillSections from '@/components/skill/SkillSections.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
 import type { TagPick } from '@/lib/types/skill'
+import { useI18nStore } from '@/stores/i18n'
 import { ContentInModalKey } from '@/utils/contentMeta'
 import { heroDisplayName } from '@/utils/skillLabels'
 import { hasSkillLocale } from '@/utils/skillLocale'
@@ -20,6 +21,8 @@ const props = defineProps<Props>()
 const emit = defineEmits<{
   close: []
 }>()
+
+const i18n = useI18nStore()
 
 // Tell descendant content components they're embedded: suppresses page-level meta writes
 provide(ContentInModalKey, true)
@@ -54,7 +57,7 @@ const label = computed(() => heroDisplayName(props.skillName, selected.value))
         :lang="applied ?? selected"
         :initial-chips
       />
-      <div v-else-if="!hasLocaleData">Content not found for skill: {{ skillName }}</div>
+      <div v-else-if="!hasLocaleData">{{ i18n.t('app.skill-not-found', { name: skillName }) }}</div>
     </template>
   </BaseModal>
 </template>

@@ -13,12 +13,15 @@ import { useGridHoverTooltip } from '@/composables/useGridHoverTooltip'
 import { useInspect } from '@/composables/useInspect'
 import { useLongPress } from '@/composables/useLongPress'
 import { useSelectionState } from '@/composables/useSelectionState'
+import { useUnitLabels } from '@/composables/useUnitLabels'
 import type { ArtifactType } from '@/lib/types/artifact'
 import { Team } from '@/lib/types/team'
 import { useGameDataStore } from '@/stores/gameData'
 import { artifactSlot, useGrids, type ArtifactDragPayload } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { svgPointToScreen } from '@/utils/gridScreenPosition'
+import { clickOnKey } from '@/utils/keyboard'
+import { localizedDisplayName } from '@/utils/nameFormatting'
 
 import '@/styles/grid-artifact.css'
 
@@ -60,6 +63,23 @@ const sides = computed(() =>
   }),
 )
 type ArtifactSide = (typeof sides.value)[number]
+
+// The artifact's cell speaks for it on a board that can be edited, and is its
+// stop for the Tab key.
+const { placeLabel } = useUnitLabels()
+const artifactLabel = ({ artifact, occupied }: ArtifactSide): string | undefined =>
+  artifact
+    ? localizedDisplayName(i18n.t, 'artifact', artifact.name)
+    : occupied
+      ? i18n.t('app.retired')
+      : undefined
+const spoken = (side: ArtifactSide) =>
+  showPlaceholders.value
+    ? { 'aria-hidden': true }
+    : {
+        role: 'img',
+        'aria-label': placeLabel({ name: artifactLabel(side), team: side.team }),
+      }
 
 // Hover tooltip: the same artifact card as the picker, shown only on a still
 // hover and only while the hover pref is on. Native HTML5 drag suppresses
@@ -218,7 +238,13 @@ const handleArtifactDrop = (event: DragEvent, targetTeam: Team) => {
           'invalid-drop': invalidDrop(side.team),
         }"
         :points="side.points"
-        @click="isClickable(side) && openPopup(side.team, side.center)"
+        role="button"
+        tabindex="0"
+        :aria-label="
+          placeLabel({ name: artifactLabel(side) ?? i18n.t('app.pick-artifact'), team: side.team })
+        "
+        @keydown="clickOnKey"
+        @click="side.occupied ? handleArtifactClick(side.team) : openPopup(side.team, side.center)"
         @dragover="allowArtifactDrop($event, side.team)"
         @dragleave="clearInvalidDrop"
         @drop="handleArtifactDrop($event, side.team)"
@@ -241,6 +267,7 @@ const handleArtifactDrop = (event: DragEvent, targetTeam: Team) => {
           side.team === Team.ALLY && rulesMark && `rules-${rulesMark}`,
         ]"
         :style="side.style"
+        v-bind="spoken(side)"
         :draggable="canDrag && !!side.artifact"
         @click="handleArtifactClick(side.team)"
         @dragstart="handleArtifactDragStart($event, side.team)"

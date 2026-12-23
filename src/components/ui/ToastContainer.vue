@@ -7,7 +7,13 @@ const { toasts, remove } = useToast()
 
 <template>
   <Teleport to="body">
-    <TransitionGroup name="toast" tag="div" class="toast-container" data-theme="dark">
+    <TransitionGroup
+      name="toast"
+      tag="div"
+      class="toast-container"
+      data-theme="dark"
+      aria-live="polite"
+    >
       <ToastMessage
         v-for="toast in toasts"
         :key="toast.id"

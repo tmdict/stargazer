@@ -54,6 +54,7 @@ defineProps<{
     :href
     :type="href ? undefined : 'button'"
     class="row"
+    :aria-current="selected || undefined"
     :class="{ selected, sub, action, danger, 'confirm-armed': armed }"
   >
     <span class="label"

@@ -213,15 +213,12 @@ const { tabIntoPanel, tabOutOfPanel } = useFloatingTabOrder(
 )
 
 // Only a floating list needs these: in place it is inside the root, where
-// leaving it for the trigger would start the close timer. A click in a
-// floating list stops there, since the surface around the dropdown would take
-// it for an outside click and close.
+// leaving it for the trigger would start the close timer.
 const listEvents = floating
   ? {
       mouseenter: enterList,
       mouseleave: leaveList,
       keydown: (e: KeyboardEvent) => e.key === 'Tab' && tabOutOfPanel(e),
-      click: (e: MouseEvent) => e.stopPropagation(),
     }
   : {}
 

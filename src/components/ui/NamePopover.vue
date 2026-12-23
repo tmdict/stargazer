@@ -10,6 +10,7 @@ import { computed, ref, useId, watch } from 'vue'
 
 import { useClosesWithDropdowns } from '@/composables/useDropdown'
 import { useFloatingPanel } from '@/composables/useFloatingPanel'
+import { tabbable } from '@/composables/useFloatingTabOrder'
 import { isMenuPlace, useControlPlace, usePageControls } from '@/composables/usePageControls'
 import { useThemeRegion } from '@/composables/useThemeRegion'
 import { MAX_NAME_LENGTH } from '@/lib/names'
@@ -31,13 +32,6 @@ const inputId = useId()
 const value = ref('')
 const input = ref<HTMLInputElement>()
 
-watch(
-  open,
-  (isOpen) => {
-    if (isOpen) value.value = name
-  },
-  { immediate: true },
-)
 watch(
   input,
   (el) => {
@@ -61,6 +55,22 @@ const floatingOpen = (): boolean => open.value && floating.value
 const floatingStyle = useFloatingPanel(floatsFrom, panelRef, floatingOpen)
 useClosesWithDropdowns(floatingOpen, { hide: () => (open.value = false), rootRef, panelRef })
 const region = useThemeRegion(floatsFrom)
+
+const focusOpener = (): void => {
+  const from = floatsFrom.value
+  const button = from?.matches('button') ? from : tabbable(from)[0]
+  button?.focus({ preventScroll: true })
+}
+
+watch(
+  open,
+  (isOpen) => {
+    if (isOpen) value.value = name
+    // The focus would fall to <body> with the box.
+    else if (panelRef.value?.contains(document.activeElement)) focusOpener()
+  },
+  { immediate: true },
+)
 
 const commit = (): void => {
   open.value = false
@@ -93,6 +103,7 @@ const onEsc = (event: KeyboardEvent): void => {
         v-bind="floating ? region() : undefined"
         role="dialog"
         :aria-label="label"
+        @keydown.esc.stop="onEsc"
       >
         <label class="name-popover-label" :for="inputId">{{ label }}</label>
         <input
@@ -104,7 +115,6 @@ const onEsc = (event: KeyboardEvent): void => {
           :maxlength="MAX_NAME_LENGTH"
           spellcheck="false"
           @keydown.enter="onEnter"
-          @keydown.esc.stop="onEsc"
         />
         <div class="name-popover-actions">
           <button type="button" class="popover-btn solid-btn" @click="commit">

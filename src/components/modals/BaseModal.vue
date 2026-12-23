@@ -31,6 +31,8 @@ interface Props {
   // but a link to the page already open changes no route. Modifier clicks open
   // a new tab, so the popup stays.
   closeOnLink?: boolean
+  // Sized for a short form instead of a page of reading.
+  narrow?: boolean
 }
 
 const {
@@ -39,6 +41,7 @@ const {
   localeOverride,
   topAnchor = false,
   closeOnLink = false,
+  narrow = false,
 } = defineProps<Props>()
 
 const emit = defineEmits<{
@@ -54,7 +57,7 @@ const linkHref = computed(
 )
 
 const isOpen = toRef(() => show)
-useOverlay({ elementRef: modalRef, onClose: () => emit('close'), isOpen })
+useOverlay({ elementRef: modalRef, onClose: () => emit('close'), isOpen, modal: true })
 const { trapTab } = useFocusTrap(modalRef, isOpen)
 // Lock the page behind so it can't scroll while the modal is open.
 useScrollLock(isOpen)
@@ -74,16 +77,24 @@ watch(isOpen, (open) => open && closeDropdowns(), { immediate: true })
 <template>
   <Teleport to="body">
     <Transition name="modal" appear>
-      <div v-if="show" class="overlay is-modal" :class="{ 'is-top-anchored': topAnchor }">
+      <!-- A press beside the window can leave it open, having closed something on
+           top of it, and must not take the focus out of it. -->
+      <div
+        v-if="show"
+        class="overlay is-modal"
+        :class="{ 'is-top-anchored': topAnchor }"
+        @mousedown.self.prevent
+      >
         <div
           ref="modalRef"
           class="container"
+          :class="{ narrow }"
           role="dialog"
           aria-modal="true"
           :aria-label="label"
           tabindex="-1"
           @keydown="trapTab"
-          @click.stop="onContentClick"
+          @click="onContentClick"
         >
           <div class="buttons">
             <slot name="header-buttons" />

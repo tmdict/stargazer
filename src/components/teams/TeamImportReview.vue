@@ -125,19 +125,14 @@ interface PickerTarget {
   team: Team
   row: number
   key: string
-  position: { x: number; y: number }
+  toggle: HTMLElement
 }
 
 const picker = ref<PickerTarget | null>(null)
 
-const anchorBelow = (event: MouseEvent): { x: number; y: number } => {
-  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
-  return { x: rect.left, y: rect.bottom + 4 }
-}
-
 const togglePicker = (team: Team, row: number, key: string, event: MouseEvent): void => {
-  artifactPicker.value = null
-  picker.value = picker.value?.key === key ? null : { team, row, key, position: anchorBelow(event) }
+  const toggle = event.currentTarget as HTMLElement
+  picker.value = picker.value?.key === key ? null : { team, row, key, toggle }
 }
 
 const pickerView = computed(() => {
@@ -180,12 +175,11 @@ const sideArtifacts = computed(() => ({
   [Team.ENEMY]: artifactView(Team.ENEMY),
 }))
 
-const artifactPicker = ref<{ team: Team; position: { x: number; y: number } } | null>(null)
+const artifactPicker = ref<{ team: Team; toggle: HTMLElement } | null>(null)
 
 const toggleArtifactPicker = (team: Team, event: MouseEvent): void => {
-  picker.value = null
-  artifactPicker.value =
-    artifactPicker.value?.team === team ? null : { team, position: anchorBelow(event) }
+  const toggle = event.currentTarget as HTMLElement
+  artifactPicker.value = artifactPicker.value?.team === team ? null : { team, toggle }
 }
 
 const setArtifactPicked = (artifactId: number | null): void => {
@@ -194,19 +188,10 @@ const setArtifactPicked = (artifactId: number | null): void => {
   emit('setArtifact', shot.id, target.team, artifactId)
   artifactPicker.value = null
 }
-
-// The modal stops clicks before they reach the document, where the popup's
-// own click-outside listens, so a tap elsewhere on the grid closes the hero
-// and artifact pickers here (a mouse leaving the popup already does).
-const closePickers = (event: MouseEvent): void => {
-  if ((event.target as HTMLElement).closest('.cell-name, .artifact-btn')) return
-  picker.value = null
-  artifactPicker.value = null
-}
 </script>
 
 <template>
-  <div class="review-grid" @click="closePickers">
+  <div class="review-grid">
     <div v-for="team in sides" :key="team" class="side">
       <ImportSideHead :label="sideLabel(team)">
         <span class="side-player">{{ team === Team.ALLY ? names.left : names.right }}</span>
@@ -263,7 +248,7 @@ const closePickers = (event: MouseEvent): void => {
 
     <ImportHeroPicker
       v-if="picker"
-      :position="picker.position"
+      :toggle="picker.toggle"
       :candidates="pickerView?.cell.candidates ?? []"
       :removable="pickerHasHero"
       @pick="setPicked"
@@ -271,7 +256,7 @@ const closePickers = (event: MouseEvent): void => {
     />
     <ImportArtifactPicker
       v-if="artifactPicker"
-      :position="artifactPicker.position"
+      :toggle="artifactPicker.toggle"
       :removable="sideArtifacts[artifactPicker.team].artifact !== null"
       @pick="setArtifactPicked"
       @close="artifactPicker = null"

@@ -8,7 +8,8 @@ import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 
 defineProps<{
-  position: { x: number; y: number }
+  // The button that opened the picker, which it opens under.
+  toggle: HTMLElement
   removable: boolean
 }>()
 
@@ -19,17 +20,13 @@ const i18n = useI18nStore()
 </script>
 
 <template>
-  <!-- Outside the modal's container, so its clicks and Escape are stopped
-       here rather than reaching the modal's own close listeners on document. -->
   <Teleport to="body">
     <SelectionPopup
       :label="i18n.t('app.pick-artifact')"
-      :position
+      :toggle
       over-modal
       keep-on-leave
       @close="emit('close')"
-      @click.stop
-      @keydown.esc.stop="emit('close')"
     >
       <ArtifactSelectionPalette
         :artifacts="gameData.pickerArtifacts"

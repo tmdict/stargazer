@@ -151,7 +151,7 @@ onUnmounted(() => {
         @mouseenter="isLogoHovered = true"
         @mouseleave="isLogoHovered = false"
       >
-        <img alt="logo" class="logo" :src="isLogoHovered ? rowanGif : rowanSvg" />
+        <img alt="Stargazer" class="logo" :src="isLogoHovered ? rowanGif : rowanSvg" />
       </RouterLink>
 
       <div class="nav-bar">

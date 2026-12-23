@@ -93,6 +93,7 @@ const pickSelect = (locale: SkillLocale) => {
           type="button"
           class="item"
           :class="{ 'is-selected': l.code === current }"
+          :aria-current="l.code === current || undefined"
           @click="pickSelect(l.code)"
         >
           {{ l.native }}

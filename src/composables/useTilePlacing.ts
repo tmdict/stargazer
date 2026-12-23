@@ -7,7 +7,6 @@
 
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 
-import { useBoardPopup } from '@/composables/useBoardPopup'
 import { SIDES } from '@/lib/teams/teamImport'
 import type { Team } from '@/lib/types/team'
 
@@ -28,6 +27,8 @@ export interface TilePicker {
   // Where the tile is, as a fraction of the drawn board.
   left: number
   top: number
+  // What was pressed to open the picker.
+  opener: Element
 }
 
 export interface PickerItem {
@@ -102,10 +103,6 @@ export function useTilePlacing(config: {
   }
 
   const picker = ref<TilePicker | null>(null)
-  useBoardPopup(
-    () => picker.value !== null,
-    () => (picker.value = null),
-  )
 
   const clickTile = (target: TilePicker): void => {
     const free = !sideOf(target.side)?.picks.has(target.hexId)

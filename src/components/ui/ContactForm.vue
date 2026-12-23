@@ -1,15 +1,13 @@
 <script setup lang="ts">
-/* Frosted contact panel: sends the message to FormSubmit via fetch, so no
-   page navigation happens. */
+/* The contact window: sends the message to FormSubmit via fetch, so no page
+   navigation happens. */
 
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { ref } from 'vue'
 
+import BaseModal from '@/components/modals/BaseModal.vue'
 import { useContactForm } from '@/composables/useContactForm'
 import { useToast } from '@/composables/useToast'
 import { useI18nStore } from '@/stores/i18n'
-import { isComposing } from '@/utils/keyboard'
-
-import '@/styles/content.css'
 
 const CONTACT_ENDPOINT = 'https://formsubmit.co/ajax/732e046a45752d1b51ca4fda51e1f045'
 // The delivery service can accept a request and never answer, which would
@@ -21,19 +19,11 @@ const { isOpen: open } = useContactForm()
 const i18n = useI18nStore()
 const { success, error } = useToast()
 
-const panelEl = ref<HTMLElement | null>(null)
-const nameEl = ref<HTMLInputElement | null>(null)
 const name = ref('')
 const message = ref('')
 const sending = ref(false)
 
-watch(open, async (isOpen) => {
-  if (!isOpen) return
-  await nextTick()
-  nameEl.value?.focus()
-})
-
-// On success the panel closes and a toast confirms; a failure keeps the
+// On success the window closes and a toast confirms; a failure keeps the
 // draft in place for a retry.
 const submit = async (): Promise<void> => {
   if (sending.value || !message.value.trim()) return
@@ -65,79 +55,32 @@ const submit = async (): Promise<void> => {
     sending.value = false
   }
 }
-
-const onDocPointerDown = (e: PointerEvent): void => {
-  if (!open.value || !(e.target instanceof Node)) return
-  if (panelEl.value?.contains(e.target)) return
-  open.value = false
-}
-
-const onKeyDown = (e: KeyboardEvent): void => {
-  if (e.key !== 'Escape' || !open.value || isComposing(e)) return
-  e.stopPropagation()
-  open.value = false
-}
-
-onMounted(() => {
-  document.addEventListener('pointerdown', onDocPointerDown)
-  document.addEventListener('keydown', onKeyDown, { capture: true })
-})
-
-onUnmounted(() => {
-  document.removeEventListener('pointerdown', onDocPointerDown)
-  document.removeEventListener('keydown', onKeyDown, { capture: true })
-})
 </script>
 
 <template>
-  <Teleport to="body">
-    <div
-      v-if="open"
-      ref="panelEl"
-      class="contact-panel glass-panel"
-      role="dialog"
-      :aria-label="i18n.t('app.contact')"
-    >
-      <h3 class="panel-title">{{ i18n.t('app.contact') }}</h3>
-      <form @submit.prevent="submit">
-        <div class="field-row">
-          <label class="field-label" for="contact-name">{{ i18n.t('app.contact-name') }}</label>
-          <input id="contact-name" ref="nameEl" v-model="name" class="field-input" type="text" />
-        </div>
-        <div class="field-row">
-          <label class="field-label" for="contact-message">
-            {{ i18n.t('app.contact-message') }}
-          </label>
-          <textarea id="contact-message" v-model="message" class="field-input field-area" />
-        </div>
-        <div class="panel-foot">
-          <button type="submit" class="send-btn" :disabled="sending || !message.trim()">
-            {{ i18n.t('app.send') }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </Teleport>
+  <BaseModal :show="open" :label="i18n.t('app.contact')" narrow @close="open = false">
+    <h1>{{ i18n.t('app.contact') }}</h1>
+    <form @submit.prevent="submit">
+      <div class="field-row">
+        <label class="field-label" for="contact-name">{{ i18n.t('app.contact-name') }}</label>
+        <input id="contact-name" v-model="name" class="field-input" type="text" data-autofocus />
+      </div>
+      <div class="field-row">
+        <label class="field-label" for="contact-message">
+          {{ i18n.t('app.contact-message') }}
+        </label>
+        <textarea id="contact-message" v-model="message" class="field-input field-area" />
+      </div>
+      <div class="panel-foot">
+        <button type="submit" class="solid-btn send-btn" :disabled="sending || !message.trim()">
+          {{ i18n.t('app.send') }}
+        </button>
+      </div>
+    </form>
+  </BaseModal>
 </template>
 
 <style scoped>
-.contact-panel {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(420px, calc(100vw - 32px));
-  z-index: 9998;
-  padding: 22px 24px;
-  color: #fff;
-}
-
-.panel-title {
-  margin: 0 0 16px;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
 .field-row {
   margin-bottom: 12px;
 }
@@ -182,32 +125,19 @@ onUnmounted(() => {
 }
 
 .send-btn {
+  padding: 6px 14px;
   font: inherit;
   font-size: 0.82rem;
   font-weight: 700;
-  color: #fff;
-  background: var(--color-primary);
-  border: none;
-  border-radius: var(--radius-medium);
-  padding: 6px 14px;
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-
-.send-btn:hover:not(:disabled) {
-  background: var(--color-primary-hover);
 }
 
 .send-btn:disabled {
+  border-color: var(--color-primary-hover);
   background: var(--color-primary-hover);
   cursor: default;
 }
 
 @media (max-width: 480px) {
-  .contact-panel {
-    padding: 18px;
-  }
-
   .field-area {
     min-height: 110px;
   }

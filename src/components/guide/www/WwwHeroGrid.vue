@@ -55,6 +55,7 @@ const pickBySlug = (slug: string): void => {
           :key="character.id"
           :character
           :dimmed="taken.includes(character.id)"
+          :pressed="taken.includes(character.id)"
           :locked-note="locked.ids.has(character.id) ? locked.note : undefined"
           hide-tooltip
           inspectable

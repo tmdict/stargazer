@@ -168,15 +168,17 @@ const games = computed(() => new Intl.NumberFormat(i18n.currentLocale).format(te
               <SlIcon name="arrow" class="sl-arrow" />
             </span>
             <span class="sl-options" :class="{ stacked: swap.out.length > 1 }">
-              <span
+              <component
+                :is="canTry ? 'button' : 'span'"
                 v-for="option in swap.options"
                 :key="option.join()"
+                :type="canTry ? 'button' : undefined"
                 class="sl-pair"
                 :class="{ 'sl-try': canTry }"
                 v-on="optionOn(swap.out, option)"
               >
                 <SlPortrait v-for="id in option" :key="id" :id :titled="false" inspectable />
-              </span>
+              </component>
             </span>
           </span>
         </template>
@@ -295,6 +297,11 @@ const games = computed(() => new Intl.NumberFormat(i18n.currentLocale).format(te
 }
 
 .sl-try {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
   cursor: pointer;
 }
 

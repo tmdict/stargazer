@@ -4,7 +4,7 @@
    filter, the icon grid, and Enter to take a search's single match. Board-free;
    the consumer decides what a pick means. A locked hero is never picked. */
 
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 
 import CharacterIcon from './CharacterIcon.vue'
 import FilterIcons from './ui/FilterIcons.vue'
@@ -44,8 +44,25 @@ const i18n = useI18nStore()
 
 const lockedNote = (character: CharacterType): string | undefined =>
   locked?.ids.has(character.id) ? locked.note : undefined
+
+// A pick may take its hero out of the list and the focus with it, so the focus
+// goes on to the hero that comes up in its place.
+const grid = useTemplateRef<HTMLElement>('grid')
+const icons = (): HTMLElement[] => [
+  ...(grid.value?.querySelectorAll<HTMLElement>('[role="button"]') ?? []),
+]
 const pick = (character: CharacterType): void => {
-  if (!lockedNote(character)) emit('pick', character)
+  if (lockedNote(character)) return
+  const at = icons().findIndex((icon) => icon === document.activeElement)
+  const held = icons()[at]
+  emit('pick', character)
+  void nextTick(() => {
+    if (held && !held.isConnected)
+      icons()
+        .slice(0, at + 1)
+        .at(-1)
+        ?.focus({ preventScroll: true })
+  })
 }
 
 const factionFilter = ref('')
@@ -126,7 +143,7 @@ function handleEnter() {
       </CharacterIcon>
     </div>
   </div>
-  <div class="characters-grid">
+  <div ref="grid" class="characters-grid">
     <div
       v-for="character in listed"
       :key="character.id"

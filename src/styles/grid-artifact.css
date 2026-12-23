@@ -31,6 +31,13 @@
   fill: var(--tile-artifact-fill-hover);
 }
 
+.artifact-cell:focus-visible {
+  outline: none;
+  fill: var(--tile-highlight-fill);
+  stroke: var(--tile-highlight-stroke);
+  stroke-width: var(--tile-highlight-stroke-width);
+}
+
 .grid-artifact {
   position: absolute;
   cursor: pointer;

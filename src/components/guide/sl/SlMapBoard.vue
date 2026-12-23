@@ -15,6 +15,7 @@ import { useInfoTip } from '@/composables/useInfoTip'
 import { unitInspectTarget, useInspect, type InspectTarget } from '@/composables/useInspect'
 import { useLongPress } from '@/composables/useLongPress'
 import { usePreviewImages } from '@/composables/usePreviewImages'
+import { useUnitLabels } from '@/composables/useUnitLabels'
 import { inPhantimalBand, phantimalBandLocal } from '@/lib/characters/phantimal'
 import { decomposeUnitId } from '@/lib/characters/unitBand'
 import {
@@ -27,6 +28,8 @@ import type { SwapPreview } from '@/lib/pvp/generator/swapPreview'
 import { previewUnitId, type PreviewBoard, type PreviewUnit } from '@/lib/teams/preview'
 import { Team } from '@/lib/types/team'
 import { useGameDataStore } from '@/stores/gameData'
+import { useI18nStore } from '@/stores/i18n'
+import { localizedDisplayName } from '@/utils/nameFormatting'
 
 const {
   board,
@@ -44,6 +47,8 @@ const {
 type Shown = Pick<UnitPlacement, 'reasons' | 'alsoFine' | 'better'> & { unit?: number }
 
 const gameData = useGameDataStore()
+const i18n = useI18nStore()
+const { unitName } = useUnitLabels()
 const { thumbnailUnit, thumbnailArtifact } = usePreviewImages()
 const { anchor, payload: shown, hoverOpen, hoverClose, toggle, close } = useInfoTip<Shown>()
 const thumbnailView = useTemplateRef<InstanceType<typeof BoardThumbnail>>('thumbnail')
@@ -180,6 +185,18 @@ const artifact = computed(() => {
   )
 })
 
+// What the picture shows, for a screen reader.
+const label = computed(() => {
+  const slot = board.artifacts.ally
+  const held = typeof slot === 'number' ? gameData.getArtifactById(slot) : undefined
+  return [
+    ...units.value
+      .filter((unit) => !unit.leaving)
+      .map(({ hexId, title }) => title ?? unitName(unitIds.value.get(hexId) ?? null)),
+    ...(held ? [localizedDisplayName(i18n.t, 'artifact', held.name)] : []),
+  ].join(', ')
+})
+
 defineExpose({
   box: (): DOMRect => thumbnailView.value?.$el.getBoundingClientRect() ?? new DOMRect(),
 })
@@ -204,6 +221,8 @@ const unitCardAnchor = computed(() => {
   <BoardThumbnail
     ref="thumbnail"
     class="sl-board inspectable"
+    role="img"
+    :aria-label="label"
     :map-key="board.mapKey"
     :tiles="board.tiles"
     :units

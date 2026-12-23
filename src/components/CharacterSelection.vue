@@ -136,6 +136,7 @@ const handleResultSelect = (slug: string) => {
           :character
           :is-draggable
           :dimmed="isDimmed(character)"
+          :pressed="!character.placeholder && placedTeam(character.id) !== null"
           :show-energy="energyPicked"
           inspectable
           :inspect-chips

@@ -28,6 +28,7 @@ import {
   duelItemName,
   equipmentTierLabel,
 } from '@/utils/duelCatalog'
+import { clickOnKey } from '@/utils/keyboard'
 import { tierBackdrop } from '@/utils/tierBackdrop'
 
 const { kind } = defineProps<{ kind: HonorDuelItem['kind'] }>()
@@ -136,7 +137,7 @@ const groups = computed(() => {
           role="button"
           tabindex="0"
           @click="handleClick(item)"
-          @keydown.enter.space.prevent="!$event.repeat && handleClick(item)"
+          @keydown="clickOnKey"
           @pointerdown="startHold($event, item)"
           @contextmenu="onContextMenu($event, item)"
           @mouseenter="onMouseEnter($event, item)"

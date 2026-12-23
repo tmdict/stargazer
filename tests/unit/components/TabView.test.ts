@@ -108,3 +108,17 @@ it('keeps the open secondary tab of each tab apart', async () => {
   await press('Duel')
   expect(openSecondary()).toBe('Items')
 })
+
+it('goes along the tabs with the arrow keys, opening each, and round from the first to the last', async () => {
+  const { active } = mount({})
+  const tab = document.querySelector<HTMLElement>('[role="tab"]')!
+  const press = async (key: string): Promise<(string | undefined)[]> => {
+    document.activeElement!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+    await nextTick()
+    return [active.value, document.activeElement?.textContent?.trim()]
+  }
+
+  tab.focus()
+  expect(await press('ArrowLeft')).toEqual(['arena', 'Arena'])
+  expect(await press('ArrowRight')).toEqual(['duel', 'Duel'])
+})

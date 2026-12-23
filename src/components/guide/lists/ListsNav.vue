@@ -17,8 +17,18 @@ const { t, listName, readersLine, groupLists } = useListWords()
 
 const groups = computed(() => groupLists(editor.names.value))
 
-const anyBroken = computed(() =>
-  editor.names.value.some((name) => editor.problems.value[name]!.length),
+const dots = computed(() => [
+  { look: 'mine', label: t('lists-dot-mine'), on: editor.isChanged },
+  { look: 'theirs', label: t('lists-dot-site'), on: editor.isSiteChanged },
+  {
+    look: 'bad',
+    label: t('lists-dot-broken'),
+    on: (name: string): boolean => editor.problems.value[name]!.length > 0,
+  },
+])
+const dotsOf = (name: string) => dots.value.filter((dot) => dot.on(name))
+const legend = computed(() =>
+  dots.value.filter((dot) => dot.look !== 'bad' || editor.names.value.some(dot.on)),
 )
 
 const readers = (name: string): string =>
@@ -46,18 +56,24 @@ const go = (event: MouseEvent, name: string): void => answerLink(event, () => em
       >
         <span class="name">
           <span class="text">{{ listName(name) }}</span>
-          <i v-if="editor.isChanged(name)" class="lists-dot" />
-          <i v-if="editor.isSiteChanged(name)" class="lists-dot theirs" />
-          <i v-if="editor.problems.value[name]!.length" class="lists-dot bad" />
+          <i
+            v-for="dot in dotsOf(name)"
+            :key="dot.look"
+            class="lists-dot"
+            :class="dot.look"
+            role="img"
+            :aria-label="dot.label"
+            :title="dot.label"
+          />
         </span>
         <span class="count">{{ editor.layouts.value[name]!.total }}</span>
         <span class="readers">{{ readers(name) }}</span>
       </a>
     </template>
     <p class="legend">
-      <span><i class="lists-dot" />{{ t('lists-dot-mine') }}</span>
-      <span><i class="lists-dot theirs" />{{ t('lists-dot-site') }}</span>
-      <span v-if="anyBroken"><i class="lists-dot bad" />{{ t('lists-dot-broken') }}</span>
+      <span v-for="dot in legend" :key="dot.look"
+        ><i class="lists-dot" :class="dot.look" />{{ dot.label }}</span
+      >
     </p>
   </div>
 </template>

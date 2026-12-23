@@ -101,6 +101,7 @@ watch(mechanicFilter, (pick) => {
           <CharacterIcon
             v-else
             :character
+            in-link
             hide-tooltip
             :is-selected="currentSlug === character.name"
             :show-energy="energyPicked"

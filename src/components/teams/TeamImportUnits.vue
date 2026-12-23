@@ -24,9 +24,8 @@ import TeamImportTileMark, { ringWidth } from '@/components/teams/TeamImportTile
 import TeamImportTileNumber from '@/components/teams/TeamImportTileNumber.vue'
 import TeamImportTilePicker from '@/components/teams/TeamImportTilePicker.vue'
 import DropdownSelect, { type DropdownItem } from '@/components/ui/DropdownSelect.vue'
-import { useBoardPopup } from '@/composables/useBoardPopup'
 import { missingPlacing, type FormationUnits, type ImportShot } from '@/composables/useTeamImport'
-import { useTilePlacing, type PickerItem } from '@/composables/useTilePlacing'
+import { useTilePlacing, type PickerItem, type TilePicker } from '@/composables/useTilePlacing'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import { isBaseHeroId } from '@/lib/characters/character'
 import { BOARD_HEXES, hexCentre, hexCorners } from '@/lib/import/screens/formation/board'
@@ -36,6 +35,7 @@ import { deploymentTiles } from '@/lib/maps'
 import { portraitOptions, type UnitAssignment } from '@/lib/teams/formationImport'
 import { Team, teamLabelKey } from '@/lib/types/team'
 import { useI18nStore } from '@/stores/i18n'
+import { clickOnKey } from '@/utils/keyboard'
 
 const { shot, units } = defineProps<{
   shot: ImportShot
@@ -244,11 +244,16 @@ const boardFrame = ref<HTMLElement>()
 
 // Where a popup opens: under the middle of what was clicked, measured on
 // screen, since the board may be drawn smaller than its box.
-const anchorAt = (event: Event, y: 'middle' | 'bottom'): { left: number; top: number } | null => {
+const anchorAt = (
+  event: Event,
+  y: 'middle' | 'bottom',
+): Pick<TilePicker, 'left' | 'top' | 'opener'> | null => {
   const frame = boardFrame.value?.getBoundingClientRect()
   if (!frame) return null
-  const target = (event.currentTarget as Element).getBoundingClientRect()
+  const opener = event.currentTarget as Element
+  const target = opener.getBoundingClientRect()
   return {
+    opener,
     left: (target.left + target.width / 2 - frame.left) / frame.width,
     top:
       ((y === 'middle' ? target.top + target.height / 2 : target.bottom) - frame.top) /
@@ -260,22 +265,16 @@ const clickShotTile = (hexId: number, event: Event): void => {
   const team = shotTeam.value
   const at = anchorAt(event, 'middle')
   if (!at || team === null) return
-  portraitPicker.value = null
   clickTile({ hexId, side: team, ...at })
 }
 
 // A portrait clicked on the screenshot, whose choices open under it.
-const portraitPicker = ref<{ index: number; hexId: number; left: number; top: number } | null>(null)
-useBoardPopup(
-  () => portraitPicker.value !== null,
-  () => (portraitPicker.value = null),
-)
+const portraitPicker = ref<(Omit<TilePicker, 'side'> & { index: number }) | null>(null)
 
 const clickPortrait = (index: number, event: Event): void => {
   const view = unitViews.value[index]
   const at = anchorAt(event, 'bottom')
   if (!view || !at) return
-  tilePicker.value = null
   portraitPicker.value =
     portraitPicker.value?.index === index ? null : { index, hexId: view.tile, ...at }
 }
@@ -345,8 +344,8 @@ const tileBoxes = (): HTMLInputElement[] => [
               role="button"
               tabindex="0"
               :aria-label="i18n.t('app.import-tile', { tile: tile.hexId })"
-              @click.stop="clickShotTile(tile.hexId, $event)"
-              @keydown.enter.prevent="clickShotTile(tile.hexId, $event)"
+              @click="clickShotTile(tile.hexId, $event)"
+              @keydown="clickOnKey"
               @mouseenter="hoveredTile = { side: tile.side, hexId: tile.hexId }"
               @mouseleave="hoveredTile = null"
             />
@@ -377,9 +376,8 @@ const tileBoxes = (): HTMLInputElement[] => [
               role="button"
               tabindex="0"
               :aria-label="unitName(units.assignments[ring.index]?.unitId ?? null)"
-              data-board-popup-opener
-              @click.stop="clickPortrait(ring.index, $event)"
-              @keydown.enter.prevent="clickPortrait(ring.index, $event)"
+              @click="clickPortrait(ring.index, $event)"
+              @keydown="clickOnKey"
               @mouseenter="hovered = ring.index"
               @mouseleave="hovered = null"
               @focus="hovered = ring.index"
@@ -416,13 +414,16 @@ const tileBoxes = (): HTMLInputElement[] => [
           </svg>
           <TeamImportTilePicker
             v-if="tilePicker"
+            :key="tilePicker.hexId"
             :picker="tilePicker"
             :items="pickerItems"
             :picked-here
             @pick="pickTile"
+            @close="tilePicker = null"
           />
           <TeamImportTilePicker
             v-if="portraitPicker && portraitChoices"
+            :key="portraitPicker.index"
             :picker="portraitPicker"
             :items="portraitChoices.items"
             :picked-here="portraitChoices.view.unitId"
@@ -430,6 +431,7 @@ const tileBoxes = (): HTMLInputElement[] => [
             clear-label="app.import-none"
             @pick="setPortraitUnit"
             @confirm="setPortraitUnit(portraitChoices.view.unitId)"
+            @close="portraitPicker = null"
           />
         </div>
         <figcaption>{{ i18n.t('app.import-in-screenshot') }}</figcaption>

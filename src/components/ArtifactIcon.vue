@@ -9,11 +9,15 @@ import { useInspect } from '@/composables/useInspect'
 import { useLongPress } from '@/composables/useLongPress'
 import type { ArtifactType } from '@/lib/types/artifact'
 import { useI18nStore } from '@/stores/i18n'
+import { clickOnKey } from '@/utils/keyboard'
 
 const i18n = useI18nStore()
 
-defineProps<{
+const { pressed = undefined } = defineProps<{
   artifact: ArtifactType
+  // For an icon whose click places the artifact and takes it off again: whether
+  // it is placed.
+  pressed?: boolean
   dimmed?: boolean
   showSimpleTooltip?: boolean
   // Right-click or hold opens the artifact's details, as on the board (the
@@ -47,6 +51,10 @@ const {
       ref="artifactElement"
       class="artifact icon-disc"
       :class="{ 'greyed-out': dimmed, inspectable }"
+      role="button"
+      tabindex="0"
+      :aria-pressed="pressed"
+      @keydown="clickOnKey"
       @click="emit('artifactClick', artifact)"
       @pointerdown="inspectable && startHold($event, artifact)"
       @contextmenu="inspectable && onContextMenu($event, artifact)"

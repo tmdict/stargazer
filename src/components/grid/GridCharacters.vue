@@ -81,7 +81,7 @@ const emit = defineEmits<{
 const ctx = useGridContext()
 const gameDataStore = useGameDataStore()
 const i18n = useI18nStore()
-const { unitName } = useUnitLabels()
+const { unitName, placeLabel } = useUnitLabels()
 const grids = useGrids()
 
 const { startDrag, endDrag } = useDragDrop()
@@ -162,7 +162,7 @@ const LIFT_PILL_ROOM = LIFT_PILL_GAP + 24
 
 // Exposed so Placement tips' card stays clear of it.
 const liftActionsEl = ref<HTMLElement | null>(null)
-defineExpose({ liftActionsEl })
+defineExpose({ liftActionsEl, pressUnit })
 
 // Anchored to the lifted unit's visual top edge, or below the unit when it would
 // leave the band the board draws in (drawnBounds), where team view's crop would
@@ -306,13 +306,13 @@ const handleDragEnd = (event: DragEvent) => {
 /* Tap-lift / tap-drop: tapping a hero lifts it for moving; tapping it again
  * removes it; tapping a different hero while one is lifted swaps the two.
  * Sheet layouts use this flow for every pointer; wide layouts split by gesture:
- * touch and pen lift (HTML5 drag is mouse-only), while a mouse click removes,
- * mirroring the game. */
-const handleClick = (event: MouseEvent, hexId: number, characterId: number) => {
+ * touch, pen and a key press lift (HTML5 drag is mouse-only), while a mouse
+ * click removes, mirroring the game. */
+function pressUnit(hexId: number, characterId: number, lifts: boolean): void {
   if (props.isMapEditorMode) return
   hideTooltip()
 
-  if (props.tapMode || isTouchClick(event)) {
+  if (props.tapMode || lifts) {
     // A lift is scoped to its board; tapping a hero on a different board starts a
     // fresh lift there (cross-board hero-to-hero stays a re-lift, not a swap).
     if (liftedHexId.value !== null && liftedGridId.value !== ctx.id) {
@@ -334,6 +334,17 @@ const handleClick = (event: MouseEvent, hexId: number, characterId: number) => {
   }
 
   ctx.remove(hexId)
+}
+
+// On a board that can be edited, the unit's tile speaks for it (GridTiles).
+const spoken = (hexId: number, characterId: number) => {
+  const team = getCharacterTeam(ctx.grid, hexId)
+  return !team || (!props.readonly && !props.isMapEditorMode)
+    ? { 'aria-hidden': true }
+    : {
+        role: 'img',
+        'aria-label': placeLabel({ name: unitName(characterId), tile: hexId, team }),
+      }
 }
 
 // Hover runs on readonly boards too: the card is pure information gated by
@@ -614,13 +625,14 @@ const liftedMode = computed(() =>
       }"
       :style="getCharacterStyle(hexId)"
       :data-unit-hex="hexId"
+      v-bind="spoken(hexId, characterId)"
       :draggable="!isMapEditorMode && !readonly"
       @dragstart="!readonly && handleDragStart($event, hexId, characterId)"
       @dragend="!readonly && handleDragEnd($event)"
       @dragover="handlePieceDragOver($event, hexId)"
       @dragleave="pieceOverHexId = null"
       @drop="handlePieceDrop($event, hexId)"
-      @click="!readonly && handleClick($event, hexId, characterId)"
+      @click="!readonly && pressUnit(hexId, characterId, isTouchClick($event))"
       @pointerdown="handlePointerDown($event, hexId, characterId)"
       @contextmenu="handleContextMenu($event, hexId, characterId)"
       @mouseenter="handleMouseEnter($event, hexId, characterId)"

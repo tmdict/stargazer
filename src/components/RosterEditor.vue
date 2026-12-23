@@ -212,11 +212,9 @@ const pickTicked = (kind: UpgradeKind, level: number): void =>
     ),
   )
 
-// Esc leaves selecting unless a modal is open: the modal takes the key, and
-// one closed by it stays in the document until the next render.
 const onKeyDown = (event: KeyboardEvent): void => {
   if (event.key !== 'Escape' || !selecting.value || isComposing(event)) return
-  if (document.querySelector('[aria-modal="true"]')) return
+  event.preventDefault()
   stopSelecting()
 }
 onMounted(() => document.addEventListener('keydown', onKeyDown))
@@ -496,6 +494,7 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
         :key="character.id"
         :character
         :dimmed="!levelsOf(character)"
+        :pressed="selecting ? ticked.has(character.id) : !!levelsOf(character)"
         hide-tooltip
         :show-energy="energyPicked"
         inspectable

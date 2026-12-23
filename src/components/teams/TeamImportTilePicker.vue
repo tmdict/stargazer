@@ -1,15 +1,17 @@
 <script setup lang="ts">
 /* The unit picker an import review opens on a tile of its screenshot, or on
    a portrait standing there, placed in a positioned box around the drawn
-   board (useBoardPopup closes it). A portrait's reading the reviewer may
-   confirm comes first. */
+   board. A portrait's reading the reviewer may confirm comes first. */
 
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+
+import { useOverlay } from '@/composables/useOverlay'
 import type { PickerItem, TilePicker } from '@/composables/useTilePlacing'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import { useI18nStore } from '@/stores/i18n'
 
-const { clearLabel = 'app.import-clear-tile' } = defineProps<{
-  picker: Pick<TilePicker, 'hexId' | 'left' | 'top'>
+const { picker, clearLabel = 'app.import-clear-tile' } = defineProps<{
+  picker: Pick<TilePicker, 'hexId' | 'left' | 'top' | 'opener'>
   items: { heroes: readonly PickerItem[]; extras: readonly PickerItem[] }
   pickedHere: number | null
   // The unit read for a portrait, to confirm as it is.
@@ -18,26 +20,38 @@ const { clearLabel = 'app.import-clear-tile' } = defineProps<{
   clearLabel?: string
 }>()
 
-const emit = defineEmits<{ pick: [unitId: number | null]; confirm: [] }>()
+const emit = defineEmits<{ pick: [unitId: number | null]; confirm: []; close: [] }>()
 
 const i18n = useI18nStore()
 const { unitName, unitImage } = useUnitLabels()
+
+const root = useTemplateRef<HTMLElement>('root')
+useOverlay({
+  elementRef: root,
+  detachedRef: computed(() => picker.opener),
+  onClose: () => emit('close'),
+  capture: true,
+})
+onMounted(() => root.value?.querySelector('button')?.focus({ preventScroll: true }))
+onBeforeUnmount(() => {
+  if (!root.value?.contains(document.activeElement)) return
+  ;(picker.opener as Element & HTMLOrSVGElement).focus({ preventScroll: true })
+})
 </script>
 
 <template>
   <div
+    ref="root"
     class="picker"
     :style="{ '--tile-x': `${picker.left * 100}%`, top: `${picker.top * 100}%` }"
-    role="menu"
+    role="dialog"
     :aria-label="i18n.t('app.import-tile', { tile: picker.hexId })"
-    data-board-popup
   >
     <span class="picker-head">{{ i18n.t('app.import-tile', { tile: picker.hexId }) }}</span>
     <button
       v-if="confirm !== undefined"
       type="button"
       class="picker-item confirm"
-      role="menuitem"
       @click="emit('confirm')"
     >
       {{ i18n.t('app.import-confirm', { value: unitName(confirm) }) }}
@@ -49,7 +63,7 @@ const { unitName, unitImage } = useUnitLabels()
         type="button"
         class="picker-item hero"
         :class="{ on: item.unitId === pickedHere }"
-        role="menuitem"
+        :aria-current="item.unitId === pickedHere || undefined"
         @click="emit('pick', item.unitId)"
       >
         <img class="picker-portrait" :src="unitImage(item.unitId)" alt="" />
@@ -66,7 +80,7 @@ const { unitName, unitImage } = useUnitLabels()
         type="button"
         class="picker-item extra"
         :class="{ on: item.unitId === pickedHere }"
-        role="menuitem"
+        :aria-current="item.unitId === pickedHere || undefined"
         :title="unitName(item.unitId)"
         :aria-label="unitName(item.unitId)"
         @click="emit('pick', item.unitId)"
@@ -78,7 +92,6 @@ const { unitName, unitImage } = useUnitLabels()
       v-if="pickedHere !== null"
       type="button"
       class="picker-item clear"
-      role="menuitem"
       @click="emit('pick', null)"
     >
       {{ i18n.t(clearLabel) }}

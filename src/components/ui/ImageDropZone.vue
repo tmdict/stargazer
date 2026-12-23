@@ -8,6 +8,7 @@ import { ref } from 'vue'
 import IconImage from '@/components/ui/IconImage.vue'
 import { useI18nStore } from '@/stores/i18n'
 import { imageFilesFromDrop, imageFilesFromInput } from '@/utils/imageFile'
+import { clickOnKey } from '@/utils/keyboard'
 
 const i18n = useI18nStore()
 
@@ -53,8 +54,7 @@ const handleDrop = (event: DragEvent) => {
     :tabindex="disabled ? -1 : 0"
     :aria-disabled="disabled"
     @click="openPicker"
-    @keydown.enter.prevent="openPicker"
-    @keydown.space.prevent="openPicker"
+    @keydown="clickOnKey"
     @dragover.prevent="isDragging = !disabled"
     @dragleave.prevent="isDragging = false"
     @drop.prevent="handleDrop"

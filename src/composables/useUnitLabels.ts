@@ -4,6 +4,7 @@
 
 import { isCompanionId, toBaseHeroId } from '@/lib/characters/character'
 import { inPhantimalBand } from '@/lib/characters/phantimal'
+import { teamLabelKey, type Team } from '@/lib/types/team'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { characterDisplayName, phantimalDisplayName } from '@/utils/nameFormatting'
@@ -13,6 +14,9 @@ export function useUnitLabels(): {
   heroImage: (characterId: number | null) => string
   unitName: (unitId: number | null) => string
   unitImage: (unitId: number | null) => string
+  // A place on a board as a screen reader names it: what stands there, the
+  // tile's number, where it has one, and its side.
+  placeLabel: (place: { name?: string; tile?: number; team: Team }) => string
 } {
   const gameData = useGameDataStore()
   const i18n = useI18nStore()
@@ -31,7 +35,8 @@ export function useUnitLabels(): {
   const unitName = (unitId: number | null): string => {
     if (unitId === null) return i18n.t('app.import-none')
     if (inPhantimalBand(unitId)) {
-      return phantimalDisplayName(i18n.currentLocale, gameData.getPhantimalUnitSlug(unitId) ?? '')
+      const slug = gameData.getPhantimalUnitSlug(unitId)
+      return slug ? phantimalDisplayName(i18n.currentLocale, slug) : i18n.t('app.retired')
     }
     const name = heroName(toBaseHeroId(unitId))
     return isCompanionId(unitId) ? i18n.t('app.import-companion', { name }) : name
@@ -42,5 +47,10 @@ export function useUnitLabels(): {
     return name ? gameData.getCharacterImage(name) : ''
   }
 
-  return { heroName, heroImage, unitName, unitImage }
+  const placeLabel = ({ name, tile, team }: { name?: string; tile?: number; team: Team }): string =>
+    [name, tile && i18n.t('app.import-tile', { tile }), i18n.t(teamLabelKey(team))]
+      .filter(Boolean)
+      .join(', ')
+
+  return { heroName, heroImage, unitName, unitImage, placeLabel }
 }
