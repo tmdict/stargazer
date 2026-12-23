@@ -9,7 +9,6 @@ import { computed, reactive, ref, watch, type ComputedRef } from 'vue'
 
 import {
   imageToDataUrl,
-  type ImportEngine,
   type ShotError,
   type ShotSession,
   type ShotStatus,
@@ -104,19 +103,13 @@ const session: ShotSession = {
   },
 }
 
-export function useWwwImport(): Omit<ImportShotList, 'engine'> & {
-  shots: typeof shots
-  referenceStatus: ImportEngine['referenceStatus']
-  learnedCount: ComputedRef<number>
+export function useWwwImport(): ImportShotList<WwwImportShot> & {
   plan: ComputedRef<WwwImportPlan>
-  progress: ImportEngine['progress']
   setHero: (cards: readonly ReviewedCard[], characterId: number | null) => void
   setArtifact: (teams: readonly ShotRef[], artifactId: number | null) => void
   confirmAll: () => void
-  forgetLearned: () => void
-  ensureReferences: () => Promise<void>
 } {
-  const { engine, ...list } = useImportShotList(
+  const { engine, list } = useImportShotList(
     shots,
     session,
     'matchup',
@@ -201,17 +194,5 @@ export function useWwwImport(): Omit<ImportShotList, 'engine'> & {
     }
   }
 
-  return {
-    shots,
-    referenceStatus: engine.referenceStatus,
-    learnedCount: engine.learnedCount,
-    plan,
-    progress: engine.progress,
-    ...list,
-    setHero,
-    setArtifact,
-    confirmAll,
-    forgetLearned: engine.forgetLearned,
-    ensureReferences: engine.ensureReferences,
-  }
+  return { ...list, plan, setHero, setArtifact, confirmAll }
 }

@@ -13,8 +13,8 @@ const SHOT_ERROR_TEXT: Record<ShotError, string> = {
   'too-small': 'app.import-failed-small',
   unsupported: 'app.import-failed-unsupported',
   references: 'app.import-failed-references',
-  worker: 'app.import-failed-references',
-  read: 'app.import-failed-unsupported',
+  worker: 'app.import-failed-stopped',
+  read: 'app.import-failed-read',
 }
 
 // A card's line until its shot is read, or why it could not be; null once read.

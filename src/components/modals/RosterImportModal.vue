@@ -7,25 +7,15 @@
 
 import { computed, ref, watch } from 'vue'
 
-import BaseModal from './BaseModal.vue'
-import ImportLearnedReset from '@/components/import/ImportLearnedReset.vue'
-import ImportProgress from '@/components/import/ImportProgress.vue'
-import ImportScreenThumb from '@/components/import/ImportScreenThumb.vue'
-import ImportShotCard from '@/components/import/ImportShotCard.vue'
+import ImportWindow from '@/components/import/ImportWindow.vue'
 import RosterImportReview from '@/components/RosterImportReview.vue'
-import ImageDropZone from '@/components/ui/ImageDropZone.vue'
 import { readStatus, unreadStatus, type ShotStatusView } from '@/components/import/shotStatus'
-import { useArmedConfirm } from '@/composables/useArmedConfirm'
-import { usePasteImages } from '@/composables/usePasteImages'
 import { useRosterImport, type RosterImportShot } from '@/composables/useRosterImport'
-import { useToast } from '@/composables/useToast'
 import type { AttrRecord } from '@/lib/characters/attributes'
 import { MAX_NAME_LENGTH } from '@/lib/names'
 import { shotToCheck } from '@/lib/rosterImport'
 import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
-
-import '@/styles/import.css'
 
 const { show } = defineProps<{ show: boolean }>()
 
@@ -36,51 +26,15 @@ const emit = defineEmits<{
 
 const i18n = useI18nStore()
 const rosters = useRosters()
-const { error } = useToast()
-const {
-  shots,
-  referenceStatus,
-  learnedCount,
-  plan,
-  progress,
-  addFiles,
-  removeShot,
-  clearImport,
-  setHero,
-  setLevel,
-  confirmAll,
-  forgetLearned,
-  ensureReferences,
-} = useRosterImport()
-
-// The tip marks what it bolds with **, so a translation keeps its own stress.
-const tipParts = computed(() => i18n.t('app.roster-import-tip').split('**'))
+const list = useRosterImport()
+const { shots, plan, progress, setHero, setLevel, confirmAll } = list
 
 const name = ref('')
-
-// Every opening starts fresh: closing, by Save or otherwise, clears it.
 watch(
   () => show,
   (open) => {
-    if (open) void ensureReferences()
-    else {
-      clearImport()
-      name.value = ''
-    }
+    if (!open) name.value = ''
   },
-  { immediate: true },
-)
-
-const handleAdd = async (files: File[]): Promise<void> => {
-  const { added, refused, skipped, closed } = await addFiles(files)
-  if (refused.matchup) error(i18n.t('app.import-matchup-shots'))
-  else if (Object.keys(refused).length) error(i18n.t('app.roster-import-match-shots'))
-  else if (added === 0 && skipped === 0 && !closed) error(i18n.t('app.no-valid-images'))
-}
-
-usePasteImages(
-  () => show,
-  (files) => void handleAdd(files),
 )
 
 // A screenshot's card: unread, failed, or the cards it gave, those the scroll
@@ -101,6 +55,11 @@ const status = (shot: RosterImportShot): ShotStatusView => {
   )
 }
 
+const found = computed(() => {
+  const { entries, unnamed } = plan.value
+  if (!entries.length && !unnamed.length) return null
+  return i18n.t('app.roster-import-found', { count: entries.length })
+})
 const toCheck = computed(
   () => plan.value.entries.filter((e) => e.check).length + plan.value.unnamed.length,
 )
@@ -113,109 +72,53 @@ const handleSave = (): void => {
   if (blocked.value) return
   emit('save', name.value.trim() || rosters.nextName, plan.value.heroes)
 }
-
-const { armed, confirm } = useArmedConfirm()
-const handleForgetLearned = (): void => {
-  if (!confirm('forget')) return
-  forgetLearned()
-}
 </script>
 
 <template>
-  <BaseModal :show :label="i18n.t('app.roster-import-title')" top-anchor @close="emit('close')">
-    <div class="import roster-import">
-      <header class="import-head">
-        <h1>{{ i18n.t('app.roster-import-title') }}</h1>
-        <div class="meta">
-          <span v-if="referenceStatus === 'loading'" class="note">
-            {{ i18n.t('app.import-references-loading') }}
-          </span>
-          <span v-else-if="referenceStatus === 'failed'" class="note error">
-            {{ i18n.t('app.import-failed-references') }}
-          </span>
-        </div>
-        <ImportScreenThumb screen="roster" />
-        <p class="note intro">
-          <template v-for="(part, i) in tipParts" :key="i">
-            <strong v-if="i % 2">{{ part }}</strong>
-            <template v-else>{{ part }}</template>
-          </template>
-        </p>
-      </header>
-
-      <section class="drop-section">
-        <ImageDropZone dark :compact="shots.length > 0" @add="handleAdd" />
-        <ImportProgress v-if="progress" v-bind="progress" />
-        <div v-if="shots.length" class="shot-list">
-          <ImportShotCard
-            v-for="shot in shots"
-            :key="shot.id"
-            :name="shot.name"
-            :thumb="shot.thumb"
-            :full="shot.marked ?? undefined"
-            :failed="shot.status === 'failed'"
-            :status="status(shot)"
-            @remove="removeShot(shot.id)"
-          />
-        </div>
-      </section>
-
-      <section v-if="plan.entries.length || plan.unnamed.length" class="review-section">
-        <div class="section-head">
-          <span class="section-title">{{ i18n.t('app.import-review') }}</span>
-          <span class="section-sub">
-            {{ i18n.t('app.roster-import-found', { count: plan.entries.length }) }}
-            <template v-if="toCheck">
-              · {{ i18n.t('app.import-to-review', { count: toCheck }) }}
-            </template>
-          </span>
-        </div>
-        <RosterImportReview
-          :plan
-          :shots
-          @set-hero="setHero"
-          @set-level="setLevel"
-          @confirm-all="confirmAll"
+  <ImportWindow
+    :show
+    :list
+    :title="i18n.t('app.roster-import-title')"
+    :tip="i18n.t('app.roster-import-tip')"
+    screen="roster"
+    :columns="6"
+    :status
+    :found
+    :to-check
+    @close="emit('close')"
+  >
+    <template #review>
+      <RosterImportReview
+        :plan
+        :shots
+        @set-hero="setHero"
+        @set-level="setLevel"
+        @confirm-all="confirmAll"
+      />
+    </template>
+    <template #footer>
+      <label class="field name">
+        <span class="field-label">{{ i18n.t('app.roster-name') }}</span>
+        <input
+          v-model="name"
+          class="field-input"
+          type="text"
+          spellcheck="false"
+          :maxlength="MAX_NAME_LENGTH"
+          :placeholder="rosters.nextName"
         />
-        <ImportLearnedReset
-          v-if="learnedCount > 0"
-          :armed="armed === 'forget'"
-          @reset="handleForgetLearned"
-        />
-      </section>
-
-      <div class="footer">
-        <label class="field name">
-          <span class="field-label">{{ i18n.t('app.roster-name') }}</span>
-          <input
-            v-model="name"
-            class="field-input"
-            type="text"
-            spellcheck="false"
-            :maxlength="MAX_NAME_LENGTH"
-            :placeholder="rosters.nextName"
-          />
-        </label>
-        <button type="button" class="footer-btn danger" :disabled="blocked" @click="handleSave">
-          {{ i18n.t('app.roster-import-save', { count: heroCount }) }}
-        </button>
-        <button type="button" class="footer-btn secondary" @click="emit('close')">
-          {{ i18n.t('app.cancel') }}
-        </button>
-      </div>
-    </div>
-  </BaseModal>
+      </label>
+      <button type="button" class="footer-btn danger" :disabled="blocked" @click="handleSave">
+        {{ i18n.t('app.roster-import-save', { count: heroCount }) }}
+      </button>
+      <button type="button" class="footer-btn secondary" @click="emit('close')">
+        {{ i18n.t('app.cancel') }}
+      </button>
+    </template>
+  </ImportWindow>
 </template>
 
 <style scoped>
-.roster-import {
-  --import-columns: repeat(6, minmax(0, 1fr));
-}
-
-.roster-import .footer {
-  align-items: flex-end;
-}
-
 .footer .name {
   flex: 1 1 220px;
 }

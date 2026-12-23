@@ -34,7 +34,7 @@ const props = defineProps<{
   // The button that opened the popup and toggles it. A click on it is the
   // button's own, so the popup can hear every other click before what was
   // clicked answers it, and another button's popup opens after this one closed.
-  toggle?: HTMLElement | null
+  toggle?: Element | null
 }>()
 
 const emit = defineEmits<{

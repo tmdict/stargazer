@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /* Image intake shared by the Image Stitcher and the screenshot imports: drop
-   or pick, emitting the image files. A paste is its host's to take
+   or pick, emitting the image files, none of them when what was given is no
+   image, for the host to say so. A paste is its host's to take
    (usePasteImages), since a host with several zones sorts it between them. */
 
 import { ref } from 'vue'
@@ -33,16 +34,14 @@ const openPicker = () => {
 }
 
 const handleFileInput = (event: Event) => {
-  const files = imageFilesFromInput(event)
-  if (files.length) emit('add', files)
+  emit('add', imageFilesFromInput(event))
   ;(event.target as HTMLInputElement).value = '' // allow re-selecting the same file
 }
 
 const handleDrop = (event: DragEvent) => {
   isDragging.value = false
   if (disabled) return
-  const files = imageFilesFromDrop(event)
-  if (files.length) emit('add', files)
+  emit('add', imageFilesFromDrop(event))
 }
 </script>
 

@@ -18,9 +18,16 @@ const { picker, clearLabel = 'app.import-clear-tile' } = defineProps<{
   confirm?: number
   // What taking the unit off says, as an i18n key.
   clearLabel?: string
+  // The unit may be any hero, picked in the owner's own hero picker.
+  anyHero?: boolean
 }>()
 
-const emit = defineEmits<{ pick: [unitId: number | null]; confirm: []; close: [] }>()
+const emit = defineEmits<{
+  pick: [unitId: number | null]
+  confirm: []
+  browse: []
+  close: []
+}>()
 
 const i18n = useI18nStore()
 const { unitName, unitImage } = useUnitLabels()
@@ -88,6 +95,9 @@ onBeforeUnmount(() => {
         <img class="picker-portrait" :src="unitImage(item.unitId)" alt="" />
       </button>
     </div>
+    <button v-if="anyHero" type="button" class="picker-item browse" @click="emit('browse')">
+      {{ i18n.t('app.pick-hero') }}
+    </button>
     <button
       v-if="pickedHere !== null"
       type="button"
@@ -150,8 +160,12 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 
+.picker-item.browse,
 .picker-item.clear {
   justify-content: center;
+}
+
+.picker-item.clear {
   color: var(--import-bad);
 }
 

@@ -16,8 +16,8 @@ import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 
 const { candidates } = defineProps<{
-  // The button that opened the picker, which it opens under.
-  toggle: HTMLElement
+  // The control that opened the picker, which it opens under.
+  toggle: Element
   candidates: readonly HeroCandidate[]
   removable: boolean
 }>()

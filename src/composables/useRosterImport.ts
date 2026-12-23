@@ -9,7 +9,6 @@ import { computed, reactive, ref, type ComputedRef } from 'vue'
 
 import {
   imageToDataUrl,
-  type ImportEngine,
   type ShotError,
   type ShotSession,
   type ShotStatus,
@@ -86,18 +85,12 @@ const session: ShotSession = {
   },
 }
 
-export function useRosterImport(): Omit<ImportShotList, 'engine'> & {
-  shots: typeof shots
-  referenceStatus: ImportEngine['referenceStatus']
-  learnedCount: ComputedRef<number>
+export function useRosterImport(): ImportShotList<RosterImportShot> & {
   plan: ComputedRef<RosterImportPlan>
-  progress: ImportEngine['progress']
   setHero: (cards: readonly ShotRef[], characterId: number | null) => void
   confirmAll: () => void
-  forgetLearned: () => void
-  ensureReferences: () => Promise<void>
 } {
-  const { engine, ...list } = useImportShotList(
+  const { engine, list } = useImportShotList(
     shots,
     session,
     'roster',
@@ -155,16 +148,5 @@ export function useRosterImport(): Omit<ImportShotList, 'engine'> & {
     }
   }
 
-  return {
-    shots,
-    referenceStatus: engine.referenceStatus,
-    learnedCount: engine.learnedCount,
-    plan,
-    progress: engine.progress,
-    ...list,
-    setHero,
-    confirmAll,
-    forgetLearned: engine.forgetLearned,
-    ensureReferences: engine.ensureReferences,
-  }
+  return { ...list, plan, setHero, confirmAll }
 }

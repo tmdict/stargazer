@@ -31,6 +31,7 @@ import {
   placedPicks,
   SURE_SCORE,
   type PlacedUnit,
+  type SeenUnit,
   type UnitAssignment,
 } from '@/lib/teams/formationImport'
 import { TEAM_MODES, variantsForMode, type TeamModeKey } from '@/lib/teams/modes'
@@ -43,8 +44,9 @@ export interface ShotAssignment {
   reading: ScreenshotReading
   // 0-based board this screenshot fills; null while unmapped.
   mapIndex: number | null
-  // Who won this map as reviewed (the reading's tab colour until edited).
-  winner: Team | null
+  // Who won this map as reviewed (the reading's tab colour until edited): null
+  // when cleared in review, undefined when the screenshot does not say.
+  winner: Team | null | undefined
   // Review edits, keyed by `${team}:${row}`.
   overrides: Record<string, CellOverride>
   artifactOverrides: Partial<Record<Team, number | null>>
@@ -197,6 +199,15 @@ export const artifactState = (
   return !artifact || artifact.sure ? 'sure' : 'review'
 }
 
+/* Whether a board has a tile for a side: any, until a map is chosen for the
+ * board in review, then those the map gives the side. The board would put a
+ * unit seen or picked on another tile on a random one. */
+export const tileTest = (chosen: string | undefined, side: Team): ((hexId: number) => boolean) => {
+  if (chosen === undefined) return () => true
+  const tiles = deploymentTiles(chosen, side)
+  return (hexId) => tiles.has(hexId)
+}
+
 /* Every cell's state on one side; a hero on two of its cells marks both. */
 export function reviewStates(
   reading: ScreenshotReading,
@@ -212,11 +223,12 @@ export function reviewStates(
 }
 
 /* Who won each map, as far as the screenshots say: a mapped screenshot's own
- * result first, then the strip badges of every screenshot by majority. */
+ * result first, a cleared one naming nobody, then the strip badges of every
+ * screenshot by majority. */
 function mapResultsFrom(shots: readonly ShotAssignment[], mapCount: number): (Team | null)[] {
   return Array.from({ length: mapCount }, (_, map) => {
-    const own = shots.find((s) => s.mapIndex === map && s.winner !== null)
-    if (own) return own.winner
+    const own = shots.find((s) => s.mapIndex === map && s.winner !== undefined)?.winner
+    if (own !== undefined) return own
     let left = 0
     let right = 0
     for (const s of shots) {
@@ -347,21 +359,13 @@ export function buildTeamImportPlan(
   const sideOf = columnOf
   // The units seen that can stand on a side's board: a phantimal's only when
   // the side's heroes qualify for it.
-  const fielded = (seen: readonly PlacedUnit[], heroIds: readonly number[]): PlacedUnit[] =>
+  const fielded = (seen: readonly SeenUnit[], heroIds: readonly number[]): SeenUnit[] =>
     seen.filter(
       ({ unitId }) =>
         unitId === null ||
         !inPhantimalBand(unitId) ||
         phantimalFits(phantimalOwnerId(unitId), heroIds),
     )
-  // On a map chosen in review, a unit seen on a tile the map does not give
-  // its side has no tile: the board would put it on a random one.
-  const onBoard = (seen: readonly PlacedUnit[], mapIndex: number, side: Team): PlacedUnit[] => {
-    const chosen = boardMaps[mapIndex]
-    if (chosen === undefined) return [...seen]
-    const tiles = deploymentTiles(chosen, side)
-    return seen.filter((unit) => tiles.has(unit.hexId))
-  }
   // A formation shot without a board has nothing to place and says so on its card.
   const placeable = formations.filter((f) => f.reading.side !== null)
   const unmapped =
@@ -437,6 +441,8 @@ export function buildTeamImportPlan(
           ? columnLineup(source.reading, source.column, source.overrides, repeated)
           : null
       const artifact = cellArtifactId(source.reading, source.column, source.artifactOverrides)
+      const holds = tileTest(boardMaps[mapIndex], side)
+      const held = (seen: readonly PlacedUnit[]): PlacedUnit[] => seen.filter((u) => holds(u.hexId))
       if (!formation && replay) {
         // A pick of a unit the lineup does not field, left from before a swap,
         // places nothing.
@@ -444,11 +450,7 @@ export function buildTeamImportPlan(
           ([hexId, unitId]) => ({ unitId, hexId: Number(hexId) }),
         )
         const heroIds = (lineup ?? []).map((h) => h.characterId)
-        const placed = formationSide(
-          fielded(onBoard(seen, mapIndex, side), heroIds),
-          lineup ?? [],
-          artifact,
-        )
+        const placed = formationSide(fielded(held(seen), heroIds), lineup ?? [], artifact)
         const missing = placed.mains.filter((unit) => unit.hexId === undefined).length
         if (missing > 0) issues.push({ kind: 'unplaced', team: side, mapIndex, count: missing })
         // A phantimal left unpicked comes from the lineup, as without a replay.
@@ -469,26 +471,27 @@ export function buildTeamImportPlan(
       // Without a lineup the portraits name the heroes, at their lowest upgrades.
       const heroes =
         lineup ??
-        [
-          ...new Set([
-            ...heroesFromUnits(reading.units),
-            ...Object.values(unitOverrides).filter(
-              (id): id is number => id !== null && isBaseHeroId(id),
-            ),
-          ]),
-        ].map((characterId) => ({ characterId, attrs: {} }))
+        heroesFromUnits(reading.units, unitOverrides).map((characterId) => ({
+          characterId,
+          attrs: {},
+        }))
       const heroIds = heroes.map((h) => h.characterId)
       const assignments = assignUnits(reading.units, heroIds, unitOverrides, (phantimalId) =>
         phantimalFits(phantimalId, heroIds),
       )
       units[formations.indexOf(formation)] = assignments
-      const seen = assignedPortraits(reading.units, assignments)
-      const short = heroes.some(({ characterId }) => !seen.some((u) => u.unitId === characterId))
+      const portraits = assignedPortraits(reading.units, assignments)
+      const short = heroes.some(
+        ({ characterId }) => !portraits.some((u) => u.unitId === characterId),
+      )
+      const standing = held(portraits)
+      const picked = held(placedPicks(formation.picks[side] ?? {}, standing))
+      // A portrait on a tile the board lacks still shows its unit is fielded.
+      const adrift = portraits
+        .filter((unit) => !standing.includes(unit))
+        .map(({ unitId }) => ({ unitId }))
       const placed = formationSide(
-        fielded(
-          onBoard([...seen, ...placedPicks(formation.picks[side] ?? {}, seen)], mapIndex, side),
-          heroIds,
-        ),
+        fielded([...standing, ...picked, ...adrift], heroIds),
         heroes,
         artifact,
       )

@@ -14,6 +14,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import BaseModal from './BaseModal.vue'
 import ImportLearnedReset from '@/components/import/ImportLearnedReset.vue'
 import ImportProgress from '@/components/import/ImportProgress.vue'
+import ImportReferenceNote from '@/components/import/ImportReferenceNote.vue'
 import ImportScreenThumb from '@/components/import/ImportScreenThumb.vue'
 import TeamImportReplay from '@/components/teams/TeamImportReplay.vue'
 import TeamImportReview from '@/components/teams/TeamImportReview.vue'
@@ -144,8 +145,12 @@ watch(
 
 // The saved team's name: the one built from the names above until the reviewer
 // types their own, which only the length limit holds; clearing it goes back.
+// Only a match has the field, so a name typed there is no name for formations
+// imported alone.
 const customName = ref<string | null>(null)
-const recordName = computed(() => (customName.value ?? plan.value.suggestedName).trim())
+const recordName = computed(() =>
+  ((matchImport.value ? customName.value : null) ?? plan.value.suggestedName).trim(),
+)
 const settleRecordName = (): void => {
   if (customName.value?.trim() === '') customName.value = null
 }
@@ -319,12 +324,7 @@ const handleForgetLearned = (): void => {
             </template>
             · {{ i18n.t('app.import-maps-count', { count: mapCount }) }}
           </span>
-          <span v-if="referenceStatus === 'loading'" class="note">
-            {{ i18n.t('app.import-references-loading') }}
-          </span>
-          <span v-else-if="referenceStatus === 'failed'" class="note error">
-            {{ i18n.t('app.import-failed-references') }}
-          </span>
+          <ImportReferenceNote :status="referenceStatus" @retry="ensureReferences" />
         </div>
         <ImportScreenThumb screen="result" />
         <p class="note intro">{{ i18n.t('app.import-tip') }}</p>

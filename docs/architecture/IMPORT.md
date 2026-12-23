@@ -45,9 +45,11 @@ The bar for marking a reading sure is that nothing read wrongly is marked sure. 
 
 Every file goes through the engine's `addFiles`. It is sorted first, then the import places it as a kind to read or turns it away, so each import refuses a screenshot that belongs to another. A placed screenshot is decoded on the main thread and handed to a worker as pixels. Save waits until every file is added and read.
 
-The references come in two parts (`src/lib/import/kinds.ts`). The hero part serves every kind. The match part serves the match screens and the matchup list, so a roster read never waits on it. Each part is fetched once per opening. When a part fails to load, the screenshots waiting on it fail but stay queued, and the next screenshot added retries the load.
+The references come in two parts (`src/lib/import/kinds.ts`). The hero part serves every kind. The match part serves the match screens and the matchup list, so a roster read never waits on it. Each part is fetched once per opening. When a part fails to load, the screenshots waiting on it fail but stay queued, and Retry in the import's header, or the next screenshot added, loads it again and reads them.
 
-One worker script reads every kind. One reader starts, and more start while screenshots wait, up to a limit set by the device's cores, its reported memory and whether it has a touch screen. A reader that crashes is dropped with the screenshot it was reading, and the pool grows no further in that opening, since a device short of memory would fail a new reader the same way.
+One worker script reads every kind. One reader starts, and more start while screenshots wait, up to a limit set by the device's cores, its reported memory and whether it has a touch screen. A reader that crashes is dropped with the screenshot it was reading, which has to be added again, and the pool grows no further in that opening, since a device short of memory would fail a new reader the same way. When the last reader is gone, the screenshots still waiting fail as they do when a part does not load, and Retry starts a new reader for them.
+
+The roster and matchup imports share one window (`ImportWindow`) over one list of screenshots (`useImportShotList`), and each adds its own review and save row. The team import has a window of its own, since its screenshots are of several kinds.
 
 ## Hero identity
 
@@ -88,7 +90,7 @@ The bundled file and browser storage (`stargazer.import.learned`) share one shap
 
 `spec` pins how the descriptors were made, so data whose `spec` differs, or that is not an object with an `icons` array, reads as nothing learned.
 
-A hero correction teaches the face only when the reader was unsure of the hero and the card's frame was placed surely. A doubtful frame means the crop may be off the face, and storing it would teach noise. Picking the reader's own top candidate, or no hero, takes back an earlier lesson for that face. Every import teaches the one store, and each reader takes the store's new list into its table before its next read.
+A hero correction teaches the face when the reader was unsure of the hero, or named it from a face example, and the card's frame was placed surely. A doubtful frame means the crop may be off the face, and storing it would teach noise. Picking the reader's own top candidate, or no hero, takes back an earlier lesson for that face. A card named from a face example is the exception, since its top candidate is the lesson: every pick of a hero there is a lesson of its own, so a wrong one can be put right. Every import teaches the one store, in every open tab, and each reader takes the store's new list into its table before its next read.
 
 Each descriptor appears once. A local lesson for identical descriptor bytes overrides the bundled label. Different crops of one hero stay separate examples, and nothing is averaged or voted. No correction ever edits the bundled file.
 
@@ -98,11 +100,11 @@ Every reference picture, the paragon frames included, is built into the site fro
 
 ## The team import
 
-A match starts from its result screenshots, which give both lineups with each hero's paragon and refinement, both artifacts, which map of the match each shows and who won it. Formation screenshots or replay frames then add where each unit stands, never both in one match. Formation screenshots can also be imported on their own, each filling its side from its own card row.
+A match starts from its result screenshots, which give both lineups with each hero's paragon and refinement, both artifacts, which map of the match each shows and who won it. Formation screenshots or replay frames then add where each unit stands, never both in one match. Formation screenshots can also be imported on their own, each filling its side from its own card row, or from its portraits when it shows no cards. Then the review can take a portrait for any hero, since no card limits the side.
 
 A screenshot goes to the section the sorter places it in, whichever drop area it was added to. One the sorter cannot tell is read as the kind of the area it was dropped on. A paste the sorter cannot tell is read as a result, or as a formation screenshot while those are imported alone.
 
-Each board stands on a map preset. It starts on the map a new team of the live boards' type starts on. It takes the map its formation screenshots show when they agree on one. The review of any screenshot of the board can set another (`boardMaps`), from a menu that draws every map as the maps list does. A chosen map is never overruled, and it settles a board whose formation screenshots show no map or two different ones. The choice belongs to the board, not to a screenshot, so it lasts until the import closes. A unit seen on a tile the chosen map does not give its side counts as having no tile.
+Each board stands on a map preset. It starts on the map a new team of the live boards' type starts on. It takes the map its formation screenshots show when they agree on one. The review of any screenshot of the board can set another (`boardMaps`), from a menu that draws every map as the maps list does. A chosen map is never overruled, and it settles a board whose formation screenshots show no map or two different ones. The choice belongs to the board, not to a screenshot, so it lasts until the import closes. A unit seen on a tile the chosen map does not give its side counts as having no tile, so it is among the units to place.
 
 ### The review
 
@@ -116,7 +118,7 @@ The game's Ally tab is always the viewing player, whichever side of the board th
 
 The formation panel draws every hero at the screenshotting player's own upgrades, never at the match's. So a match's upgrades come only from its result screenshots, and its formation screenshots' cards are not used. `fitBoard` finds the board through the game's formation camera, whose squash and tilt the reader holds as its own measurements (`CAMERA`), so a fit is only a scale and a centre. The lit tiles tell which team the screenshot shows, and the map is the one whose deployment tiles for that side are exactly the lit tiles, tried among the mode's maps first and then every other map.
 
-Each portrait is taken for one of the units the side can field, best matches first. Units a screenshot does not show are placed by hand on its board, as on a replay frame (`useTilePlacing`).
+Each portrait is taken for one of the units the side can field, best matches first. A correction counts while the side can field the unit it names, so putting a card right also puts right the portraits its misreading led to. Units a screenshot does not show are placed by hand on its board, as on a replay frame (`useTilePlacing`).
 
 ### Replay frames
 
@@ -124,7 +126,7 @@ An account that cannot save a match's formations can place its heroes from pause
 
 ### Record names and save
 
-Player names are optional. With both, the record name takes the form `S7 - A > B (1,3,4,5 > 2)`: the prefix, the player on the ally half first, `<` when the other player won more maps and `>` otherwise, then each player's map numbers. Without both, the library picks its automatic name. A name typed in the review replaces the built one for that import only.
+Player names are optional. With both, the record name takes the form `S7 - A > B (1,3,4,5 > 2)`: the prefix, the player on the ally half first, `<` when the other player won more maps and `>` otherwise, then each player's map numbers. A map whose winner is cleared in the review is left out, whatever the match's badges say. Without both names, the library picks its automatic name. A name typed in the review replaces the built one for that import only, and only while the import holds a match.
 
 The prefix and names persist in `stargazer.import.names`: `prefix`, then `left` for the player of the result screenshots' Ally tab and `right` for the player of their Enemy tab. A missing or non-string field takes its default: the current season as `S<season>`, and empty names. The default prefix is never stored, so it follows the season.
 

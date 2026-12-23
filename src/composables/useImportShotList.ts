@@ -21,7 +21,7 @@ export interface ShotRef {
   key: string
 }
 
-interface ListShot extends EngineShot {
+export interface ListShot extends EngineShot {
   // Object URLs: the file, for the card thumbnail, and the screenshot with
   // its outlines, once read.
   thumb: string
@@ -42,8 +42,12 @@ export const newShotFields = (file: File) => ({
   cards: {},
 })
 
-export interface ImportShotList {
-  engine: ImportEngine
+// What the window of such an import shows and calls (ImportWindow).
+export interface ImportShotList<S extends ListShot> extends Pick<
+  ImportEngine,
+  'referenceStatus' | 'progress' | 'learnedCount' | 'ensureReferences' | 'forgetLearned'
+> {
+  shots: Ref<S[]>
   addFiles: (files: File[]) => Promise<IntakeResult>
   removeShot: (id: string) => void
   clearImport: () => void
@@ -57,7 +61,7 @@ export function useImportShotList<K extends ImportKind, S extends ListShot & { k
   session: ShotSession,
   kind: K,
   make: (file: File) => S,
-): ImportShotList {
+): { engine: ImportEngine; list: ImportShotList<S> } {
   const engine = useImportEngine(session)
 
   const findShot = (id: string): S | undefined => shots.value.find((s) => s.id === id)
@@ -106,7 +110,22 @@ export function useImportShotList<K extends ImportKind, S extends ListShot & { k
     }
   }
 
-  return { engine, addFiles, removeShot, clearImport, setLevel }
+  const { referenceStatus, progress, learnedCount, ensureReferences, forgetLearned } = engine
+  return {
+    engine,
+    list: {
+      shots,
+      referenceStatus,
+      progress,
+      learnedCount,
+      addFiles,
+      removeShot,
+      clearImport,
+      setLevel,
+      ensureReferences,
+      forgetLearned,
+    },
+  }
 }
 
 // What was read is outlined in yellow; what was not (cut by the scroll,

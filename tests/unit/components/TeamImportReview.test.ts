@@ -79,9 +79,11 @@ const mountFormation = async (withPortrait = true, state: 'sure' | 'review' = 's
           units: {
             assignments: withPortrait ? [{ unitId: 5, state }] : [],
             options: [5, 6, PHANTIMAL],
+            anyHero: false,
             placed: {
               mapKey: DEFAULT_MAP_KEY,
               team: Team.ALLY,
+              holds: () => true,
               side: {
                 mains: [
                   withPortrait ? { unitId: 5, hexId: portraitTile } : { unitId: 5 },

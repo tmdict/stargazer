@@ -53,6 +53,7 @@ import {
   overrideKey,
   reviewStates,
   SIDES,
+  tileTest,
   type FormationAssignment,
   type RecordNames,
   type ReplayAssignment,
@@ -111,11 +112,19 @@ export const shotWinner = (shot: ImportShot): Team | null =>
     : (shot.reading?.winner ?? null)
 
 // Who each portrait of a formation shot is taken for, the units its side can
-// field, and the side as the plan places it, on its map.
+// field, and the side as the plan places it, on its map, whose tiles `holds`
+// tells. `anyHero`: the portraits name the side's heroes, with no result
+// screenshot or card row to, so one of them may be any hero.
 export interface FormationUnits {
   assignments: readonly UnitAssignment[]
   options: readonly number[]
-  placed: { mapKey: string; team: Team; side: SideLoadBoard } | null
+  anyHero: boolean
+  placed: {
+    mapKey: string
+    team: Team
+    side: SideLoadBoard
+    holds: (hexId: number) => boolean
+  } | null
 }
 
 // A board side of a replay frame: the heroes the plan puts there, and every
@@ -145,10 +154,14 @@ export const missingPlacing = (shot: ImportShot, units: FormationUnits): Placing
   const reading = shot.reading
   if (!placed || !reading || !isFormationReading(reading)) return null
   const portraits = assignedPortraits(reading.units, units.assignments)
-  const lineup = placed.side.mains.map((unit) => unit.unitId)
-  const side = missingUnits(lineup, portraits, units.options, shot.tilePicks[placed.team] ?? {})
+  const { side: board, team, holds } = placed
+  const lineup = board.mains.map((unit) => unit.unitId)
+  const picks = shot.tilePicks[team] ?? {}
+  const side = missingUnits(lineup, portraits, units.options, picks, holds)
   if (side.order.length === 0 && side.picks.size === 0) return null
-  const heroes = lineup.filter((unitId) => !portraits.some((u) => u.unitId === unitId))
+  const heroes = lineup.filter(
+    (unitId) => !portraits.some((u) => u.unitId === unitId && holds(u.hexId)),
+  )
   return { ...side, heroes }
 }
 
@@ -446,7 +459,8 @@ export function useTeamImport(
       .map((s) => ({
         reading: s.reading,
         mapIndex: mapIndexOf(s),
-        winner: shotWinner(s),
+        // The plan tells a winner cleared in review from one not read.
+        winner: s.resultOverrides.winner === null ? null : (shotWinner(s) ?? undefined),
         overrides: s.overrides,
         artifactOverrides: s.artifactOverrides,
       })),
@@ -595,12 +609,15 @@ export function useTeamImport(
     const team = formationSide(shot)
     if (mapIndex === null || team === null) return null
     const side = plan.value.boards[mapIndex]?.sides[team]
-    return side ? { mapKey: boardMap(shot) ?? DEFAULT_MAP_KEY, team, side } : null
+    if (!side) return null
+    const holds = tileTest(boardMaps.value[mapIndex], team)
+    return { mapKey: boardMap(shot) ?? DEFAULT_MAP_KEY, team, side, holds }
   }
 
   const formationUnits = (shot: ImportShot): FormationUnits => ({
     assignments: unitsOf(shot.id),
     options: fieldable(boardHeroes(mapIndexOf(shot), formationSide(shot))),
+    anyHero: cardSides(shot).some((side) => shot.reading?.sides[side].length === 0),
     placed: placedSide(shot),
   })
 

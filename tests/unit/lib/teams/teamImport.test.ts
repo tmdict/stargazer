@@ -74,7 +74,7 @@ const shot = (
 ): ShotAssignment => ({
   reading: r,
   mapIndex,
-  winner: r.winner,
+  winner: r.winner ?? undefined,
   overrides,
   artifactOverrides: {},
 })
@@ -128,6 +128,10 @@ describe('map results', () => {
   it('takes the reviewed winner over the reading', () => {
     const a = { ...shot(0, reading([], [], { winner: Team.ALLY })), winner: Team.ENEMY }
     expect(planOf([a], '1v1', NAMES).suggestedName).toBe('S7 SL5 Group - A < B')
+    // A cleared one leaves the map out, whatever the badges say.
+    const badges = reading([], [], { mapResults: [Team.ALLY, Team.ENEMY, null] })
+    const cleared = { ...shot(0, badges), winner: null }
+    expect(planOf([cleared], '3v3', NAMES).suggestedName).toBe('S7 SL5 Group - A < B ( < 2)')
   })
 })
 
@@ -337,6 +341,19 @@ describe('buildTeamImportPlan with formation shots', () => {
     })
   })
 
+  it('takes a review pick over the portrait it corrects when no cards name the lineup', () => {
+    const heroesWith = (unitOverrides: FormationAssignment['unitOverrides']): number[] => {
+      const shown = formationShot(
+        Team.ALLY,
+        [1, 2, 3, 4, 5].map((id) => unit(id, id)),
+      )
+      const formations = [{ ...shown, unitOverrides }]
+      return heroesOn(planOf([], '5v5', NAMES, { formations }), 0, Team.ALLY).sort()
+    }
+    expect(heroesWith({ 2: null })).toEqual([1, 2, 4, 5])
+    expect(heroesWith({ 2: 9 })).toEqual([1, 2, 4, 5, 9])
+  })
+
   it('places the units a formation shot misses on the tiles picked for them', () => {
     const phantimal = toPhantimalId(1)
     const missing = { ...formationShot(Team.ALLY, [unit(1, 7)]), picks: { [Team.ALLY]: { 2: 9 } } }
@@ -496,6 +513,15 @@ describe('buildTeamImportPlan with formation shots', () => {
         mapIndex: 0,
         count: 1,
       })
+      // It can be picked for another tile, and a phantimal seen there is still fielded.
+      const wedge = toPhantimalId(1)
+      const shown = formationShot(Team.ALLY, [unit(9, 7), unit(9, wedge)])
+      const picked = planOf([shot(0, reading([7], [8]))], '5v5', NAMES, {
+        formations: [{ ...shown, picks: { [Team.ALLY]: { 1: 7 } } }],
+        boardMaps: { 0: 'arena2' },
+      }).boards[0]!.sides[Team.ALLY]!
+      expect(picked.mains[0]!.hexId).toBe(1)
+      expect(picked.phantimal).toEqual({ unitId: wedge })
     })
 
     it("names a map outside the mode's lists from its tiles", () => {

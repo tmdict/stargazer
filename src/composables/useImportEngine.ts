@@ -40,7 +40,7 @@ import { SORT_WIDTH } from '@/lib/import/sort'
 import examplesUrl from '@/pack/screenshot-import/hero-icons.json?url'
 import { useGameDataStore } from '@/stores/gameData'
 import { loadImportFrames, loadMatcherPortraits, loadOutfitPortraits } from '@/utils/imageLoader'
-import { readStorage, writeStorage } from '@/utils/storage'
+import { readStorage, watchStorage, writeStorage } from '@/utils/storage'
 import type {
   HeroReferences,
   ImportRequest,
@@ -52,12 +52,12 @@ const LEARNED_KEY = 'stargazer.import.learned'
 
 // `waiting` until a reading worker takes the shot, then `reading`.
 export type ShotStatus = 'waiting' | 'reading' | 'ready' | 'failed'
-// Why a shot failed: its file, the references (not loaded), a reading worker
-// that failed to start or stopped while reading it, or the reading throwing
-// on it.
+// Why a shot failed: its file, no reading worker with the references (it stays
+// queued for the next load), a reading worker that stopped while reading it
+// (its pixels are gone), or the reading throwing on it.
 export type ShotError = 'too-small' | 'unsupported' | 'references' | 'worker' | 'read'
 
-type ReferenceStatus = 'idle' | 'loading' | 'ready' | 'failed'
+export type ReferenceStatus = 'idle' | 'loading' | 'ready' | 'failed'
 
 // What the engine needs of an import's screenshot: it moves the shot through
 // waiting, reading, ready and failed. A file of the same name and size is the
@@ -171,18 +171,30 @@ const failShot = (shot: EngineShot, error: ShotError): void => {
 }
 
 // Fail the shots not yet read, those that need `part` when one is given.
-const failUnreadShots = (error: ShotError, part?: ReferencePart): void => {
+const failUnreadShots = (part?: ReferencePart): void => {
   for (const session of sessions) {
     for (const shot of session.shots()) {
-      if (unread(shot) && (!part || partsOf(shot.kind).includes(part))) failShot(shot, error)
+      if (unread(shot) && (!part || partsOf(shot.kind).includes(part))) {
+        failShot(shot, 'references')
+      }
     }
   }
 }
 
+const holdLearned = (next: LearnedIcon[]): void => {
+  learned.value = next
+  const message: ImportRequest = { type: 'learned', learned: next }
+  for (const reader of readers) reader.worker.postMessage(message)
+}
+
+// The faces as stored, followed when another tab teaches one: a lesson here is
+// saved with the whole list and would drop the other tab's.
 const loadLearned = (): void => {
   if (learnedLoaded) return
   learnedLoaded = true
-  learned.value = parseLearnedIcons(readStorage(LEARNED_KEY))
+  const read = (): void => holdLearned(parseLearnedIcons(readStorage(LEARNED_KEY)))
+  read()
+  watchStorage(LEARNED_KEY, read)
 }
 
 // Image decoding, on the main thread.
@@ -392,7 +404,7 @@ const postPart = (reader: Reader, part: ReferencePart): void => {
     }
   } catch (error) {
     console.error('Screenshot import references failed', error)
-    dropReader(reader, 'references')
+    dropReader(reader)
   }
 }
 
@@ -450,7 +462,7 @@ const onMessage = (reader: Reader, msg: ImportResponse): void => {
       // A part's tables failed to build in this reader. The others may hold
       // them, so only this one goes.
       console.error('Screenshot import references failed', msg.message)
-      if (msg.part) dropReader(reader, 'references')
+      if (msg.part) dropReader(reader)
       return
     }
     if (reader.reading === msg.id) reader.reading = null
@@ -530,15 +542,15 @@ const startReader = (): void => {
     reading: null,
   }
   reader.worker.onmessage = (event: MessageEvent<ImportResponse>) => onMessage(reader, event.data)
-  reader.worker.onerror = () => dropReader(reader, 'worker')
+  reader.worker.onerror = () => dropReader(reader)
   readers.push(reader)
   for (const part of PARTS) postPart(reader, part)
 }
 
 /* A reader that fails is dropped, and the shot it was reading goes with it;
  * with none left the references count as failed, and the next attempt starts
- * a fresh one. */
-function dropReader(reader: Reader, error: ShotError): void {
+ * a fresh one, which reads the shots still queued. */
+function dropReader(reader: Reader): void {
   const at = readers.indexOf(reader)
   // Already dropped: a crash can follow the error that dropped it.
   if (at < 0) return
@@ -554,7 +566,7 @@ function dropReader(reader: Reader, error: ShotError): void {
   for (const part of PARTS) {
     if (partStatus[part].value !== 'idle') partStatus[part].value = 'failed'
   }
-  failUnreadShots(error)
+  failUnreadShots()
 }
 
 // Fetch a part once and give every reader its copy; ready once one says so.
@@ -585,7 +597,7 @@ async function ensurePart(part: ReferencePart): Promise<void> {
     // the failing URL is what a bug report needs.
     console.error('Screenshot import references failed to load', error)
     status.value = 'failed'
-    failUnreadShots('references', part)
+    failUnreadShots(part)
   }
 }
 
@@ -601,7 +613,7 @@ const decodeFile = async (file: Blob): Promise<ImageBitmap | null> => {
 
 // Queue a shot from its decoded file, null when the file did not decode. With a
 // part it needs failed the shot fails too, but its pixels stay queued for the
-// retry the next added shot makes.
+// retry the next load makes.
 const queueShot = (shot: EngineShot, bitmap: ImageBitmap | null): void => {
   if (!bitmap) return failShot(shot, 'unsupported')
   if (bitmap.width < MIN_WIDTH) return failShot(shot, 'too-small')
@@ -628,10 +640,8 @@ const dropShot = (id: string): void => {
 }
 
 const saveLearned = (next: LearnedIcon[]): void => {
-  learned.value = next
+  holdLearned(next)
   writeStorage(LEARNED_KEY, serializeLearnedIcons(next))
-  const message: ImportRequest = { type: 'learned', learned: next }
-  for (const reader of readers) reader.worker.postMessage(message)
 }
 
 /* Teach a face as a hero; with no hero, take back what the face was taught. */
@@ -646,19 +656,23 @@ const learnFace = (characterId: number | null, descriptor: Float32Array): void =
 
 /* What a hero correction teaches. `cells` are one card as each screenshot
  * shows it, those whose frame placed the face surely by the import's own test
- * (else the crop may be off the face). A card the reader was sure of teaches
- * nothing. Of the others the first teaches its face, unless the pick is the
+ * (else the crop may be off the face). A card a face example named takes the
+ * pick as its own lesson however sure it was, since a wrong lesson matches the
+ * face it was taught perfectly. Any other card the reader was sure of teaches
+ * nothing. Of the rest the first teaches its face, unless the pick is the
  * reader's own top candidate or no hero, which takes back what the face was
- * taught; the rest take back what each was taught on its own. */
+ * taught; the others take back what each was taught on its own. */
 const learnCorrection = (
   cells: readonly Pick<HeroReading, 'sure' | 'candidates' | 'descriptor'>[],
   characterId: number | null,
 ): void => {
+  for (const cell of cells) {
+    if (cell.candidates[0]?.learned) learnFace(characterId, cell.descriptor)
+  }
   cells
-    .filter((cell) => !cell.sure)
+    .filter((cell) => !cell.sure && !cell.candidates[0]?.learned)
     .forEach((cell, i) => {
-      const teach =
-        i === 0 && characterId !== null && cell.candidates[0]?.characterId !== characterId
+      const teach = i === 0 && cell.candidates[0]?.characterId !== characterId
       learnFace(teach ? characterId : null, cell.descriptor)
     })
 }

@@ -237,6 +237,9 @@ const deleteItem = (item: DropdownItem, e: MouseEvent): void => {
 
 const runAction = (): void => {
   hide()
+  // What the action opens gives the focus back to what holds it here, and the
+  // row is about to go.
+  focusTrigger()
   emit('action')
 }
 

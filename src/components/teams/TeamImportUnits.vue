@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /* A formation shot's units in its review grid: each portrait as the shot
    shows it, its tile, and the unit it is taken for, picked from the units its
-   side can field, over two numbered boards, the screenshot's and the side as
+   side can field, and from every hero while the portraits alone name the
+   side's heroes, over two numbered boards, the screenshot's and the side as
    it will be placed, so a tile can be checked against both. A portrait on the
    screenshot opens its unit's choices too, the reading to confirm first, so a
    unit is checked without scrolling to its card. The units it misses are
@@ -14,6 +15,7 @@ import { computed, ref, useId } from 'vue'
 import ImportCell from '@/components/import/ImportCell.vue'
 import ImportCellGrid from '@/components/import/ImportCellGrid.vue'
 import ImportCellState from '@/components/import/ImportCellState.vue'
+import ImportHeroPicker from '@/components/import/ImportHeroPicker.vue'
 import ImportSideHead from '@/components/import/ImportSideHead.vue'
 import TeamImportNextBadge from '@/components/teams/TeamImportNextBadge.vue'
 import TeamImportPlaceCount from '@/components/teams/TeamImportPlaceCount.vue'
@@ -67,11 +69,14 @@ const unitViews = computed((): UnitView[] => {
   const reading = shot.reading
   if (!reading || !isFormationReading(reading)) return []
   const assigned = units.assignments.map((assignment) => assignment.unitId)
+  // A pick of a unit the side no longer fields is kept, and is no edit until it does.
+  const counts = (pick: number | null | undefined): boolean =>
+    pick === null || (pick !== undefined && units.options.includes(pick))
   return units.assignments.map((assignment, index) => ({
     index,
     unitId: assignment.unitId,
     state: assignment.state,
-    edited: shot.unitOverrides[index] !== undefined,
+    edited: counts(shot.unitOverrides[index]),
     tile: reading.units[index]?.hexId ?? 0,
     card: shot.unitCards[index] ?? '',
     items: [
@@ -87,6 +92,26 @@ const unitViews = computed((): UnitView[] => {
 
 const pickUnit = (index: number, key: string): void => {
   emit('setUnit', shot.id, index, key === 'none' ? null : Number(key))
+}
+
+// The picker of every hero, for one portrait, under the control that opened it.
+const heroPicker = ref<{ index: number; toggle: Element } | null>(null)
+
+const heroCandidates = computed(() => {
+  const reading = shot.reading
+  if (!heroPicker.value || !reading || !isFormationReading(reading)) return []
+  return reading.units[heroPicker.value.index]?.candidates ?? []
+})
+
+const browseHeroes = (index: number): void => {
+  const toggle = sectionEl.value?.querySelectorAll('.unit-pick')[index]
+  if (toggle) heroPicker.value = { index, toggle }
+}
+
+const setHero = (unitId: number | null): void => {
+  const target = heroPicker.value
+  heroPicker.value = null
+  if (target) emit('setUnit', shot.id, target.index, unitId)
 }
 
 // The unit pointed at in the list, ringed on both boards.
@@ -190,7 +215,9 @@ const missingRows = computed(() => (shotTeam.value === null ? [] : rows(shotTeam
 
 // The side's units on a tile, of every unit it fields: the portraits' and the missing ones.
 const placeCount = computed(() => {
-  const shown = unitViews.value.filter((view) => view.unitId !== null).length
+  const shown = unitViews.value.filter(
+    (view) => view.unitId !== null && units.placed?.holds(view.tile),
+  ).length
   return {
     placed: shown + missingRows.value.filter((row) => row.tile !== null).length,
     total: shown + missingRows.value.length,
@@ -274,6 +301,7 @@ const portraitPicker = ref<(Omit<TilePicker, 'side'> & { index: number }) | null
 const clickPortrait = (index: number, event: Event): void => {
   const view = unitViews.value[index]
   const at = anchorAt(event, 'bottom')
+  heroPicker.value = null
   if (!view || !at) return
   portraitPicker.value =
     portraitPicker.value?.index === index ? null : { index, hexId: view.tile, ...at }
@@ -304,6 +332,12 @@ const portraitChoices = computed(() => {
     confirm: view.state === 'review' && view.unitId !== null ? view.unitId : undefined,
   }
 })
+
+const browsePortrait = (): void => {
+  const target = portraitPicker.value
+  portraitPicker.value = null
+  if (target) heroPicker.value = { index: target.index, toggle: target.opener }
+}
 
 const setPortraitUnit = (unitId: number | null): void => {
   const target = portraitPicker.value
@@ -429,7 +463,9 @@ const tileBoxes = (): HTMLInputElement[] => [
             :picked-here="portraitChoices.view.unitId"
             :confirm="portraitChoices.confirm"
             clear-label="app.import-none"
+            :any-hero="units.anyHero"
             @pick="setPortraitUnit"
+            @browse="browsePortrait"
             @confirm="setPortraitUnit(portraitChoices.view.unitId)"
             @close="portraitPicker = null"
           />
@@ -465,7 +501,10 @@ const tileBoxes = (): HTMLInputElement[] => [
             floating
             click-only
             class="unit-pick"
+            :action="units.anyHero ? i18n.t('app.pick-hero') : undefined"
+            @open="heroPicker = null"
             @select="pickUnit(view.index, $event)"
+            @action="browseHeroes(view.index)"
           />
         </template>
         <template #meta>
@@ -516,6 +555,15 @@ const tileBoxes = (): HTMLInputElement[] => [
       </template>
     </ImportCellGrid>
     <p v-if="typeError" class="type-error" role="alert">{{ typeError }}</p>
+    <ImportHeroPicker
+      v-if="heroPicker"
+      :key="heroPicker.index"
+      :toggle="heroPicker.toggle"
+      :candidates="heroCandidates"
+      :removable="false"
+      @pick="setHero"
+      @close="heroPicker = null"
+    />
   </div>
 </template>
 
