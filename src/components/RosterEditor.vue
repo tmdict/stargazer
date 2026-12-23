@@ -56,6 +56,7 @@ import {
 } from '@/lib/characters/upgradeLevels'
 import type { CharacterType, LockedHeroes } from '@/lib/types/character'
 import { useI18nStore } from '@/stores/i18n'
+import { isComposing } from '@/utils/keyboard'
 
 const props = defineProps<{
   heroes: readonly CharacterType[]
@@ -214,7 +215,7 @@ const pickTicked = (kind: UpgradeKind, level: number): void =>
 // Esc leaves selecting unless a modal is open: the modal takes the key, and
 // one closed by it stays in the document until the next render.
 const onKeyDown = (event: KeyboardEvent): void => {
-  if (event.key !== 'Escape' || !selecting.value) return
+  if (event.key !== 'Escape' || !selecting.value || isComposing(event)) return
   if (document.querySelector('[aria-modal="true"]')) return
   stopSelecting()
 }

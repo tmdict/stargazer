@@ -27,6 +27,7 @@ import RenameButton from '@/components/ui/RenameButton.vue'
 import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
 import TextMarked from '@/components/ui/TextMarked.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
+import { holdsUnsavedBoards } from '@/composables/useGridPersistence'
 import { useInlineRename } from '@/composables/useInlineRename'
 import { useTeamsTransfer } from '@/composables/useLibraryTransfer'
 import { useSavedTeamSearch } from '@/composables/useSavedTeamSearch'
@@ -174,8 +175,16 @@ const modeChip = (team: SavedTeam): string => i18n.t(TEAM_MODES[team.mode].label
 
 const updatedLabel = useUpdatedLabel()
 
-// 'all' = the Delete all button; team ids arm the per-card Delete.
+// 'all' = the Delete all button; team ids arm the per-card Delete, and
+// `load:` and `duplicate:` ids the two buttons that replace the boards.
 const { armed, confirm } = useArmedConfirm()
+
+const mayReplaceBoards = (key: string, team: SavedTeam): boolean =>
+  !holdsUnsavedBoards(team.mode) || confirm(key)
+
+const handleLoad = (team: SavedTeam): void => {
+  if (mayReplaceBoards(`load:${team.id}`, team)) emit('load', team)
+}
 
 const handleDelete = (team: SavedTeam): void => {
   if (!confirm(team.id)) return
@@ -201,6 +210,7 @@ const openPreview = (team: SavedTeam): void => {
 }
 
 const handleDuplicate = (team: SavedTeam): void => {
+  if (!mayReplaceBoards(`duplicate:${team.id}`, team)) return
   const copy = library.duplicate(team.id)
   if (!copy) {
     error(i18n.t('app.teams-limit', { max: MAX_SAVED_TEAMS }))
@@ -455,11 +465,24 @@ const exportTip = computed((): string =>
           </div>
 
           <div class="card-actions">
-            <button type="button" class="card-btn primary" @click="emit('load', team)">
-              {{ i18n.t('app.load') }}
+            <button
+              type="button"
+              class="card-btn primary"
+              :class="{ 'confirm-armed': armed === `load:${team.id}` }"
+              @click="handleLoad(team)"
+            >
+              <ConfirmLabel :armed="armed === `load:${team.id}`" :label="i18n.t('app.load')" />
             </button>
-            <button type="button" class="card-btn" @click="handleDuplicate(team)">
-              {{ i18n.t('app.duplicate') }}
+            <button
+              type="button"
+              class="card-btn"
+              :class="{ 'confirm-armed': armed === `duplicate:${team.id}` }"
+              @click="handleDuplicate(team)"
+            >
+              <ConfirmLabel
+                :armed="armed === `duplicate:${team.id}`"
+                :label="i18n.t('app.duplicate')"
+              />
             </button>
             <button
               type="button"

@@ -157,7 +157,25 @@ export function teamContentKey(encoded: string): string | null {
 export function holdsUnsavedWork(encoded: string, source: SavedTeam | undefined): boolean {
   if (source) return teamContentKey(encoded) !== teamContentKey(source.data)
   const decoded = decodeTeamData(encoded)
-  return !!decoded?.boards.some((board) => board.c?.length || board.s?.length || board.a?.length)
+  return !!decoded?.boards.some(
+    (board) => board.c?.length || board.s?.length || board.a?.length || board.y?.length,
+  )
+}
+
+/* What boards that came from a saved team do when a newer version of it
+ * arrives, from a Drive sync or another tab. Boards without unsaved work
+ * `follow` it, so that Save cannot write the older version back over it.
+ * Boards edited since `leave` the team, so that Save adds a second one and
+ * both versions are kept. */
+export function onNewerVersion(
+  encoded: string,
+  before: SavedTeam,
+  after: SavedTeam,
+): 'follow' | 'leave' | 'stay' {
+  // The boards' own Save changes the record too.
+  if (!holdsUnsavedWork(encoded, after)) return 'stay'
+  if (!holdsUnsavedWork(encoded, before)) return 'follow'
+  return holdsUnsavedWork(before.data, after) ? 'leave' : 'stay'
 }
 
 /* Validate one record from untrusted storage (hydration) or an import file.

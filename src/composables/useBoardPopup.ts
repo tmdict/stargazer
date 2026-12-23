@@ -7,9 +7,11 @@
 
 import { onMounted, onUnmounted } from 'vue'
 
+import { isComposing } from '@/utils/keyboard'
+
 export function useBoardPopup(isOpen: () => boolean, close: () => void): void {
   const onKeydown = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || !isOpen()) return
+    if (event.key !== 'Escape' || !isOpen() || isComposing(event)) return
     event.stopPropagation()
     close()
   }

@@ -23,8 +23,8 @@ const STORAGE_PREFIX = 'stargazer.'
 // a save of its own before the page reloads must not write that back.
 let cleared = false
 
-// Returns whether the write landed, for callers that want to report data loss
-// (the saved-team library); board autosave callers ignore it.
+// Returns whether the write landed, for callers that keep or report what the
+// browser refused.
 export const writeStorage = (key: string, value: string): boolean => {
   if (import.meta.env.SSR || cleared) return false
   try {

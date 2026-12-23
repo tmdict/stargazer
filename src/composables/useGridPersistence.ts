@@ -33,12 +33,13 @@ import {
   type GridState,
 } from '@/lib/teams/gridStateSerializer'
 import { isTeamModeKey, type TeamModeKey } from '@/lib/teams/modes'
-import { holdsUnsavedWork, type SavedTeam } from '@/lib/teams/savedTeam'
+import { holdsUnsavedWork, onNewerVersion, type SavedTeam } from '@/lib/teams/savedTeam'
 import { useArtifactStore } from '@/stores/artifact'
 import { useDuelBoard } from '@/stores/duelBoard'
 import { useGridStore } from '@/stores/grid'
 import type { BoardKind } from '@/stores/gridContext'
 import { useGrids } from '@/stores/grids'
+import { useTeamLibrary } from '@/stores/teamLibrary'
 import {
   ARENA_STORAGE_KEY,
   DUEL_BOARD_STORAGE_KEY,
@@ -74,9 +75,24 @@ export interface ActiveSlot {
   sourceId: string | null
 }
 
+// Boards the browser refused to store, by mode. A switch of mode rebuilds from
+// what `readTeamsSlot` returns, so they are kept here for the way back.
+const unstored = new Map<TeamModeKey, string>()
+
+// Returns the text the slot holds, or null when the browser refused it.
+const writeTeamsSlot = (mode: TeamModeKey, slot: ActiveSlot): string | null => {
+  const text = JSON.stringify(slot)
+  if (writeStorage(teamsSlotKey(mode), text)) {
+    unstored.delete(mode)
+    return text
+  }
+  unstored.set(mode, text)
+  return null
+}
+
 /* A mode's saved boards, or null when there are none to read. */
 export const readTeamsSlot = (mode: TeamModeKey): ActiveSlot | null => {
-  const raw = readStorage(teamsSlotKey(mode))
+  const raw = unstored.get(mode) ?? readStorage(teamsSlotKey(mode))
   if (!raw) return null
   try {
     const slot = JSON.parse(raw) as ActiveSlot
@@ -90,15 +106,25 @@ export const readTeamsSlot = (mode: TeamModeKey): ActiveSlot | null => {
   }
 }
 
-/* A saved team that a newer version replaced, as a Drive sync brings one from
- * another device: stored boards that came from it and hold no unsaved work
- * take the newer version, so that Save cannot write the older one back over
- * it. Boards on show follow through the Teams page itself. */
+/* Whether a mode's boards hold work no saved team keeps, which replacing them
+ * would lose. */
+export const holdsUnsavedBoards = (mode: TeamModeKey): boolean => {
+  const slot = readTeamsSlot(mode)
+  return slot !== null && holdsUnsavedWork(slot.data, useTeamLibrary().get(slot.sourceId))
+}
+
+/* Applies `onNewerVersion` to the stored boards that came from `before`, as a
+ * Drive sync replaces it with `after`, which has another id when the two were
+ * the same team saved on two devices. The Teams page does the same for the
+ * boards on show. */
 export const followSavedTeam = (before: SavedTeam, after: SavedTeam): void => {
   const slot = readTeamsSlot(after.mode)
-  if (slot?.sourceId !== after.id || holdsUnsavedWork(slot.data, before)) return
-  const next: ActiveSlot = { data: after.data, sourceId: after.id }
-  writeStorage(teamsSlotKey(after.mode), JSON.stringify(next))
+  if (slot?.sourceId !== before.id) return
+  const step = onNewerVersion(slot.data, before, after)
+  writeTeamsSlot(after.mode, {
+    data: step === 'follow' ? after.data : slot.data,
+    sourceId: step === 'leave' ? null : after.id,
+  })
 }
 
 /* The Arena's or a Teams mode's saved boards, decoded; null when none are
@@ -201,6 +227,9 @@ export function useTeamsPersistence(
   const grids = useGrids()
   const paused = ref(false)
   let started = false
+  // The live mode's slot as this page last read or wrote it. Boards unchanged
+  // since are not written, so a tab left open keeps what another has stored.
+  let known: string | null = null
 
   const snapshot = (): string =>
     encodeTeamData(
@@ -220,7 +249,7 @@ export function useTeamsPersistence(
 
   const write = (encoded: string): void => {
     const slot: ActiveSlot = { data: encoded, sourceId: sourceId.value }
-    writeStorage(teamsSlotKey(mode.value), JSON.stringify(slot))
+    if (JSON.stringify(slot) !== known) known = writeTeamsSlot(mode.value, slot)
   }
 
   return {
@@ -229,7 +258,10 @@ export function useTeamsPersistence(
       return isTeamModeKey(stored) ? stored : null
     },
     persistMode: (next) => writeStorage(TEAMS_MODE_KEY, next),
-    load: readTeamsSlot,
+    load: (next) => {
+      known = readStorage(teamsSlotKey(next))
+      return readTeamsSlot(next)
+    },
     snapshot,
     // Inert until startAutosave marks this instance as the slot's writer: on a
     // degraded page (data never loaded, initialize skipped) a flush would

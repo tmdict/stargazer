@@ -4,7 +4,16 @@
  * at once. The stored value is read only once the page has mounted, so the
  * baked page shows the site's lists. */
 
-import { computed, inject, provide, ref, shallowReactive, type InjectionKey, type Ref } from 'vue'
+import {
+  computed,
+  inject,
+  onScopeDispose,
+  provide,
+  ref,
+  shallowReactive,
+  type InjectionKey,
+  type Ref,
+} from 'vue'
 import formationData from 'virtual:formation-rules'
 
 import type { RuleCard } from '@/lib/placement/formationRules'
@@ -26,7 +35,7 @@ import {
   type Lists,
 } from '@/lib/placement/listEdits'
 import type { HeroFilter, ListEntry } from '@/lib/placement/types'
-import { readStorage, removeStorage, writeStorage } from '@/utils/storage'
+import { readStorage, removeStorage, watchStorage, writeStorage } from '@/utils/storage'
 import {
   heroesMatching,
   RULE_HEROES,
@@ -136,10 +145,21 @@ export function createListEditor(current: Readonly<Ref<string>>, events: ListEdi
     const read = readListEdits(readStorage(LIST_EDITS_KEY), SITE_LISTS, HERO_IDS)
     lists.value = read.lists
     since.value = read.since
-    notes.value = read.notes
+    notes.value.push(...read.notes)
     // What reading left out goes from the browser too.
     if (read.notes.length) persist()
   }
+
+  // Another tab's edit is taken over. The undo steps go, since they would bring
+  // the lists back as they stood before it. Lists the browser refused to store
+  // are only here, so they stay.
+  function follow(): void {
+    if (saveFailed.value) return
+    load()
+    past.length = 0
+    future.length = 0
+  }
+  onScopeDispose(watchStorage(LIST_EDITS_KEY, follow))
 
   const snapshot = (list: string | null): Snapshot =>
     clone({ lists: lists.value, since: since.value, list })

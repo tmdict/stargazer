@@ -114,7 +114,8 @@ export type MergeOutcome<T> =
   | { status: 'confirm-delete'; count: number; ids: string[] }
 
 const MARKER_LIFETIME_MS = 365 * 24 * 60 * 60 * 1000
-const OTHER_VERSION = ' (other version)'
+// Ends the name of the second version, where both are kept.
+export const OTHER_VERSION = ' (other version)'
 
 // An edit count that still counts up exactly.
 export const isCount = (value: unknown): value is number =>

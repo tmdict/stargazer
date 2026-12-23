@@ -191,10 +191,9 @@ const loadNames = (): void => {
 }
 
 const saveNames = (): void => {
-  writeStorage(
-    NAMES_KEY,
-    JSON.stringify({ prefix: names.prefix, left: names.left, right: names.right }),
-  )
+  // The default prefix is left out, so that it follows the season.
+  const prefix = names.prefix === defaultNames().prefix ? undefined : names.prefix
+  writeStorage(NAMES_KEY, JSON.stringify({ prefix, left: names.left, right: names.right }))
 }
 
 const findShot = (id: string): ImportShot | undefined => shots.value.find((s) => s.id === id)

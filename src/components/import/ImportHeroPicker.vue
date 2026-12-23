@@ -14,6 +14,7 @@ import type { HeroCandidate } from '@/lib/import/card/types'
 import type { CharacterType } from '@/lib/types/character'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
+import { isComposing } from '@/utils/keyboard'
 
 const { candidates } = defineProps<{
   position: { x: number; y: number }
@@ -48,7 +49,7 @@ const pinned = computed(() =>
       keep-on-leave
       @close="emit('close')"
       @click.stop
-      @keydown.esc.stop="emit('close')"
+      @keydown.esc.stop="isComposing($event) || emit('close')"
     >
       <CharacterSelectionPalette
         :characters="heroes"

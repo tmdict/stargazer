@@ -7,6 +7,7 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useContactForm } from '@/composables/useContactForm'
 import { useToast } from '@/composables/useToast'
 import { useI18nStore } from '@/stores/i18n'
+import { isComposing } from '@/utils/keyboard'
 
 import '@/styles/content.css'
 
@@ -72,7 +73,7 @@ const onDocPointerDown = (e: PointerEvent): void => {
 }
 
 const onKeyDown = (e: KeyboardEvent): void => {
-  if (e.key !== 'Escape' || !open.value) return
+  if (e.key !== 'Escape' || !open.value || isComposing(e)) return
   e.stopPropagation()
   open.value = false
 }

@@ -159,6 +159,8 @@ describe('holdsUnsavedWork', () => {
         undefined,
       ),
     ).toBe(true)
+    const synergyOnly = encode({ boards: [{ m: 'arena1', y: [[1, 11, Team.ALLY]] }], mode: '1v1' })
+    expect(holdsUnsavedWork(synergyOnly, undefined)).toBe(true)
     expect(holdsUnsavedWork(encode(EMPTY), undefined)).toBe(false)
   })
 })

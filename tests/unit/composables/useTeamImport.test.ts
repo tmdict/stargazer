@@ -281,6 +281,22 @@ describe('replay tile picks', () => {
   })
 })
 
+describe('the saved record names', () => {
+  // A stored default would keep naming this season once the next one starts.
+  it('hold a prefix only when it is not the default one', () => {
+    vi.stubEnv('SSR', false)
+    const { storage } = stubLocalStorage()
+    const api = hold()
+    const saved = (): unknown => JSON.parse(storage.get('stargazer.import.names')!)
+    api.names.left = 'A'
+    api.saveNames()
+    expect(saved()).toEqual({ left: 'A', right: '' })
+    api.names.prefix = 'Cup'
+    api.saveNames()
+    expect(saved()).toEqual({ prefix: 'Cup', left: 'A', right: '' })
+  })
+})
+
 describe('clearing an import', () => {
   it('drops unsaved name edits back to the names last saved', () => {
     vi.stubEnv('SSR', false)

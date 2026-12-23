@@ -92,7 +92,7 @@ The Formation engine rules page (`/guide/pvp/generator/rules`) shows each unit's
 
 ## A visitor's lists
 
-The Hero lists page (`/guide/pvp/generator/rules/lists`) lets a visitor change the lists the rules read and copy or export the changed ones; the site always places heroes by its own. The browser keeps the changed lists under `stargazer.placement.lists` as they are made (`src/lib/placement/listEdits.ts`), and Back to the site's lists for every list removes the key:
+The Hero lists page (`/guide/pvp/generator/rules/lists`) lets a visitor change the lists the rules read and copy or export the changed ones; the site always places heroes by its own. The browser keeps the changed lists under `stargazer.placement.lists` as they are made (`src/lib/placement/listEdits.ts`), and Back to the site's lists for every list removes the key. A page open in another tab takes the change over and drops its undo steps:
 
 ```json
 {

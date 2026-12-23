@@ -105,7 +105,15 @@ function createDriveSync() {
 
   const teamsPort: LibraryPort<(typeof library.teams)[number]> = {
     records: () => library.teams,
-    applySync: library.applySync,
+    applySync: (merge) => {
+      const earlier = [...library.teams]
+      const outcome = library.applySync(merge)
+      for (const before of earlier) {
+        const after = library.get(before.id)
+        if (after) followSavedTeam(before, after)
+      }
+      return outcome
+    },
     persisted: () => library.persisted,
   }
   const rostersPort: LibraryPort<(typeof rosters.rosters)[number]> = {
@@ -342,17 +350,7 @@ function createDriveSync() {
       }
     }
 
-    const earlier = new Map(library.teams.map((team) => [team.id, team]))
-    try {
-      await syncOne('teams', TEAMS_SYNC, teamsPort)
-    } finally {
-      for (const team of library.teams) {
-        const before = earlier.get(team.id)
-        if (before && TEAMS_SYNC.content(before) !== TEAMS_SYNC.content(team)) {
-          followSavedTeam(before, team)
-        }
-      }
-    }
+    await syncOne('teams', TEAMS_SYNC, teamsPort)
     await syncOne('rosters', ROSTERS_SYNC, rostersPort)
     if (complete) save({ ...state, syncedAt: Date.now() })
 

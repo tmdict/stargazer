@@ -1,5 +1,6 @@
 import { onMounted, onScopeDispose, onUnmounted, readonly, ref, watch, type Ref } from 'vue'
 
+import { isComposing } from '@/utils/keyboard'
 import { isTouchHover } from '@/utils/pointer'
 import { useOverlay } from './useOverlay'
 
@@ -152,7 +153,7 @@ export function useDropdown({
   })
 
   const onKeyDown = (e: KeyboardEvent): void => {
-    if (e.key !== 'Escape') return
+    if (e.key !== 'Escape' || isComposing(e)) return
     stopWaiting()
     if (!open.value) return
     e.stopPropagation()

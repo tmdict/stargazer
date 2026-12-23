@@ -37,7 +37,7 @@ import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import { useSlFile } from '@/components/guide/sl/useSlFile'
 import { useSlRoster } from '@/components/guide/sl/useSlRoster'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
-import { readSavedBoards, readTeamsSlot } from '@/composables/useGridPersistence'
+import { holdsUnsavedBoards, readSavedBoards } from '@/composables/useGridPersistence'
 import { useToast } from '@/composables/useToast'
 import type { AttrRecord } from '@/lib/characters/attributes'
 import { tilesLayout } from '@/lib/mapLookup'
@@ -64,11 +64,9 @@ import {
   type TeamVariantChoice,
   type VariantMatch,
 } from '@/lib/teams/modes'
-import { holdsUnsavedWork } from '@/lib/teams/savedTeam'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
-import { useTeamLibrary } from '@/stores/teamLibrary'
 import { setupSlContentMeta } from '@/utils/contentMeta'
 import { textGap } from '@/utils/skillLabels'
 
@@ -93,7 +91,6 @@ const {
   run,
 } = useSlFile()
 const rosters = useRosters()
-const library = useTeamLibrary()
 const router = useRouter()
 // The debug view (?tab=debug) puts a switch between a board's two formations on
 // every board that has both, with their scores.
@@ -323,9 +320,7 @@ const openArmed = computed(
 const open = (): void => {
   if (!shown.value || !drawn.value) return
   const { mode } = shown.value
-  const slot = readTeamsSlot(mode)
-  const replacing = slot !== null && holdsUnsavedWork(slot.data, library.get(slot.sourceId))
-  if (replacing && !armedConfirm.confirm(openKey(mode))) {
+  if (holdsUnsavedBoards(mode) && !armedConfirm.confirm(openKey(mode))) {
     show(i18n.t('app.sl-open-replaces', { mode }), 'info')
     return
   }

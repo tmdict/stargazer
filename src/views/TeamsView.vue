@@ -27,8 +27,9 @@ import { useShareLink } from '@/composables/useShareLink'
 import { useTeamLibraryFeedback } from '@/composables/useTeamLibraryFeedback'
 import { useTeamsRestore } from '@/composables/useTeamsRestore'
 import { useToast } from '@/composables/useToast'
-import { nextAutoName, uniqueName } from '@/lib/names'
+import { nextAutoName, suffixedName, uniqueName } from '@/lib/names'
 import { CURRENT_SEASON } from '@/lib/seasonal'
+import { OTHER_VERSION } from '@/lib/sync/merge'
 import { decodeTeamData, encodeMultiGridStateToLinkUrl } from '@/lib/teams/codec'
 import { packDisplayFlags } from '@/lib/teams/gridStateSerializer'
 import {
@@ -39,7 +40,12 @@ import {
   TEAM_VARIANTS,
   type TeamModeKey,
 } from '@/lib/teams/modes'
-import { canonicalTeamData, holdsUnsavedWork, type SavedTeam } from '@/lib/teams/savedTeam'
+import {
+  canonicalTeamData,
+  holdsUnsavedWork,
+  onNewerVersion,
+  type SavedTeam,
+} from '@/lib/teams/savedTeam'
 import type { TeamImportPlan } from '@/lib/teams/teamImport'
 import { useGameDataStore } from '@/stores/gameData'
 import { useGrids } from '@/stores/grids'
@@ -105,7 +111,7 @@ const teamsRestore = useTeamsRestore({
   getFlags: toFlags,
   applyFlags,
   // Stale provenance (deleted teams, restored backups) self-heals to null.
-  resolveSourceId: (id) => (id !== null && teamLibrary.get(id) ? id : null),
+  resolveSourceId: (id) => teamLibrary.get(id)?.id ?? null,
 })
 const { activeMode, variant } = teamsRestore
 
@@ -127,21 +133,32 @@ const dirty = computed(
     canonicalActive.value !== null &&
     holdsUnsavedWork(canonicalActive.value, sourceTeam.value),
 )
+// A match import names the boards it filled, and boards that left their saved
+// team keep its name; the name is offered by Save as New until the boards are
+// saved, replaced, or loaded. Otherwise boards on a named type are offered the
+// season and type ("S7 SL", then "S7 SL - 2"), the way most people already
+// name them; anything else gets "Team N".
+const pendingName = ref<string | null>(null)
+
 // A saved team can change under the boards it was loaded onto, when a Drive
-// sync or another tab brings a newer version. Boards with no unsaved changes
-// follow it, so that Save cannot write the older version back over it.
+// sync or another tab brings a newer version, or give way to the same team
+// under another id.
 watch(sourceTeam, (next, previous) => {
   const live = canonicalActive.value
-  if (!next || next.id !== previous?.id || live === null || !gameDataStore.dataLoaded) return
-  if (holdsUnsavedWork(live, previous) || !holdsUnsavedWork(live, next)) return
-  teamsRestore.applyTeamData(next.mode, next.data, next.id)
+  // Boards that took another team have changed `sourceId` themselves.
+  if (!next || previous?.id !== teamsRestore.sourceId.value) return
+  if (live === null || !gameDataStore.dataLoaded) return
+  const step = onNewerVersion(live, previous, next)
+  if (step === 'follow') {
+    teamsRestore.applyTeamData(next.mode, next.data, next.id)
+  } else if (step === 'leave') {
+    teamsRestore.sourceId.value = null
+    pendingName.value = suffixedName(previous.name, OTHER_VERSION)
+  } else {
+    teamsRestore.sourceId.value = next.id
+  }
 })
 
-// A match import names the boards it filled; the name is offered by Save as
-// New until the boards are saved, replaced, or loaded. Otherwise boards on a
-// named type are offered the season and type ("S7 SL", then "S7 SL - 2"),
-// the way most people already name them; anything else gets "Team N".
-const pendingName = ref<string | null>(null)
 const suggestedName = computed(() => {
   if (pendingName.value !== null) return pendingName.value
   const names = teamLibrary.teams.map((team) => team.name)

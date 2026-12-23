@@ -7,7 +7,7 @@ import { encodeTeamData } from '@/lib/teams/codec'
 import { canonicalTeamData, type SavedTeam } from '@/lib/teams/savedTeam'
 import { Team } from '@/lib/types/team'
 import { useTeamLibrary } from '@/stores/teamLibrary'
-import { stubLocalStorage } from '../fixtures/storage'
+import { readEnvelope, stubLocalStorage, teamsSlotKey } from '../fixtures/storage'
 
 /* Google's side in memory. Its window answers with `account`, and a pass
  * opens the hidden folder of the account it was given for, whatever the page
@@ -150,6 +150,19 @@ describe('useDriveSync', () => {
 
   /* A pass kept before Google has said whose it is would act on that account
    * while the page still shows, and holds notes for, the connected one. */
+  it('keeps boards tied to a team that takes the id of the same team on Drive', async () => {
+    await connectFirst()
+    storage.clear()
+    storage.set('stargazer.teams.saved', JSON.stringify([{ ...team('x', 11), id: 'x-here' }]))
+    const slot = { data: team('x', 11).data, sourceId: 'x-here' }
+    storage.set(teamsSlotKey('1v1'), JSON.stringify(slot))
+    vi.resetModules()
+    setActivePinia(createPinia())
+    const { useDriveSync } = await import('@/composables/useDriveSync')
+    await useDriveSync().sync()
+    expect(readEnvelope(storage, '1v1')).toEqual({ ...slot, sourceId: 'x' })
+  })
+
   it('keeps no pass whose account it could not learn', async () => {
     const drive = await connectFirst()
     await vi.advanceTimersByTimeAsync(3_600_000)

@@ -128,6 +128,34 @@ describe('useTeamsRestore', () => {
     expect(threeAfter.boards[0]!.c).toEqual([[3, 13, Team.ALLY]])
   })
 
+  it('keeps boards the browser refused to store through a switch of mode and back', async () => {
+    const { restore, character } = createHarness()
+    restore.initialize(null)
+    const refuse = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('full')
+    })
+    character.placeCharacterOnHex(1, 11, Team.ALLY)
+    await nextTick()
+    restore.switchMode('1v1')
+    restore.switchMode('5v5')
+    expect(decodeBoards(restore.snapshot()).boards[0]!.c).toEqual([[1, 11, Team.ALLY]])
+
+    // The boards kept in memory last as long as the page: let them go.
+    refuse.mockRestore()
+    restore.switchMode('1v1')
+    restore.switchMode('3v3')
+  })
+
+  it('writes nothing over what another tab stored since, when its own boards are unchanged', () => {
+    const { restore } = createHarness()
+    restore.initialize(null)
+    restore.switchMode('1v1')
+    const theirs = JSON.stringify({ data: encode1v1WithUnit(), sourceId: null })
+    storage.set(teamsSlotKey('1v1'), theirs)
+    restore.switchMode('3v3')
+    expect(storage.get(teamsSlotKey('1v1'))).toBe(theirs)
+  })
+
   it('switchVariant moves every board onto the chosen list, keeping heroes and provenance', async () => {
     const { restore, grids, character } = createHarness()
     restore.initialize(null)

@@ -1,5 +1,7 @@
 import { onMounted, onUnmounted, watch, type Ref } from 'vue'
 
+import { isComposing } from '@/utils/keyboard'
+
 interface UseOverlayOptions {
   elementRef: Ref<HTMLElement | undefined | null>
   /** A part of the surface rendered outside `elementRef`, such as a panel
@@ -39,7 +41,7 @@ export function useOverlay({
   capture = false,
 }: UseOverlayOptions): void {
   const handleEscape = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape') return
+    if (e.key !== 'Escape' || isComposing(e)) return
     if (isOpen && !isOpen.value) return
     onClose()
   }
@@ -47,10 +49,12 @@ export function useOverlay({
   const isInside = (target: Node): boolean =>
     !!elementRef.value?.contains(target) || !!detachedRef?.value?.contains(target)
 
-  // A click target detached mid-bubble (a pick removing itself from a list, a
-  // hero removed by the click) can't be attributed by contains(), so record
-  // where the press started on capture, before any handler can detach it, and
-  // attribute the click to that.
+  // The click's target alone doesn't say whether the click was outside. One
+  // detached mid-bubble (a pick removing itself from a list, a hero removed by
+  // the click) is inside nothing, and a press that began inside and was let go
+  // outside, as when selecting text, clicks what is behind the surface. So
+  // record where the press started, on capture, before any handler can detach
+  // it, and attribute the click to that.
   let pressStartedInside = false
 
   const handlePointerDown = (e: PointerEvent) => {
@@ -60,7 +64,9 @@ export function useOverlay({
   const handleClickOutside = (e: MouseEvent) => {
     if (isOpen && !isOpen.value) return
     if (!elementRef.value || !(e.target instanceof Node)) return
-    if (e.target.isConnected ? isInside(e.target) : pressStartedInside) return
+    if (isInside(e.target)) return
+    // A click made with the keyboard (no `detail`) has no press of its own.
+    if (pressStartedInside && (e.detail > 0 || !e.target.isConnected)) return
     onClose()
   }
 

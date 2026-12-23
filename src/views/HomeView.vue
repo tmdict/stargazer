@@ -305,9 +305,11 @@ if (!sharedLinkRestored && activeTab.value === 'honorDuel') duelBoard.open(null)
 // No restored share link: restore the stored board of the tab the page opened
 // on. Done on mount because localStorage is unavailable during SSG, so the first
 // client render matches the pre-rendered empty grid. Autosave starts after the
-// restore so the restore isn't what triggers a write.
+// restore so the restore isn't what triggers a write, and not at all when the
+// game data failed to load: it would write the empty board over the stored one.
 onMounted(() => {
-  if (!sharedLinkRestored && gameDataStore.dataLoaded) {
+  if (!gameDataStore.dataLoaded) return
+  if (!sharedLinkRestored) {
     const flags = duelShown.value ? boards.openDuel() : boards.openArena()
     if (flags) applyFlags(flags)
   }

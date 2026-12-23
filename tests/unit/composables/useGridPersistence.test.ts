@@ -42,9 +42,9 @@ describe('useTeamsPersistence', () => {
     expect(storage.get(teamsSlotKey('3v3'))).toBe('existing-slot')
   })
 
-  // Boards that follow would otherwise read as unsaved changes, and Save
-  // would write the older version back over the newer one.
-  it('moves stored boards onto a newer version of their saved team, unless they were edited', () => {
+  // Save would otherwise write the older version, or the edited one, back over
+  // the newer one.
+  it('moves stored boards onto a newer version of their saved team, and unties edited ones', () => {
     const boards = (hex: number): string =>
       canonicalTeamData(encodeTeamData({ boards: [{ m: 'arena1', c: [[1, hex, Team.ALLY]] }] }))!
     const version = (hex: number): SavedTeam => ({
@@ -61,8 +61,10 @@ describe('useTeamsPersistence', () => {
     expect(readEnvelope(storage, '1v1')).toEqual({ data: boards(12), sourceId: 'x' })
 
     storage.set(teamsSlotKey('1v1'), JSON.stringify({ data: boards(13), sourceId: 'x' }))
+    followSavedTeam(version(12), { ...version(12), name: 'renamed' })
+    expect(readEnvelope(storage, '1v1')).toEqual({ data: boards(13), sourceId: 'x' })
     followSavedTeam(version(12), version(14))
-    expect(readEnvelope(storage, '1v1').data).toBe(boards(13))
+    expect(readEnvelope(storage, '1v1')).toEqual({ data: boards(13), sourceId: null })
   })
 
   it('routes flush writes to the live mode slot as { data, sourceId }', () => {

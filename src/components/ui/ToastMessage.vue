@@ -23,7 +23,9 @@ const ICONS: Record<ToastItem['type'], Component> = {
 </script>
 
 <template>
-  <div :class="`toast toast-${type}`" @click="emit('close')">
+  <!-- A toast sits outside every window, which would take the click for one
+       outside itself and close. -->
+  <div :class="`toast toast-${type}`" @click.stop="emit('close')">
     <div class="toast-content">
       <component :is="ICONS[type]" :size="18" class="toast-icon" aria-hidden="true" />
       <span class="toast-message">{{ message }}</span>
