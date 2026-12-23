@@ -26,13 +26,13 @@ import {
   SITE_LISTS,
   useListWords,
 } from '@/components/guide/lists/useListEditor'
-import { opensElsewhere } from '@/composables/useDropdown'
 import { useToast } from '@/composables/useToast'
 import { SL_RULES_PATH } from '@/lib/guide'
 import { listsExportFile, listsExportText, type ListProblem } from '@/lib/placement/listEdits'
 import { useGameDataStore } from '@/stores/gameData'
 import { setupSlListsContentMeta } from '@/utils/contentMeta'
 import { downloadBlob, timestampedName } from '@/utils/download'
+import { opensElsewhere } from '@/utils/linkClicks'
 
 import '@/styles/columns.css'
 import '@/styles/content.css'

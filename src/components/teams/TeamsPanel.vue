@@ -18,6 +18,7 @@ import SavedTeamsList from '@/components/teams/SavedTeamsList.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
 import TabView from '@/components/ui/TabView.vue'
 import { useSelectionState } from '@/composables/useSelectionState'
+import type { TeamModeKey } from '@/lib/teams/modes'
 import type { SavedTeam } from '@/lib/teams/savedTeam'
 import type { ArtifactType } from '@/lib/types/artifact'
 import type { CharacterType } from '@/lib/types/character'
@@ -33,6 +34,8 @@ defineProps<{
   phantimals: readonly PhantimalType[]
   // The saved team the boards were loaded from (badges its card in the list).
   loadedTeamId: string | null
+  // The mode on show while its boards hold unsaved work.
+  unsavedMode: TeamModeKey | null
 }>()
 
 const emit = defineEmits<{ loadTeam: [team: SavedTeam] }>()
@@ -123,7 +126,7 @@ const handleArenaSelected = (mapKey: string) => {
         <RosterPanel :scrollable="false" />
       </template>
       <template #saved>
-        <SavedTeamsList :loaded-team-id @load="handleLoadTeam" />
+        <SavedTeamsList :loaded-team-id :unsaved-mode @load="handleLoadTeam" />
       </template>
     </TabView>
   </BottomSheet>

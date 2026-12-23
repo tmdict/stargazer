@@ -5,7 +5,7 @@
    which is what picker clicks and the maps list target. GridContainer
    provides the board's context to its descendants. */
 
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 
 import ArenaPreviewGrid from '@/components/grid/ArenaPreviewGrid.vue'
 import GridContainer from '@/components/grid/GridContainer.vue'
@@ -71,12 +71,21 @@ const swapLabel = computed(() =>
     : `${i18n.t(isSwapPending.value ? 'app.swap-confirm' : 'app.swap')}: ${boardName.value}`,
 )
 
-// The overlays go as a swap ends, so the focus on one of them returns to the
-// button that started it.
+// The overlays go as a swap ends, so the focus on one of them moves to the swap
+// button of the active board: the target, or the source after a cancel. It can
+// take the focus once it is no longer inert.
 const swapButton = useTemplateRef<HTMLElement>('swapButton')
-watch(isSwapSource, (source) => {
-  if (!source && document.activeElement?.closest('.board-swap-overlay')) swapButton.value?.focus()
+watch(isSwapping, async (swapping) => {
+  if (swapping || !isActive.value) return
+  if (!document.activeElement?.closest('.board-swap-overlay')) return
+  await nextTick()
+  swapButton.value?.focus({ preventScroll: true })
 })
+
+// Choosing the boards of a swap makes neither of them active.
+const handleFocusIn = (): void => {
+  if (!isSwapping.value) grids.setActive(context.id)
+}
 
 // Export only this board: its .perspective-container holds the grid without the
 // active ring (on .grid-board) or these action buttons (siblings). Mirrors the
@@ -140,7 +149,7 @@ const handleClear = (): void => {
     :class="{ active: isActive }"
     :data-grid-board-id="context.id"
     @pointerdown="grids.setActive(context.id)"
-    @focusin="grids.setActive(context.id)"
+    @focusin="handleFocusIn"
   >
     <GridContainer :context :info :show-skills :tap-mode trim-sides :inert="isSwapping" />
 

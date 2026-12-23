@@ -214,7 +214,7 @@ export const useDragDrop = () => {
 // not outlive the drag UI, so this stays a component-provided API rather than
 // module state.
 
-export interface DropBoard {
+interface DropBoard {
   // What draws the board. Anything over it on the page, such as the bottom
   // sheet, takes the drop away from it.
   element: HTMLElement

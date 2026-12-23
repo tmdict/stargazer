@@ -4,11 +4,12 @@ import { RouterLink } from 'vue-router'
 
 import IconCaret from './IconCaret.vue'
 import IconGlobe from './IconGlobe.vue'
-import { opensElsewhere, useDropdown } from '@/composables/useDropdown'
+import { useDropdown } from '@/composables/useDropdown'
 import { usePanelFit } from '@/composables/usePanelFit'
 import { skillPath } from '@/lib/skillPath'
 import { SKILL_LOCALES, type SkillLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
+import { opensElsewhere } from '@/utils/linkClicks'
 
 import '@/styles/modal.css'
 

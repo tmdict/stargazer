@@ -6,6 +6,7 @@ import type { FormationReading, UnitReading } from '@/lib/import/screens/formati
 import {
   assignUnits,
   heroesFromUnits,
+  heroesPickedAway,
   identifyMap,
   missingUnits,
   portraitOptions,
@@ -101,6 +102,17 @@ describe('assignUnits', () => {
       { unitId: PHRAESTO, state: 'sure' },
       { unitId: SHADOW, state: 'sure' },
     ])
+    // Picking Phraesto by hand left his shadow to review.
+    expect(assignUnits(pair, [PHRAESTO], { 0: PHRAESTO }, () => true)[1]).toEqual({
+      unitId: SHADOW,
+      state: 'sure',
+    })
+    // A pick the reading gives no likeness takes nothing from a sure shadow.
+    const unlike = [unit(13, { 7: 0.5 }), unit(12, { [SHADOW]: 0.9, [PHRAESTO]: 0.3 })]
+    expect(assignUnits(unlike, [PHRAESTO], { 0: PHRAESTO }, () => true)[1]).toEqual({
+      unitId: SHADOW,
+      state: 'sure',
+    })
     // The shadow's portrait looks more like Phraesto, so the swap loses only 0.04.
     const unclear = [
       unit(13, { [PHRAESTO]: 0.95, [SHADOW]: 0.9 }),
@@ -253,6 +265,16 @@ describe('heroesFromUnits', () => {
       unit(5, { [WEDGE]: 0.9, 8: 0.7 }),
     ]
     expect(heroesFromUnits(units, {})).toEqual([5, ELIJAH_LAILAH, 6])
+  })
+})
+
+describe('heroesPickedAway', () => {
+  // Taking a hero off a portrait dropped them from its menu, with no way back.
+  it("names the hero a portrait's pick takes out of the lineup, and none for another's", () => {
+    const units = [unit(1, { 5: 0.9 }), unit(2, { 6: 0.8 })]
+    expect(heroesPickedAway(units, { 0: null }, 0)).toEqual([5])
+    expect(heroesPickedAway(units, { 0: 7 }, 0)).toEqual([5])
+    expect(heroesPickedAway(units, { 0: null }, 1)).toEqual([])
   })
 })
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /* A sentence whose parts link to a unit's rules or open a list. */
 
-import { answerLink } from '@/composables/useDropdown'
+import { answerLink } from '@/utils/linkClicks'
 import type { RulesLink } from './useRules'
 
 defineProps<{ parts: RulesLink[] }>()

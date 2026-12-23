@@ -8,9 +8,9 @@ import GuideSearch from '../GuideSearch.vue'
 import GuideDisc from '@/components/guide/GuideDisc.vue'
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
 import IconGem from '@/components/ui/IconGem.vue'
-import { answerLink } from '@/composables/useDropdown'
 import { matchCharacterNames } from '@/composables/useSkillSearch'
 import type { RuleUnitKind } from '@/lib/placement/formationRules'
+import { answerLink } from '@/utils/linkClicks'
 import {
   heroOf,
   RULE_LISTS,

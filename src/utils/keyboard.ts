@@ -42,6 +42,13 @@ export function openTabOnKey(
   tabs[next]!.focus()
 }
 
+// What holds the focus, to give it back to: a board's tiles, which take it too,
+// are SVG.
+export const focusedElement = (): HTMLElement | SVGElement | null => {
+  const active = document.activeElement
+  return active instanceof HTMLElement || active instanceof SVGElement ? active : null
+}
+
 // Whether a key pressed there types a character.
 export const isTextField = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&

@@ -6,8 +6,7 @@ import { useFocusTrap } from '@/composables/useFocusTrap'
 import { mountInPage, unmountAll } from '../fixtures/mount'
 
 // A dialog surface like BaseModal's, with a picture whose controls are inert.
-const mount = () => {
-  const opener = document.createElement('button')
+const mount = (opener: HTMLElement | SVGElement = document.createElement('button')) => {
   document.body.append(opener)
   opener.focus()
   const isOpen = ref(true)
@@ -50,6 +49,19 @@ describe('useFocusTrap', () => {
     isOpen.value = false
     await nextTick()
     expect(document.activeElement).toBe(opener)
+  })
+
+  // The search reads its opener the same way: closed over a tile, it left the
+  // focus at the top of the page.
+  it("gives focus back to a board's tile, which is SVG", async () => {
+    const tile = document.createElementNS('http://www.w3.org/2000/svg', 'a')
+    tile.setAttribute('tabindex', '0')
+    const { isOpen } = mount(tile)
+    await nextTick()
+
+    isOpen.value = false
+    await nextTick()
+    expect(document.activeElement).toBe(tile)
   })
 
   it('cycles between the ends a reader can focus, past an inert picture', async () => {

@@ -9,12 +9,12 @@
 import { Team } from '@/lib/types/team'
 import { readArtifact } from '../../artifact/artifacts'
 import type { ArtifactReading } from '../../artifact/types'
-import { readCards } from '../../card/card'
+import { ALIGNMENTS, artBoxOf, readCards } from '../../card/card'
 import { bestFrameAt } from '../../card/frames'
 import { FACE_ASPECT, heroDescriptor, rankHeroes } from '../../card/heroes'
 import type { HeroReading } from '../../card/types'
 import { cropResize, pixelDistance } from '../../core/image'
-import type { RgbaImage } from '../../core/types'
+import type { Rect, RgbaImage } from '../../core/types'
 import { GREEN_RING_FLOOR, isGreen, ringGreen } from '../match/ring'
 import type { ImportWarning, ReferenceSet } from '../match/types'
 import { BOARD_HEXES, fitBoard, hexCentre, hexCorners } from './board'
@@ -310,8 +310,19 @@ function findRow(shot: RgbaImage, refs: ReferenceSet, fit: BoardFit): Comb | nul
   return best && best.mean >= ROW_FLOOR ? best : null
 }
 
+const LOWEST_ALIGNMENT = Math.max(...ALIGNMENTS.map(([, dy]) => dy))
+
+// Whether the shot shows a card's face at every offset it is read at. Below the
+// shot's edge a face reads as black, which can match a stranger well enough to
+// pass as sure.
+const faceInShot = (shot: RgbaImage, box: Rect): boolean => {
+  const face = artBoxOf(box)
+  return face.y + face.h + LOWEST_ALIGNMENT <= shot.height
+}
+
 /* The five hero cards, read as the result import reads a column, and the
- * artifact card before them; none of either when the shot has no card row. */
+ * artifact card before them; none of either when the shot has no card row, or
+ * its bottom edge cuts through the faces. */
 function readCardRow(
   shot: RgbaImage,
   refs: ReferenceSet,
@@ -337,7 +348,8 @@ function readCardRow(
     y: comb.y,
   }))
   const cells = readCards(scaled.shot, refs, seeds, true, CARD_STARS)
-  if (!cells.some((cell) => cell.recognised)) return { cells: [], artifact: null }
+  const whole = cells.every((cell) => faceInShot(scaled.shot, cell.box))
+  if (!whole || !cells.some((cell) => cell.recognised)) return { cells: [], artifact: null }
   const s = scaled.fit.scale
   const artifact =
     refs.artifacts.ids.length === 0

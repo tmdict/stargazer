@@ -54,10 +54,13 @@ import { useI18nStore } from '@/stores/i18n'
 import { useTeamLibrary } from '@/stores/teamLibrary'
 import { readStorage, writeStorage } from '@/utils/storage'
 
-const { loadedTeamId } = defineProps<{
+const { loadedTeamId, unsavedMode } = defineProps<{
   // The team the live boards were loaded from / last saved to; its card gets
   // the "Loaded" ring (the same provenance the Unsaved-changes indicator uses).
   loadedTeamId: string | null
+  // The mode on show while its boards hold unsaved work, which the stored
+  // boards may not: another open tab stores its own over them.
+  unsavedMode: TeamModeKey | null
 }>()
 
 const emit = defineEmits<{ load: [team: SavedTeam] }>()
@@ -181,7 +184,7 @@ const updatedLabel = useUpdatedLabel()
 const { armed, confirm } = useArmedConfirm()
 
 const mayReplaceBoards = (key: string, team: SavedTeam): boolean =>
-  !holdsUnsavedBoards(team.mode) || confirm(key)
+  (team.mode !== unsavedMode && !holdsUnsavedBoards(team.mode)) || confirm(key)
 
 const handleLoad = (team: SavedTeam): void => {
   if (mayReplaceBoards(`load:${team.id}`, team)) emit('load', team)

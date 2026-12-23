@@ -152,6 +152,14 @@ export function assignUnits(
     matched.push({ i, slot, score })
   }
   const familyOf = (slot: Slot): number => slot.owner ?? slot.unitId
+  // The portraits a swap is weighed with: those matched, and those picked in review.
+  const placed = [
+    ...matched,
+    ...picks.flatMap((pick, i) => {
+      const slot = pool.find((s) => s.unitId === pick)
+      return slot ? [{ i, slot, score: Math.max(-1, scoreOf(units[i]!, slot.art)) }] : []
+    }),
+  ]
   for (const { i, slot, score } of matched) {
     const lead = Math.min(
       ...pool
@@ -159,10 +167,13 @@ export function assignUnits(
         .flatMap((s) => {
           const own = score - scoreOf(units[i]!, s.art)
           const partners =
-            familyOf(s) === familyOf(slot) ? matched.filter((m) => m.slot.art === s.art) : []
-          return partners.length
-            ? partners.map((m) => own + m.score - scoreOf(units[m.i]!, slot.art))
-            : [own]
+            familyOf(s) === familyOf(slot) ? placed.filter((m) => m.slot.art === s.art) : []
+          if (!partners.length) return [own]
+          return partners.map((m) => {
+            const swap = own + m.score - scoreOf(units[m.i]!, slot.art)
+            // A pick stands whatever its likeness, so it only adds to the lead.
+            return picks[m.i] === undefined ? swap : Math.max(own, swap)
+          })
         }),
     )
     const sure = score >= SURE_SCORE && lead >= SURE_MARGIN
@@ -235,6 +246,20 @@ export function heroesFromUnits(
     if (pick) heroes.push(pick.characterId)
   }
   return heroes
+}
+
+/* The hero a portrait's pick takes out of a lineup the portraits name: the
+ * lineup without the pick, less the lineup with it. The portrait's choices keep
+ * offering the hero, so that the pick can be undone. */
+export function heroesPickedAway(
+  units: readonly UnitReading[],
+  overrides: Readonly<Record<number, number | null>>,
+  index: number,
+): number[] {
+  if (overrides[index] === undefined) return []
+  const others = Object.fromEntries(Object.entries(overrides).filter(([i]) => Number(i) !== index))
+  const lineup = heroesFromUnits(units, overrides)
+  return heroesFromUnits(units, others).filter((id) => !lineup.includes(id))
 }
 
 // ---------- the side ----------

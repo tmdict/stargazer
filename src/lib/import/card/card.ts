@@ -36,7 +36,7 @@ export const ART_BOX = { x: 0.23, y: 0.2, w: 0.69, aspect: FACE_ASPECT } as cons
 
 // Small offsets of the face crop, centre first, absorbing the frame match's
 // residual error.
-const ALIGNMENTS: readonly [number, number][] = [
+export const ALIGNMENTS: readonly [number, number][] = [
   [0, 0],
   [-2, -3],
   [0, -3],

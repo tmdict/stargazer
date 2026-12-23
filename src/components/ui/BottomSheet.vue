@@ -10,7 +10,7 @@ import {
 import { closeDropdowns } from '@/composables/useDropdown'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { useI18nStore } from '@/stores/i18n'
-import { isComposing, isKeyClick } from '@/utils/keyboard'
+import { focusedElement, isComposing, isKeyClick } from '@/utils/keyboard'
 import { viewportHeight } from '@/utils/viewport'
 
 // Shared side panel: a card column or the panel of an edge drawer on desktop,
@@ -149,8 +149,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
 const handle = useTemplateRef<HTMLElement>('handle')
 let opener: HTMLElement | SVGElement | null = null
 watch(sheetExpanded, (open) => {
-  const active = document.activeElement
-  if (!narrow.value || !(active instanceof HTMLElement || active instanceof SVGElement)) return
+  const active = focusedElement()
+  if (!narrow.value || !active) return
   const inside = !!sheet.value?.contains(active)
   if (open) {
     opener = !inside && active.matches(':focus-visible') ? active : null

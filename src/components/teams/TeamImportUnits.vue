@@ -34,7 +34,7 @@ import { BOARD_HEXES, hexCentre, hexCorners } from '@/lib/import/screens/formati
 import { RING_RADIUS, RING_RISE } from '@/lib/import/screens/formation/layout'
 import { isFormationReading } from '@/lib/import/screens/formation/types'
 import { deploymentTiles } from '@/lib/maps'
-import { portraitOptions, type UnitAssignment } from '@/lib/teams/formationImport'
+import { heroesPickedAway, portraitOptions, type UnitAssignment } from '@/lib/teams/formationImport'
 import { Team, teamLabelKey } from '@/lib/types/team'
 import { useI18nStore } from '@/stores/i18n'
 import { clickOnKey } from '@/utils/keyboard'
@@ -65,10 +65,18 @@ interface UnitView {
   items: DropdownItem[]
 }
 
+// The units a portrait may be taken for.
+const unitChoices = (index: number): number[] => {
+  const reading = shot.reading
+  if (!reading || !isFormationReading(reading)) return []
+  const away = units.anyHero ? heroesPickedAway(reading.units, shot.unitOverrides, index) : []
+  const assigned = units.assignments.map((assignment) => assignment.unitId)
+  return portraitOptions([...away, ...units.options], assigned, index)
+}
+
 const unitViews = computed((): UnitView[] => {
   const reading = shot.reading
   if (!reading || !isFormationReading(reading)) return []
-  const assigned = units.assignments.map((assignment) => assignment.unitId)
   // A pick of a unit the side no longer fields is kept, and is no edit until it does.
   const counts = (pick: number | null | undefined): boolean =>
     pick === null || (pick !== undefined && units.options.includes(pick))
@@ -80,7 +88,7 @@ const unitViews = computed((): UnitView[] => {
     tile: reading.units[index]?.hexId ?? 0,
     card: shot.unitCards[index] ?? '',
     items: [
-      ...portraitOptions(units.options, assigned, index).map((id) => ({
+      ...unitChoices(index).map((id) => ({
         key: String(id),
         label: unitName(id),
         selected: id === assignment.unitId,
@@ -317,11 +325,7 @@ const portraitChoices = computed(() => {
     unitViews.value.find((v) => v.unitId === unitId)?.tile ??
     missingRows.value.find((row) => row.unitId === unitId)?.tile ??
     null
-  const options = portraitOptions(
-    units.options,
-    units.assignments.map((assignment) => assignment.unitId),
-    target.index,
-  )
+  const options = unitChoices(target.index)
   const item = (unitId: number): PickerItem => ({ unitId, tile: tileOf(unitId) })
   return {
     view,

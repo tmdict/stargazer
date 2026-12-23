@@ -73,6 +73,13 @@ describe('renderRichText', () => {
   })
 })
 
+describe('findMatch', () => {
+  // French and Polish skill text joins some words so, and "pv max" missed them.
+  it('finds a phrase whose words a no-break space joins', () => {
+    expect(findMatch('10\u00a0% des PV\u00a0max', 'pv max')).toEqual({ start: 9, end: 15 })
+  })
+})
+
 describe('markRanges', () => {
   const name = 'Team [S9] (Dream) +1'
   const marked = (...queries: string[]) =>

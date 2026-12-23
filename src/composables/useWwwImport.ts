@@ -178,7 +178,8 @@ export function useWwwImport(): ImportShotList<WwwImportShot> & {
   )
 
   // Each doubtful part is confirmed as read, the hero on the readings that
-  // name it, being their own top candidate, so no face is taught.
+  // name it. It is their own top candidate, which teaches a face only where a
+  // face example named the card.
   const confirmAll = (): void => {
     for (const slot of plan.value.confirmable) {
       for (const part of slot.doubtful) {

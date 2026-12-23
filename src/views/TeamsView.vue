@@ -127,12 +127,10 @@ const boardsHaveContent = computed(() => grids.boardsHaveContent())
 // and a season flip over an unchanged team never read as edits.
 const sourceTeam = computed(() => teamLibrary.get(teamsRestore.sourceId.value))
 const canonicalActive = computed(() => canonicalTeamData(teamsRestore.snapshot()))
-const dirty = computed(
-  () =>
-    sourceTeam.value !== undefined &&
-    canonicalActive.value !== null &&
-    holdsUnsavedWork(canonicalActive.value, sourceTeam.value),
+const unsaved = computed(
+  () => canonicalActive.value !== null && holdsUnsavedWork(canonicalActive.value, sourceTeam.value),
 )
+const dirty = computed(() => sourceTeam.value !== undefined && unsaved.value)
 // A match import names the boards it filled, and boards that left their saved
 // team keep its name; the name is offered by Save as New until the boards are
 // saved, replaced, or loaded. Otherwise boards on a named type are offered the
@@ -353,6 +351,7 @@ const handleCopyLink = () => {
           :artifacts="gameDataStore.artifacts"
           :phantimals="gameDataStore.phantimals"
           :loaded-team-id="sourceTeam?.id ?? null"
+          :unsaved-mode="unsaved ? activeMode : null"
           @load-team="handleLoadTeam"
         />
       </div>

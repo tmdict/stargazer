@@ -5,7 +5,7 @@
 
 import { computed } from 'vue'
 
-import { answerLink } from '@/composables/useDropdown'
+import { answerLink } from '@/utils/linkClicks'
 import { useListEditor, useListWords } from './useListEditor'
 
 const { current } = defineProps<{ current: string }>()

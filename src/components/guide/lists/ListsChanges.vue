@@ -7,9 +7,9 @@ import { computed } from 'vue'
 
 import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
-import { answerLink } from '@/composables/useDropdown'
 import { entryKey, listDiff } from '@/lib/placement/listEdits'
 import type { ListEntry } from '@/lib/placement/types'
+import { answerLink } from '@/utils/linkClicks'
 import { SITE_LISTS, useListEditor, useListWords } from './useListEditor'
 
 const emit = defineEmits<{ go: [name: string]; export: []; copy: []; close: [] }>()

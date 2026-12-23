@@ -35,7 +35,7 @@ import IconMinus from './IconMinus.vue'
 import IconPlus from './IconPlus.vue'
 import IconTrashSmall from './IconTrashSmall.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
-import { opensElsewhere, useDropdown } from '@/composables/useDropdown'
+import { useDropdown } from '@/composables/useDropdown'
 import { useFloatingPanel } from '@/composables/useFloatingPanel'
 import { tabbable, useFloatingTabOrder } from '@/composables/useFloatingTabOrder'
 import { useInlineRename } from '@/composables/useInlineRename'
@@ -44,6 +44,7 @@ import { useThemeRegion } from '@/composables/useThemeRegion'
 import { MAX_NAME_LENGTH } from '@/lib/names'
 import { useI18nStore } from '@/stores/i18n'
 import { isComposing } from '@/utils/keyboard'
+import { opensElsewhere } from '@/utils/linkClicks'
 
 export interface DropdownItem {
   key: string

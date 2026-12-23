@@ -91,7 +91,7 @@ const writeTeamsSlot = (mode: TeamModeKey, slot: ActiveSlot): string | null => {
 }
 
 /* A mode's saved boards, or null when there are none to read. */
-export const readTeamsSlot = (mode: TeamModeKey): ActiveSlot | null => {
+const readTeamsSlot = (mode: TeamModeKey): ActiveSlot | null => {
   const raw = unstored.get(mode) ?? readStorage(teamsSlotKey(mode))
   if (!raw) return null
   try {

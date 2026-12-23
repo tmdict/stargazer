@@ -29,13 +29,15 @@ const ACCENTED_LATIN_RE = /[À-ɏḀ-ỿ]/g
 const BARE_LETTERS: Record<string, string> = { ı: 'i', ł: 'l', Ł: 'l', đ: 'd', Đ: 'd' }
 
 /** Text as the searches compare it: lower case, with no accents on its Latin
- * letters. Every character keeps its place, so an index found here holds in
- * `text`; toLowerCase alone would shift them, as it makes two of İ. Other
- * scripts keep their marks, which make different letters: が is not か, and a
- * Korean syllable would be left with its first consonant. */
+ * letters, and every space a plain one, since game text joins some words with
+ * a no-break space nobody types. Every character keeps its place, so an index
+ * found here holds in `text`; toLowerCase alone would shift them, as it makes
+ * two of İ. Other scripts keep their marks, which make different letters: が is
+ * not か, and a Korean syllable would be left with its first consonant. */
 export const foldText = (text: string): string =>
   text
     .replace(ACCENTED_LATIN_RE, (letter) => BARE_LETTERS[letter] ?? letter.normalize('NFD')[0]!)
+    .replace(/\s/g, ' ')
     .toLowerCase()
 
 /** The first occurrence, whatever the case and the accents. */

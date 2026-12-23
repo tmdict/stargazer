@@ -135,8 +135,8 @@ export function useRosterImport(): ImportShotList<RosterImportShot> & {
     ),
   )
 
-  // Each doubtful part is confirmed as read, the hero being the reader's own
-  // top candidate, so no face is taught.
+  // Each doubtful part is confirmed as read. The hero is the reader's own top
+  // candidate, which teaches a face only where a face example named the card.
   const confirmAll = (): void => {
     for (const entry of plan.value.confirmable) {
       for (const card of entry.cards) {
