@@ -58,25 +58,27 @@ export const withFamily = (
 
 // How far past halfway a top edge must be to settle a level. On P0 to P3 result cards,
 // shrunk and compressed copies of them included, the edge of a trusted frame names
-// another level than the card's by 0.12 at most. A P4 card's edge can name one of them
-// by up to 0.41, so P4 rests on its whole frame, which leads by 0.11 or more.
+// another level than the card's by 0.12 at most.
 const EDGE_LEAD = 0.15
 
-/* A card's paragon as its frame match and its frame's top edge have it: a P0 to P3
- * match too close to the next level to call is settled by a clear top edge, and a
- * clear edge against a clear match leaves the level in doubt. The whole-frame match
- * never counts a crown against a frame without one, so P0, P2 and P3 can come out
- * alike there and not at the edge. */
+/* A card's paragon as its frame match and its frame's top edge have it: of the P0 to
+ * P3 frames too close to call, a clear top edge settles which it is, and a clear edge
+ * against a clear match leaves the level in doubt. The whole-frame match never counts a
+ * crown against a frame without one, so P0, P2 and P3 can come out alike there and not
+ * at the edge. A P4 card's edge can name any of them, so where P4 is as close the edge
+ * settles nothing. */
 export const withTopEdge = (
   cell: HeroReading,
   edge: EdgeReading | null,
   levels: readonly number[],
 ): HeroReading => {
   const { paragon } = cell
-  if (!edge || edge.lead < EDGE_LEAD || paragon.level > 3 || !frameTrusted(paragon)) return cell
+  const close = (level: number): boolean =>
+    !leadsNext({ score: paragon.score, runnerUp: levels[level]! })
+  if (!edge || edge.lead < EDGE_LEAD || close(4) || !frameTrusted(paragon)) return cell
   if (edge.level === paragon.level) return { ...cell, paragon: { ...paragon, sure: true } }
   if (leadsNext(paragon)) return { ...cell, paragon: { ...paragon, sure: false } }
-  return { ...cell, paragon: atLevel(levels, edge.level, true) }
+  return close(edge.level) ? { ...cell, paragon: atLevel(levels, edge.level, true) } : cell
 }
 
 /* A card on a screen that has no other evidence of its family: at its tier when its

@@ -86,22 +86,30 @@ describe('withCrest', () => {
 })
 
 describe('withTopEdge', () => {
-  // A card whose frame matches P3 best and P0 next, `lead` behind.
-  const levels = (lead: number) => [0.8 - lead, 0.6, 0.6, 0.8, 0.3]
-  const read = (lead: number, edge: { level: number; lead: number }) =>
+  // A card whose frame matches P3 best and `next` by `lead` less.
+  const read = (lead: number, edge: { level: number; lead: number }, next = 0) =>
     withTopEdge(
       {
         ...heroReading(1),
         paragon: { level: 3, score: 0.8, runnerUp: 0.8 - lead, sure: lead >= 0.02 },
       },
       edge,
-      levels(lead),
+      [0.6, 0.6, 0.6, 0.8, 0.3].map((score, level) => (level === next ? 0.8 - lead : score)),
     ).paragon
 
   it('settles a match too close to call by a clear edge, and only by one', () => {
     expect(read(0.005, { level: 3, lead: 0.3 })).toMatchObject({ level: 3, sure: true })
     expect(read(0.005, { level: 0, lead: 0.3 })).toMatchObject({ level: 0, sure: true })
     expect(read(0.005, { level: 0, lead: 0.05 })).toMatchObject({ level: 3, sure: false })
+  })
+
+  it('settles nothing by an edge naming a level the match is far from', () => {
+    expect(read(0.005, { level: 1, lead: 0.3 })).toMatchObject({ level: 3, sure: false })
+  })
+
+  // A P4 card's edge can look like any of the others' as clearly as their own.
+  it('settles nothing by the edge when the match is as close to P4', () => {
+    expect(read(0.005, { level: 3, lead: 0.3 }, 4)).toMatchObject({ level: 3, sure: false })
   })
 
   it('leaves a level in doubt when a clear match and a clear edge disagree', () => {

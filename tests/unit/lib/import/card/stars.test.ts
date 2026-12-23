@@ -70,6 +70,22 @@ describe('readStars', () => {
     })
   })
 
+  // Found on compressed copies of result cards: a card's warm colours ran into its R0
+  // stars and the row read as a sure R4.
+  it('is not sure of R4 for a faintly warm row without pink', () => {
+    expect(readStars(...args(frameWithStars(6, [240, 239, 238])))).toMatchObject({
+      level: 4,
+      sure: false,
+    })
+  })
+
+  // Found on result cards whose star row was looked for a pixel or two off its place:
+  // a full row matched the picture of a row of five.
+  it('leaves a full row off its places in doubt', () => {
+    const { shot, box } = frameWithStars(6, [225, 240, 250])
+    expect(readStars(shot, { ...box, x: box.x + 3 }, ROW)).toMatchObject({ sure: false })
+  })
+
   // An R4 row whose stars' lilac lower edge falls inside the band: about 30% of
   // its bright pixels purple, short of an R1 row's.
   it('reads a rainbow row with a lilac lower edge as R4', () => {
@@ -210,7 +226,7 @@ describe('readStars', () => {
     const top = f.box.y + Math.round(f.box.h / 2) - ROW.above + 1
     for (const side of [-1.5, 1.5])
       fillRect(f.shot, Math.round(centre + side * ROW.pitch) - 3, top, 7, 4, white)
-    expect(countStars(...args(f))).toMatchObject({ stars: 4, sure: false })
+    expect(readStars(...args(f))).toMatchObject({ level: -2, sure: false })
   })
 
   // Found on a roster card: a row of two read as a sure row of six. Bright warm art
