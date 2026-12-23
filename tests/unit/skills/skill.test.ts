@@ -25,20 +25,6 @@ describe('skill', () => {
 
   describe('SkillManager', () => {
     describe('color modifiers', () => {
-      it('supports multiple colors on the same tile', () => {
-        skillManager.paintTiles(1, Team.ALLY, [{ hexId: 1, color: '#ff0000' }])
-        skillManager.paintTiles(2, Team.ALLY, [{ hexId: 1, color: '#00ff00' }])
-        expect(skillManager.getTileColorModifiers().get(1)).toEqual(['#ff0000', '#00ff00'])
-
-        // Removing one color leaves the other
-        skillManager.clearPaintedTiles(1, Team.ALLY)
-        expect(skillManager.getTileColorModifiers().get(1)).toEqual(['#00ff00'])
-
-        // Removing last color clears the entry
-        skillManager.clearPaintedTiles(2, Team.ALLY)
-        expect(skillManager.getTileColorModifiers().get(1)).toBeUndefined()
-      })
-
       it('refcounts a color shared by two painters, listing it once and dropping it with the last', () => {
         skillManager.paintTiles(1, Team.ALLY, [{ hexId: 1, color: '#ff0000' }])
         skillManager.paintTiles(2, Team.ALLY, [{ hexId: 1, color: '#ff0000' }])

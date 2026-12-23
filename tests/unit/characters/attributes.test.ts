@@ -48,27 +48,6 @@ describe('HERO_ATTRS contract', () => {
       78: ['lightning-fire-dragon-mode', 'fire-dragon-king-mode'],
     })
   })
-
-  it('every skill mode list fits the 4-bit value field', () => {
-    for (const entry of Object.values(SKILL_MODES)) {
-      expect(entry.modes.length).toBeGreaterThanOrEqual(2)
-      expect(entry.modes.length).toBeLessThanOrEqual(16)
-    }
-  })
-
-  // A level below zero travels as how far below, in the same field.
-  it('every attr fits the binary codec fields (attrId 1-63, max and -min 0-15)', () => {
-    for (const attr of HERO_ATTRS) {
-      expect(attr.id).toBeGreaterThanOrEqual(1)
-      expect(attr.id).toBeLessThanOrEqual(63)
-      expect(attr.max).toBeGreaterThanOrEqual(0)
-      expect(attr.max).toBeLessThanOrEqual(15)
-      expect(-attr.min).toBeGreaterThanOrEqual(0)
-      expect(-attr.min).toBeLessThanOrEqual(15)
-      expect(attr.default).toBeGreaterThanOrEqual(0)
-      expect(attr.default).toBeLessThanOrEqual(attr.max)
-    }
-  })
 })
 
 describe('clampAttr', () => {

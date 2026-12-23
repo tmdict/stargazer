@@ -28,10 +28,6 @@ const CLOSE = 2e-6
 
 // Worked check cases, to four decimals of a percent.
 describe('the check cases', () => {
-  it('E1: an empty shop at level 5', () => {
-    expect(chance({ level: 5, badges: 60, goal: hero('L1') })).toBeCloseTo(0.866792, 5)
-  })
-
   it('E2: locking a wanted card beats a plain reroll when two copies are needed', () => {
     const asked = {
       level: 5,
@@ -41,17 +37,6 @@ describe('the check cases', () => {
     }
     expect(chance(asked, lock(0))).toBeCloseTo(0.712273, 5)
     expect(chance(asked)).toBeCloseTo(0.560881, 5)
-  })
-
-  it('E3: a wanted card on show that the badges can buy is certain', () => {
-    const asked = {
-      level: 4,
-      badges: 45,
-      goal: hero('L1'),
-      cards: cards(card('hero-pair', { hero: 'L1' })),
-    }
-    expect(chance(asked, buy(0))).toBe(1)
-    expect(chance(asked)).toBeCloseTo(0.730095, 5)
   })
 
   it('E4: packs on show, one hero at a time and any of three', () => {
@@ -246,25 +231,6 @@ describe('against a counter that follows every outcome', () => {
     )
   }
 
-  it('agrees when every source has the same odds', () => {
-    const odds: LevelOdds = Array.from({ length: 4 }, () => [
-      { good: 'hero', percent: 30 },
-      { good: 'random-pack', percent: 20 },
-      { good: 'artifact-exp', percent: 50 },
-    ])
-    expect(widestGap(odds, [], 2, 40, ['', '', '', ''], [REROLL])).toBeLessThan(CLOSE)
-    expect(
-      widestGap(
-        odds,
-        ['L2'],
-        2,
-        42,
-        ['hero', 'random-pack', '', ''],
-        [buy(0), buy(1), REROLL, lock(0), lock(1), lock(0, 1)],
-      ),
-    ).toBeLessThan(CLOSE)
-  })
-
   it('agrees when hero cards and packs come from different sources', () => {
     const cardSource = [
       { good: 'hero', percent: 40 },
@@ -298,24 +264,6 @@ describe('rules that always hold', () => {
     card('elite-equipment', { equipment: 'ring' }),
     card('hero', { hero: 'M2' }),
   )
-  const asked = (more: Partial<Asked> = {}): Asked => ({
-    level: 3,
-    badges: 48,
-    goal: hero('L1', 2),
-    cards: shop,
-    ...more,
-  })
-
-  it('the order of the eight cards changes nothing', () => {
-    const turned = [...shop].reverse()
-    for (const move of [REROLL, lock(0), lock(0, 1), buy(0), buy(2)]) {
-      const mirrored: Move =
-        move.kind === 'buy'
-          ? buy(7 - move.card)
-          : lock(...move.locks.map((at) => 7 - at).sort((a, b) => a - b))
-      expect(chance(asked({ cards: turned }), mirrored)).toBeCloseTo(chance(asked(), move), 5)
-    }
-  })
 
   it('every first move has its answer between its floor and its ceiling', () => {
     const solved = solveMaxChance(

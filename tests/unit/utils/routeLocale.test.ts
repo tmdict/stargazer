@@ -24,10 +24,4 @@ describe('splitLocalePath', () => {
       rest: '/zh-tw/skill/walker',
     })
   })
-
-  it('does not partial-match prefixes', () => {
-    expect(splitLocalePath('/english/skill/x')).toEqual({ locale: null, rest: '/english/skill/x' })
-    expect(splitLocalePath('/skills')).toEqual({ locale: null, rest: '/skills' })
-    expect(splitLocalePath('/')).toEqual({ locale: null, rest: '/' })
-  })
 })

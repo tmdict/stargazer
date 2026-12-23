@@ -5,6 +5,8 @@
 
 import { vi } from 'vitest'
 
+import type { ActiveSlot } from '@/composables/useGridPersistence'
+
 export function stubLocalStorage() {
   const storage = new Map<string, string>()
   const setItemSpy = vi.fn((key: string, value: string) => {
@@ -21,3 +23,6 @@ export function stubLocalStorage() {
 
 // The stored key of a Teams mode's live boards.
 export const teamsSlotKey = (mode: string): string => `stargazer.teams.active.${mode}`
+
+export const readEnvelope = (storage: Map<string, string>, mode: string): ActiveSlot =>
+  JSON.parse(storage.get(teamsSlotKey(mode))!) as ActiveSlot

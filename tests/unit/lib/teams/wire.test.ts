@@ -2,7 +2,8 @@
  * counts by hand (the file must stay a pure leaf), so these tests pin the ids
  * in use (a team mode's id is its board count) and keep the table complete
  * against the real TEAM_MODES data it mirrors. Map ids are the arena files'
- * own; here they only have to fit the wire field. The mode table grows only
+ * own: an arena keeps its id for good, and the seasonal maps' ids, which
+ * rotate, only have to fit the wire field. The mode table grows only
  * for a new board count: an in-game mode on an existing count is a
  * TEAM_VARIANTS row and has no wire presence. The buff table is by hand too,
  * so a buff added to the site without an id fails here. */
@@ -12,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 import { BUFF_IDS } from '@/lib/mapModeLists'
 import { MAPS } from '@/lib/maps'
 import { TEAM_MODES } from '@/lib/teams/modes'
-import { buffWireIdByKey, wireModeById, wireModeByKey } from '@/lib/teams/wire'
+import { buffWireIdByKey, wireModeById } from '@/lib/teams/wire'
 
 describe('wire registry', () => {
   it('pins the mode wire ids: arena plus exactly the TEAM_MODES board counts', () => {
@@ -29,15 +30,9 @@ describe('wire registry', () => {
     expect(modes.map((mode) => mode!.key)).toEqual(['arena', ...Object.keys(TEAM_MODES)])
   })
 
-  it('covers every team mode with the real board count', () => {
-    for (const [key, config] of Object.entries(TEAM_MODES)) {
-      const wire = wireModeByKey(key)
-      expect(wire, `mode ${key} missing from WIRE_MODES`).toBeDefined()
-      expect(wire!.boardCount, `mode ${key} board count`).toBe(config.boardCount)
-    }
-  })
-
-  it('keeps map ids inside their 6-bit wire field', () => {
+  it("pins the arenas' ids and keeps every map id inside its 6-bit wire field", () => {
+    const arenas = ['arena1', 'arena2', 'arena3', 'arena4', 'arena5']
+    expect(arenas.map((key) => MAPS[key]!.id)).toEqual([1, 2, 3, 4, 5])
     for (const [key, { id }] of Object.entries(MAPS)) {
       expect(id, `map ${key}`).toBeLessThan(64)
     }

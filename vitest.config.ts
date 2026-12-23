@@ -3,14 +3,14 @@ import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { configDefaults, defineConfig } from 'vitest/config'
 
-// These read the PvP data or the list of each hero's charms, which come with
-// the data pack. A copy without it leaves them out and says so.
+// These read the PvP data, the skill text or the list of each hero's charms,
+// which come with the data pack. A copy without it leaves them out and says so.
 const PACK_DATA_TESTS = [
   'tests/unit/charms.test.ts',
-  'tests/unit/content/pvpSeasons.test.ts',
   'tests/unit/placement/listNames.test.ts',
   'tests/unit/pvp/slData.test.ts',
   'tests/unit/pvp/team.test.ts',
+  'tests/unit/utils/skillLocale.test.ts',
 ]
 const keyFile = statSync(new URL('./src/pack/pvp/pvp.key', import.meta.url), {
   throwIfNoEntry: false,

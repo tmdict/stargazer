@@ -49,13 +49,11 @@ afterEach(() => {
 })
 
 describe('useTeamLibrary', () => {
-  it('hydrates valid records and drops invalid ones', () => {
+  it('hydrates valid records, drops invalid ones and treats corrupt blobs as empty', () => {
     seed([record('a', 'Alpha'), { ...record('b', 'Broken'), mode: '9v9' } as never])
-    const library = useTeamLibrary()
-    expect(library.teams.map((t) => t.id)).toEqual(['a'])
-  })
+    expect(useTeamLibrary().teams.map((t) => t.id)).toEqual(['a'])
 
-  it('treats corrupt blobs as empty', () => {
+    setActivePinia(createPinia())
     storage.set(LIBRARY_KEY, 'not json')
     expect(useTeamLibrary().teams).toHaveLength(0)
 
@@ -64,7 +62,7 @@ describe('useTeamLibrary', () => {
     expect(useTeamLibrary().teams).toHaveLength(0)
   })
 
-  it('saveAsNew and update canonicalize data and reject garbage', () => {
+  it('saveAsNew and update canonicalize data and reject garbage, an update moving updatedAt', () => {
     const library = useTeamLibrary()
     const withViewerState = encodeTeamData({
       boards: [{ m: 'arena1', c: [[1, 11, Team.ALLY]] }, { m: 'arena1' }, { m: 'arena1' }],
@@ -75,31 +73,13 @@ describe('useTeamLibrary', () => {
     const team = library.saveAsNew('3v3', withViewerState)!
     expect(team.data).toBe(canonicalTeamData(withViewerState))
 
+    seed([{ ...team, updatedAt: 1 }])
     expect(library.update(team.id, withViewerState)).toBe(true)
     expect(library.get(team.id)!.data).toBe(canonicalTeamData(withViewerState))
+    expect(library.get(team.id)!.updatedAt).toBeGreaterThan(1)
 
     expect(library.saveAsNew('3v3', 'garbage')).toBeNull()
     expect(library.update(team.id, 'garbage')).toBe(false)
-  })
-
-  it('enforces the cap on saveAsNew and duplicate', () => {
-    seed(Array.from({ length: MAX_SAVED_TEAMS }, (_, i) => record(`id-${i}`, `Team ${i + 1}`)))
-    const library = useTeamLibrary()
-    expect(library.saveAsNew('1v1', CANONICAL_1V1)).toBeNull()
-    expect(library.duplicate('id-0')).toBeNull()
-    expect(library.count).toBe(MAX_SAVED_TEAMS)
-  })
-
-  it('update rewrites data + updatedAt and keeps name/createdAt', () => {
-    seed([record('a', 'Alpha')])
-    const library = useTeamLibrary()
-    const before = library.get('a')!
-    expect(library.update('a', CANONICAL_3V3)).toBe(true)
-    const after = library.get('a')!
-    expect(after.name).toBe('Alpha')
-    expect(after.createdAt).toBe(before.createdAt)
-    expect(after.updatedAt).toBeGreaterThan(before.updatedAt)
-    expect(library.update('missing', CANONICAL_3V3)).toBe(false)
   })
 
   it('rename validates and leaves updatedAt, duplicate copies with a fresh id and (copy) name', () => {
@@ -175,7 +155,7 @@ describe('useTeamLibrary export/import', () => {
     ).toEqual(['a', 'b'])
   })
 
-  it('counts cap overflow as skipped', () => {
+  it('counts what passes the cap as skipped, and saves nothing more once full', () => {
     seed(Array.from({ length: MAX_SAVED_TEAMS - 1 }, (_, i) => record(`id-${i}`, `Team ${i + 1}`)))
     const library = useTeamLibrary()
     const file = JSON.stringify({
@@ -185,6 +165,8 @@ describe('useTeamLibrary export/import', () => {
     })
     const result = library.importTeams(file)
     expect(result).toEqual({ imported: 1, skipped: 1, conflicts: 0, invalid: false })
+    expect(library.saveAsNew('1v1', CANONICAL_1V1)).toBeNull()
+    expect(library.duplicate('id-0')).toBeNull()
     expect(library.count).toBe(MAX_SAVED_TEAMS)
   })
 })

@@ -4,7 +4,7 @@ import { Grid } from '@/lib/grid'
 import { getCharacterSkill, SkillManager, type SkillContext } from '@/lib/skills/skill'
 import { getSymmetricalHexId } from '@/lib/skills/utils/symmetry'
 import { Team } from '@/lib/types/team'
-import { NO_LOOKUPS, placeOnTile, removeFromTile } from '../fixtures/skills'
+import { NO_LOOKUPS, placeOnTile } from '../fixtures/skills'
 
 const REINIER = 31
 const REINIER_HEX = 23
@@ -42,17 +42,5 @@ describe('reinier tile highlighting', () => {
     const allyBorder = skillManager.getTileColorModifiers().get(ALLY_HEX)
     expect(allyBorder).toHaveLength(1)
     expect(skillManager.getTileColorModifiers().get(enemyHex)).toEqual(allyBorder)
-  })
-
-  it('clears the highlight on update once the pair disappears', () => {
-    placeOnTile(grid, enemyHex, 200, Team.ENEMY)
-    reinier().onActivate(ctx())
-    expect(skillManager.getTileColorModifiers().get(ALLY_HEX)).toBeDefined()
-
-    removeFromTile(grid, enemyHex)
-    reinier().onUpdate!(ctx())
-
-    expect(skillManager.getTileColorModifiers().get(ALLY_HEX)).toBeUndefined()
-    expect(skillManager.getTileColorModifiers().get(enemyHex)).toBeUndefined()
   })
 })

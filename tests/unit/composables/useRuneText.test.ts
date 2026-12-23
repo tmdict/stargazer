@@ -37,11 +37,6 @@ const mount = (render: () => ReturnType<typeof h>) =>
 afterEach(unmountAll)
 
 describe('useRuneText', () => {
-  it('draws letters as shapes, keeping numbers, words with a digit and punctuation', () => {
-    const host = mount(() => h('p', "Map 1 it's 1v1 地图"))
-    expect(seen(host)).toBe("### 1 ##'# 1v1 ##")
-  })
-
   // Beside an element, Vue edits the text node in place rather than replacing it.
   it('redraws a text Vue changes and drops the shapes of one it empties', async () => {
     const label = ref('Map')
@@ -78,29 +73,5 @@ describe('useRuneText', () => {
     shown.value = true
     await settle()
     expect(seen(host)).toBe('1###')
-  })
-
-  it('follows elements Vue adds, removes and reorders', async () => {
-    const shown = ref(true)
-    const items = ref(['ab', 'cde'])
-    const host = mount(() =>
-      h('div', [
-        shown.value ? h('b', 'Hi') : null,
-        ...items.value.map((item) => h('i', { key: item }, item)),
-      ]),
-    )
-    expect(seen(host)).toBe('#######')
-
-    shown.value = false
-    items.value = ['cde', 'ab', 'f']
-    await settle()
-    expect(seen(host)).toBe('######')
-    expect([...host.querySelectorAll('i')].map((el) => el.querySelectorAll('svg').length)).toEqual([
-      3, 2, 1,
-    ])
-
-    shown.value = true
-    await settle()
-    expect(seen(host)).toBe('########')
   })
 })

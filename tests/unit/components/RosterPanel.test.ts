@@ -51,10 +51,12 @@ const levelChoice = (name: string): HTMLButtonElement =>
 const heroIds = (): number[] => {
   const gameData = useGameDataStore()
   const { t } = useI18nStore()
-  return [...document.querySelectorAll('.character-grid .portrait')].map(
-    (img) =>
-      gameData.characters.find((c) => characterDisplayName(t, c) === img.getAttribute('alt'))!.id,
-  )
+  // A hero without a portrait shows its name in the picture's place.
+  const tiles = document.querySelectorAll('.character-grid :is(.portrait, .portrait-name)')
+  return [...tiles].map((tile) => {
+    const name = tile.getAttribute('alt') ?? tile.textContent
+    return gameData.characters.find((c) => characterDisplayName(t, c) === name)!.id
+  })
 }
 
 const tap = async (index: number, shiftKey = false): Promise<void> => {

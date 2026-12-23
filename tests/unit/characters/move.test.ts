@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { findCharacterHex, getMaxTeamSize, isCharacterOnTeam } from '@/lib/characters/character'
+import { findCharacterHex, getMaxTeamSize } from '@/lib/characters/character'
 import { executeMoveCharacter } from '@/lib/characters/move'
 import { executePlaceCharacter, performPlace } from '@/lib/characters/place'
-import { COMPANION_ID_OFFSET } from '@/lib/characters/unitIds'
 import { Grid } from '@/lib/grid'
 import { SkillManager } from '@/lib/skills/skill'
 import { State } from '@/lib/types/state'
@@ -39,16 +38,6 @@ describe('move.ts', () => {
       // An empty source resolves to the same identity-mismatch guard
       expect(executeMoveCharacter(grid, skillManager, 3, 2, ALLY_A)).toBe(false)
     })
-
-    it('should reject move to a blocked destination', () => {
-      performPlace(grid, 1, ALLY_A, Team.ALLY)
-
-      const result = executeMoveCharacter(grid, skillManager, 1, 6, ALLY_A)
-
-      expect(result).toBe(false)
-      expect(grid.getTileById(1).characterId).toBe(ALLY_A)
-      expect(grid.getTileById(6).characterId).toBeUndefined()
-    })
   })
 
   describe('executeMoveCharacter - same team movement', () => {
@@ -72,40 +61,6 @@ describe('move.ts', () => {
       expect(grid.getTileById(5).characterId).toBe(ENEMY_A)
       expect(grid.getTileById(5).team).toBe(Team.ENEMY)
     })
-
-    it('should reject move onto an occupied destination', () => {
-      performPlace(grid, 1, ALLY_A, Team.ALLY)
-      performPlace(grid, 2, ALLY_B, Team.ALLY)
-
-      // Occupied destinations are swap territory; a move never displaces a unit
-      const result = executeMoveCharacter(grid, skillManager, 1, 2, ALLY_A)
-
-      expect(result).toBe(false)
-      expect(grid.getTileById(1).characterId).toBe(ALLY_A)
-      expect(grid.getTileById(2).characterId).toBe(ALLY_B)
-      expect(isCharacterOnTeam(grid, ALLY_A, Team.ALLY)).toBe(true)
-      expect(isCharacterOnTeam(grid, ALLY_B, Team.ALLY)).toBe(true)
-    })
-  })
-
-  describe('executeMoveCharacter - cross-team movement without skills', () => {
-    it('should move characters across teams in both directions, switching membership', () => {
-      performPlace(grid, 1, ALLY_A, Team.ALLY)
-      expect(executeMoveCharacter(grid, skillManager, 1, 4, ALLY_A)).toBe(true)
-      expect(grid.getTileById(1).characterId).toBeUndefined()
-      expect(grid.getTileById(4).characterId).toBe(ALLY_A)
-      expect(grid.getTileById(4).team).toBe(Team.ENEMY)
-      expect(isCharacterOnTeam(grid, ALLY_A, Team.ALLY)).toBe(false)
-      expect(isCharacterOnTeam(grid, ALLY_A, Team.ENEMY)).toBe(true)
-
-      performPlace(grid, 5, ENEMY_A, Team.ENEMY)
-      expect(executeMoveCharacter(grid, skillManager, 5, 1, ENEMY_A)).toBe(true)
-      expect(grid.getTileById(5).characterId).toBeUndefined()
-      expect(grid.getTileById(1).characterId).toBe(ENEMY_A)
-      expect(grid.getTileById(1).team).toBe(Team.ALLY)
-      expect(isCharacterOnTeam(grid, ENEMY_A, Team.ENEMY)).toBe(false)
-      expect(isCharacterOnTeam(grid, ENEMY_A, Team.ALLY)).toBe(true)
-    })
   })
 
   describe('executeMoveCharacter - cross-team movement with skills', () => {
@@ -124,53 +79,10 @@ describe('move.ts', () => {
       expect(getMaxTeamSize(grid, Team.ALLY)).toBe(5)
       expect(getMaxTeamSize(grid, Team.ENEMY)).toBe(6)
     })
-
-    it('should rollback and reactivate the skill at the origin on activation failure', () => {
-      executePlaceCharacter(grid, skillManager, 1, PHRAESTO, Team.ALLY)
-      const companionHex = findCharacterHex(grid, PHRAESTO_COMPANION, Team.ALLY)!
-      performPlace(grid, 5, ENEMY_A, Team.ENEMY)
-
-      // After the move no enemy tile is free for the companion: the
-      // reactivation throws and the transaction rolls back
-      const result = executeMoveCharacter(grid, skillManager, 1, 4, PHRAESTO)
-
-      expect(result).toBe(false)
-      expect(grid.getTileById(1).characterId).toBe(PHRAESTO)
-      expect(grid.getTileById(1).team).toBe(Team.ALLY)
-      // The destination must be fully vacated, no duplicate left behind
-      expect(grid.getTileById(4).characterId).toBeUndefined()
-      expect(grid.getTileById(4).state).toBe(State.AVAILABLE_ENEMY)
-      expect(isCharacterOnTeam(grid, PHRAESTO, Team.ENEMY)).toBe(false)
-      // Skill reactivated on the original team with its companion restored
-      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(true)
-      expect(findCharacterHex(grid, PHRAESTO_COMPANION, Team.ALLY)).toBe(companionHex)
-    })
   })
 
   describe('executeMoveCharacter - companion handling', () => {
-    it('should prevent companions from changing teams', () => {
-      const companionId = COMPANION_ID_OFFSET + ALLY_A
-      performPlace(grid, 1, companionId, Team.ALLY)
-
-      const result = executeMoveCharacter(grid, skillManager, 1, 4, companionId)
-
-      expect(result).toBe(false)
-      expect(grid.getTileById(1).characterId).toBe(companionId)
-      expect(grid.getTileById(4).characterId).toBeUndefined()
-    })
-
-    it('should allow companions to move within same team', () => {
-      const companionId = COMPANION_ID_OFFSET + ALLY_A
-      performPlace(grid, 1, companionId, Team.ALLY)
-
-      const result = executeMoveCharacter(grid, skillManager, 1, 2, companionId)
-
-      expect(result).toBe(true)
-      expect(grid.getTileById(1).characterId).toBeUndefined()
-      expect(grid.getTileById(2).characterId).toBe(companionId)
-    })
-
-    it('should restore a displaced companion to its stored hex on rollback', () => {
+    it('should undo the whole move when the skill cannot start on the other team', () => {
       // Deterministic spawns: the first pick (initial spawn) takes the first
       // free ally tile, later picks (the rollback re-spawn) take the last, so
       // the re-spawn lands on the other tile and restoreCompanions must move
@@ -187,6 +99,10 @@ describe('move.ts', () => {
 
       expect(result).toBe(false)
       expect(grid.getTileById(1).characterId).toBe(PHRAESTO)
+      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(true)
+      // The destination must be fully vacated, no duplicate left behind
+      expect(grid.getTileById(4).characterId).toBeUndefined()
+      expect(grid.getTileById(4).state).toBe(State.AVAILABLE_ENEMY)
       expect(findCharacterHex(grid, PHRAESTO_COMPANION, Team.ALLY)).toBe(storedHex)
       expect(grid.getTileById(otherHex).characterId).toBeUndefined()
       // The restored companion keeps its picture

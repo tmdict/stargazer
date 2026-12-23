@@ -105,6 +105,7 @@ describe('settleByOrder', () => {
     expect(levelsOf(settle(grid(['P3', '?', 'P3', 'P4']))[1]!)).toBe('P2? R1')
     // A card sure of its S+ frame cannot follow one below S+, so it stays in doubt.
     expect(levelsOf(settle(grid(['E', '?']))[1]!)).toBe('P2? R1')
+    expect(levelsOf(settle(grid(['M', '??']))[1]!)).toBe('P2? R1?')
   })
 
   it('gives a card the order puts below S+ the one tier left, else its plate within them', () => {
@@ -136,10 +137,5 @@ describe('settleByOrder', () => {
     expect(levelsOf(settle([conflict(unsure)], { crest: unsure })[0]!)).toBe('P0? R1')
     const after = [conflict(sure), slot('P2', 0, 1)]
     expect(levelsOf(settle(after, { at: 0, crest: sure })[0]!)).toBe('P2 R1')
-  })
-
-  it('leaves a card that may be S+ or below in doubt', () => {
-    expect(levelsOf(settle(grid(['M', '??']), { at: 1, stars: stars(0) })[1]!)).toBe('P2? R1?')
-    expect(levelsOf(settle(grid(['M', '??']))[1]!)).toBe('P2? R1?')
   })
 })

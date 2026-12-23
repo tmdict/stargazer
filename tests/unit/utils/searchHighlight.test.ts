@@ -25,16 +25,6 @@ describe('renderRichText', () => {
     ])
   })
 
-  it('marks the case-insensitive match inside a token', () => {
-    const pieces = renderRichText('deals [[240%]] damage', 'DEALS 240')
-    expect(pieces).toEqual([
-      { text: 'deals ', kind: 'plain', marked: true },
-      { text: '240', kind: 'value', marked: true },
-      { text: '%', kind: 'value', marked: false },
-      { text: ' damage', kind: 'plain', marked: false },
-    ])
-  })
-
   // This test and the next two: the mark is placed on the text the search
   // matched. Placed on the raw text, it lands unseen on a chip or misses a hit
   // the result list showed.

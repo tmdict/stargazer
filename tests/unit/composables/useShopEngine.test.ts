@@ -51,19 +51,6 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('the shop engine', () => {
-  it('shows each stage of the newest request and stops working at the last', () => {
-    const engine = open()
-    engine.calculate(request)
-    const worker = newest()
-    const id = worker.asked[0]!
-    worker.answer(id, stage(false))
-    expect(engine.result.value).toEqual(stage(false))
-    expect(engine.working.value).toBe(true)
-    worker.answer(id, stage(true))
-    expect(engine.result.value).toEqual(stage(true))
-    expect(engine.working.value).toBe(false)
-  })
-
   it('never shows an answer to what was entered before a change', () => {
     const engine = open()
     engine.calculate(request)

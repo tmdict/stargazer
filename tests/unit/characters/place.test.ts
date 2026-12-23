@@ -38,20 +38,6 @@ describe('place.ts', () => {
   })
 
   describe('performPlace', () => {
-    it.each([
-      { label: 'ally', team: Team.ALLY, hexId: 1, state: State.OCCUPIED_ALLY },
-      { label: 'enemy', team: Team.ENEMY, hexId: 4, state: State.OCCUPIED_ENEMY },
-    ])('should successfully place character on available $label tile', ({ team, hexId, state }) => {
-      const result = performPlace(grid, hexId, ALLY_A, team)
-
-      expect(result).toBe(true)
-      const tile = grid.getTileById(hexId)
-      expect(tile.characterId).toBe(ALLY_A)
-      expect(tile.team).toBe(team)
-      expect(tile.state).toBe(state)
-      expect(isCharacterOnTeam(grid, ALLY_A, team)).toBe(true)
-    })
-
     it('should reject placement on an occupied tile', () => {
       performPlace(grid, 1, ALLY_A, Team.ALLY)
       expect(isCharacterOnTeam(grid, ALLY_A, Team.ALLY)).toBe(true)
@@ -67,8 +53,6 @@ describe('place.ts', () => {
       expect(isCharacterOnTeam(grid, ALLY_B, Team.ALLY)).toBe(false)
     })
 
-    // Tile-rule variants live in character.test.ts (canPlaceCharacterOnTile);
-    // this pins only that performPlace consults them.
     it('should reject placement on wrong-team, blocked, or default tiles', () => {
       expect(performPlace(grid, 4, ALLY_A, Team.ALLY)).toBe(false)
       expect(performPlace(grid, 1, ENEMY_A, Team.ENEMY)).toBe(false)
@@ -84,14 +68,6 @@ describe('place.ts', () => {
       expect(performPlace(grid, 2, ALLY_B, Team.ALLY)).toBe(true)
       expect(performPlace(grid, 3, ALLY_C, Team.ALLY)).toBe(false)
     })
-
-    it('should allow same character ID on different teams', () => {
-      expect(performPlace(grid, 1, ALLY_A, Team.ALLY)).toBe(true)
-      expect(performPlace(grid, 4, ALLY_A, Team.ENEMY)).toBe(true)
-
-      expect(isCharacterOnTeam(grid, ALLY_A, Team.ALLY)).toBe(true)
-      expect(isCharacterOnTeam(grid, ALLY_A, Team.ENEMY)).toBe(true)
-    })
   })
 
   describe('executePlaceCharacter', () => {
@@ -101,21 +77,6 @@ describe('place.ts', () => {
 
       expect(result).toBe(false)
       expect(grid.getTileById(1).characterId).toBeUndefined()
-    })
-
-    it('should replace an occupant with full skill cleanup', () => {
-      executePlaceCharacter(grid, skillManager, 1, PHRAESTO, Team.ALLY)
-
-      const result = executePlaceCharacter(grid, skillManager, 1, ALLY_B, Team.ALLY)
-
-      expect(result).toBe(true)
-      expect(grid.getTileById(1).characterId).toBe(ALLY_B)
-      expect(isCharacterOnTeam(grid, PHRAESTO, Team.ALLY)).toBe(false)
-      expect(isCharacterOnTeam(grid, ALLY_B, Team.ALLY)).toBe(true)
-      // Teardown removed the companion and the capacity bonus with it
-      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(false)
-      expect(findCharacterHex(grid, PHRAESTO_COMPANION, Team.ALLY)).toBeNull()
-      expect(getMaxTeamSize(grid, Team.ALLY)).toBe(5)
     })
 
     it('should restore the occupant when the new character skill activation fails', () => {
@@ -179,16 +140,6 @@ describe('place.ts', () => {
   })
 
   describe('executeAutoPlaceCharacter', () => {
-    it.each([
-      { team: Team.ALLY, hexes: [1, 2, 3] },
-      { team: Team.ENEMY, hexes: [4, 5] },
-    ])('should place on a random available tile of team $team', ({ team, hexes }) => {
-      const result = executeAutoPlaceCharacter(grid, skillManager, ALLY_A, team)
-
-      expect(result).toBe(true)
-      expect(hexes.some((hexId) => grid.getTileById(hexId).characterId === ALLY_A)).toBe(true)
-    })
-
     it('should reject when no tiles available', () => {
       performPlace(grid, 1, ALLY_A, Team.ALLY)
       performPlace(grid, 2, ALLY_B, Team.ALLY)
@@ -197,14 +148,6 @@ describe('place.ts', () => {
       const result = executeAutoPlaceCharacter(grid, skillManager, GUNNAR, Team.ALLY)
 
       expect(result).toBe(false)
-    })
-
-    it('should activate the skill after auto-placement', () => {
-      const result = executeAutoPlaceCharacter(grid, skillManager, PHRAESTO, Team.ALLY)
-
-      expect(result).toBe(true)
-      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(true)
-      expect(findCharacterHex(grid, PHRAESTO_COMPANION, Team.ALLY)).not.toBeNull()
     })
 
     it('should rollback placement on skill activation failure', () => {

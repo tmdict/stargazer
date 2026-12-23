@@ -9,10 +9,8 @@ import {
 import { toPhantimalId } from '@/lib/characters/phantimal'
 import { executePlaceCharacter, performPlace } from '@/lib/characters/place'
 import { executeSwapCharacters } from '@/lib/characters/swap'
-import { COMPANION_ID_OFFSET } from '@/lib/characters/unitIds'
 import { Grid } from '@/lib/grid'
 import { SkillManager } from '@/lib/skills/skill'
-import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
 import {
   ALLY_A,
@@ -73,63 +71,7 @@ describe('swap.ts', () => {
     })
   })
 
-  describe('executeSwapCharacters - cross-team swaps without skills', () => {
-    it('should swap ally and enemy characters, switching their teams', () => {
-      performPlace(grid, 1, ALLY_A, Team.ALLY)
-      performPlace(grid, 4, ENEMY_A, Team.ENEMY)
-
-      const result = executeSwapCharacters(grid, skillManager, 1, 4)
-
-      expect(result).toBe(true)
-      expect(grid.getTileById(1).characterId).toBe(ENEMY_A)
-      expect(grid.getTileById(4).characterId).toBe(ALLY_A)
-      expect(grid.getTileById(1).team).toBe(Team.ALLY)
-      expect(grid.getTileById(4).team).toBe(Team.ENEMY)
-      // Characters switch team membership; tiles keep their occupied states
-      expect(isCharacterOnTeam(grid, ENEMY_A, Team.ALLY)).toBe(true)
-      expect(isCharacterOnTeam(grid, ALLY_A, Team.ALLY)).toBe(false)
-      expect(isCharacterOnTeam(grid, ALLY_A, Team.ENEMY)).toBe(true)
-      expect(isCharacterOnTeam(grid, ENEMY_A, Team.ENEMY)).toBe(false)
-      expect(grid.getTileById(1).state).toBe(State.OCCUPIED_ALLY)
-      expect(grid.getTileById(4).state).toBe(State.OCCUPIED_ENEMY)
-    })
-  })
-
   describe('executeSwapCharacters - cross-team swaps with skills', () => {
-    it.each([
-      {
-        label: 'the from-character',
-        phraestoHex: 1,
-        phraestoTeam: Team.ALLY,
-        otherHex: 4,
-        otherId: ENEMY_A,
-        otherTeam: Team.ENEMY,
-      },
-      {
-        label: 'the to-character',
-        phraestoHex: 4,
-        phraestoTeam: Team.ENEMY,
-        otherHex: 1,
-        otherId: ALLY_A,
-        otherTeam: Team.ALLY,
-      },
-    ])(
-      'should relocate the skill when $label has one',
-      ({ phraestoHex, phraestoTeam, otherHex, otherId, otherTeam }) => {
-        executePlaceCharacter(grid, skillManager, phraestoHex, PHRAESTO, phraestoTeam)
-        performPlace(grid, otherHex, otherId, otherTeam)
-
-        const result = executeSwapCharacters(grid, skillManager, 1, 4)
-
-        expect(result).toBe(true)
-        expect(skillManager.hasActiveSkill(PHRAESTO, phraestoTeam)).toBe(false)
-        expect(skillManager.hasActiveSkill(PHRAESTO, otherTeam)).toBe(true)
-        // The companion follows the skill to the new team
-        expect(findCharacterHex(grid, PHRAESTO_COMPANION, phraestoTeam)).toBeNull()
-        expect(findCharacterHex(grid, PHRAESTO_COMPANION, otherTeam)).not.toBeNull()
-      },
-    )
-
     it('should relocate both skills when both characters have one', () => {
       executePlaceCharacter(grid, skillManager, 1, PHRAESTO, Team.ALLY)
       executePlaceCharacter(grid, skillManager, 4, GUNNAR, Team.ENEMY)
@@ -141,6 +83,9 @@ describe('swap.ts', () => {
       expect(skillManager.hasActiveSkill(GUNNAR, Team.ALLY)).toBe(true)
       expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(false)
       expect(skillManager.hasActiveSkill(GUNNAR, Team.ENEMY)).toBe(false)
+      // The companion follows its main to the new team
+      expect(findCharacterHex(grid, PHRAESTO_COMPANION, Team.ALLY)).toBeNull()
+      expect(findCharacterHex(grid, PHRAESTO_COMPANION, Team.ENEMY)).not.toBeNull()
     })
 
     it('should restore everything when skill activation fails mid-swap', () => {
@@ -166,87 +111,19 @@ describe('swap.ts', () => {
       expect(companionTiles).toHaveLength(1)
       expect(getTilesWithCharacters(grid)).toHaveLength(4)
     })
-
-    it('should reject a duplicate-creating swap before any skill teardown', () => {
-      executePlaceCharacter(grid, skillManager, 1, PHRAESTO, Team.ALLY)
-      const companionHex = findCharacterHex(grid, PHRAESTO_COMPANION, Team.ALLY)!
-      performPlace(grid, 4, ENEMY_A, Team.ENEMY)
-      performPlace(grid, 5, PHRAESTO, Team.ENEMY) // atomic place: no skill activation
-
-      const result = executeSwapCharacters(grid, skillManager, 1, 4)
-
-      expect(result).toBe(false)
-      // The guard fires before teardown: skill and companion are untouched
-      expect(skillManager.hasActiveSkill(PHRAESTO, Team.ALLY)).toBe(true)
-      expect(findCharacterHex(grid, PHRAESTO_COMPANION, Team.ALLY)).toBe(companionHex)
-      expect(grid.getTileById(1).characterId).toBe(PHRAESTO)
-      expect(grid.getTileById(4).characterId).toBe(ENEMY_A)
-    })
-  })
-
-  describe('executeSwapCharacters - companion handling', () => {
-    it('should prevent companion swap across teams', () => {
-      const companionId = COMPANION_ID_OFFSET + ALLY_A
-      performPlace(grid, 1, companionId, Team.ALLY)
-      performPlace(grid, 4, ENEMY_A, Team.ENEMY)
-
-      const result = executeSwapCharacters(grid, skillManager, 1, 4)
-
-      expect(result).toBe(false)
-      expect(grid.getTileById(1).characterId).toBe(companionId)
-      expect(grid.getTileById(4).characterId).toBe(ENEMY_A)
-    })
-
-    it('should prevent swap with companion across teams', () => {
-      const companionId = COMPANION_ID_OFFSET + ALLY_A
-      performPlace(grid, 1, ALLY_A, Team.ALLY)
-      performPlace(grid, 4, companionId, Team.ENEMY)
-
-      const result = executeSwapCharacters(grid, skillManager, 1, 4)
-
-      expect(result).toBe(false)
-      expect(grid.getTileById(1).characterId).toBe(ALLY_A)
-      expect(grid.getTileById(4).characterId).toBe(companionId)
-    })
-
-    it('should allow companion swap within same team', () => {
-      const companionId = COMPANION_ID_OFFSET + ALLY_A
-      performPlace(grid, 1, companionId, Team.ALLY)
-      performPlace(grid, 2, ALLY_B, Team.ALLY)
-
-      const result = executeSwapCharacters(grid, skillManager, 1, 2)
-
-      expect(result).toBe(true)
-      expect(grid.getTileById(1).characterId).toBe(ALLY_B)
-      expect(grid.getTileById(2).characterId).toBe(companionId)
-    })
   })
 
   describe('executeSwapCharacters - phantimal handling', () => {
     const phantimalId = toPhantimalId(1)
 
-    it('should reject cross-team swap of a character onto a phantimal', () => {
+    it('should reject a cross-team swap with a phantimal, from either side', () => {
       performPlace(grid, 1, ALLY_A, Team.ALLY)
+      performPlace(grid, 2, phantimalId, Team.ALLY)
       performPlace(grid, 4, phantimalId, Team.ENEMY)
+      performPlace(grid, 5, ENEMY_A, Team.ENEMY)
 
-      const result = executeSwapCharacters(grid, skillManager, 1, 4)
-
-      expect(result).toBe(false)
-      expect(grid.getTileById(1).characterId).toBe(ALLY_A)
-      expect(grid.getTileById(1).team).toBe(Team.ALLY)
-      expect(grid.getTileById(4).characterId).toBe(phantimalId)
-      expect(grid.getTileById(4).team).toBe(Team.ENEMY)
-    })
-
-    it('should reject cross-team swap initiated from a phantimal', () => {
-      performPlace(grid, 1, phantimalId, Team.ALLY)
-      performPlace(grid, 4, ENEMY_A, Team.ENEMY)
-
-      const result = executeSwapCharacters(grid, skillManager, 1, 4)
-
-      expect(result).toBe(false)
-      expect(grid.getTileById(1).characterId).toBe(phantimalId)
-      expect(grid.getTileById(4).characterId).toBe(ENEMY_A)
+      expect(executeSwapCharacters(grid, skillManager, 1, 4)).toBe(false)
+      expect(executeSwapCharacters(grid, skillManager, 2, 5)).toBe(false)
     })
 
     it('should swap a character and a phantimal on the same team', () => {

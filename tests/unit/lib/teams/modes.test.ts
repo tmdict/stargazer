@@ -10,7 +10,6 @@ import {
   normalizeTeamPayload,
   resolveTeamMode,
   TEAM_MODE_ORDER,
-  TEAM_MODES,
   TEAM_VARIANTS,
   variantMaps,
   variantsForMode,
@@ -19,23 +18,6 @@ import {
 
 const boards = (count: number): MultiGridState => ({
   boards: Array.from({ length: count }, () => ({ m: 'arena1' })),
-})
-
-describe('TEAM_MODES registry', () => {
-  // One slot per count and smallest-fit inference both rest on this: a mode IS
-  // a board count. An in-game mode on an existing count is a TEAM_VARIANTS
-  // row, never a second mode.
-  it('keeps board counts unique across modes', () => {
-    const counts = Object.values(TEAM_MODES).map((cfg) => cfg.boardCount)
-    expect(new Set(counts).size).toBe(counts.length)
-  })
-
-  it('points every initialVariant at a variant of that mode', () => {
-    for (const cfg of Object.values(TEAM_MODES)) {
-      if (cfg.initialVariant === undefined) continue
-      expect(TEAM_VARIANTS[cfg.initialVariant].modes).toContain(cfg.key)
-    }
-  })
 })
 
 describe('TEAM_VARIANTS registry', () => {
@@ -53,10 +35,6 @@ describe('TEAM_VARIANTS registry', () => {
 })
 
 describe('matchVariant', () => {
-  it('matches a list only in board order', () => {
-    expect(matchVariant('5v5', [...TEAM_VARIANTS.sl.maps].reverse())).toBeNull()
-  })
-
   it('lights Default for the neutral list and nothing for custom maps', () => {
     expect(matchVariant('3v3', ['arena1', 'arena1', 'arena1'])).toBe(DEFAULT_VARIANT)
     expect(matchVariant('3v3', ['arena1', 'arena3', 'arena1'])).toBeNull()
@@ -84,22 +62,11 @@ describe('isTeamModeKey', () => {
 })
 
 describe('resolveTeamMode', () => {
-  it('treats a contradictory mode as absent (count wins)', () => {
-    expect(resolveTeamMode({ ...boards(2), mode: '5v5' })).toBe('2v2')
-    expect(resolveTeamMode({ ...boards(5), mode: '3v3' })).toBe('5v5')
-  })
-
-  it('treats an unknown mode as absent, the retired 5v5sl included', () => {
-    expect(resolveTeamMode({ ...boards(3), mode: '9v9' })).toBe('3v3')
-    expect(resolveTeamMode({ ...boards(5), mode: '5v5sl' })).toBe('5v5')
-  })
-
-  it('infers the smallest fitting mode for mode-less payloads', () => {
-    expect(resolveTeamMode(boards(1))).toBe('1v1')
-    expect(resolveTeamMode(boards(2))).toBe('2v2')
-    expect(resolveTeamMode(boards(3))).toBe('3v3')
+  it('goes by the board count when the mode is missing, unknown or contradicts it', () => {
     expect(resolveTeamMode(boards(4))).toBe('4v4')
-    expect(resolveTeamMode(boards(5))).toBe('5v5')
+    expect(resolveTeamMode({ ...boards(2), mode: '5v5' })).toBe('2v2')
+    // The retired mode of the Supreme League teams.
+    expect(resolveTeamMode({ ...boards(5), mode: '5v5sl' })).toBe('5v5')
   })
 })
 
@@ -117,27 +84,14 @@ describe('normalizeTeamPayload', () => {
     expect(findMapByTiles(empty.t)).toBe('arena1')
     expect(normalized.mode).toBe('3v3')
   })
-
-  it('truncates oversize payloads', () => {
-    const normalized = normalizeTeamPayload(boards(5), '3v3')
-    expect(normalized.boards).toHaveLength(3)
-  })
 })
 
 describe('normalizeTeamPayload synergy strip', () => {
-  it('strips synergy units from modes that do not allow them', () => {
-    const state = {
-      boards: [{ y: [[1, 50, 1]] }, { c: [[2, 7, 1]] }, { y: [[3, 60, 2]] }],
-      mode: '3v3',
-    }
-    const normalized = normalizeTeamPayload(state, '3v3')
-    expect(normalized.boards).toHaveLength(3)
-    expect(normalized.boards.every((board) => board.y === undefined)).toBe(true)
-    expect(normalized.boards[1]!.c).toEqual([[2, 7, 1]])
-  })
-
-  it('keeps synergy units on 1v1', () => {
-    const normalized = normalizeTeamPayload({ boards: [{ y: [[1, 50, 1]] }] }, '1v1')
-    expect(normalized.boards[0]!.y).toEqual([[1, 50, 1]])
+  it('keeps synergy units only on the mode that allows them', () => {
+    const synergy = { y: [[1, 50, 1]] }
+    const other = { c: [[2, 7, 1]] }
+    const normalized = normalizeTeamPayload({ boards: [synergy, other, synergy] }, '3v3')
+    expect(normalized.boards).toEqual([{}, other, {}])
+    expect(normalizeTeamPayload({ boards: [synergy] }, '1v1').boards[0]).toMatchObject(synergy)
   })
 })

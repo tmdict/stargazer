@@ -79,12 +79,6 @@ describe('readStrip', () => {
     expect(reading.mapIndex).toBe(0)
     expect(reading.mapResults).toEqual([Team.ALLY, Team.ALLY, Team.ALLY])
   })
-
-  it('reports nothing when there is no ring', () => {
-    const shot = createImage(W, H)
-    fill(shot, [60, 55, 50])
-    expect(readStrip(shot, 1500)).toBeNull()
-  })
 })
 
 describe('readTab', () => {

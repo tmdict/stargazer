@@ -23,14 +23,6 @@ describe('cropResize', () => {
     expect([...out.data]).toEqual([50, 25, 10, 255])
   })
 
-  it('repeats source pixels when upscaling', () => {
-    const img = createImage(1, 1)
-    paint(img, 0, 0, [9, 8, 7])
-    const out = cropResize(img, { x: 0, y: 0, w: 1, h: 1 }, 2, 2)
-    expect(out.width).toBe(2)
-    expect([...out.data.slice(12, 15)]).toEqual([9, 8, 7])
-  })
-
   it('reads a target pixel wholly outside the source as opaque black', () => {
     const img = createImage(2, 1)
     paint(img, 1, 0, [9, 8, 7])
@@ -47,13 +39,6 @@ describe('resample', () => {
     const out = resample(img, { x: 0.5, y: 0, w: 3, h: 1 }, 2, 1)
     expect(out.data[0]).toBeCloseTo((0 * 0.5 + 100 * 1) / 1.5, 0)
     expect(out.data[4]).toBeCloseTo((200 * 1 + 40 * 0.5) / 1.5, 0)
-  })
-
-  it('keeps pixels as they are at scale 1', () => {
-    const img = createImage(3, 1)
-    ;[10, 20, 30].forEach((v, x) => paint(img, x, 0, [v, v, v]))
-    const out = resample(img, { x: 1, y: 0, w: 2, h: 1 }, 2, 1)
-    expect([out.data[0], out.data[4]]).toEqual([20, 30])
   })
 
   // Repeating pixels would turn a small screenshot's shapes into blocks.

@@ -29,24 +29,14 @@ describe('phantimalFaction', () => {
       performPlace(grid, 5, toPhantimalId(1), Team.ENEMY) // phantimal: never counted
     })
 
-    it('counts only matching-faction characters on the team', () => {
+    // The phantimal and the companion resolve to a matching faction, so this
+    // fails if either guard is removed.
+    it('counts the heroes of the factions, never a phantimal or a companion', () => {
       expect(countTeamFaction(grid, Team.ALLY, ['lightbearer'], factionOf)).toBe(2)
       expect(countTeamFaction(grid, Team.ALLY, ['lightbearer', 'mauler'], factionOf)).toBe(3)
-    })
-
-    it('excludes phantimals from the count', () => {
-      // The enemy phantimal at hex 5 resolves to a matching faction, so this
-      // fails if the isPhantimalId guard is removed.
+      grid.getTileById(3).characterId = 10100
+      expect(countTeamFaction(grid, Team.ALLY, ['lightbearer', 'mauler'], factionOf)).toBe(2)
       expect(countTeamFaction(grid, Team.ENEMY, ['lightbearer', 'graveborn'], factionOf)).toBe(1)
-    })
-
-    it('excludes companions, counting only distinct heroes', () => {
-      const g = new Grid(STANDARD_GRID, STANDARD_ARENA)
-      performPlace(g, 1, 100, Team.ALLY) // lightbearer hero
-      // The companion resolves to a matching faction, so this fails if the
-      // isCompanionId guard is removed.
-      performPlace(g, 2, 10100, Team.ALLY)
-      expect(countTeamFaction(g, Team.ALLY, ['lightbearer'], factionOf)).toBe(1)
     })
   })
 

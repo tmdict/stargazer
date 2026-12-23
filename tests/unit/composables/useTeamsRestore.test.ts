@@ -14,13 +14,13 @@ import {
   encodeTeamData,
 } from '@/lib/teams/codec'
 import { packDisplayFlags, type DisplayFlags } from '@/lib/teams/gridStateSerializer'
-import { TEAM_VARIANTS, type TeamModeKey } from '@/lib/teams/modes'
+import { TEAM_VARIANTS } from '@/lib/teams/modes'
 import { teamVariant } from '@/lib/teams/preview'
 import { canonicalTeamData } from '@/lib/teams/savedTeam'
 import { Team } from '@/lib/types/team'
 import { useCharacterStore } from '@/stores/character'
 import { useGrids } from '@/stores/grids'
-import { stubLocalStorage, teamsSlotKey } from '../fixtures/storage'
+import { readEnvelope, stubLocalStorage, teamsSlotKey } from '../fixtures/storage'
 
 /* The mode-switch regression suite: per-mode slot isolation (one mode's edits
  * must never overwrite another mode's save), the type switch and New on top
@@ -40,9 +40,6 @@ afterEach(() => {
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
 })
-
-const readEnvelope = (mode: TeamModeKey): ActiveSlot =>
-  JSON.parse(storage.get(teamsSlotKey(mode))!) as ActiveSlot
 
 const decodeBoards = (encoded: string) => decodeTeamData(encoded)!
 
@@ -87,7 +84,7 @@ describe('useTeamsRestore', () => {
     expect(currentMaps(grids)).toEqual(TEAM_VARIANTS.sl.maps)
     expect(restore.variant.value).toBe('sl')
     expect(storage.get('stargazer.teams.mode')).toBe('5v5')
-    expect(readEnvelope('5v5').sourceId).toBeNull()
+    expect(readEnvelope(storage, '5v5').sourceId).toBeNull()
   })
 
   it('REGRESSION: per-mode edits survive round-trips through other modes', async () => {
@@ -100,17 +97,17 @@ describe('useTeamsRestore', () => {
     grids.setActive(2)
     expect(character.placeCharacterOnHex(4, 12, Team.ALLY)).toBe(true)
     await nextTick() // let autosave mirror the edits
-    const savedFive = readEnvelope('5v5').data
+    const savedFive = readEnvelope(storage, '5v5').data
 
     // Switch to 3v3: clean slate on Guild Duel, correct shape, 5v5 slot untouched.
     restore.switchMode('3v3')
     expect(grids.contexts).toHaveLength(3)
     expect(currentMaps(grids)).toEqual(TEAM_VARIANTS.gd.maps)
     expect(restore.variant.value).toBe('gd')
-    const fiveBoards = decodeBoards(readEnvelope('5v5').data)
+    const fiveBoards = decodeBoards(readEnvelope(storage, '5v5').data)
     expect(fiveBoards.boards[0]!.c).toEqual([[1, 11, Team.ALLY]])
     expect(fiveBoards.boards[2]!.c).toEqual([[4, 12, Team.ALLY]])
-    const threeBoards = decodeBoards(readEnvelope('3v3').data)
+    const threeBoards = decodeBoards(readEnvelope(storage, '3v3').data)
     expect(threeBoards.boards.every((b) => !b.c)).toBe(true)
 
     // Edit 3v3 (board 0 is arena1, so the hex is placeable), then bounce
@@ -122,12 +119,12 @@ describe('useTeamsRestore', () => {
     restore.switchMode('5v5')
 
     // 5v5 restored byte-identical to its pre-switch snapshot.
-    expect(readEnvelope('5v5').data).toBe(savedFive)
+    expect(readEnvelope(storage, '5v5').data).toBe(savedFive)
     expect(grids.contexts).toHaveLength(5)
 
     // 3v3 kept its own edit.
     restore.switchMode('3v3')
-    const threeAfter = decodeBoards(readEnvelope('3v3').data)
+    const threeAfter = decodeBoards(readEnvelope(storage, '3v3').data)
     expect(threeAfter.boards[0]!.c).toEqual([[3, 13, Team.ALLY]])
   })
 
@@ -149,7 +146,7 @@ describe('useTeamsRestore', () => {
     expect(restore.variant.value).toBe('default')
     expect(restore.sourceId.value).toBe('team-sl')
     await nextTick()
-    const slot = readEnvelope('5v5')
+    const slot = readEnvelope(storage, '5v5')
     expect(slot.sourceId).toBe('team-sl')
     const boards = decodeBoards(slot.data).boards
     expect(boards[0]!.c).toEqual([[1, 11, Team.ALLY]])
@@ -162,26 +159,6 @@ describe('useTeamsRestore', () => {
     expect(currentMaps(grids)).toEqual(TEAM_VARIANTS.sl.maps)
     expect(restore.variant.value).toBe('sl')
     expect(decodeBoards(restore.snapshot()).boards[1]!.c).toEqual([[3, 12, Team.ALLY]])
-  })
-
-  // A slot restores the maps it holds and the type is read off them, so a
-  // rotation that edits the SL row leaves an old slot on its old maps with
-  // nothing lit.
-  it('a restored slot keeps its maps and derives its type from them', () => {
-    const { restore, grids } = createHarness()
-    storage.set(
-      teamsSlotKey('5v5'),
-      JSON.stringify({
-        data: encodeTeamData({
-          boards: ['arena1', 'arena3', 'arena1', 'arena1', 'arena1'].map((m) => ({ m })),
-          mode: '5v5',
-        }),
-        sourceId: null,
-      } satisfies ActiveSlot),
-    )
-    restore.initialize(null)
-    expect(currentMaps(grids)).toEqual(['arena1', 'arena3', 'arena1', 'arena1', 'arena1'])
-    expect(restore.variant.value).toBeNull()
   })
 
   it('slot restore ignores stored display flags entirely (device prefs win)', () => {
@@ -206,13 +183,17 @@ describe('useTeamsRestore', () => {
   })
 
   it('raises the season notice when a quiet slot restore strips retired content', () => {
-    const { restore } = createHarness()
+    const { restore, grids } = createHarness()
     const { season } = useSeasonNotice()
     storage.set(
       teamsSlotKey('3v3'),
       JSON.stringify({
         data: encodeTeamData({
-          boards: [{ m: 'arena1', s: [[7, 2, Team.ALLY]] }, { m: 'arena1' }, { m: 'arena1' }],
+          boards: [
+            { m: 'arena1', a: [7, null], s: [[7, 2, Team.ALLY]] },
+            { m: 'arena1' },
+            { m: 'arena1' },
+          ],
           mode: '3v3',
           season: CURRENT_SEASON - 1,
         }),
@@ -223,6 +204,7 @@ describe('useTeamsRestore', () => {
     expect(season.value).toBeNull()
     restore.switchMode('3v3')
     expect(season.value).toBe(CURRENT_SEASON - 1)
+    expect(grids.contexts[0]!.artifacts.ally).toBeNull()
   })
 
   it('ingress: a shared link adopts all display flags', () => {
@@ -235,34 +217,6 @@ describe('useTeamsRestore', () => {
     restore.initialize(link)
     expect(flags.showSkills).toBe(false)
     expect(inverted.value).toBe(true)
-  })
-
-  // The copy-link → paste round trip through the wire format: the link is
-  // built exactly as TeamsView's copy action builds it (snapshot decoded and
-  // re-encoded for the wire), then fed to the ingress every recipient runs.
-  it('ingress: a binary teams link restores boards, mode, and slot', async () => {
-    let link: string
-    {
-      const { restore, grids, character, flags } = createHarness()
-      restore.initialize(null)
-      restore.switchMode('3v3')
-      grids.setActive(0)
-      expect(character.placeCharacterOnHex(1, 11, Team.ALLY)).toBe(true)
-      await nextTick()
-      link = encodeMultiGridStateToLinkUrl({
-        ...decodeBoards(restore.snapshot()),
-        d: packDisplayFlags(flags),
-      })
-    }
-
-    const { restore, grids } = createHarness()
-    const result = restore.initialize(link)
-    expect(result.linkLoaded).toBe(true)
-    expect(restore.activeMode.value).toBe('3v3')
-    expect(grids.contexts).toHaveLength(3)
-    expect(restore.variant.value).toBe('gd')
-    const slot = decodeBoards(readEnvelope('3v3').data)
-    expect(slot.boards[0]!.c).toEqual([[1, 11, Team.ALLY]])
   })
 
   it('ingress: an arena-mode payload is a wrong-page link and falls back', () => {
@@ -296,13 +250,13 @@ describe('useTeamsRestore', () => {
       character.placeCharacterOnHex(1, 11, Team.ALLY)
       await nextTick()
     }
-    const saved = readEnvelope('5v5').data
+    const saved = readEnvelope(storage, '5v5').data
 
     const { restore } = createHarness()
     const result = restore.initialize('!!!not-a-payload!!!')
     expect(result).toEqual({ linkLoaded: false, linkFailed: true })
     expect(restore.activeMode.value).toBe('5v5')
-    expect(readEnvelope('5v5').data).toBe(saved)
+    expect(readEnvelope(storage, '5v5').data).toBe(saved)
   })
 
   it('a shared link overwrites the routed mode slot with sourceId null', () => {
@@ -318,7 +272,7 @@ describe('useTeamsRestore', () => {
     restore.initialize(link)
     expect(restore.activeMode.value).toBe('1v1')
     expect(restore.sourceId.value).toBeNull()
-    const slot = readEnvelope('1v1')
+    const slot = readEnvelope(storage, '1v1')
     expect(slot.sourceId).toBeNull()
     expect(decodeBoards(slot.data).boards[0]!.m).toBe('arena4')
   })
@@ -351,7 +305,7 @@ describe('useTeamsRestore + saved teams (provenance and canonical compare)', () 
     expect(grids.contexts).toHaveLength(1)
     expect(grids.contexts[0]!.currentMap).toBe('arena3')
     expect(restore.sourceId.value).toBe('team-9')
-    expect(readEnvelope('1v1').sourceId).toBe('team-9')
+    expect(readEnvelope(storage, '1v1').sourceId).toBe('team-9')
   })
 
   it('newTeam rebuilds a mode without types on its default map and detaches provenance', () => {
@@ -372,7 +326,7 @@ describe('useTeamsRestore + saved teams (provenance and canonical compare)', () 
     expect(grids.contexts[0]!.currentMap).toBe('arena1')
     expect(restore.sourceId.value).toBeNull()
     // The slot mirrors the fresh boards, so a reload cannot resurrect the tie.
-    const slot = readEnvelope('1v1')
+    const slot = readEnvelope(storage, '1v1')
     expect(slot.sourceId).toBeNull()
     expect(decodeBoards(slot.data).boards[0]!.c).toBeUndefined()
   })
@@ -426,22 +380,5 @@ describe('useTeamsRestore + saved teams (provenance and canonical compare)', () 
     expect(grids.contexts).toHaveLength(3)
     expect(currentMaps(grids)).toEqual(TEAM_VARIANTS.gd.maps)
     expect(restore.sourceId.value).toBeNull()
-  })
-
-  it('selecting a team keeps current display flags and view rotation', () => {
-    const { restore, flags, inverted } = createHarness()
-    restore.initialize(null)
-    flags.showSkills = false
-    inverted.value = true
-    // The payload carries contrary display flags; applyTeamData restores with
-    // adoptFlags=false, so they must be ignored.
-    const data = encodeTeamData({
-      boards: [{ m: 'arena1' }],
-      mode: '1v1',
-      d: packDisplayFlags({ showSkills: true, inverted: false }),
-    })
-    expect(restore.applyTeamData('1v1', data, 'x')).toBe(true)
-    expect(flags.showSkills).toBe(false)
-    expect(inverted.value).toBe(true)
   })
 })

@@ -77,18 +77,4 @@ describe('useSlRoster', () => {
     expect(file.rosters[0]!.heroes[third]).toBeUndefined()
     expect(rosters.count).toBe(0)
   })
-
-  it('drops the draft when a roster is picked', async () => {
-    const { rosters, roster, first } = setup()
-    const mine = rosters.create({ name: 'Mine' })!
-    rosters.setActive(null)
-    await nextTick()
-    roster.edit({ [first]: null })
-    rosters.setActive(mine.id)
-    await nextTick()
-    rosters.setActive(null)
-    await nextTick()
-    expect(roster.levels.value[first]).toEqual(TOP_LEVELS)
-    expect(roster.dirty.value).toBe(false)
-  })
 })

@@ -65,17 +65,14 @@ describe('assignUnique', () => {
     expect(out[0]!.candidates.map((c) => c.characterId)).toEqual([1, 2])
   })
 
-  it('measures a learned pick against the best bundled rival', () => {
+  it('measures a learned pick against the best other hero, bundled or taught', () => {
     const out = assignUnique([[cand(5, 0.9, true), cand(5, 0.85), cand(6, 0.7)]])
     expect(out[0]!.candidates[0]!.learned).toBe(true)
     expect(out[0]!.margin).toBeCloseTo(0.2)
-  })
 
-  it('lets two faces taught as different heroes contest each other', () => {
-    const out = assignUnique([[cand(5, 0.9, true), cand(6, 0.9, true), cand(7, 0.6)]])
-    expect(out[0]!.candidates[0]!.characterId).toBe(5)
-    expect(out[0]!.margin).toBeCloseTo(0)
-    expect(out[0]!.sure).toBe(false)
+    const taught = assignUnique([[cand(5, 0.9, true), cand(6, 0.9, true), cand(7, 0.6)]])
+    expect(taught[0]!.candidates[0]!.characterId).toBe(5)
+    expect(taught[0]!.sure).toBe(false)
   })
 
   it('counting every rival, makes no cell sure by elimination alone', () => {
@@ -161,7 +158,9 @@ describe('hero table', () => {
     expect(ranked[0]!.score).toBeCloseTo(baseline.score)
     expect(ranked.slice(1).some((candidate) => candidate.learned)).toBe(true)
   })
+})
 
+describe('learned icon envelope', () => {
   it('round-trips a learned descriptor', () => {
     const v = new Float32Array(DESCRIPTOR_LENGTH).map((_, i) => Math.sin(i) * 0.2)
     const back = decodeLearned(encodeLearned(v))!
@@ -169,9 +168,7 @@ describe('hero table', () => {
     expect(back[1]! / 400).toBeCloseTo(v[1]!, 2)
     expect(decodeLearned('nope')).toBeNull()
   })
-})
 
-describe('learned icon envelope', () => {
   const v = new Float32Array(DESCRIPTOR_LENGTH).fill(0.01)
 
   it('serialises, parses, drops a store with a different descriptor spec and skips malformed entries', () => {

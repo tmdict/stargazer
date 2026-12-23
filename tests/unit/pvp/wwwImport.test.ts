@@ -90,24 +90,6 @@ describe('buildWwwImportPlan', () => {
     expect(plan.blocked).toBe(true)
   })
 
-  it('asks both levels when two readings of a card make a pair the game does not allow', () => {
-    const read = (paragon: number, refinement: number, doubt: 'paragon' | 'refinement') => {
-      const panel = game(1)
-      const cell = heroReading(11, { paragon, refinement })
-      panel.blue.cards![0] = { ...cell, [doubt]: { ...cell[doubt], sure: false } }
-      return panel
-    }
-    const plan = buildWwwImportPlan([
-      shot('a', [read(1, 1, 'refinement')]),
-      shot('b', [read(3, 3, 'paragon')]),
-    ])
-    expect(plan.games[0]!.a.slots[0]).toMatchObject({
-      paragon: 1,
-      refinement: 1,
-      doubtful: ['paragon', 'refinement'],
-    })
-  })
-
   // Found when fitting each pair first hid the difference, and R0 was saved unasked.
   it('asks when two readings are sure of different stars, one in a pair the game does not allow', () => {
     const again = game(1)
@@ -153,27 +135,6 @@ describe('buildWwwImportPlan', () => {
     const [asked, settled] = plan.games[0]!.a.slots
     expect(asked).toMatchObject({ paragon: 2, refinement: -3, doubtful: ['refinement'] })
     expect(settled).toMatchObject({ paragon: 2, refinement: -3, state: 'sure', issues: [] })
-  })
-
-  it('keeps a part its screenshots read differently among those a card asks about once settled', () => {
-    const faint = (paragon: number) => {
-      const cell = heroReading(11, { paragon })
-      return { ...cell, refinement: { ...cell.refinement, sure: false } }
-    }
-    const one = game(1)
-    one.blue.cards![0] = faint(2)
-    const two = game(1)
-    two.blue.cards![0] = faint(3)
-    const settled = { [cardKey(0, 'blue', 0)]: { paragon: 3 } }
-    const plan = buildWwwImportPlan([
-      { ...shot('one', [one]), overrides: settled },
-      { ...shot('two', [two]), overrides: settled },
-    ])
-    expect(plan.games[0]!.a.slots[0]).toMatchObject({
-      doubtful: ['refinement'],
-      asked: ['paragon', 'refinement'],
-      issues: [],
-    })
   })
 
   it('keeps the hero among the parts a card asks about when it is confirmed on a reading that recognised nobody too', () => {

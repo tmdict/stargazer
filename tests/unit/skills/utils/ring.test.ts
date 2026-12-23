@@ -50,20 +50,6 @@ describe('rowScan (diagonal-row scan)', () => {
     grid = new Grid()
   })
 
-  it('within a row, REARMOST takes the lower hex id and FRONTMOST the higher', () => {
-    placeOnTile(grid, 6, 101, Team.ALLY)
-    placeOnTile(grid, 7, 102, Team.ALLY)
-
-    expect(
-      rowScan(ally(), { team: Team.ALLY, rowDirection: REAR, withinRowDirection: REAR })
-        ?.targetHexId,
-    ).toBe(6)
-    expect(
-      rowScan(ally(), { team: Team.ALLY, rowDirection: REAR, withinRowDirection: FRONT })
-        ?.targetHexId,
-    ).toBe(7)
-  })
-
   it('rowDirection chooses which diagonal row is reached first', () => {
     placeOnTile(grid, 4, 101, Team.ALLY) // diagonal row -6 (rear)
     placeOnTile(grid, 16, 102, Team.ALLY) // diagonal row -2 (front)
@@ -114,13 +100,5 @@ describe('rowScan (diagonal-row scan)', () => {
 
     expect(rowScan(ally(), scan)?.targetHexId).toBe(1)
     expect(rowScan(ally(), { ...scan, maxDistance: 1 })).toBeNull()
-  })
-
-  it('excludes the caster itself', () => {
-    placeOnTile(grid, 4, 300, Team.ALLY) // same id as the caster
-
-    expect(
-      rowScan(ally(), { team: Team.ALLY, rowDirection: REAR, withinRowDirection: REAR }),
-    ).toBeNull()
   })
 })

@@ -4,14 +4,9 @@ import {
   findCharacterHex,
   getMaxTeamSize,
   getTilesWithCharacters,
-  isCharacterOnTeam,
 } from '@/lib/characters/character'
 import { executePlaceCharacter, performPlace } from '@/lib/characters/place'
-import {
-  executeClearAllCharacters,
-  executeRemoveCharacter,
-  performRemove,
-} from '@/lib/characters/remove'
+import { executeClearAllCharacters, executeRemoveCharacter } from '@/lib/characters/remove'
 import { COMPANION_ID_OFFSET } from '@/lib/characters/unitIds'
 import { Grid } from '@/lib/grid'
 import { SkillManager } from '@/lib/skills/skill'
@@ -32,27 +27,6 @@ describe('remove.ts', () => {
   beforeEach(() => {
     grid = new Grid(STANDARD_GRID, STANDARD_ARENA)
     skillManager = new SkillManager(NO_LOOKUPS)
-  })
-
-  describe('performRemove', () => {
-    it('should remove the character, clearing team membership and restoring tile state', () => {
-      performPlace(grid, 1, ALLY_A, Team.ALLY)
-      expect(isCharacterOnTeam(grid, ALLY_A, Team.ALLY)).toBe(true)
-
-      const result = performRemove(grid, 1)
-
-      expect(result).toBe(true)
-      const tile = grid.getTileById(1)
-      expect(tile.characterId).toBeUndefined()
-      expect(tile.team).toBeUndefined()
-      expect(tile.state).toBe(State.AVAILABLE_ALLY)
-      expect(isCharacterOnTeam(grid, ALLY_A, Team.ALLY)).toBe(false)
-
-      performPlace(grid, 4, ENEMY_A, Team.ENEMY)
-      expect(grid.getTileById(4).state).toBe(State.OCCUPIED_ENEMY)
-      performRemove(grid, 4)
-      expect(grid.getTileById(4).state).toBe(State.AVAILABLE_ENEMY)
-    })
   })
 
   describe('executeRemoveCharacter', () => {

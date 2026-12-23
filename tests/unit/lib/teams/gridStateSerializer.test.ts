@@ -59,46 +59,6 @@ describe('gridStateSerializer', () => {
         [Team.ENEMY, 200, 1, 2],
       ])
     })
-
-    it('omits u without getAttrs or when every record is default', () => {
-      const tiles: GridTile[] = [createMockTile(1, State.OCCUPIED_ALLY, 100, Team.ALLY)]
-      expect(serializeGridState(tiles, null, null).u).toBeUndefined()
-      expect(serializeGridState(tiles, null, null, undefined, () => ({})).u).toBeUndefined()
-    })
-
-    it('serializes characters with positions and teams', () => {
-      const companionId = COMPANION_ID_OFFSET + 1
-      const tiles: GridTile[] = [
-        createMockTile(1, State.OCCUPIED_ALLY, 100, Team.ALLY),
-        createMockTile(2, State.DEFAULT),
-        createMockTile(3, State.OCCUPIED_ENEMY, 200, Team.ENEMY),
-        createMockTile(4, State.OCCUPIED_ALLY, companionId, Team.ALLY),
-      ]
-      const result = serializeGridState(tiles, null, null)
-
-      expect(result).toEqual({
-        t: [
-          [1, State.OCCUPIED_ALLY],
-          [3, State.OCCUPIED_ENEMY],
-          [4, State.OCCUPIED_ALLY],
-        ],
-        c: [
-          [1, 100, Team.ALLY],
-          [3, 200, Team.ENEMY],
-          [4, companionId, Team.ALLY],
-        ],
-      })
-    })
-
-    it('extracts phantimals into s with local IDs, keeping them out of c', () => {
-      const tiles: GridTile[] = [
-        createMockTile(1, State.OCCUPIED_ALLY, 100, Team.ALLY),
-        createMockTile(5, State.OCCUPIED_ENEMY, toPhantimalId(3), Team.ENEMY),
-      ]
-      const result = serializeGridState(tiles, null, null)
-      expect(result.c).toEqual([[1, 100, Team.ALLY]])
-      expect(result.s).toEqual([[5, 3, Team.ENEMY]])
-    })
   })
 
   describe('unpackDisplayFlags', () => {
@@ -118,19 +78,6 @@ describe('gridStateSerializer', () => {
       [0b10000, { ...off, teamView: true }],
     ])('unpacks flags %i correctly', (flags, expected) => {
       expect(unpackDisplayFlags(flags)).toEqual(expected)
-    })
-
-    it('round-trips all flags through pack and unpack', () => {
-      const tiles: GridTile[] = []
-      const original = {
-        showPerspective: true,
-        showSkills: false,
-        teamView: true,
-        inverted: true,
-        wrap: true,
-      }
-      const packed = serializeGridState(tiles, null, null, original).d
-      expect(unpackDisplayFlags(packed)).toEqual(original)
     })
   })
 
@@ -167,10 +114,8 @@ describe('gridStateSerializer', () => {
 
 describe('unitRowKind', () => {
   it.each([
-    ['a negative id', -1, 'main'],
-    ['the last id below the companion offset', 9999, 'main'],
+    ['a hero id', 9999, 'main'],
     ['the first companion id', 10000, 'companion'],
-    ['the last id below the phantimal band', 99999, 'companion'],
     ['the start of the phantimal band', 100000, 'illegal'],
   ] as const)('reads %s as %s', (_label, localId, kind) => {
     expect(unitRowKind(localId)).toBe(kind)

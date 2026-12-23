@@ -64,7 +64,7 @@ function curatedNames(lang: AppLocale): NameEntry[] {
   if (!names) {
     names = Object.entries(loadCharacterLocales())
       // A name file still missing this language must not break every search.
-      .filter(([slug, name]) => hasSkillLocale(slug) && name[lang])
+      .filter(([, name]) => name[lang])
       .map(([slug, name]) => ({ slug, text: name[lang] }))
     curatedCache.set(lang, names)
   }
@@ -171,10 +171,10 @@ function localesInPriority(textLang: SkillLocale, appLang: AppLocale): SkillLoca
   return priority
 }
 
-/** Slugs whose name matches the query in any language: the same names the
- * picker search uses, for name-only consumers (the on-grid picker popup), and
- * Honor Duel's creatures by their site-language names, since such a consumer
- * can list them and the skill search, which has no page for one, cannot.
+/** Slugs whose name matches the query in any language, for the searches that
+ * go by name alone, such as the hero pickers. It also finds what has no skill
+ * page and the skill search leaves out: a hero with no skill text yet, and
+ * Honor Duel's creatures by their site-language names.
  * Matches whatever is warm; never triggers corpus loads. */
 export function matchCharacterNames(query: string): Set<string> {
   const lc = query.toLowerCase()
@@ -260,7 +260,8 @@ export function useSkillSearch(
 
     for (const locale of locales) {
       for (const e of nameEntries(locale)) {
-        if (!includesQuery(e.text)) continue
+        // A result opens the hero's skill page, which needs skill text.
+        if (!includesQuery(e.text) || !hasSkillLocale(e.slug)) continue
         rankMatch(e.slug, e.text, locale)
         if (namedSlugs.has(e.slug)) continue
         const s = renderSnippet(e.text, q)

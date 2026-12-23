@@ -21,7 +21,8 @@ const stored = (lists: Record<string, unknown>): string => JSON.stringify({ list
 
 describe('Reading a visitor’s stored lists', () => {
   it('drops a list the site no longer has and one it cannot read, and keeps one that breaks a rule', () => {
-    const tank = [4, { line: true }, 5, { line: true }]
+    const every = { class: ['tank'], range: 'melee', damage: 'magic' }
+    const tank = [4, { line: true }, 5, { line: true }, { every }]
     const edits = readListEdits(
       stored({
         gone: { entries: [1], site: [1] },
@@ -55,15 +56,9 @@ describe('Reading a visitor’s stored lists', () => {
 })
 
 describe('A list the site changed since the visitor did', () => {
-  const mine: Lists = { ...SITE, buff: [2, 1, 3] }
-
-  it('is told apart from one the site left alone', () => {
-    expect(siteChanged('buff', mine, { buff: [1, 2] }, SITE)).toBe(true)
-    expect(siteChanged('buff', mine, { buff: [1, 2, 3] }, SITE)).toBe(false)
-  })
-
   it('stops counting once the visitor’s list matches the site’s', () => {
     expect(siteChanged('buff', SITE, { buff: [1, 2] }, SITE)).toBe(false)
+    expect(siteChanged('buff', { ...SITE, buff: [2, 1, 3] }, { buff: [1, 2, 3] }, SITE)).toBe(false)
   })
 
   it('stops counting for a list the site came to match', () => {

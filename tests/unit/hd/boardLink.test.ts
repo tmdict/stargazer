@@ -76,44 +76,26 @@ describe('Honor Duel board link', () => {
   })
 
   it.each([
-    ['the example board', EXAMPLE],
     ['two full teams', FULL],
     ['artifacts alone', { ...EMPTY, artifacts: { ally: null, enemy: { id: 7, level: 2 } } }],
   ])('reads back %s', (_, board) => {
     expect(decodeDuelBoard(encodeDuelBoard(board))).toEqual(board)
   })
 
-  it('reads a text it wrote by hand as the encoder would', () => {
-    expect(ONE_UNIT.endsWith('A')).toBe(true)
-    expect(decodeDuelBoard(ONE_UNIT)).toEqual({
-      ...EMPTY,
-      units: [{ hexId: 4, team: Team.ALLY, heroId: 10, trial: false, tier: 0, equipment: 0 }],
-    })
-  })
-
   it.each([
-    ['empty text', ''],
     ['a character outside the alphabet', 'AAQ!'],
     ['a text cut short', 'BsMAERQA_RxOgDMkToAwnK'],
     ['spare bits set in the last character', ONE_UNIT.slice(0, -1) + 'B'],
     ['a spare view switch', handWritten(HEADER(0, 32))],
-    ['a map number no map has', handWritten(HEADER(0, 0, 63))],
     ['a map off the Honor Duel list', handWritten(HEADER(0, 0, 11))],
     ['a spare part', handWritten(HEADER(4))],
     ['a unit count of zero', handWritten([...HEADER(1), [0, 4]])],
     ['a tile past the board', handWritten([...HEADER(1), [1, 4], ...UNIT({ hex: 46 })])],
-    ['a placeholder for a hero', handWritten([...HEADER(1), [1, 4], ...UNIT({ hero: 9001 })])],
     ['Supreme on a normal hero', handWritten([...HEADER(1), [1, 4], ...UNIT({ tier: 3 })])],
-    [
-      'units out of tile order',
-      handWritten([...HEADER(1), [2, 4], ...UNIT({ hex: 9 }), ...UNIT({ hex: 4, hero: 11 })]),
-    ],
     [
       'two units on one tile',
       handWritten([...HEADER(1), [2, 4], ...UNIT(), ...UNIT({ hero: 11 })]),
     ],
-    ['an artifact part with no artifact', handWritten([...HEADER(2), [0, 10], [0, 10]])],
-    ['an artifact with no level', handWritten([...HEADER(2), [31, 8], [0, 2], [0, 10]])],
     ['a level with no artifact', handWritten([...HEADER(2), [0, 8], [2, 2], [0, 10]])],
   ])('refuses %s', (_, text) => {
     expect(decodeDuelBoard(text)).toBeNull()

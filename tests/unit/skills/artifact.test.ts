@@ -23,12 +23,9 @@ describe('artifact targeting', () => {
     placeOnTile(grid, 40, 201, Team.ENEMY)
   })
 
-  it('enlightening points at the rearmost unit of its slot team', () => {
+  it('enlightening points at the rearmost unit of its slot team, ironwall at the frontmost', () => {
     expect(targetHexIds(grid, Team.ALLY, 'enlightening')).toEqual([5])
     expect(targetHexIds(grid, Team.ENEMY, 'enlightening')).toEqual([40])
-  })
-
-  it('ironwall points at the frontmost unit of its slot team', () => {
     expect(targetHexIds(grid, Team.ALLY, 'ironwall')).toEqual([20])
     expect(targetHexIds(grid, Team.ENEMY, 'ironwall')).toEqual([30])
   })

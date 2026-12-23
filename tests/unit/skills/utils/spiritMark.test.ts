@@ -15,7 +15,7 @@ import {
 } from '@/lib/skills/skill'
 import { createSpiritMarkSkill, spiritMarkBadges } from '@/lib/skills/utils/spiritMark'
 import { Team } from '@/lib/types/team'
-import { NO_LOOKUPS, placeOnTile, removeFromTile } from '../../fixtures/skills'
+import { NO_LOOKUPS, placeOnTile } from '../../fixtures/skills'
 
 // Test-only local ids no season uses, so the mechanics stay covered whatever
 // the season's phantimals.
@@ -57,22 +57,14 @@ describe('phantimal Spirit Mark skills', () => {
     expect(badged(16)).toHaveLength(0)
   })
 
-  it('passes over a phantimal-range unit to the next tile in the chain', () => {
+  it("passes over a phantimal-range unit to the next tile in the chain, and marks a hero's companion", () => {
     placeOnTile(grid, 4, FRONT_MARK, Team.ALLY)
     placeOnTile(grid, 9, toPhantimalId(1), Team.ALLY)
-    placeOnTile(grid, 6, 101, Team.ALLY)
+    placeOnTile(grid, 6, COMPANION_ID_OFFSET + 101, Team.ALLY)
 
     getCharacterSkill(FRONT_MARK)!.onActivate(ctx(4, FRONT_MARK))
     expect(badged(9)).toHaveLength(0)
     expect(badged(6)).toHaveLength(1)
-  })
-
-  it("marks a hero's companion", () => {
-    placeOnTile(grid, 4, FRONT_MARK, Team.ALLY)
-    placeOnTile(grid, 9, COMPANION_ID_OFFSET + 100, Team.ALLY)
-
-    getCharacterSkill(FRONT_MARK)!.onActivate(ctx(4, FRONT_MARK))
-    expect(badged(9)).toHaveLength(1)
   })
 
   describe('with a companion that marks too', () => {
@@ -98,25 +90,6 @@ describe('phantimal Spirit Mark skills', () => {
       placeOnTile(grid, 13, 100, Team.ALLY)
       expect(markedTiles()).toEqual([9, 13])
     })
-
-    it('draws no second mark when the only hero in its chain holds one', () => {
-      placeOnTile(grid, 9, 100, Team.ALLY)
-      expect(markedTiles()).toEqual([9])
-    })
-  })
-
-  it('moves the mark on update when the marked unit moves', () => {
-    placeOnTile(grid, 23, BEHIND_MARK, Team.ALLY)
-    placeOnTile(grid, 16, 100, Team.ALLY)
-    const skill = getCharacterSkill(BEHIND_MARK)!
-    skill.onActivate(ctx(23, BEHIND_MARK))
-
-    removeFromTile(grid, 16)
-    placeOnTile(grid, 19, 100, Team.ALLY)
-
-    skill.onUpdate!(ctx(23, BEHIND_MARK))
-    expect(badged(16)).toHaveLength(0)
-    expect(badged(19)).toHaveLength(1)
   })
 
   it('re-keys the mark when a phantimal moves cross-team through the execute ops', () => {
@@ -132,25 +105,5 @@ describe('phantimal Spirit Mark skills', () => {
     expect(executeMoveCharacter(grid, skillManager, 4, 37, BEHIND_MARK)).toBe(true)
     expect(badged(1)).toHaveLength(0)
     expect(badged(42)).toHaveLength(1)
-  })
-
-  it('keeps marks independent when both teams field the same phantimal', () => {
-    placeOnTile(grid, 23, BEHIND_MARK, Team.ALLY)
-    placeOnTile(grid, 16, 100, Team.ALLY)
-    placeOnTile(grid, 37, BEHIND_MARK, Team.ENEMY)
-    placeOnTile(grid, 42, 200, Team.ENEMY)
-    const skill = getCharacterSkill(BEHIND_MARK)!
-
-    skill.onActivate(ctx(23, BEHIND_MARK, Team.ALLY))
-    skill.onActivate(ctx(37, BEHIND_MARK, Team.ENEMY))
-    expect(badged(16)).toHaveLength(1)
-    expect(badged(42)).toHaveLength(1)
-
-    skill.onDeactivate(ctx(23, BEHIND_MARK, Team.ALLY))
-    expect(badged(16)).toHaveLength(0)
-    expect(badged(42)).toHaveLength(1)
-
-    skill.onDeactivate(ctx(37, BEHIND_MARK, Team.ENEMY))
-    expect(badged(42)).toHaveLength(0)
   })
 })

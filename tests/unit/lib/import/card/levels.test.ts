@@ -39,13 +39,10 @@ const read = (
 ): string => levelsOf(withCrest(card(lead, refinement), frame, crest, levels(lead), tier))
 
 describe('withCrest', () => {
-  it('settles a level the frame match and crest agree on when either is clear', () => {
+  it('settles a level the frame match and crest agree on when either is clear, and a close match by a sure crest', () => {
     expect(read(0.05, { level: 0, sure: false })).toBe('P0 R1')
     expect(read(0.01, { level: 0, sure: true })).toBe('P0 R1')
     expect(read(0.01, { level: 0, sure: false })).toBe('P0? R1')
-  })
-
-  it('takes a sure crest over a close match and leaves any other disagreement in doubt', () => {
     expect(read(0.01, { level: 2, sure: true })).toBe('P2 R1')
     expect(read(0.05, { level: 2, sure: true })).toBe('P0? R1')
     expect(read(0.05, { level: 2, sure: false })).toBe('P0? R1')

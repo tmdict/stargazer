@@ -103,28 +103,14 @@ describe('mergeLibrary', () => {
     expect(holds(laptop)).toEqual(['a=1', 'b=1'])
   })
 
-  it('keeps one record when both devices made the same change', () => {
-    const [phone, laptop] = paired()
-    edit(phone, 'x', { body: '2' })
-    edit(laptop, 'x', { body: '2' })
-
-    sync(phone)
-    expect(sync(laptop)).toMatchObject({ changes: { conflicts: 0 } })
-    expect(holds(laptop)).toEqual(['a=1', 'b=1', 'x=2'])
-  })
-
-  it.each([
-    ['the rename', (phone: Device, laptop: Device) => [phone, laptop]],
-    ['the edit', (phone: Device, laptop: Device) => [laptop, phone]],
-  ])('joins a rename on one device with an edit on the other, %s syncing first', (_, order) => {
+  it('joins a rename on one device with an edit on the other', () => {
     const [phone, laptop] = paired()
     edit(phone, 'x', { name: 'renamed' })
     edit(laptop, 'x', { body: '2' })
 
-    const [first, second] = order(phone, laptop) as [Device, Device]
-    sync(first)
-    sync(second)
-    sync(first)
+    sync(phone)
+    sync(laptop)
+    sync(phone)
     expect(holds(phone)).toEqual(['a=1', 'b=1', 'renamed=2'])
     expect(holds(laptop)).toEqual(['a=1', 'b=1', 'renamed=2'])
   })
@@ -139,15 +125,17 @@ describe('mergeLibrary', () => {
     expect(holds(laptop)).toEqual(['a=1', 'b=1', 'from phone=1'])
   })
 
-  it('keeps both versions when both devices changed the content differently', () => {
+  it('keeps both versions when both devices changed the content differently, one when alike', () => {
     const [phone, laptop] = paired()
     edit(phone, 'x', { body: '2' })
     edit(laptop, 'x', { body: '3' })
+    edit(phone, 'a', { body: '2' })
+    edit(laptop, 'a', { body: '2' })
 
     sync(phone)
     expect(sync(laptop)).toMatchObject({ changes: { conflicts: 1 } })
     sync(phone)
-    expect(holds(laptop)).toEqual(['a=1', 'b=1', 'x (other version)=3', 'x=2'])
+    expect(holds(laptop)).toEqual(['a=2', 'b=1', 'x (other version)=3', 'x=2'])
     expect(holds(phone)).toEqual(holds(laptop))
     expect(laptop.local.find((d) => d.id === 'x')?.body).toBe('2')
   })
@@ -167,6 +155,14 @@ describe('mergeLibrary', () => {
     sync(laptop)
     expect(holds(laptop)).toEqual(['a=2', 'b=1', 'x=2'])
     expect(holds(phone)).toEqual(holds(laptop))
+
+    // A new name is an edit too.
+    remove(laptop, 'b')
+    edit(phone, 'b', { name: 'renamed' })
+    sync(laptop)
+    sync(phone)
+    sync(laptop)
+    expect(laptop.local).toContainEqual(doc('b', 'renamed'))
   })
 
   // Drive cannot refuse a save over a file that changed since it was read.
@@ -278,26 +274,23 @@ describe('mergeLibrary', () => {
     expect(drive.records).toHaveLength(4)
   })
 
-  it('asks before deleting more than half of the library, and uploads it again on "keep"', () => {
+  it('asks before deleting more than half of the library, then uploads or deletes it as told', () => {
     const [phone, laptop] = paired()
-    remove(laptop, 'a', 'b', 'x')
+    const ids = ['a', 'b', 'x']
+    remove(laptop, ...ids)
     sync(laptop)
 
-    expect(sync(phone)).toEqual({ status: 'confirm-delete', count: 3, ids: ['a', 'b', 'x'] })
+    expect(sync(phone)).toEqual({ status: 'confirm-delete', count: 3, ids })
     expect(phone.local).toHaveLength(3)
 
-    sync(phone, { bigDelete: { choice: 'keep', ids: ['a', 'b', 'x'] } })
+    sync(phone, { bigDelete: { choice: 'keep', ids } })
     sync(laptop)
     expect(holds(phone)).toEqual(['a=1', 'b=1', 'x=1'])
     expect(holds(laptop)).toEqual(holds(phone))
-  })
 
-  it('deletes more than half of the library once told to', () => {
-    const [phone, laptop] = paired()
-    remove(laptop, 'a', 'b', 'x')
+    remove(laptop, ...ids)
     sync(laptop)
-
-    expect(sync(phone, { bigDelete: { choice: 'apply', ids: ['a', 'b', 'x'] } })).toMatchObject({
+    expect(sync(phone, { bigDelete: { choice: 'apply', ids } })).toMatchObject({
       changes: { removed: 3 },
     })
     expect(phone.local).toHaveLength(0)

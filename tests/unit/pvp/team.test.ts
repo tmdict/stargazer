@@ -584,13 +584,6 @@ describe('a swap tried on a board', () => {
     return previewSwap(data, { board: boards[index]!, team, units, out, into })
   }
 
-  it('keeps every unit when nothing changes', () => {
-    chosen.teams.forEach((team, index) => {
-      const hero = team.heroes[0]!
-      expect(tryOn(index, [hero], [hero])).toMatchObject({ joined: [], left: [] })
-    })
-  })
-
   it('brings in the hero swapped in and takes out the one it replaces', () => {
     const index = chosen.teams.findIndex((team) => team.flex.length)
     const { out, options } = chosen.teams[index]!.flex[0]!

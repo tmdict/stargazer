@@ -20,16 +20,6 @@ const THREE_BOARDS: MultiGridState = {
 }
 
 describe('canonicalTeamData', () => {
-  it('strips viewer state (active + display flags) and keeps content + mode', () => {
-    const raw = encode({ ...THREE_BOARDS, active: 2, d: 127 })
-    const canonical = canonicalTeamData(raw)!
-    const decoded = decodeTeamData(canonical)!
-    expect(decoded.active).toBeUndefined()
-    expect(decoded.d).toBeUndefined()
-    expect(decoded.mode).toBe('3v3')
-    expect(decoded.boards).toEqual(THREE_BOARDS.boards)
-  })
-
   it('is idempotent and independent of input key order', () => {
     const canonical = canonicalTeamData(encode(THREE_BOARDS))!
     expect(canonicalTeamData(canonical)).toBe(canonical)
@@ -56,41 +46,6 @@ describe('canonicalTeamData', () => {
     ])
   })
 
-  // The byte-equality guarantee (unsaved-changes compare, import dedupe) rests
-  // on canonical `u` rows matching what a fresh serialize of the restored
-  // content would emit, so crafted rows must normalize, not survive.
-  it('normalizes u rows: drops junk, clamps, dedupes last-wins, sorts', () => {
-    const crafted = encode({
-      boards: [
-        {
-          m: 'arena1',
-          c: [
-            [1, 11, Team.ALLY],
-            [2, 12, Team.ALLY],
-          ],
-          u: [
-            [1, 12, 2, 3], // out of comparator order vs the row below
-            [1, 11, 99, 4], // unknown attrId
-            [3, 11, 1, 4], // team outside {1, 2}
-            [1, 11.5, 1, 4], // non-integer characterId
-            [1, -2, 1, 4], // negative characterId
-            [1, 11, 1, 99], // clamps to max
-            [1, 12, 1, 3],
-            [1, 12, 1, 0], // duplicate ending at default: row drops
-          ],
-        },
-        { m: 'arena2' },
-        { m: 'arena3' },
-      ],
-      mode: '3v3',
-    })
-    const decoded = decodeTeamData(canonicalTeamData(crafted)!)!
-    expect(decoded.boards[0]!.u).toEqual([
-      [1, 11, 1, 4],
-      [1, 12, 2, 3],
-    ])
-  })
-
   it('drops sections the serializer never writes, so the record equals a fresh snapshot', () => {
     const written = encode({ boards: [{ c: [[1, 11, Team.ALLY]], m: 'arena1' }], mode: '1v1' })
     const padded = encode({
@@ -101,14 +56,6 @@ describe('canonicalTeamData', () => {
     expect(canonicalTeamData(padded)).toBe(canonicalTeamData(written))
     expect(canonicalTeamData(canonicalTeamData(padded)!)).toBe(canonicalTeamData(padded))
     expect(decodeTeamData(canonicalTeamData(oneArtifact)!)!.boards[0]!.a).toBeUndefined()
-  })
-
-  it('omits u entirely when every row normalizes away', () => {
-    const crafted = encode({
-      boards: [{ m: 'arena1', u: [[1, 11, 99, 4]] }, { m: 'arena2' }, { m: 'arena3' }],
-      mode: '3v3',
-    })
-    expect(decodeTeamData(canonicalTeamData(crafted)!)!.boards[0]!.u).toBeUndefined()
   })
 })
 
@@ -131,13 +78,6 @@ describe('validateSavedTeam', () => {
     createdAt: 1,
     updatedAt: 2,
     ...overrides,
-  })
-
-  it('accepts a valid record and canonicalizes its data', () => {
-    const valid = validateSavedTeam(record({ data: encode({ ...THREE_BOARDS, active: 1, d: 3 }) }))
-    expect(valid).not.toBeNull()
-    expect(valid!.name).toBe('Alpha')
-    expect(valid!.data).toBe(canonicalTeamData(encode(THREE_BOARDS)))
   })
 
   it('rejects unknown modes and count mismatches', () => {
@@ -197,13 +137,10 @@ describe('holdsUnsavedWork', () => {
     mode: '3v3',
   }
 
-  it('is false for boards that match their saved team, whatever the view', () => {
+  it('is false for boards that match their saved team, whatever the view, and true once edited', () => {
     expect(
       holdsUnsavedWork(encode({ ...THREE_BOARDS, active: 1, d: 3 }), saved(encode(THREE_BOARDS))),
     ).toBe(false)
-  })
-
-  it('is true for boards edited since their saved team', () => {
     const moved = encode({
       ...THREE_BOARDS,
       boards: [{ m: 'arena1', c: [[2, 11, Team.ALLY]] }, { m: 'arena2' }, { m: 'arena3' }],

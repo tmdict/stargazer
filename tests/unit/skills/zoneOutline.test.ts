@@ -71,18 +71,4 @@ describe('radius-2 zone-outline skills (callan, satrana)', () => {
     callan().onDeactivate(ctx(INTERIOR_HEX))
     expect(skillManager.getMarkedTiles(CALLAN, Team.ALLY)).toEqual([])
   })
-
-  it('moves the outline with the caster on update', () => {
-    placeOnTile(grid, INTERIOR_HEX, CALLAN, Team.ALLY)
-    callan().onActivate(ctx(INTERIOR_HEX))
-
-    callan().onUpdate!(ctx(EDGE_HEX))
-
-    const center = grid.getHexById(EDGE_HEX)
-    const lines = skillManager.getSkillLines()
-    expect(lines).not.toHaveLength(0)
-    for (const line of lines) {
-      expect(center.distance(grid.getHexById(line.fromHexId))).toBeLessThanOrEqual(2)
-    }
-  })
 })

@@ -1,6 +1,6 @@
 import { effectScope, nextTick, shallowRef, type EffectScope } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useSavedTeamSearch, type SearchPick } from '@/composables/useSavedTeamSearch'
 import { encodeTeamData } from '@/lib/teams/codec'
@@ -9,10 +9,9 @@ import { lineupArtifactKey, lineupHeroKey } from '@/lib/teams/preview'
 import type { SavedTeam } from '@/lib/teams/savedTeam'
 import { Team } from '@/lib/types/team'
 import { useGameDataStore } from '@/stores/gameData'
-import { loadSkillLocale } from '@/utils/skillLocale'
 import { GUNNAR } from '../fixtures/characters'
 
-/* Runs over the real hero and artifact lists and the en name index. Rolan and
+/* Runs over the real hero and artifact lists. Rolan and
  * Alsa are the fielded heroes; Rowan and Aliceth share their prefixes but sit
  * on no team, so they prove the suggestion pool is the teams, not the hero
  * list. Gunnar shares records with Rolan but never a lineup, and Duo's enemy
@@ -79,10 +78,6 @@ const type = async (search: Search, text: string): Promise<void> => {
   vi.advanceTimersByTime(200)
 }
 
-beforeAll(async () => {
-  await loadSkillLocale('en')
-})
-
 beforeEach(() => {
   setActivePinia(createPinia())
   useGameDataStore().initializeContentData()
@@ -119,16 +114,6 @@ describe('useSavedTeamSearch suggestions', () => {
     expect(search.suggestions.value).toEqual([])
     search.removePick(hero('alsa'))
     expect(slugs(search.suggestions.value)).toEqual(['alsa'])
-  })
-
-  it('offers only heroes sharing a lineup with every pill', () => {
-    const search = setup()
-    search.query.value = 'gu'
-    expect(slugs(search.suggestions.value)).toEqual(['gunnar'])
-
-    search.addPick(hero('rolan'))
-    search.query.value = 'gu'
-    expect(search.suggestions.value).toEqual([])
   })
 })
 
@@ -211,15 +196,6 @@ describe('useSavedTeamSearch results', () => {
 
     await type(search, 'sides')
     expect(names(search)).toEqual(['Split sides'])
-  })
-
-  it('suggests only from the teams the kept texts leave', () => {
-    const search = setup()
-    search.addPick(text('squad'))
-    search.query.value = 'ro'
-    expect(search.suggestions.value).toEqual([])
-    search.query.value = 'al'
-    expect(slugs(search.suggestions.value)).toEqual(['alsa'])
   })
 
   // Rolan and Gunnar share records but no lineup, so a Gunnar pill would

@@ -19,14 +19,11 @@ describe('fitLevels', () => {
 })
 
 describe('withPick', () => {
-  it('lowers the refinement with a lower paragon', () => {
+  it('lowers the refinement with a lower paragon, and only then', () => {
     expect(withPick({ paragon: 3, refinement: 3 }, 'paragon', 1)).toEqual({
       paragon: 1,
       refinement: 1,
     })
-  })
-
-  it('keeps the refinement when the paragon still allows it', () => {
     expect(withPick({ paragon: 1, refinement: 1 }, 'paragon', 4)).toEqual({
       paragon: 4,
       refinement: 1,

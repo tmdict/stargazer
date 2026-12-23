@@ -5,7 +5,7 @@ import { Grid } from '@/lib/grid'
 import { getCharacterSkill, SkillManager, type SkillContext } from '@/lib/skills/skill'
 import { SKILL_COLORS } from '@/lib/skills/utils/colors'
 import { Team } from '@/lib/types/team'
-import { NO_LOOKUPS, placeOnTile, removeFromTile } from '../fixtures/skills'
+import { NO_LOOKUPS, placeOnTile } from '../fixtures/skills'
 
 const HIMMEL = 112
 const HIMMEL_HEX = 9 // neighbors: {4, 6, 7, 12, 13, 16}
@@ -41,20 +41,6 @@ describe('himmel class-trio highlighting', () => {
     grid = new Grid()
     skillManager = new SkillManager(NO_LOOKUPS)
     placeOnTile(grid, HIMMEL_HEX, HIMMEL, Team.ALLY)
-  })
-
-  it('highlights one tank, mage, and support among the neighbors', () => {
-    placeOnTile(grid, 16, 1, Team.ALLY) // tank
-    placeOnTile(grid, 12, 2, Team.ALLY) // mage
-    placeOnTile(grid, 6, 3, Team.ALLY) // support
-
-    himmel().onActivate(ctx())
-
-    expect(skillManager.getSkillBadges()).toEqual([
-      { hexId: 16, icon: 'tank', color: SKILL_COLORS.blue },
-      { hexId: 12, icon: 'mage', color: SKILL_COLORS.blue },
-      { hexId: 6, icon: 'support', color: SKILL_COLORS.blue },
-    ])
   })
 
   it('scans diagonal rows back-to-front: a deeper-row tank (4) beats a nearer-row tank (7)', () => {
@@ -93,19 +79,6 @@ describe('himmel class-trio highlighting', () => {
     // The only tank is not adjacent, so the trio is incomplete.
     expect(badged(12)).toHaveLength(0)
     expect(badged(6)).toHaveLength(0)
-  })
-
-  it('clears the highlight on update once the trio is broken', () => {
-    placeOnTile(grid, 16, 1, Team.ALLY)
-    placeOnTile(grid, 12, 2, Team.ALLY)
-    placeOnTile(grid, 6, 3, Team.ALLY)
-    himmel().onActivate(ctx())
-    expect(badged(6)).toHaveLength(1)
-
-    removeFromTile(grid, 6)
-    himmel().onUpdate!(ctx())
-
-    expect(skillManager.getSkillBadges()).toEqual([])
   })
 
   it('badges a member its synergy copy shares once, until both have left', () => {

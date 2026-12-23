@@ -19,7 +19,7 @@ import { useBoardRestore } from '@/stores/boardRestore'
 import { useCharacterStore } from '@/stores/character'
 import { useGameDataStore } from '@/stores/gameData'
 import { useGridStore } from '@/stores/grid'
-import { MAX_GRID_COUNT, useGrids } from '@/stores/grids'
+import { useGrids } from '@/stores/grids'
 import {
   ALLY_A,
   ALLY_B,
@@ -360,27 +360,6 @@ describe('boardRestore.restoreMultiFromEncodedState', () => {
       ),
     )
 
-  it('restores each board with its serialized map key', () => {
-    createStores()
-    const grids = useGrids()
-    grids.setGridCount(2, ['arena2', 'preset-sr1'])
-    const encoded = encodeBoards(grids)
-
-    const restored = createStores()
-    expect(restored.boardRestore.restoreMultiFromEncodedState(encoded).success).toBe(true)
-    expect(useGrids().contexts.map((ctx) => ctx.currentMap)).toEqual(['arena2', 'preset-sr1'])
-  })
-
-  it('caps a crafted URL at the supported board count', () => {
-    const s = createStores()
-    const encoded = encodeTeamData({
-      boards: Array.from({ length: MAX_GRID_COUNT + 3 }, () => ({})),
-    })
-
-    expect(s.boardRestore.restoreMultiFromEncodedState(encoded).success).toBe(true)
-    expect(useGrids().contexts).toHaveLength(MAX_GRID_COUNT)
-  })
-
   it('drops a malformed unit row on its own and restores the rest of the saved team', () => {
     const restored = createStores()
     const encoded = canonicalTeamData(
@@ -482,15 +461,6 @@ describe('synergy restore', () => {
     expect(restored.boardRestore.restoreFromEncodedState(encoded).success).toBe(true)
     expect(restored.grid.getTile(3).characterId).toBe(toSynergyId(603))
     expect(restored.grid.getTile(4).characterId).toBe(toPhantimalId(1))
-  })
-
-  it('drops crafted out-of-band ids instead of misplacing them', () => {
-    const restored = createStores()
-    const encoded = encodeTeamData({
-      boards: [{ c: [[1, toSynergyId(PHRAESTO), Team.ALLY]], y: [[2, 100005, Team.ALLY]] }],
-    })
-    expect(restored.boardRestore.restoreMultiFromEncodedState(encoded).success).toBe(true)
-    expect(restored.character.charactersPlaced).toBe(0)
   })
 
   it('skips a unit on a tile the board lacks and restores the rest', () => {

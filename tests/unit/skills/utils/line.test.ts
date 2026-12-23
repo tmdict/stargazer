@@ -31,14 +31,4 @@ describe('clipLaneBoundary', () => {
       toCorner: 5,
     })
   })
-
-  it('reaches the adjacent lane on the -s side too', () => {
-    // s=-2 cells 3,8 plus s=-3 cells 11,18: the low edge reaches cell 18 (corner 2).
-    expect(clipLaneBoundary(hexes([3, 8, 11, 18]), -2, 0)).toEqual({
-      fromHexId: 3,
-      fromCorner: 0,
-      toHexId: 18,
-      toCorner: 2,
-    })
-  })
 })

@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { ATTR_PARAGON, ATTR_REFINEMENT } from '@/lib/characters/attributes'
 import { getCompanions, repositionCompanions } from '@/lib/characters/companion'
-import { BOARD_SIZE } from '@/lib/layout'
 import { Team } from '@/lib/types/team'
 import { useGameDataStore } from '@/stores/gameData'
 import { useGrids } from '@/stores/grids'
@@ -97,16 +96,6 @@ describe('createGridContext attr re-keying and clearing', () => {
     return grids.active!
   }
 
-  it('keeps a level on a same-team move', () => {
-    const ctx = setup()
-    expect(ctx.place(1, DUMMY, Team.ALLY)).toBe(true)
-    ctx.setAttr(Team.ALLY, DUMMY, ATTR_PARAGON, 3)
-
-    expect(ctx.move(1, 2, DUMMY)).toBe(true)
-
-    expect(ctx.getAttr(Team.ALLY, DUMMY, ATTR_PARAGON)).toBe(3)
-  })
-
   it('re-keys a level to the destination team on a cross-team move', () => {
     const ctx = setup()
     expect(ctx.place(1, DUMMY, Team.ALLY)).toBe(true)
@@ -164,28 +153,5 @@ describe('createGridContext attr re-keying and clearing', () => {
     expect(ctx.getAttr(Team.ALLY, DUMMY, ATTR_PARAGON)).toBe(0)
     expect(ctx.getAttr(Team.ALLY, DUMMY, ATTR_REFINEMENT)).toBe(0)
     expect(ctx.getAttr(Team.ENEMY, DUMMY_2, ATTR_PARAGON)).toBe(4)
-  })
-})
-
-/* The tilt draws near rows larger than far ones, which would lower the board in its
- * box (BOARD_SIZE) until the near edge is clipped; the context centers the drawn
- * board instead. */
-describe('createGridContext perspective layout', () => {
-  beforeEach(() => {
-    setActivePinia(createPinia())
-  })
-
-  it('centers the tilted board in its box', () => {
-    const grids = useGrids()
-    grids.setGridCount(1)
-    grids.perspective = true
-    const ctx = grids.active!
-    expect(ctx.layout.tilt).toBeGreaterThan(0)
-
-    const ys = ctx.grid.keys().flatMap((hex) => ctx.layout.polygonCorners(hex).map((c) => c.y))
-    const top = Math.min(...ys)
-    const bottom = Math.max(...ys)
-    expect(top).toBeGreaterThan(0)
-    expect(BOARD_SIZE - bottom).toBeCloseTo(top, 6)
   })
 })

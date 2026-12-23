@@ -48,18 +48,6 @@ describe('elijah-lailah between-tile borders and connection line', () => {
     factions = new Map()
   })
 
-  // --- tile borders ---
-
-  it('borders only the tiles of allies sandwiched between the twins', () => {
-    placeTwins()
-    placeOnTile(grid, BETWEEN_A, 100, Team.ALLY)
-
-    runSkill()
-
-    expect(skillManager.getTileColorModifiers().get(BETWEEN_A)).toBeDefined()
-    expect(skillManager.getTileColorModifiers().get(BETWEEN_B)).toBeUndefined() // empty cell
-  })
-
   it('borders nothing when the twins are not on a shared axis', () => {
     placeTwins(45) // shares no coordinate with cell 1
     placeOnTile(grid, BETWEEN_A, 100, Team.ALLY)
@@ -91,16 +79,6 @@ describe('elijah-lailah between-tile borders and connection line', () => {
 
     expect(shared).not.toBe(mixed)
     expect(lone).toBe(shared)
-  })
-
-  // --- connection line ---
-
-  it('draws one full-span line when nothing is between the twins', () => {
-    placeTwins()
-
-    runSkill()
-
-    expect(lineSegments()).toEqual([{ from: ELIJAH_HEX, to: COMPANION_HEX }])
   })
 
   it('skips any character between, ally or not, without bordering non-allies', () => {

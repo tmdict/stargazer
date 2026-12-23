@@ -1,13 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import {
-  canPlaceCharacterOnTeam,
-  canPlaceCharacterOnTile,
-  setMaxTeamSize,
-} from '@/lib/characters/character'
+import { canPlaceCharacterOnTeam, setMaxTeamSize } from '@/lib/characters/character'
 import { COMPANION_ID_OFFSET } from '@/lib/characters/unitIds'
 import { Grid } from '@/lib/grid'
-import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
 import { SMALL_BLOCKED_ARENA, SMALL_GRID } from '../fixtures/grid'
 
@@ -16,26 +11,6 @@ describe('character.ts', () => {
 
   beforeEach(() => {
     grid = new Grid(SMALL_GRID, SMALL_BLOCKED_ARENA)
-  })
-
-  describe('Tile operations', () => {
-    it('should check if character can be placed on tile', () => {
-      // Available tiles
-      expect(canPlaceCharacterOnTile(grid, 1, Team.ALLY)).toBe(true)
-      expect(canPlaceCharacterOnTile(grid, 3, Team.ENEMY)).toBe(true)
-
-      // Wrong team
-      expect(canPlaceCharacterOnTile(grid, 1, Team.ENEMY)).toBe(false)
-      expect(canPlaceCharacterOnTile(grid, 3, Team.ALLY)).toBe(false)
-
-      // Blocked
-      expect(canPlaceCharacterOnTile(grid, 5, Team.ALLY)).toBe(false)
-
-      // Occupied - the function returns true for occupied tiles of same team
-      // This allows replacement of characters
-      grid.getTileById(1).state = State.OCCUPIED_ALLY
-      expect(canPlaceCharacterOnTile(grid, 1, Team.ALLY)).toBe(true)
-    })
   })
 
   describe('Edge cases', () => {

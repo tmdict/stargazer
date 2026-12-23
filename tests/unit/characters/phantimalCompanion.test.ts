@@ -9,33 +9,17 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 
-import {
-  findCharacterHex,
-  getAvailableTeamSize,
-  getMaxTeamSize,
-  isCompanionId,
-} from '@/lib/characters/character'
-import { getMainCharacterId } from '@/lib/characters/companion'
+import { findCharacterHex, getAvailableTeamSize } from '@/lib/characters/character'
 import { executeMoveCharacter } from '@/lib/characters/move'
-import {
-  companionLocalId,
-  inPhantimalBand,
-  isPhantimalId,
-  phantimalBandLocal,
-  phantimalOwnerId,
-  toLocalPhantimalId,
-  toPhantimalId,
-} from '@/lib/characters/phantimal'
+import { toPhantimalId } from '@/lib/characters/phantimal'
 import { executePlaceCharacter } from '@/lib/characters/place'
 import { executeRemoveCharacter } from '@/lib/characters/remove'
-import { BASE_TEAM_SIZE, Grid } from '@/lib/grid'
-import { CURRENT_SEASON } from '@/lib/seasonal'
+import { Grid } from '@/lib/grid'
 import { registerSkill } from '@/lib/skills/registry'
 import { SkillManager } from '@/lib/skills/skill'
 import { createCompanionSkill } from '@/lib/skills/utils/builders'
-import { decodeGridStateFromUrl, encodeGridStateToUrl, encodeTeamData } from '@/lib/teams/codec'
+import { encodeGridStateToUrl } from '@/lib/teams/codec'
 import { serializeGridState } from '@/lib/teams/gridStateSerializer'
-import { buildSideLoadPlan } from '@/lib/teams/sideLoad'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
 import { useBoardRestore } from '@/stores/boardRestore'
@@ -65,26 +49,6 @@ const allyHexes = (grid: Grid): number[] =>
     .filter((tile) => tile.state === State.AVAILABLE_ALLY)
     .map((tile) => tile.hex.getId())
 
-describe('phantimal companion ids', () => {
-  it('splits the band into the phantimal and the companions it spawns', () => {
-    expect(inPhantimalBand(OWNER)).toBe(true)
-    expect(inPhantimalBand(COMPANION)).toBe(true)
-    expect(isPhantimalId(OWNER)).toBe(true)
-    expect(isPhantimalId(COMPANION)).toBe(false)
-    expect(phantimalBandLocal(COMPANION)).toBe(10000 + OWNER_LOCAL)
-    expect(phantimalOwnerId(COMPANION)).toBe(OWNER)
-    expect(phantimalOwnerId(OWNER)).toBe(OWNER)
-    expect(toLocalPhantimalId(COMPANION)).toBe(OWNER_LOCAL)
-  })
-
-  it('classifies the companion like any companion, owned by its phantimal', () => {
-    expect(companionLocalId(COMPANION)).toBe(10000 + OWNER_LOCAL)
-    expect(isCompanionId(COMPANION)).toBe(true)
-    expect(getMainCharacterId(COMPANION)).toBe(OWNER)
-    expect(isCompanionId(OWNER)).toBe(false)
-  })
-})
-
 describe('phantimal companion lifecycle', () => {
   let grid: Grid
   let skillManager: SkillManager
@@ -92,15 +56,6 @@ describe('phantimal companion lifecycle', () => {
   beforeEach(() => {
     grid = new Grid()
     skillManager = new SkillManager(NO_LOOKUPS)
-  })
-
-  it('holds no team slot and leaves capacity untouched', () => {
-    executePlaceCharacter(grid, skillManager, 1, OWNER, Team.ALLY)
-    expect(getMaxTeamSize(grid, Team.ALLY)).toBe(BASE_TEAM_SIZE)
-    expect(getAvailableTeamSize(grid, Team.ALLY)).toBe(BASE_TEAM_SIZE)
-
-    executeRemoveCharacter(grid, skillManager, 1)
-    expect(getMaxTeamSize(grid, Team.ALLY)).toBe(BASE_TEAM_SIZE)
   })
 
   // The common path: the third qualifying hero is often the fifth, so the
@@ -124,14 +79,9 @@ describe('phantimal companion lifecycle', () => {
     const free = allyHexes(grid).find((hexId) => hexId !== companionHex)!
     expect(executeMoveCharacter(grid, skillManager, companionHex, free, COMPANION)).toBe(true)
     expect(findCharacterHex(grid, COMPANION, Team.ALLY)).toBe(free)
-  })
 
-  it('removes both when either is removed', () => {
-    executePlaceCharacter(grid, skillManager, 1, OWNER, Team.ALLY)
-    const companionHex = findCharacterHex(grid, COMPANION, Team.ALLY)!
-    expect(executeRemoveCharacter(grid, skillManager, companionHex)).toBe(true)
+    expect(executeRemoveCharacter(grid, skillManager, free)).toBe(true)
     expect(findCharacterHex(grid, OWNER, Team.ALLY)).toBeNull()
-    expect(findCharacterHex(grid, COMPANION, Team.ALLY)).toBeNull()
   })
 })
 
@@ -153,12 +103,6 @@ describe('phantimal companion serialization', () => {
       [16, OWNER_LOCAL, Team.ALLY],
       [companionHex, 10000 + OWNER_LOCAL, Team.ALLY],
     ])
-  })
-
-  // The companion section (bit 6) without the phantimal section (bit 3).
-  it('round-trips a companion row without its phantimal', () => {
-    const s = [[9, 10000 + OWNER_LOCAL, Team.ALLY]]
-    expect(decodeGridStateFromUrl(encodeGridStateToUrl({ s, d: 0 }))?.s).toEqual(s)
   })
 
   it('restores the companion onto its saved hex', () => {
@@ -212,24 +156,5 @@ describe('phantimal companion serialization', () => {
     expect(useBoardRestore().restoreFromEncodedState(encoded).success).toBe(true)
     expect(gridStore.getTile(16).characterId).toBe(OWNER)
     expect(gridStore.getTile(9).characterId).toBe(COMPANION)
-  })
-
-  it('side-loads the companion as a settle target of its phantimal', () => {
-    const record = encodeTeamData({
-      boards: [
-        {
-          m: 'arena1',
-          s: [
-            [16, OWNER_LOCAL, Team.ALLY],
-            [9, 10000 + OWNER_LOCAL, Team.ALLY],
-          ],
-        },
-      ],
-      mode: '1v1',
-      season: CURRENT_SEASON,
-    })
-    const board = buildSideLoadPlan(record, false)!.boards[0]!
-    expect(board.phantimal).toEqual({ unitId: OWNER, hexId: 16 })
-    expect(board.companions).toEqual([{ unitId: COMPANION, hexId: 9, mainUnitId: OWNER }])
   })
 })

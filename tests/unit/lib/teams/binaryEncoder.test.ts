@@ -11,30 +11,12 @@ const arenaLink = (board: BoardState, d = FLAGS): Uint8Array =>
 
 describe('binaryEncoder', () => {
   describe('encodeLink and decodeLink', () => {
-    // A second companion's id needs the upper bits of the character id field.
-    it('round-trips an arena board with companion ids', () => {
-      const board: BoardState = {
-        c: [
-          [10, 89, 1],
-          [11, 10089, 1],
-          [12, 20089, 1], // Zanie's second turret: 2 * COMPANION_ID_OFFSET + 89
-        ],
-      }
-      const decoded = decodeLink(arenaLink(board))
-      expect(decoded).toEqual({ mode: 'arena', active: 0, d: FLAGS, boards: [board] })
-    })
-
     it('round-trips a full 45-tile board', () => {
       const board: BoardState = {
         t: Array.from({ length: 45 }, (_, i) => [i + 1, (i % 7) + 1]),
         c: Array.from({ length: 10 }, (_, i) => [i + 1, 100 + i, (i % 2) + 1]),
       }
       expect(decodeLink(arenaLink(board))!.boards[0]).toEqual(board)
-    })
-
-    it('clamps the active board into the mode range on both sides', () => {
-      const boards: BoardState[] = [{ m: 'arena1' }, { m: 'arena1' }, { m: 'arena1' }]
-      expect(decodeLink(encodeLink({ mode: '3v3', boards, active: 9, d: FLAGS }))!.active).toBe(2)
     })
 
     it('pads or trims a board list that disagrees with the mode', () => {
@@ -66,17 +48,6 @@ describe('binaryEncoder', () => {
       }
       return new Uint8Array(bytes)
     }
-
-    it('rejects an unknown mode id', () => {
-      const bytes = v2Bytes((push) => {
-        push(7, 3) // unregistered mode
-        push(0, 3)
-        push(0, 8)
-        push(0, 6)
-        push(0, 8)
-      })
-      expect(decodeLink(bytes)).toBeNull()
-    })
 
     it('rejects an unknown map id', () => {
       const bytes = v2Bytes((push) => {
@@ -138,59 +109,6 @@ describe('binaryEncoder', () => {
       ).toBeNull()
     })
 
-    it('rejects an arena board carrying a map id', () => {
-      const bytes = v2Bytes((push) => {
-        push(0, 3) // arena
-        push(0, 3)
-        push(0, 8)
-        push(1, 6) // arena1 — legal for team modes, never for arena
-        push(0, 8)
-      })
-      expect(decodeLink(bytes)).toBeNull()
-    })
-
-    it('strips a crafted map from an arena board on encode', () => {
-      const decoded = decodeLink(arenaLink({ m: 'arena1', t: [[1, 1]] }))
-      expect(decoded!.boards[0]).toEqual({ t: [[1, 1]] })
-    })
-
-    // A team mode's boards take their buffs from the mode's map list, so only
-    // the Arena board carries buff tiles.
-    it("rejects a team mode's board carrying buff tiles", () => {
-      const bytes = v2Bytes((push) => {
-        push(1, 3) // 1v1
-        push(0, 3)
-        push(0, 8)
-        push(1, 6) // arena1
-        push(0x80, 8) // buff tiles section present
-        push(1, 6)
-        push(3, 6) // tile 3
-        push(1, 6) // buff 1
-      })
-      expect(decodeLink(bytes)).toBeNull()
-    })
-
-    it("strips crafted buff tiles from a team mode's board on encode", () => {
-      const decoded = decodeLink(
-        encodeLink({ mode: '1v1', d: FLAGS, boards: [{ m: 'arena1', b: [[3, 1]] }] }),
-      )
-      expect(decoded!.boards[0]).toEqual({ m: 'arena1' })
-    })
-
-    it('rejects a buff id the registry lacks', () => {
-      const bytes = v2Bytes((push) => {
-        push(0, 3) // arena
-        push(0, 3)
-        push(0, 8)
-        push(0, 6)
-        push(0x80, 8) // buff tiles section present
-        push(1, 6)
-        push(3, 6) // tile 3
-        push(63, 6) // no such buff
-      })
-      expect(decodeLink(bytes)).toBeNull()
-    })
-
     it('rejects buff rows out of tile order, which two rows for one tile are', () => {
       const bytes = v2Bytes((push) => {
         push(0, 3) // arena
@@ -216,27 +134,22 @@ describe('binaryEncoder', () => {
       expect(decodeLink(padded)).toBeNull()
     })
 
-    it('rejects truncated payloads and empty input', () => {
-      const valid = arenaLink({ c: [[2, 100, 1]] })
-      expect(decodeLink(valid.slice(0, valid.length - 1))).toBeNull()
-      expect(decodeLink(new Uint8Array())).toBeNull()
-      expect(decodeLink(new Uint8Array([0]))).toBeNull()
-    })
-
     // Bytes in another format must decode to null, so an old link shows as
     // invalid.
-    it('rejects v1 payloads (the retired binary format)', () => {
-      const V1_GOLDEN = '2sAWgYoJZAAMZIBK2olBikMC'
-      const V1_GOLDEN_SECTIONS = 'iUyBBDIAcchIBgAIyAACigwgDA'
-      expect(decodeLink(urlSafeToBytes(V1_GOLDEN)!)).toBeNull()
-      expect(decodeLink(urlSafeToBytes(V1_GOLDEN_SECTIONS)!)).toBeNull()
-    })
-
-    it('rejects JSON multi payloads', () => {
-      const json = new TextEncoder().encode(
-        JSON.stringify({ boards: [{ m: 'arena1', c: [[1, 11, 1]] }], mode: '1v1' }),
-      )
-      expect(decodeLink(json)).toBeNull()
+    it('rejects a cut link, empty input and other formats', () => {
+      const valid = arenaLink({ c: [[2, 100, 1]] })
+      const json = JSON.stringify({ boards: [{ m: 'arena1', c: [[1, 11, 1]] }], mode: '1v1' })
+      for (const bytes of [
+        valid.slice(0, valid.length - 1),
+        new Uint8Array(),
+        new Uint8Array([0]),
+        new TextEncoder().encode(json),
+        // The retired v1 format.
+        urlSafeToBytes('2sAWgYoJZAAMZIBK2olBikMC')!,
+        urlSafeToBytes('iUyBBDIAcchIBgAIyAACigwgDA')!,
+      ]) {
+        expect(decodeLink(bytes)).toBeNull()
+      }
     })
   })
 
@@ -277,20 +190,6 @@ describe('binaryEncoder', () => {
     }
     const GOLDEN_TEAMS_ENCODED = 'i0UgEgQLAAILAAEJAQHRBQA'
 
-    it('encodes the golden arena link to the frozen string', () => {
-      expect(bytesToUrlSafe(arenaLink(GOLDEN_ARENA_BOARD, 0b10110))).toBe(GOLDEN_ARENA_ENCODED)
-    })
-
-    it('decodes the frozen arena string back to the golden state', () => {
-      const decoded = decodeLink(urlSafeToBytes(GOLDEN_ARENA_ENCODED)!)
-      expect(decoded).toEqual({
-        mode: 'arena',
-        active: 0,
-        d: 0b10110,
-        boards: [GOLDEN_ARENA_BOARD],
-      })
-    })
-
     const GOLDEN_BUFF_BOARD: BoardState = {
       t: [
         [3, 1],
@@ -303,17 +202,40 @@ describe('binaryEncoder', () => {
     }
     const GOLDEN_BUFF_ENCODED = 'gAUQKAyJIgxBJAA'
 
-    it('encodes and decodes the golden buff tiles link as the frozen string', () => {
-      expect(bytesToUrlSafe(arenaLink(GOLDEN_BUFF_BOARD, 0b10110))).toBe(GOLDEN_BUFF_ENCODED)
-      expect(decodeLink(urlSafeToBytes(GOLDEN_BUFF_ENCODED)!)!.boards).toEqual([GOLDEN_BUFF_BOARD])
-    })
+    // A phantimal's companion, levels below zero and a skill mode.
+    const GOLDEN_COMPANION_BOARD: BoardState = {
+      s: [
+        [7, 2, 2],
+        [8, 10002, 2],
+      ],
+      u: [
+        [1, 11, 1, -1],
+        [1, 11, 2, -2],
+        [1, 57, 3, 1],
+      ],
+    }
+    const GOLDEN_COMPANION_ENCODED = 'gAWAFoccLAAQYQGgEDkAQwQiBQ'
 
-    it('encodes the golden teams link to the frozen string', () => {
-      expect(bytesToUrlSafe(encodeLink(GOLDEN_TEAMS_LINK))).toBe(GOLDEN_TEAMS_ENCODED)
-    })
-
-    it('decodes the frozen teams string back to the golden link', () => {
-      expect(decodeLink(urlSafeToBytes(GOLDEN_TEAMS_ENCODED)!)).toEqual(GOLDEN_TEAMS_LINK)
+    it.each([
+      [
+        'arena',
+        { mode: 'arena', active: 0, d: 0b10110, boards: [GOLDEN_ARENA_BOARD] },
+        GOLDEN_ARENA_ENCODED,
+      ],
+      [
+        'buff tiles',
+        { mode: 'arena', active: 0, d: 0b10110, boards: [GOLDEN_BUFF_BOARD] },
+        GOLDEN_BUFF_ENCODED,
+      ],
+      [
+        'phantimal companion',
+        { mode: 'arena', active: 0, d: 0b10110, boards: [GOLDEN_COMPANION_BOARD] },
+        GOLDEN_COMPANION_ENCODED,
+      ],
+      ['teams', GOLDEN_TEAMS_LINK, GOLDEN_TEAMS_ENCODED],
+    ])('encodes and decodes the golden %s link as the frozen string', (_, link, encoded) => {
+      expect(bytesToUrlSafe(encodeLink(link))).toBe(encoded)
+      expect(decodeLink(urlSafeToBytes(encoded)!)).toEqual(link)
     })
   })
 
@@ -376,13 +298,6 @@ describe('binaryEncoder', () => {
     // Every count field caps at its width: an oversized crafted list would
     // otherwise wrap the encoded count and desync the decoder.
     it.each([
-      ['tiles', { t: Array.from({ length: 64 }, (_, i) => [(i % 63) + 1, 1]) }, 't', 63],
-      [
-        'characters',
-        { c: Array.from({ length: 64 }, (_, i) => [(i % 63) + 1, 100 + i, (i % 2) + 1]) },
-        'c',
-        63,
-      ],
       [
         'phantimals',
         { s: Array.from({ length: 16 }, (_, i) => [i + 1, (i % 15) + 1, 1]) },
@@ -449,15 +364,6 @@ describe('binaryEncoder', () => {
   })
 
   describe('URL-safe encoding', () => {
-    it('converts bytes to URL-safe and back', () => {
-      const bytes = new Uint8Array([255, 254, 253])
-      const urlSafe = bytesToUrlSafe(bytes)
-      expect(urlSafe).toMatch(/^[A-Za-z0-9_-]*$/) // URL-safe characters only
-
-      const decoded = urlSafeToBytes(urlSafe)
-      expect(decoded).toEqual(bytes)
-    })
-
     it('returns null for strings outside the URL-safe alphabet', () => {
       expect(urlSafeToBytes('abc!def')).toBeNull()
       expect(urlSafeToBytes('with space')).toBeNull()

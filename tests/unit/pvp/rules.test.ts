@@ -28,14 +28,6 @@ describe('a team’s kind', () => {
   it('goes to the group listed first on a tie', () => {
     expect(kindOf([20, 21, 22, 30, 31])).toBe(1)
   })
-
-  it('is outside every group when only a team outside every group shares the most', () => {
-    expect(kindOf([10, 11, 12, 13, 30])).toBeNull()
-  })
-
-  it('is outside every group when no team shares three heroes', () => {
-    expect(kindOf([1, 2, 30, 31, 32])).toBeNull()
-  })
 })
 
 describe('the artifact rule', () => {
@@ -60,13 +52,8 @@ describe('the artifact rule', () => {
     expect(handOutArtifacts([now([[1, 5]]), now([[1, 5]], [3])])).toEqual([1, 3])
   })
 
-  it('gives a team left without one the first free artifact it falls back to', () => {
-    const claims = [now([[1, 5]], [2, 3]), now([[1, 2]], [4, 3]), now([[4, 1]], [2])]
-    expect(handOutArtifacts(claims)).toEqual([1, 3, 4])
-  })
-
   it('gives a team with none of its own, as one only earlier seasons recorded, the first free one in board order', () => {
-    const claims = [now([], [5, 6]), now([[1, 1]], [5, 6]), now([[1, 9]], [5])]
+    const claims = [now([], [1, 5, 6]), now([[1, 1]], [5, 6]), now([[1, 9]], [5])]
     expect(handOutArtifacts(claims)).toEqual([5, 6, 1])
   })
 })

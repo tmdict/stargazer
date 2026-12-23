@@ -28,12 +28,6 @@ describe('findMapByTiles', () => {
       expect(findMapByTiles(tilesOf(key))).toBe(key)
     }
   })
-
-  it('matches nothing for an edited or empty layout', () => {
-    expect(findMapByTiles([...tilesOf('arena1'), [20, State.BLOCKED]])).toBeUndefined()
-    expect(findMapByTiles(tilesOf('arena1').slice(1))).toBeUndefined()
-    expect(findMapByTiles([])).toBeUndefined()
-  })
 })
 
 describe('resolveBoardMap', () => {

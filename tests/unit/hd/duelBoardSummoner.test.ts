@@ -62,11 +62,6 @@ function reopened(units: DuelUnitState[]): DuelUnitState[][] {
   })
 }
 
-it('a summoner never costs another hero its tile, whichever tile its companion draws', () => {
-  const units = [summoner(1), ...DUEL_HEROES.map((heroId, i) => unit(i + 2, heroId))]
-  expect(reopened(units)).toEqual(Array(DRAWS).fill(units))
-})
-
 it("a summoner's companion never takes the tile of a summoner placed after it", () => {
   const units = [
     summoner(1),

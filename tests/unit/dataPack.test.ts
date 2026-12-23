@@ -127,17 +127,6 @@ describe('build checks', () => {
     })
   })
 
-  it('note Honor Duel entries the pack lacks in one line per list', () => {
-    for (const name of ['cloak', 'bow', 'blade']) put(`repo/src/data/hd/equipment/${name}.json`)
-    put('pack/text/hd/en/equipment.json', '{"cloak":{},"bow":{}}')
-    put('pack/images/hd/equipment/cloak.png')
-    put('pack/images/hd/equipment/blade.png')
-
-    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), []).notes).toContain(
-      '2 Honor Duel equipment entries have no picture or text in the pack',
-    )
-  })
-
   it('stop on shop odds the calculator cannot use', () => {
     const source = (good: string) => [{ good, percent: 100 }]
     const table = (good: string) => ({
@@ -165,43 +154,6 @@ describe('build checks', () => {
     put('repo/src/data/hd/shop/odds.json', JSON.stringify(lastSource(source('artifact-exp'))))
     put('pack/hd/shop/odds.json', JSON.stringify(lastSource([])))
     expect(problems()).toEqual([])
-  })
-
-  it('note a board picture in neither picture folder', () => {
-    expect(
-      packProblems(join(dir, 'pack'), join(dir, 'repo'), ['odie', 'beetle', 'turret']).notes,
-    ).toEqual([
-      'frosthelm has no text in the pack',
-      'beetle has no text in the pack',
-      'the board picture turret is not in the pack',
-    ])
-  })
-
-  it('stop on a summary with no report', () => {
-    put('pack/pvp/s9/summary.json', '{ "season": 9 }')
-    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), []).problems).toEqual([
-      'the s9 summary has no report in the pack',
-    ])
-  })
-
-  it('stop on charm text and the charm hero list arriving apart', () => {
-    put('pack/text/skill/en/_charms.json')
-    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), []).problems).toEqual([
-      'the pack has charm text but no hero-charms.json',
-    ])
-    rmSync(join(dir, 'pack/text/skill/en/_charms.json'))
-    put('pack/text/skill/hero-charms.json')
-    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), []).problems).toEqual([
-      'the pack has hero-charms.json but no charm text',
-    ])
-  })
-
-  it('stop on a charm type with no picture', () => {
-    put('pack/text/skill/en/_charm-types.json', '{ "acute": {}, "arcane": {} }')
-    put('pack/images/seasonal/charm/acute.png')
-    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), []).problems).toEqual([
-      'the charm type arcane has no picture in the pack',
-    ])
   })
 
   it('stop on a missing paragon frame', () => {

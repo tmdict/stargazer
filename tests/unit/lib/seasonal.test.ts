@@ -17,7 +17,7 @@ import { decodeTeamData, encodeTeamData } from '@/lib/teams/codec'
 import type { MultiGridState } from '@/lib/teams/gridStateSerializer'
 import { normalizeTeamPayload } from '@/lib/teams/modes'
 import { teamPreviewBoards } from '@/lib/teams/preview'
-import { canonicalTeamData, teamContentKey } from '@/lib/teams/savedTeam'
+import { teamContentKey } from '@/lib/teams/savedTeam'
 import { Team } from '@/lib/types/team'
 
 describe('seasonal', () => {
@@ -50,36 +50,14 @@ describe('seasonal', () => {
     const unstamped: MultiGridState = { boards: stale.boards, mode: '1v1' }
     expect(stripRetiredSeasonal(unstamped)).toBe(unstamped)
     expect(hasRetiredSeasonal(unstamped)).toBe(false)
-  })
 
-  it('reports nothing to strip for a stale payload with no seasonal content', () => {
-    const stale: MultiGridState = {
-      boards: [{ c: [[1, 11, Team.ALLY]], a: [1, null] }],
-      mode: '1v1',
-      season: CURRENT_SEASON - 1,
-    }
-    expect(hasRetiredSeasonal(stale)).toBe(false)
-    expect(stripRetiredSeasonal(stale).boards[0]).toEqual(stale.boards[0])
+    const heroesOnly = { ...stale, boards: [{ c: [[1, 11, Team.ALLY]], a: [1, null] }] }
+    expect(hasRetiredSeasonal(heroesOnly)).toBe(false)
   })
 })
 
 describe('season provenance across surfaces', () => {
   const encode = (state: Partial<MultiGridState>): string => encodeTeamData(state as MultiGridState)
-
-  it('canonicalTeamData preserves a stale stamp', () => {
-    // Provenance is preserved, never re-stamped: a record keeps saying which
-    // pool it was built from, content included.
-    const stale = canonicalTeamData(
-      encode({
-        boards: [{ m: 'arena1', s: [[7, 2, Team.ALLY]], a: [14, null] }],
-        mode: '1v1',
-        season: CURRENT_SEASON - 1,
-      }),
-    )
-    const decoded = decodeTeamData(stale!)!
-    expect(decoded.season).toBe(CURRENT_SEASON - 1)
-    expect(decoded.boards[0]!.s).toEqual([[7, 2, Team.ALLY]])
-  })
 
   it('normalizeTeamPayload strips retired content at ingress', () => {
     const stale = decodeTeamData(

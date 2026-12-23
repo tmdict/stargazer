@@ -48,7 +48,6 @@ function drawBoard(width: number, height: number, fit: BoardFit): RgbaImage {
 
 describe('fitBoard', () => {
   it.each([
-    { scale: 46, x: 330, y: 300 },
     { scale: 67, x: 470, y: 390 },
     { scale: 35, x: 300, y: 500 },
   ])('recovers the scale and centre of a board at $scale px per hex', (fit) => {

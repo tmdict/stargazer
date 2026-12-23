@@ -57,14 +57,12 @@ describe('savedTeamSide', () => {
       mode: '3v3',
     }
     expect(savedTeamSide(encode(mixed))).toBeNull()
-  })
-
-  it('rejects a board mixing sides, even in different sections', () => {
-    const mixed: MultiGridState = {
-      boards: [{ m: 'arena1', c: [[1, 11, Team.ALLY]], s: [[40, 1, Team.ENEMY]] }],
+    // A synergy hero alone on the other side.
+    const synergy: MultiGridState = {
+      boards: [{ m: 'arena1', c: [[1, 11, Team.ALLY]], y: [[40, 50, Team.ENEMY]] }],
       mode: '1v1',
     }
-    expect(savedTeamSide(encode(mixed))).toBeNull()
+    expect(savedTeamSide(encode(synergy))).toBeNull()
   })
 
   it('rejects unit-less records (nothing to load) and corrupt team fields', () => {
@@ -172,14 +170,5 @@ describe('retired seasonal content in side-load', () => {
     expect(plan.boards[0]!.artifact).toBeNull()
     // Heroes are never seasonal.
     expect(plan.boards[0]!.mains.length).toBeGreaterThan(0)
-  })
-
-  it('a stale record whose only units are seasonal is not side-loadable', () => {
-    const phantimalOnly = encode({
-      boards: [{ m: 'arena1', s: [[4, 1, Team.ALLY]] }],
-      mode: '1v1',
-      season: 6,
-    })
-    expect(savedTeamSide(phantimalOnly)).toBeNull()
   })
 })

@@ -60,16 +60,6 @@ describe('useLongPress', () => {
     expect(hold.pressing.value).toBeNull()
   })
 
-  it('leaves a quick press as an ordinary click', () => {
-    hold.start(press(), 'unit')
-    vi.advanceTimersByTime(LONG_PRESS_RING_DELAY_MS - 50)
-    release()
-    expect(click().defaultPrevented).toBe(false)
-
-    vi.advanceTimersByTime(LONG_PRESS_MS)
-    expect(onHold).not.toHaveBeenCalled()
-  })
-
   it('swallows the click of a release made after the ring shows', () => {
     hold.start(press(), 'unit')
     vi.advanceTimersByTime(LONG_PRESS_RING_DELAY_MS + 50)

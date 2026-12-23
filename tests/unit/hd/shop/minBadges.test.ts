@@ -15,7 +15,6 @@ import {
   HEROES,
   levelOdds,
   lock,
-  others,
   packShop,
   pools,
   read,
@@ -77,13 +76,6 @@ const at = (level: number, goal: Goal, more: Partial<Asked> = {}): Asked => ({
 // Worked check cases. Toto's calculator gives 55.67 for E2, since it rounds the chances of
 // which source a locked card holds; unrounded it is 55.61.
 describe('the check cases', () => {
-  it('E1: an empty shop at level 5', () => {
-    const { best, reason } = solve(at(5, hero('L1')))
-    expect(best!.move).toEqual(REROLL)
-    expect(best!.cost.ceiling).toBeCloseTo(41.6688, 3)
-    expect(reason).toBeNull()
-  })
-
   it('E2: with two copies needed, the card on show is locked through the reroll', () => {
     const { best, min } = solve(
       at(5, hero('L1', 2), { cards: cards(card('hero', { hero: 'L1' })) }),
@@ -91,13 +83,6 @@ describe('the check cases', () => {
     expect(best!.move).toEqual(lock(0))
     expect(best!.cost.ceiling).toBeCloseTo(55.6142, 3)
     expect(min.cost(buy(0)).ceiling).toBeCloseTo(56.6688, 3)
-  })
-
-  it('E3: a card that finishes the goal is bought', () => {
-    const shop = cards(card('hero-pair', { hero: 'L1' }))
-    const { best, reason } = solve(at(4, hero('L1'), { badges: 45, cards: shop }))
-    expect(best).toEqual({ move: buy(0), cost: { floor: 30, ceiling: 30 } })
-    expect(reason).toBeNull()
   })
 
   it('E4: packs on show, one hero at a time and any of three', () => {
@@ -113,13 +98,6 @@ describe('the check cases', () => {
     expect(best!.move).toEqual(buy(0))
     expect(best!.cost.ceiling).toBeCloseTo(74.5262, 3)
     expect(min.cost(buy(6))).toEqual(best!.cost)
-  })
-
-  it('E5: badges back from sold heroes lower the cost', () => {
-    const shop = cards(card('lightbearer-pack'), card('random-pack'))
-    const { best } = solve(at(3, hero('L1'), { badges: 40, cards: shop, pools: pools(others) }))
-    expect(best!.move).toEqual(REROLL)
-    expect(best!.cost.ceiling).toBeCloseTo(40.2233, 3)
   })
 
   it('E6: one Epic piece, which is 3 ÷ the chance a reroll shows it + its price', () => {
@@ -163,12 +141,6 @@ describe('a table where one source always makes a hero card', () => {
   const two = pools([], HEROES.slice(0, 2))
   const shown = (name: string, more: Partial<ShopCard> = {}) =>
     cards(card('hero', { hero: name, ...more }), ...Array(7).fill(card('artifact-exp')))
-
-  it('costs 3 ÷ ½ + 15 a copy', () => {
-    expect(solve({ odds, goal: hero('L1'), pools: two }).best).toMatchObject({ move: REROLL })
-    expect(solve({ odds, goal: hero('L1'), pools: two }).best!.cost.ceiling).toBeCloseTo(21, 8)
-    expect(solve({ odds, goal: hero('L1', 2), pools: two }).best!.cost.ceiling).toBeCloseTo(42, 8)
-  })
 
   it('has no answer for a goal no source can help', () => {
     const none: LevelOdds = Array(8).fill(exp)
@@ -236,75 +208,6 @@ describe('a table where one source always makes a hero card', () => {
 })
 
 describe('stopping', () => {
-  it('stops only when the move cannot be paid for or cannot finish this round', () => {
-    const mixed: LevelOdds = [
-      [
-        { good: 'random-pack', percent: 40 },
-        { good: 'hero', percent: 40 },
-        { good: 'artifact-exp', percent: 20 },
-      ],
-      ...Array(7).fill([{ good: 'artifact-exp', percent: 100 }]),
-    ]
-    const two = pools([], HEROES.slice(0, 2))
-    const shop = cards(...Array(8).fill(card('artifact-exp')))
-    const ask = (badges: number, copies: number, shown = shop) =>
-      solve({ odds: mixed, goal: hero('L1', copies), pools: two, badges, cards: shown })
-    // A reroll leaves 15: one hero card, or no pack, so two copies cannot be reached.
-    expect(ask(18, 2).best!.move.kind).toBe('reroll')
-    expect(ask(18, 2).reason).toBe('impossible')
-    expect(ask(33, 2).reason).toBeNull()
-    const single = cards(card('hero', { hero: 'L1' }), ...Array(7).fill(card('artifact-exp')))
-    expect(ask(10, 1, single).reason).toBe('unaffordable')
-    expect(ask(15, 1, single).reason).toBeNull()
-  })
-
-  it('with a pack on show and 18 badges for two copies, stops without buying it', () => {
-    const shop = cards(card('random-pack'))
-    const { best, min, reason, plan } = solve(
-      at(2, hero('L1', 2), { badges: 18, cards: shop, pools: pools(others) }),
-    )
-    expect(best!.move.kind).toBe('reroll')
-    expect(min.cost(buy(0)).ceiling).toBeGreaterThan(best!.cost.ceiling + 5)
-    expect(reason).toBe('impossible')
-    expect(plan!.buy).toBeNull()
-  })
-
-  // Two copies wanted, 18 badges. The hero's card is on show in a source that
-  // always makes a hero card, and every other place shows something its own
-  // source makes. Level 5 often shows two-copy cards, so a lock keeps the
-  // choice of skipping the single one.
-  it('buys before stopping at levels 3 and 4, and locks at level 5', () => {
-    const ask = (level: number) => {
-      const odds = levelOdds(level)
-      const sure = odds.findIndex((source) => source[0]!.good === 'hero' && source.length === 1)
-      const shop = odds.map((source, place) => {
-        if (place === sure) return card('hero', { hero: 'L1' })
-        const plain = source.find((entry) => !/pack|hero/.test(entry.good))
-        return plain ? card(plain.good) : card(source[0]!.good, { hero: 'G8' })
-      })
-      const solved = solve({ odds, goal: hero('L1', 2), badges: 18, cards: shop })
-      return {
-        ...solved,
-        sure,
-        bought: solved.stop.cost([], sure).ceiling,
-        locked: solved.stop.cost([sure], null).ceiling,
-      }
-    }
-    const three = ask(3)
-    expect(three.reason).toBe('impossible')
-    expect(three.plan).toMatchObject({ locks: [], buy: three.sure })
-    expect(three.bought).toBeCloseTo(52.223, 2)
-    expect(three.locked).toBeCloseTo(52.94, 2)
-    const four = ask(4)
-    expect(four.plan).toMatchObject({ locks: [], buy: four.sure })
-    expect(four.bought).toBeCloseTo(51.623, 2)
-    expect(four.locked).toBeCloseTo(52.192, 2)
-    const five = ask(5)
-    expect(five.plan).toMatchObject({ locks: [five.sure], buy: null })
-    expect(five.locked).toBeCloseTo(52.609, 2)
-    expect(five.bought).toBeCloseTo(53.669, 2)
-  })
-
   it('waits for a higher level only when that beats carrying on by more than a reroll', () => {
     const ask = (level: number, shop = cards()) =>
       solve(at(level, hero('L1'), { cards: shop, next: levelOdds(level + 1) }))

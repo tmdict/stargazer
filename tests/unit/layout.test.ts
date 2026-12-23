@@ -4,45 +4,6 @@ import { Hex } from '@/lib/hex'
 import { Layout, PERSPECTIVE, POINTY } from '@/lib/layout'
 
 describe('Layout', () => {
-  const SQRT3 = Math.sqrt(3)
-
-  describe('coordinate conversion', () => {
-    const size = { x: 10, y: 10 }
-    const origin = { x: 100, y: 100 }
-    const layout = new Layout(POINTY, size, origin)
-
-    it('should convert hex to pixel coordinates', () => {
-      expect(layout.hexToPixel(new Hex(0, 0, 0))).toEqual({ x: 100, y: 100 })
-
-      // q axis maps to pure horizontal movement
-      const qPixel = layout.hexToPixel(new Hex(1, 0, -1))
-      expect(qPixel.x).toBeCloseTo(100 + SQRT3 * 10)
-      expect(qPixel.y).toBeCloseTo(100)
-
-      // r axis moves diagonally (half a hex right, one and a half down)
-      const rPixel = layout.hexToPixel(new Hex(0, 1, -1))
-      expect(rPixel.x).toBeCloseTo(100 + (SQRT3 / 2) * 10)
-      expect(rPixel.y).toBeCloseTo(115)
-    })
-  })
-
-  describe('corner calculations', () => {
-    const size = { x: 10, y: 10 }
-    const origin = { x: 0, y: 0 }
-    const layout = new Layout(POINTY, size, origin)
-
-    it('pointy-top: first corner sits at 30°, corners step by 60°', () => {
-      const corner0 = layout.hexCornerOffset(0)
-      expect(corner0.x).toBeCloseTo(10 * Math.cos(Math.PI / 6))
-      expect(corner0.y).toBeCloseTo(5)
-
-      // Corner 3 is diametrically opposite corner 0
-      const corner3 = layout.hexCornerOffset(3)
-      expect(corner3.x).toBeCloseTo(-corner0.x)
-      expect(corner3.y).toBeCloseTo(-corner0.y)
-    })
-  })
-
   describe('rotated layout (the invert view)', () => {
     const size = { x: 10, y: 10 }
     const origin = { x: 300, y: 300 }

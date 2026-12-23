@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 
 import { matchCharacterNames, useSkillSearch } from '@/composables/useSkillSearch'
-import { loadSkillLocale } from '@/utils/skillLocale'
+import { hasSkillLocale, loadSkillLocale } from '@/utils/skillLocale'
 
 // First in the file: no corpus is warm yet. Skill text loads on demand, and
 // the pickers' name search must not wait for it.
@@ -17,12 +17,12 @@ describe('name search', () => {
   })
 })
 
-// Runs over the real locale corpora. pt is loaded explicitly because it holds
-// the known cross-language collision: Alsa's pt kit ("rolando", "Pedregulho
-// Rolante") text-matches the query "rolan". The query ref is never mutated,
-// so the composable's warm-all watcher stays quiet and the test controls
-// exactly which locales are warm.
-describe('useSkillSearch ranking', () => {
+// Runs over the skill text in the data pack, so it is skipped without one. pt
+// is loaded explicitly because it holds the known cross-language collision:
+// Alsa's pt kit ("rolando", "Pedregulho Rolante") text-matches the query
+// "rolan". The query ref is never mutated, so the composable's warm-all watcher
+// stays quiet and the test controls exactly which locales are warm.
+describe.skipIf(!hasSkillLocale('rolan'))('useSkillSearch ranking', () => {
   it('ranks a hero-name match above heroes with text-only hits', async () => {
     await loadSkillLocale('en')
     await loadSkillLocale('pt')

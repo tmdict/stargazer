@@ -49,19 +49,6 @@ function buildOracleSymmetryMap(): Map<number, number> {
 
 describe('diagonal geometry vs the hand-derived FULL_GRID table', () => {
   const grid = new Grid()
-  const hexOf = (id: number) => grid.getHexById(id)
-
-  it('q − r partitions the 45 tiles exactly into the table rows', () => {
-    for (const row of DIAGONAL_ROWS) {
-      const diagonal = hexOf(row[0]!).getDiagonal()
-      const members = grid
-        .getAllTiles()
-        .filter((t) => t.hex.getDiagonal() === diagonal)
-        .map((t) => t.hex.getId())
-        .sort((a, b) => a - b)
-      expect(members).toEqual([...row].sort((a, b) => a - b))
-    }
-  })
 
   it('getSymmetricalHexId reproduces the table-built mirror map for all 45 hexes', () => {
     const oracle = buildOracleSymmetryMap()

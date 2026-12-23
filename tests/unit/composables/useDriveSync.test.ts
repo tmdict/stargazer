@@ -140,6 +140,14 @@ describe('useDriveSync', () => {
     expect(teamIds()).toEqual(['w', 'x', 'y'])
   })
 
+  // If this broke, only a dot that stays would show it.
+  it('saves a change to Drive by itself a few seconds later', async () => {
+    await connectFirst()
+    const added = useTeamLibrary().saveAsNew('1v1', team('z', 14).data)!
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(google.folders.get('first@example.com')!.get(TEAMS_SYNC.file)).toContain(added.id)
+  })
+
   /* A pass kept before Google has said whose it is would act on that account
    * while the page still shows, and holds notes for, the connected one. */
   it('keeps no pass whose account it could not learn', async () => {

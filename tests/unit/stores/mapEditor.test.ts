@@ -36,18 +36,7 @@ describe('mapEditor tile brushes', () => {
     return painted!.hex.getId()
   }
 
-  it('refreshes terrain-dependent skill paint after a tile edit', () => {
-    const ctx = useGrids().active!
-    const hexId = outlinedEnemyTile()
-
-    paint(hexId, { state: State.BLOCKED })
-    expect(ctx.getTileColorModifier(hexId)).toBeUndefined()
-
-    paint(hexId, { state: State.AVAILABLE_ENEMY })
-    expect(ctx.getTileColorModifier(hexId)).toBeDefined()
-  })
-
-  it('refreshes after the terrain change, not only after the occupant removal', () => {
+  it('refreshes terrain-dependent skill paint after the tile edit, not only the occupant removal', () => {
     const ctx = useGrids().active!
     const hexId = outlinedEnemyTile()
     expect(ctx.place(hexId, ENEMY_A, Team.ENEMY)).toBe(true)
@@ -55,6 +44,9 @@ describe('mapEditor tile brushes', () => {
     paint(hexId, { state: State.BLOCKED })
     expect(ctx.grid.getTileById(hexId).characterId).toBeUndefined()
     expect(ctx.getTileColorModifier(hexId)).toBeUndefined()
+
+    paint(hexId, { state: State.AVAILABLE_ENEMY })
+    expect(ctx.getTileColorModifier(hexId)).toBeDefined()
   })
 })
 
@@ -81,11 +73,8 @@ describe('mapEditor buffs', () => {
     paint(open.hex.getId(), { state: State.BLOCKED })
     expect(useGrids().arenaPick).toBeNull()
     expect(ctx.buffTiles).toEqual([3, 43, 17, 29])
-  })
 
-  it('takes the buff off a tile that stops being a deployment tile', () => {
-    const ctx = pickedBoard()
-
+    // A tile that is no longer a deployment tile loses its buff.
     paint(3, { state: State.BLOCKED })
     expect(ctx.buffTiles).toEqual([43, 17, 29])
   })

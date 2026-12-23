@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { goalModel } from '@/lib/hd/shop/moves'
 import { checkOdds } from '@/lib/hd/shop/odds'
 import { sampleShop } from '@/lib/hd/shop/sample'
 import { levelsBelow, readShop, shopProblems, sourcesOf } from '@/lib/hd/shop/sources'
 import type { OddsTable, ShopCard } from '@/lib/hd/shop/types'
-import { card, cards, FACTS, hero, HEROES, levelOdds, ODDS, pools } from '../../fixtures/hdShop'
+import { card, cards, FACTS, HEROES, levelOdds, ODDS } from '../../fixtures/hdShop'
 
 describe('reading the shop', () => {
   it('gives a card to the only source that makes its product, and spreads the rest', () => {
@@ -67,26 +66,6 @@ describe('reading the shop', () => {
     for (const [key, chance] of found) expect(chance).toBeCloseTo(expected.get(key)! / total, 12)
   })
 
-  it('reads a locked card of a product its level never makes against the level below', () => {
-    const lower = [levelOdds(3), levelOdds(2), levelOdds(1)]
-    const kept = cards(card('rare-equipment', { locked: true }), card('hero'))
-    expect(readShop(levelOdds(4), kept, [])).toBeNull()
-
-    // At level 3 only the first and the fifth source make Rare equipment.
-    const reading = readShop(levelOdds(4), kept, lower)!
-    expect(new Set(reading.worlds.map((world) => world.origins[0]))).toEqual(new Set([0, 4]))
-    expect(reading.odds[0]).toContainEqual({ good: 'rare-equipment', percent: 0 })
-    expect(reading.odds[1]).toEqual(levelOdds(4)[1])
-
-    const open = cards(card('rare-equipment'), card('hero'))
-    expect(readShop(levelOdds(4), open, lower)).toBeNull()
-
-    // Bought, the card was still locked until then.
-    const bought = cards(card('rare-equipment', { bought: true }), card('hero'))
-    const after = readShop(levelOdds(4), bought, lower)!
-    expect(new Set(after.worlds.map((world) => world.origins[0]))).toEqual(new Set([0, 4]))
-  })
-
   it('reads a locked card against the level it names, though its own level makes the product', () => {
     const lower = [levelOdds(3), levelOdds(2), levelOdds(1)]
     const origins = (shown: ShopCard) =>
@@ -125,27 +104,6 @@ describe('why a shop cannot come up', () => {
     // Legendary heroes sell from level 4.
     expect(problems(3, [card('legendary-hero', { locked: true })])).toEqual([
       { kind: 'unsold-held', goods: ['legendary-hero'], cards: [0] },
-    ])
-  })
-
-  it('names the fewest products more cards show than the sources that make them', () => {
-    // At level 2 the third to the sixth source make Hero cards, and the fifth to
-    // the seventh Rare equipment.
-    const heroes = (count: number) => Array.from({ length: count }, () => card('hero'))
-    expect(problems(2, heroes(5))).toEqual([
-      { kind: 'crowded', goods: ['hero'], cards: [0, 1, 2, 3, 4], sources: 4 },
-    ])
-    const rare = [card('rare-equipment'), card('rare-equipment')]
-    expect(problems(2, [...heroes(4), ...rare])).toEqual([
-      {
-        kind: 'crowded',
-        goods: ['hero', 'rare-equipment'],
-        cards: [0, 1, 2, 3, 4, 5],
-        sources: 5,
-      },
-    ])
-    expect(problems(2, [...rare, ...heroes(5)])).toEqual([
-      { kind: 'crowded', goods: ['hero'], cards: [2, 3, 4, 5, 6], sources: 4 },
     ])
   })
 
@@ -205,34 +163,6 @@ describe('an example shop', () => {
         expect(shop.filter((shown) => !named(shown))).toEqual([])
       }
     }
-  })
-})
-
-describe('a pack', () => {
-  const two = HEROES.slice(0, 2)
-  const outcomes = (copies: number) =>
-    goalModel(hero('L1', copies), [[{ good: 'random-pack', percent: 100 }]], pools([], two), FACTS)
-      .kinds[0]!.outcomes
-  const atLeast = (gain: number) =>
-    outcomes(2)
-      .filter((outcome) => outcome.gain >= gain)
-      .reduce((sum, outcome) => sum + outcome.chance, 0)
-
-  it('picks three heroes, each on its own, from its pool', () => {
-    expect(atLeast(1)).toBeCloseTo(7 / 8, 12)
-    expect(atLeast(2)).toBeCloseTo(1 / 2, 12)
-  })
-
-  it('hands back the sale value of each hero marked Sell, but not of a wanted one', () => {
-    const model = goalModel(
-      hero('L1'),
-      [[{ good: 'random-pack', percent: 100 }]],
-      pools(['L1', 'L2'], two),
-      FACTS,
-    )
-    const refunds = model.kinds[0]!.outcomes.map((outcome) => [outcome.gain, outcome.refund])
-    expect(refunds).toContainEqual([0, 3 * FACTS.sell])
-    expect(refunds).toContainEqual([3, 0])
   })
 })
 

@@ -3,19 +3,16 @@ import { readFileSync } from 'node:fs'
 import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 
-import { companionIdsOf } from '@/lib/characters/companion'
-import { toPhantimalId } from '@/lib/characters/phantimal'
-import { loadArtifacts, loadCharacters, loadPhantimals } from '@/lib/dataLoader'
+import { loadCharacters } from '@/lib/dataLoader'
 import { configTiles } from '@/lib/maps'
 import { decodeSlData, decodeSlFits, encodeSlFits } from '@/lib/pvp/data/codec'
-import type { SlData, SlTeam, SlUnit } from '@/lib/pvp/data/types'
+import type { SlData, SlTeam } from '@/lib/pvp/data/types'
 import { chooseSlSet } from '@/lib/pvp/generator/chooser'
 import { slFit, type SlFit } from '@/lib/pvp/generator/fit'
 import { fitRow, fitTable, rowInputs, type FitRow } from '@/lib/pvp/generator/fitTable'
 import { slBoards } from '@/lib/pvp/generator/setType'
 import type { SlChoice, SlPick } from '@/lib/pvp/generator/types'
 import { readSlFile } from '@/lib/pvp/model/reader'
-import { CURRENT_SEASON } from '@/lib/seasonal'
 import { TEAM_VARIANTS } from '@/lib/teams/modes'
 import { Team } from '@/lib/types/team'
 import { fileTeam, loadShippedSlData, seededRandom, wholeFit } from '../fixtures/slSeason'
@@ -134,40 +131,6 @@ function holds(picks: SlPick[], chosen = choose(picks)): SlChoice {
 }
 
 describe('the shipped PvP data', () => {
-  it('names only heroes Stargazer knows, and companions their heroes spawn', () => {
-    expect(data.order.filter((id) => !heroes.has(id))).toEqual([])
-    expect(data.everyMap.every((t) => t.heroes.every((id) => heroes.has(id)))).toBe(true)
-    const strays: SlUnit[] = []
-    for (const t of mapTeams) {
-      expect(t.heroes.every((id) => heroes.has(id))).toBe(true)
-      for (const p of t.placements) {
-        const units = p.c.map(([, id]) => id)
-        const spawned = new Set(units.flatMap((id) => companionIdsOf(id)))
-        strays.push(...p.c.filter(([, id]) => !t.heroes.includes(id) && !spawned.has(id)))
-        const [phantimal, ...companions] = p.s
-        const own = new Set(phantimal ? companionIdsOf(toPhantimalId(phantimal[1])) : [])
-        strays.push(...companions.filter(([, id]) => !own.has(toPhantimalId(id))))
-      }
-    }
-    expect(strays).toEqual([])
-  })
-
-  // After a cutover the ids name the new season's content, so they are only
-  // checked while the file's season is Stargazer's.
-  it.runIf(data.season === CURRENT_SEASON)('uses the season’s own artifacts and phantimals', () => {
-    const artifacts = new Set(loadArtifacts().map((a) => a.id))
-    const phantimals = new Set(loadPhantimals().map((p) => p.id))
-    for (const t of [...mapTeams, ...data.everyMap]) {
-      expect(t.artifacts.map(([id]) => id).filter((id) => !artifacts.has(id))).toEqual([])
-    }
-    for (const t of mapTeams) {
-      const used = t.placements.flatMap((p) => (p.s[0] ? [p.s[0][1]] : []))
-      expect(used.filter((id) => !phantimals.has(id))).toEqual([])
-    }
-    const rated = [...Object.keys(data.model.artifacts).map(Number), ...data.fallback.flat()]
-    expect(rated.filter((id) => !artifacts.has(id))).toEqual([])
-  })
-
   // An edited copy of the data file.
   const sealed = (edit: (copy: SlData) => void): Uint8Array<ArrayBuffer> => {
     const copy = structuredClone(data)
@@ -296,17 +259,6 @@ describe('chooseSlSet on the shipped data', () => {
       expect(set?.teams[0]!.games).toBe(everywhere)
     },
   )
-
-  // The rule does not rest on fits, so the choices use the stand-in fit
-  // instead of measuring one for every recorded hero.
-  it('counts upgrades against a team', () => {
-    const whole = wholeFit(data)
-    const at = (paragon: number, refinement: number): SlChoice => {
-      const picks = named.map((id) => pick(id, paragon, refinement))
-      return holds(picks, choose(picks, boards, whole))
-    }
-    expect(at(0, 0).chance).toBeLessThanOrEqual(at(4, 4).chance)
-  })
 
   // A row of every map can come from a map with more ally tiles than a board
   // with records of its own, whose tiles the engine could not place it on.

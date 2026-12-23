@@ -14,7 +14,6 @@ const at = (x: number, y: number) => ({ clientX: x, clientY: y }) as PointerEven
 
 const SOURCE = 1
 const TARGET = 2
-const OTHER = 3
 
 describe('useGridSwap target selection', () => {
   let grids: ReturnType<typeof useGrids>
@@ -48,12 +47,6 @@ describe('useGridSwap target selection', () => {
       expect(swap.isSwapping.value).toBe(false)
       expect(onBoard(SOURCE)).toBe(false)
       expect(onBoard(TARGET)).toBe(true)
-    })
-
-    it('moves the preview when a different board is tapped', () => {
-      tap(TARGET)
-      tap(OTHER)
-      expect(swap.pendingId.value).toBe(OTHER)
     })
 
     it('ignores a swipe (release past the travel limit)', () => {

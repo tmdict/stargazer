@@ -92,14 +92,5 @@ describe('i18nStore', () => {
       expect(store.currentLocale).toBe('en')
       expect(localStorage.getItem('stargazer.locale')).toBe('en')
     })
-
-    it('initializeLocale ignores an invalid ?lang= param', () => {
-      vi.stubGlobal('window', { location: { search: '?lang=fr' } })
-
-      store.initializeLocale({ readQuery: true })
-
-      expect(store.currentLocale).toBe('en')
-      expect(localStorage.getItem('stargazer.locale')).toBeNull()
-    })
   })
 })

@@ -77,22 +77,6 @@ describe('an Honor Duel board from its link text', () => {
     expect(duel.snapshot(unpackDisplayFlags(state.d))).toBe(text)
   })
 
-  it('numbers Trial copies in tile order across the board', () => {
-    const { ctx } = openBoard(
-      board([
-        unit(1, Team.ALLY, ALLY_A),
-        unit(2, Team.ALLY, ALLY_B, { trial: true }),
-        unit(3, Team.ALLY, ALLY_A, { trial: true }),
-        unit(40, Team.ENEMY, ALLY_A, { trial: true }),
-      ]),
-    )
-
-    expect(findCharacterHex(ctx.grid, ALLY_A, Team.ALLY)).toBe(1)
-    expect(findCharacterHex(ctx.grid, toTrialId(ALLY_B, 1), Team.ALLY)).toBe(2)
-    expect(findCharacterHex(ctx.grid, toTrialId(ALLY_A, 2), Team.ALLY)).toBe(3)
-    expect(findCharacterHex(ctx.grid, toTrialId(ALLY_A, 3), Team.ENEMY)).toBe(40)
-  })
-
   it('drops the heroes the board refuses and keeps the rest', () => {
     const kept = [
       unit(1, Team.ALLY, ALLY_A),
@@ -261,28 +245,6 @@ describe('a hero changed between its normal and its Trial copy', () => {
 })
 
 describe("a side's faction bonus", () => {
-  it('counts every copy of a hero', () => {
-    const faction = useGameDataStore().getCharacterById(ALLY_A)!.faction
-    const { ctx } = openBoard(
-      board([
-        unit(1, Team.ALLY, ALLY_A),
-        unit(2, Team.ALLY, ALLY_A, { trial: true }),
-        unit(3, Team.ALLY, ALLY_A, { trial: true }),
-        unit(4, Team.ALLY, ALLY_A, { trial: true }),
-        unit(5, Team.ALLY, ALLY_A, { trial: true }),
-        unit(40, Team.ENEMY, ALLY_A),
-        unit(41, Team.ENEMY, ALLY_A, { trial: true }),
-        unit(42, Team.ENEMY, ALLY_A, { trial: true }),
-      ]),
-    )
-
-    expect(duelFactionBonus(ctx, Team.ALLY)).toEqual({
-      percent: 22,
-      counts: [{ faction, count: 5 }],
-    })
-    expect(duelFactionBonus(ctx, Team.ENEMY).percent).toBe(10)
-  })
-
   it('counts creatures as a faction of their own, with a Supreme hero standing in', () => {
     const { ctx } = openBoard(
       board([

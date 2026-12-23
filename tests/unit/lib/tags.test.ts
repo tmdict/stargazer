@@ -141,15 +141,13 @@ describe('vocabulary', () => {
       () => false,
     ).get('ult')
 
-  it('calls a tag solo only while every attachment carries its one modifier', () => {
+  it('calls a tag solo only while every attachment carries its one modifier, never a synergy', () => {
     const opening = { ult: [{ ultimate: 1, mods: ['opening'] }] }
     expect(solo([opening, opening])!.solo).toBe('opening')
     expect(solo([opening, { ult: [{ ex: 1 }] }])!.solo).toBeNull()
     expect(solo([opening, { ult: [{ charm: 1 }, { ex: 1, mods: ['opening'] }] }])!.solo).toBeNull()
     expect(solo([opening, { ult: [{ ex: 1, mods: ['global'] }] }])!.solo).toBeNull()
-  })
 
-  it('never calls a synergy solo, so its tag keeps its own name', () => {
     const heroes = [{ tags: { dot: [{ ex: 1, mods: ['shadewing'] }] } }]
     const isSynergy = (mod: string) => mod === 'shadewing'
     expect(tagVocabulary(heroes, () => false).get('dot')!.solo).toBe('shadewing')

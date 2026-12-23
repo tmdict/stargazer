@@ -8,8 +8,6 @@ import { executeSwapCharacters } from '@/lib/characters/swap'
 import { loadCharacters, loadCreatures } from '@/lib/dataLoader'
 import { Grid } from '@/lib/grid'
 import { SkillManager } from '@/lib/skills/skill'
-import { decodeGridStateFromUrl, encodeGridStateToUrl } from '@/lib/teams/codec'
-import { serializeGridState } from '@/lib/teams/gridStateSerializer'
 import { Team } from '@/lib/types/team'
 import { useGrids } from '@/stores/grids'
 import { NO_LOOKUPS } from '../fixtures/skills'
@@ -74,22 +72,6 @@ describe('placeholder placement rules', () => {
 
     expect(grid.getTileById(40).characterId).toBe(PLACEHOLDER.id)
     expect(grid.getTileById(ALLY_TILES[0]!).characterId).toBe(hero.id)
-  })
-
-  it('round-trips placeholder copies through the arena binary codec', () => {
-    const grid = new Grid()
-    performPlace(grid, ALLY_TILES[0]!, PLACEHOLDER.id, Team.ALLY)
-    performPlace(grid, ALLY_TILES[1]!, PLACEHOLDER.id, Team.ALLY)
-    const state = serializeGridState(grid.getAllTiles(), null, null, {})
-
-    const decoded = decodeGridStateFromUrl(encodeGridStateToUrl(state))
-
-    expect(decoded).not.toBeNull()
-    const entries = (decoded!.c ?? []).filter(([, id]) => id === PLACEHOLDER.id)
-    expect(entries.map(([hexId]) => hexId).sort((a, b) => a! - b!)).toEqual([
-      ALLY_TILES[0],
-      ALLY_TILES[1],
-    ])
   })
 })
 

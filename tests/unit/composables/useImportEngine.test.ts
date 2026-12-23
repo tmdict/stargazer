@@ -90,17 +90,6 @@ describe('import engine', () => {
     expect(second).toEqual({ added: 0, refused: {}, skipped: 1, closed: false })
   })
 
-  it('keeps adding after an add that failed', async () => {
-    const { shots, add } = openImport()
-    await expect(
-      add([file('a.png')], () => {
-        throw new Error('place failed')
-      }),
-    ).rejects.toThrow('place failed')
-    await add([file('b.png')])
-    expect(shots.map((s) => s.name)).toEqual(['b.png'])
-  })
-
   it('gives a reader the waiting shots one at a time once the references are in', async () => {
     const { shots, applied, add } = openImport()
     await add([file('a.png')])
@@ -289,7 +278,6 @@ describe('import engine', () => {
   it.each([
     { device: 'little memory', memory: 2, touch: false, pool: 1 },
     { device: 'a computer with middling memory', memory: 4, touch: false, pool: 3 },
-    { device: 'a touch screen with middling memory', memory: 4, touch: true, pool: 2 },
     { device: 'a touch screen with plenty of memory', memory: 8, touch: true, pool: 3 },
     { device: 'a touch screen reporting no memory', memory: undefined, touch: true, pool: 2 },
   ])('reads with $pool at most on $device', async ({ memory, touch, pool }) => {

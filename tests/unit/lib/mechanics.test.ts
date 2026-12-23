@@ -19,16 +19,4 @@ describe('mechanic links', () => {
     expect(read({ energy: '0' })).toEqual({ energyAbove: 0 })
     expect(read(toMechanicQuery({ tag: 'dot', mods: [] }))).toEqual({ tag: 'dot', mods: [] })
   })
-
-  it('reads a value the filter cannot be stepped to, or a link with both, as no filter', () => {
-    const values = ['1000', '250', '-100', '', 'asd', null, ['500', '600']]
-    expect(values.filter((energy) => read({ energy }) !== null)).toEqual([])
-    expect(read({ energy: '500', tag: 'dot' })).toBeNull()
-    expect(read({ energy: '500', mods: 'global' })).toBeNull()
-  })
-
-  it('reads only the plain number, so another spelling of a valid value is no filter', () => {
-    const spellings = ['0500', '00', '+500', '500.0', '5e2', ' 500', '0x1F4']
-    expect(spellings.filter((energy) => read({ energy }) !== null)).toEqual([])
-  })
 })

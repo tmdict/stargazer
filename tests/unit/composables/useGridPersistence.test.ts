@@ -6,7 +6,6 @@ import {
   followSavedTeam,
   useArenaPersistence,
   useTeamsPersistence,
-  type ActiveSlot,
 } from '@/composables/useGridPersistence'
 import { decodeGridStateFromUrl, encodeTeamData } from '@/lib/teams/codec'
 import type { TeamModeKey } from '@/lib/teams/modes'
@@ -14,7 +13,7 @@ import { canonicalTeamData, type SavedTeam } from '@/lib/teams/savedTeam'
 import { Team } from '@/lib/types/team'
 import { useCharacterStore } from '@/stores/character'
 import { useGrids } from '@/stores/grids'
-import { stubLocalStorage, teamsSlotKey } from '../fixtures/storage'
+import { readEnvelope, stubLocalStorage, teamsSlotKey } from '../fixtures/storage'
 
 /* Per-mode ActiveSlot persistence: slot routing, envelope round-trips, and
  * pause semantics. Runs headless: node env + in-memory localStorage stub,
@@ -23,9 +22,6 @@ import { stubLocalStorage, teamsSlotKey } from '../fixtures/storage'
 let storage: Map<string, string>
 
 const FLAGS = () => ({ showPerspective: true, showSkills: false })
-
-const readEnvelope = (mode: TeamModeKey): ActiveSlot =>
-  JSON.parse(storage.get(teamsSlotKey(mode))!) as ActiveSlot
 
 describe('useTeamsPersistence', () => {
   beforeEach(() => {
@@ -62,11 +58,11 @@ describe('useTeamsPersistence', () => {
 
     storage.set(teamsSlotKey('1v1'), JSON.stringify({ data: boards(11), sourceId: 'x' }))
     followSavedTeam(version(11), version(12))
-    expect(readEnvelope('1v1')).toEqual({ data: boards(12), sourceId: 'x' })
+    expect(readEnvelope(storage, '1v1')).toEqual({ data: boards(12), sourceId: 'x' })
 
     storage.set(teamsSlotKey('1v1'), JSON.stringify({ data: boards(13), sourceId: 'x' }))
     followSavedTeam(version(12), version(14))
-    expect(readEnvelope('1v1').data).toBe(boards(13))
+    expect(readEnvelope(storage, '1v1').data).toBe(boards(13))
   })
 
   it('routes flush writes to the live mode slot as { data, sourceId }', () => {
@@ -76,7 +72,7 @@ describe('useTeamsPersistence', () => {
     persistence.startAutosave()
 
     persistence.flush()
-    const slot = readEnvelope('3v3')
+    const slot = readEnvelope(storage, '3v3')
     expect(Object.keys(slot).sort()).toEqual(['data', 'sourceId'])
     expect(slot.sourceId).toBe('team-42')
     expect(typeof slot.data).toBe('string')
@@ -85,7 +81,7 @@ describe('useTeamsPersistence', () => {
     mode.value = '5v5'
     sourceId.value = null
     persistence.flush()
-    expect(readEnvelope('5v5').sourceId).toBeNull()
+    expect(readEnvelope(storage, '5v5').sourceId).toBeNull()
   })
 
   it('load round-trips the envelope and rejects corrupt slots', () => {
@@ -95,7 +91,7 @@ describe('useTeamsPersistence', () => {
 
     const loaded = persistence.load('1v1')
     expect(loaded!.sourceId).toBe('abc')
-    expect(loaded!.data).toBe(readEnvelope('1v1').data)
+    expect(loaded!.data).toBe(readEnvelope(storage, '1v1').data)
 
     expect(persistence.load('3v3')).toBeNull()
     storage.set(teamsSlotKey('3v3'), 'not json')
@@ -112,22 +108,22 @@ describe('useTeamsPersistence', () => {
     const mode = ref<TeamModeKey>('1v1')
     const persistence = useTeamsPersistence(mode, ref(null), FLAGS)
     persistence.startAutosave()
-    const baseline = readEnvelope('1v1').data
+    const baseline = readEnvelope(storage, '1v1').data
 
     character.placeCharacterOnHex(1, 11, Team.ALLY)
     await nextTick()
-    const withUnit = readEnvelope('1v1').data
+    const withUnit = readEnvelope(storage, '1v1').data
     expect(withUnit).not.toBe(baseline)
 
     persistence.setPaused(true)
     character.placeCharacterOnHex(2, 12, Team.ALLY)
     await nextTick()
-    expect(readEnvelope('1v1').data).toBe(withUnit)
+    expect(readEnvelope(storage, '1v1').data).toBe(withUnit)
 
     persistence.setPaused(false)
     character.placeCharacterOnHex(3, 13, Team.ALLY)
     await nextTick()
-    expect(readEnvelope('1v1').data).not.toBe(withUnit)
+    expect(readEnvelope(storage, '1v1').data).not.toBe(withUnit)
   })
 })
 

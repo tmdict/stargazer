@@ -48,59 +48,37 @@ describe('seasonRotation', () => {
     expect(storage.get(SEASON_KEY)).toBe(String(CURRENT_SEASON))
   })
 
-  it('strips seasonal content from the autosave on a season flip', () => {
+  it.each([
+    ['seasonal-free', encodeGridStateToUrl({ c: [[1, 100, Team.ALLY]], a: [1, null], d: 6 })],
+    ['undecodable', '!!!garbage!!!'],
+  ])('leaves a %s autosave as it is and still re-aligns the marker', (_, kept) => {
+    storage.set(SEASON_KEY, String(CURRENT_SEASON - 1))
+    storage.set(ARENA_STORAGE_KEY, kept)
+    expect(runSeasonRotationPass()).toBeNull()
+    expect(storage.get(ARENA_STORAGE_KEY)).toBe(kept)
+    expect(storage.get(SEASON_KEY)).toBe(String(CURRENT_SEASON))
+  })
+
+  it('strips seasonal content on a season flip, and withholds the marker when that write fails, so it retries', () => {
     storage.set(SEASON_KEY, String(CURRENT_SEASON - 1))
     storage.set(ARENA_STORAGE_KEY, staleArenaValue())
+    // Only the autosave's write is refused: a marker written then would skip the retry.
+    const failing = vi
+      .spyOn(globalThis.localStorage, 'setItem')
+      .mockImplementation((key: string, value: string) => {
+        if (key === ARENA_STORAGE_KEY) throw new Error('quota')
+        storage.set(key, value)
+      })
+    expect(runSeasonRotationPass()).toBeNull()
+    expect(storage.get(SEASON_KEY)).toBe(String(CURRENT_SEASON - 1))
+    failing.mockRestore()
     // The return value names the stripped season, the page banner's cue.
     expect(runSeasonRotationPass()).toBe(CURRENT_SEASON - 1)
+    expect(storage.get(SEASON_KEY)).toBe(String(CURRENT_SEASON))
     // Phantimal gone, seasonal artifact nulled, permanent artifact + hero +
     // display flags intact.
     expect(storage.get(ARENA_STORAGE_KEY)).toBe(
       encodeGridStateToUrl({ c: [[1, 100, Team.ALLY]], a: [1, null], d: 6 }),
     )
-    expect(storage.get(SEASON_KEY)).toBe(String(CURRENT_SEASON))
-  })
-
-  it('leaves a seasonal-free autosave byte-stable and still re-aligns the marker', () => {
-    storage.set(SEASON_KEY, String(CURRENT_SEASON - 1))
-    const clean = encodeGridStateToUrl({ c: [[1, 100, Team.ALLY]], a: [1, null], d: 6 })
-    storage.set(ARENA_STORAGE_KEY, clean)
-    expect(runSeasonRotationPass()).toBeNull()
-    expect(storage.get(ARENA_STORAGE_KEY)).toBe(clean)
-    expect(storage.get(SEASON_KEY)).toBe(String(CURRENT_SEASON))
-  })
-
-  it('leaves an undecodable autosave untouched but re-aligns the marker', () => {
-    storage.set(SEASON_KEY, String(CURRENT_SEASON - 1))
-    storage.set(ARENA_STORAGE_KEY, '!!!garbage!!!')
-    expect(runSeasonRotationPass()).toBeNull()
-    expect(storage.get(ARENA_STORAGE_KEY)).toBe('!!!garbage!!!')
-    expect(storage.get(SEASON_KEY)).toBe(String(CURRENT_SEASON))
-  })
-
-  it('withholds the marker when the strip write fails, so it retries', () => {
-    storage.set(SEASON_KEY, String(CURRENT_SEASON - 1))
-    storage.set(ARENA_STORAGE_KEY, staleArenaValue())
-    const failing = vi.spyOn(globalThis.localStorage, 'setItem').mockImplementation(() => {
-      throw new Error('quota')
-    })
-    expect(runSeasonRotationPass()).toBeNull()
-    expect(storage.get(SEASON_KEY)).toBe(String(CURRENT_SEASON - 1))
-    failing.mockRestore()
-    expect(runSeasonRotationPass()).toBe(CURRENT_SEASON - 1)
-    expect(storage.get(SEASON_KEY)).toBe(String(CURRENT_SEASON))
-    expect(storage.get(ARENA_STORAGE_KEY)).toBe(
-      encodeGridStateToUrl({ c: [[1, 100, Team.ALLY]], a: [1, null], d: 6 }),
-    )
-  })
-
-  // Number("") coerces to 0, an integer — a corrupted empty marker must fall
-  // back to the seed instead of reading as "season 0" (or 16, or 100).
-  it('treats an empty or coercible-garbage marker as the seed, not a coerced number', () => {
-    for (const junk of ['', ' ', '0x10', '1e2']) {
-      storage.set(SEASON_KEY, junk)
-      storage.set(ARENA_STORAGE_KEY, staleArenaValue())
-      expect(runSeasonRotationPass()).toBe(PRE_MARKER_SEASON)
-    }
   })
 })

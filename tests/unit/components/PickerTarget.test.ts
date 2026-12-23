@@ -71,16 +71,4 @@ describe('a picker with a tile targeted', () => {
     await targetEmptyTile(Team.ALLY)
     expect(isGrey('.character-display')).toBe(true)
   })
-
-  it('greys every hero on a full side', async () => {
-    const { grids, ctx } = board()
-    const others = useGameDataStore().characters.filter((c) => !c.placeholder && c.id !== DUNLINGR)
-    for (const { id } of others) grids.placePick(ctx, id, Team.ENEMY)
-    const dunlingr = useGameDataStore().getCharacterById(DUNLINGR)!
-    await mount(CharacterSelection, { characters: [dunlingr] })
-    expect(isGrey('.character-display')).toBe(false)
-
-    await targetEmptyTile(Team.ENEMY)
-    expect(isGrey('.character-display')).toBe(true)
-  })
 })

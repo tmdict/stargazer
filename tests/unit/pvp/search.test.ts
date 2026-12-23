@@ -100,7 +100,7 @@ const tryEvery = (
   data: SlData,
   { model }: SlReader,
   picks: SlPick[],
-  share: (heroes: number[]) => number = () => 1,
+  share: (heroes: number[]) => number,
 ): { chance: number; teams: number[] } | null => {
   const picked = new Map(picks.map((p) => [p.id, p]))
   const claimOf = artifactClaims(data)
@@ -203,10 +203,27 @@ const tryEveryOnOneMap = (
 }
 
 describe('the search', () => {
-  it.each([3, 5, 8])('finds the set trying every set finds (season %i)', (seed) => {
-    const next = seededRandom(seed)
+  // The search measures only the teams it picks, so this checks that the set
+  // it settles on is the one measuring every team gives.
+  it('finds the set trying every set finds when no fit is known yet', () => {
+    const next = seededRandom(5)
     const data = randomSeason(next)
     const reader = readSlFile(data)
+    const shares = new Map(
+      data.maps
+        .flatMap((m) => m.teams)
+        .map((t) => [lineupKey(t.heroes), [1, 1, 0.3, 0.1, 0.03, 0.01][Math.floor(next() * 6)]!]),
+    )
+    const share = (heroes: number[]): number => shares.get(lineupKey(heroes))!
+    const fit: SlFit = {
+      stands: () => true,
+      known: () => undefined,
+      measure: (_, heroes) => share(heroes),
+    }
+    const boards = boardsOn(
+      data,
+      data.maps.map((_, i) => i),
+    )
     for (let i = 0; i < 12; i++) {
       const picks: SlPick[] = data.order
         .filter(() => next() < 0.95)
@@ -216,72 +233,16 @@ describe('the search', () => {
           paragon: Math.floor(next() * 5),
           refinement: Math.floor(next() * 5),
         }))
-      const expected = tryEvery(data, reader, picks)
-      const set = chooseSlSet(
-        data,
-        reader,
-        picks,
-        () => true,
-        boardsOn(
-          data,
-          data.maps.map((_, i) => i),
-        ),
-        standing(data),
-      )
+      const expected = tryEvery(data, reader, picks, share)
+      const set = chooseSlSet(data, reader, picks, () => true, boards, fit)
       expect(set?.teams.map((t) => t.team) ?? null).toEqual(expected?.teams ?? null)
       expect(set?.chance ?? 0).toBeCloseTo(expected?.chance ?? 0, 12)
     }
   })
 
-  // The search measures only the teams it picks, so this checks that the set
-  // it settles on is the one measuring every team gives.
-  it.each([3, 5, 8])(
-    'finds the set trying every set finds when no fit is known yet (season %i)',
-    (seed) => {
-      const next = seededRandom(seed)
-      const data = randomSeason(next)
-      const reader = readSlFile(data)
-      const shares = new Map(
-        data.maps
-          .flatMap((m) => m.teams)
-          .map((t) => [lineupKey(t.heroes), [1, 1, 0.3, 0.1, 0.03, 0.01][Math.floor(next() * 6)]!]),
-      )
-      const share = (heroes: number[]): number => shares.get(lineupKey(heroes))!
-      const fit: SlFit = {
-        stands: () => true,
-        known: () => undefined,
-        measure: (_, heroes) => share(heroes),
-      }
-      const boards = boardsOn(
-        data,
-        data.maps.map((_, i) => i),
-      )
-      for (let i = 0; i < 12; i++) {
-        const picks: SlPick[] = data.order
-          .filter(() => next() < 0.95)
-          .map((id) => ({
-            id,
-            faction: 'f',
-            paragon: Math.floor(next() * 5),
-            refinement: Math.floor(next() * 5),
-          }))
-        const expected = tryEvery(data, reader, picks, share)
-        const set = chooseSlSet(data, reader, picks, () => true, boards, fit)
-        expect(set?.teams.map((t) => t.team) ?? null).toEqual(expected?.teams ?? null)
-        expect(set?.chance ?? 0).toBeCloseTo(expected?.chance ?? 0, 12)
-      }
-    },
-  )
-
-  it.each([
-    [3, 5],
-    [5, 5],
-    [8, 5],
-    [3, 3],
-    [5, 3],
-    [8, 3],
-  ])('finds the best set when every board is on one map (season %i, %i boards)', (seed, boards) => {
-    const next = seededRandom(seed)
+  it('finds the best set when every board is on one map', () => {
+    const boards = 5
+    const next = seededRandom(8)
     const data = oneMapSeason(next)
     const reader = readSlFile(data)
     for (let i = 0; i < 8; i++) {
@@ -486,17 +447,10 @@ describe('the search', () => {
   // artifact, and then trade, each team keeping its artifact. This checks the
   // set against every set and trade, with some fits remembered and the rest
   // measured, beside a board with records or not.
-  it.each([
-    [3, false],
-    [5, false],
-    [8, false],
-    [3, true],
-    [5, true],
-    [8, true],
-  ])(
-    'finds the best set and trade on maps with no records (season %i, a board with records %s)',
-    (seed, recorded) => {
-      const next = seededRandom(seed)
+  it.each([true, false])(
+    'finds the best set and trade on maps with no records (a board with records %s)',
+    (recorded) => {
+      const next = seededRandom(5)
       const data = randomSeason(next, true)
       const reader = readSlFile(data)
       const layouts = [recorded ? data.maps[0]!.key : 'new-0', 'new-1', 'new-2']

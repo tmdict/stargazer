@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import {
   canPlaceCharacterOnTeam,
   findTeamSynergyHex,
-  getAvailableTeamSize,
   isCompanionId,
   resolvePlacement,
   synergySlotFree,
@@ -39,24 +38,11 @@ describe('synergy id namespace', () => {
     expect(decomposeUnitId(210050)).toEqual({ synergy: true, localId: 10050 })
   })
 
-  it('distinguishes the slot occupant from its companions', () => {
-    expect(isSynergyHeroId(200050)).toBe(true)
-    expect(isSynergyHeroId(210050)).toBe(false)
-    expect(isSynergyHeroId(50)).toBe(false)
-    expect(isSynergyHeroId(100005)).toBe(false)
-  })
-
-  it('keeps phantimals bounded below the synergy band', () => {
-    expect(isPhantimalId(100005)).toBe(true)
-    expect(isPhantimalId(200050)).toBe(false)
-    expect(isPhantimalId(210050)).toBe(false)
-  })
-
-  it('classifies companions in either band and cascades within it', () => {
-    expect(isCompanionId(20089)).toBe(true)
-    expect(isCompanionId(210050)).toBe(true)
-    expect(isCompanionId(200050)).toBe(false)
-    expect(isCompanionId(100005)).toBe(false)
+  it('tells the slot occupant, phantimals and companions of either band apart', () => {
+    const ids = [50, 20089, 100005, 200050, 210050]
+    expect(ids.filter(isSynergyHeroId)).toEqual([200050])
+    expect(ids.filter(isPhantimalId)).toEqual([100005])
+    expect(ids.filter(isCompanionId)).toEqual([20089, 210050])
     expect(getMainCharacterId(20089)).toBe(89)
     expect(getMainCharacterId(210050)).toBe(200050)
     expect(getMainCharacterId(200050)).toBe(200050)
@@ -72,25 +58,12 @@ describe('synergy placement rules', () => {
     sm = new SkillManager(NO_LOOKUPS)
   })
 
-  it('a synergy hero joins a full team', () => {
-    fillAllyTeam(grid, sm)
-    expect(canPlaceCharacterOnTeam(grid, 606, Team.ALLY)).toBe(false)
-    expect(canPlaceCharacterOnTeam(grid, toSynergyId(606), Team.ALLY)).toBe(true)
-    expect(executePlaceCharacter(grid, sm, 6, toSynergyId(606), Team.ALLY)).toBe(true)
-  })
-
   it('the slot is capped at one per team, independently per team', () => {
     expect(executePlaceCharacter(grid, sm, 1, toSynergyId(601), Team.ALLY)).toBe(true)
     expect(findTeamSynergyHex(grid, Team.ALLY)).toBe(1)
     expect(synergySlotFree(grid, Team.ALLY)).toBe(false)
     expect(canPlaceCharacterOnTeam(grid, toSynergyId(602), Team.ALLY)).toBe(false)
     expect(canPlaceCharacterOnTeam(grid, toSynergyId(602), Team.ENEMY)).toBe(true)
-  })
-
-  it('a synergy hero does not consume team capacity', () => {
-    expect(getAvailableTeamSize(grid, Team.ALLY)).toBe(5)
-    expect(executePlaceCharacter(grid, sm, 1, toSynergyId(601), Team.ALLY)).toBe(true)
-    expect(getAvailableTeamSize(grid, Team.ALLY)).toBe(5)
   })
 })
 
@@ -103,18 +76,11 @@ describe('resolvePlacement', () => {
     sm = new SkillManager(NO_LOOKUPS)
   })
 
-  it('prefers the base id when it passes the gate', () => {
-    expect(resolvePlacement(grid, 601, Team.ALLY, true)).toBe(601)
-  })
-
-  it('falls back to the synergy id only when the affordance is on', () => {
+  it('falls back to the synergy id only when the affordance is on and the slot is free', () => {
     expect(executePlaceCharacter(grid, sm, 1, 601, Team.ALLY)).toBe(true)
     expect(resolvePlacement(grid, 601, Team.ALLY, true)).toBe(toSynergyId(601))
     expect(resolvePlacement(grid, 601, Team.ALLY, false)).toBe(null)
-  })
 
-  it('yields nothing once the slot is filled', () => {
-    expect(executePlaceCharacter(grid, sm, 1, 601, Team.ALLY)).toBe(true)
     expect(executePlaceCharacter(grid, sm, 2, toSynergyId(602), Team.ALLY)).toBe(true)
     expect(resolvePlacement(grid, 601, Team.ALLY, true)).toBe(null)
   })
@@ -127,11 +93,6 @@ describe('resolveReplacement', () => {
   beforeEach(() => {
     grid = new Grid(TARGETING_GRID, TARGETING_ARENA)
     sm = new SkillManager(NO_LOOKUPS)
-  })
-
-  it('vacating a base hero frees its capacity slot', () => {
-    fillAllyTeam(grid, sm)
-    expect(resolveReplacement(grid, 606, Team.ALLY, 1, false)).toBe(606)
   })
 
   it('vacating the synergy hero frees the assist slot but no capacity', () => {
@@ -183,15 +144,13 @@ describe('synergy move and swap guards', () => {
     executePlaceCharacter(grid, sm, 1, toSynergyId(601), Team.ALLY)
   })
 
-  it('moves freely within its team but never across', () => {
+  it('moves and swaps within its team but never across', () => {
     expect(executeMoveCharacter(grid, sm, 1, 2, toSynergyId(601))).toBe(true)
     expect(executeMoveCharacter(grid, sm, 2, 9, toSynergyId(601))).toBe(false)
-  })
 
-  it('swaps within its team but never across', () => {
-    expect(executePlaceCharacter(grid, sm, 2, 602, Team.ALLY)).toBe(true)
+    expect(executePlaceCharacter(grid, sm, 1, 602, Team.ALLY)).toBe(true)
     expect(executePlaceCharacter(grid, sm, 9, 603, Team.ENEMY)).toBe(true)
     expect(executeSwapCharacters(grid, sm, 1, 2)).toBe(true)
-    expect(executeSwapCharacters(grid, sm, 2, 9)).toBe(false)
+    expect(executeSwapCharacters(grid, sm, 1, 9)).toBe(false)
   })
 })

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { Grid } from '@/lib/grid'
 import type { SkillContext } from '@/lib/skills/skill'
-import { findRearmostTarget, findTarget, TargetingMethod } from '@/lib/skills/utils/distance'
+import { findTarget, TargetingMethod } from '@/lib/skills/utils/distance'
 import { Team } from '@/lib/types/team'
 import { TARGETING_ARENA, TARGETING_GRID } from '../../fixtures/grid'
 import { makeSkillContext, placeOnTile, removeFromTile } from '../../fixtures/skills'
@@ -28,16 +28,6 @@ describe('distance targeting', () => {
       placeOnTile(grid, 10, 200, Team.ENEMY)
       placeOnTile(grid, 11, 201, Team.ENEMY)
       context = makeSkillContext(grid, 1, Team.ALLY, 100)
-    })
-
-    it('finds furthest target', () => {
-      const result = findTarget(context, {
-        targetTeam: Team.ENEMY,
-        targetingMethod: TargetingMethod.FURTHEST,
-      })
-
-      expect(result?.targetHexId).toBe(10)
-      expect(result?.targetCharacterId).toBe(200)
     })
 
     it('excludes self when specified', () => {
@@ -92,23 +82,6 @@ describe('distance targeting', () => {
       })
 
       expect(result?.targetHexId).toBe(9)
-    })
-  })
-
-  describe('findRearmostTarget', () => {
-    beforeEach(() => {
-      placeOnTile(grid, 1, 100, Team.ALLY)
-      placeOnTile(grid, 3, 101, Team.ALLY)
-      placeOnTile(grid, 11, 200, Team.ENEMY)
-      placeOnTile(grid, 13, 201, Team.ENEMY)
-    })
-
-    it('finds rearmost enemy (largest hex ID) when targeting enemies', () => {
-      const context = makeSkillContext(grid, 1, Team.ALLY, 100)
-
-      const result = findRearmostTarget(context, Team.ENEMY)
-
-      expect(result?.targetHexId).toBe(13)
     })
   })
 

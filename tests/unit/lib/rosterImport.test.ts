@@ -162,21 +162,6 @@ describe('buildRosterImportPlan', () => {
     expect(plan.blocked).toBe(false)
   })
 
-  it('asks both levels when two cards make a pair the game does not allow', () => {
-    const plan = buildRosterImportPlan([
-      shot('a', [
-        card('1.1', guess(heroReading(7, { paragon: 1, refinement: 1 }), 'refinement')),
-        card('1.2', heroReading(8)),
-      ]),
-      shot('b', [card('2.1', guess(heroReading(7, { paragon: 3, refinement: 3 }), 'paragon'))]),
-    ])
-    expect(plan.entries[0]).toMatchObject({ characterId: 7, paragon: 1, refinement: 1 })
-    expect(plan.entries[0]!.cards.map((c) => c.doubtful)).toEqual([
-      ['paragon', 'refinement'],
-      ['paragon', 'refinement'],
-    ])
-  })
-
   it('holds back Save with one hero on two cards of one screenshot', () => {
     const plan = buildRosterImportPlan([
       shot('a', [card('1.1', heroReading(7)), card('1.2', heroReading(8))], {

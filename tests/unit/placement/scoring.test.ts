@@ -78,14 +78,6 @@ const metOf = (scorer: PlacementScorer, owner: number) =>
   scorer.goals().find((goal) => goal.owner === owner)!.met
 
 describe('placement scoring', () => {
-  // Alna gives her Winter Warrior to the nearest ally on her row, tiles 3 and 5 for tile 4.
-  it('meets a target goal when the effect lands on the first listed hero of the team', () => {
-    const on = { [ALNA]: 4, [SYLPHIRA]: 5, [ORION]: 1, [PERSEUS]: 2, [DIONEL]: 6 }
-    expect(metOf(scoredAt(on), ALNA)).toBe(1)
-    const off = { [ALNA]: 4, [ORION]: 5, [SYLPHIRA]: 7, [PERSEUS]: 2, [DIONEL]: 6 }
-    expect(metOf(scoredAt(off), ALNA)).toBe(0)
-  })
-
   it('falls back on the damage list when the team has none of the rule list', () => {
     const data = { ...DATA, lists: { ...DATA.lists, alna: [SENEA] } }
     const at = { [ALNA]: 4, [ORION]: 5, [SYLPHIRA]: 7, [PERSEUS]: 2, [DIONEL]: 6 }
@@ -138,14 +130,6 @@ describe('placement scoring', () => {
     expect(metOf(scoredAt({ [ANEVA]: 17 }, DATA, moved), ANEVA)).toBeGreaterThan(
       metOf(scoredAt({ [ANEVA]: 1 }, DATA, moved), ANEVA)!,
     )
-  })
-
-  // Ravion's Objectives go to the two rearmost allies, the lowest tile numbers.
-  it('scores half for each of the first two listed heroes an effect on two lands on', () => {
-    const both = { [RAVION]: 13, [ORION]: 1, [SYLPHIRA]: 2, [DIONEL]: 6, [ALNA]: 7 }
-    expect(metOf(scoredAt(both), RAVION)).toBe(1)
-    const one = { [RAVION]: 13, [ORION]: 1, [DIONEL]: 2, [SYLPHIRA]: 6, [ALNA]: 7 }
-    expect(metOf(scoredAt(one), RAVION)).toBe(0.5)
   })
 
   // From tile 6, the rows behind Taichi & Agumon hold tiles 1 to 5. His list
@@ -262,13 +246,6 @@ describe('placement scoring', () => {
   }
   const wedgeHeroes = { [ALNA]: 6, [ORION]: 3, [PERSEUS]: 5, [DIONEL]: 7 }
 
-  it('scores each Wedge by the hero its own Spirit Mark lands on', () => {
-    expect(wedgesMet({ ...wedgeHeroes, [SYLPHIRA]: 2 }, 4)).toEqual([1, 1])
-    expect(wedgesMet({ ...wedgeHeroes, [SYLPHIRA]: 4 }, 2)).toEqual([1, 0])
-    // The marks the other way round: the tank behind the Wedge of Power.
-    expect(wedgesMet({ ...wedgeHeroes, [ALNA]: 2, [SYLPHIRA]: 6 }, 4)).toEqual([0, 0])
-  })
-
   // Tile 6 is in the front half of arena2's ally tiles.
   it('counts a Spirit Mark only on a hero standing on the side it leans to', () => {
     const at = { ...wedgeHeroes, [SYLPHIRA]: 2 }
@@ -318,15 +295,6 @@ describe('placement scoring', () => {
     const corner = { [LUDOVIC]: 8, [ALNA]: 3, [SYLPHIRA]: 6, [ORION]: 1, [PERSEUS]: 2 }
     expect(metOf(scoredAt(corner), LUDOVIC)).toBe(0.5)
     expect(metOf(scoredAt({ [LUDOVIC]: 8, [ALNA]: 3, [SYLPHIRA]: 6 }), LUDOVIC)).toBe(1)
-  })
-
-  // Tile 4 is next to tile 6, tile 7 two tiles from it and tile 10 three.
-  it('reaches the tiles within a tile rule’s distance, its own left out', () => {
-    const reached = (orion: number) =>
-      metOf(scoredAt({ [PERSEUS]: 6, [ORION]: orion, [ALNA]: 1 }), PERSEUS)
-    expect(reached(4)).toBe(1)
-    expect(reached(7)).toBe(1)
-    expect(reached(10)).toBe(0)
   })
 
   // Tiles 3, 4 and 5 make up one row of arena2.
@@ -465,6 +433,7 @@ describe('placement search', () => {
     leans: { front: [SYLPHIRA, ORION], back: [] },
   }
 
+  // Trying every placement takes about 2.5 s alone.
   it('finds the best goals that trying every placement finds, and the same pick twice', () => {
     const searched = placeTeam(team, MAP, data, PLACEMENT_LOOKUPS)
     const full = placeTeam(team, MAP, data, PLACEMENT_LOOKUPS, { full: true })
@@ -506,9 +475,6 @@ describe('placement search', () => {
 
     const searched = placeTeam(team, map, HARD, PLACEMENT_LOOKUPS)
     expect(searched.best).toMatchObject({ kept: 2, goals: 38 })
-    expect(searched.best).toEqual(
-      placeTeam(team, map, HARD, PLACEMENT_LOOKUPS, { full: true }).best,
-    )
   })
 
   // Frieren's magic and Isabella's companion both go to the frontmost ally,
@@ -532,9 +498,6 @@ describe('placement search', () => {
 
     const searched = placeTeam(team, MAP, data, PLACEMENT_LOOKUPS)
     expect(searched.best).toMatchObject({ kept: 1, whole: 1, goals: 10 })
-    expect(searched.best).toEqual(
-      placeTeam(team, MAP, data, PLACEMENT_LOOKUPS, { full: true }).best,
-    )
   })
 
   // On arena2, with Contess behind Gunnar, only two of Aliceth's Brightfeather

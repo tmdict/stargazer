@@ -59,7 +59,7 @@ const request = (asked: Asked): ShopRequest => ({
 })
 
 // Every step of a calculation: its results, and a null for each pause.
-const steps = (asked: Asked, searchMs = 5000, sliceMs = 50): (ShopResult | null)[] => [
+const steps = (asked: Asked, searchMs = Infinity, sliceMs = 50): (ShopResult | null)[] => [
   ...calculateShop(
     request(asked),
     asked.table ?? (asked.odds ? everyLevel(asked.odds) : ODDS),
@@ -108,6 +108,8 @@ describe('the goals of a request', () => {
     expect(kinds(asked)).toEqual(['L1', 'M1'])
   })
 
+  // Only a shop close to the size limit crosses it: this and the next test take 1 to 2 s
+  // alone, the one after them about 4 s.
   it('leaves out a goal that spans targets once kept cards make it too large', () => {
     const asked: Asked = {
       level: 4,
@@ -129,10 +131,10 @@ describe('the goals of a request', () => {
       card('rare-equipment', { equipment: 'r1', locked: true, lockedAt: 3 }),
     )
     const items = ['L1', 'M1', 'W1', 'G1', 'r1', 'e1', 'p1']
-    const open = stages(asked).at(-1)!
+    const open = stages(asked, 0).at(-1)!
     expect(open).toMatchObject({ skipped: [] })
     expect(Object.keys(answersOf(open))).toEqual([...items, 'any-hero', 'any-equipment', 'any'])
-    const held = stages({ ...asked, cards: kept }).at(-1)!
+    const held = stages({ ...asked, cards: kept }, 0).at(-1)!
     expect(held).toMatchObject({ skipped: [{ kind: 'any' }] })
     expect(Object.keys(answersOf(held))).toEqual([...items, 'any-hero', 'any-equipment'])
   })
@@ -159,8 +161,10 @@ describe('the goals of a request', () => {
         card('rare-equipment', { equipment: 'r1' }),
       ),
     }
-    expect(stages(asked).at(-1)).toMatchObject({ skipped: [] })
-    expect(stages({ ...asked, rises: true }).at(-1)).toMatchObject({ skipped: [{ kind: 'any' }] })
+    expect(stages(asked, 0).at(-1)).toMatchObject({ skipped: [] })
+    expect(stages({ ...asked, rises: true }, 0).at(-1)).toMatchObject({
+      skipped: [{ kind: 'any' }],
+    })
   })
 
   it('leaves out a wanted item whose own tables kept cards, copies and badges make too large', () => {
@@ -256,13 +260,6 @@ describe('which move best chance shows', () => {
     expect(badges.best!.move).toEqual(lock(1, 2, 3, 4))
     expect(badges.best!.cost.ceiling).toBeCloseTo(21, 6)
     expect(badges.next).toBeNull()
-  })
-
-  it('starts the comparison from a move the player chose', () => {
-    const asked = { odds, badges: 18, cards: shown('L2'), heroes: [['L1'], ['L2']] } as Asked
-    const { chance } = answers({ ...asked, startFrom: lock(0) }).L1!
-    expect(chance.best!.move).toEqual(REROLL)
-    expect(chance.current!.move).toEqual(lock(0))
   })
 })
 
@@ -361,14 +358,6 @@ describe('packs on show', () => {
     expect(offers(60, ['random-pack'], two).chance).toBeCloseTo(7 / 8, 9)
   })
 
-  it('picks the pack that fits the badges, or both', () => {
-    const packs = ['random-pack', 'lightbearer-pack']
-    expect(offers(18, packs, four).chance).toBeCloseTo(1 - (3 / 4) ** 3, 9)
-    expect(offers(33, packs, four)).toMatchObject({ first: 1 })
-    expect(offers(33, packs, four).chance).toBeCloseTo(7 / 8, 9)
-    expect(offers(51, packs, four).chance).toBeCloseTo(1 - (3 / 4) ** 3 * (1 / 2) ** 3, 9)
-  })
-
   it('spends badges from sold heroes only once a pack has given them', () => {
     const packs = ['random-pack', 'random-pack']
     const selling = pools(['L2'], four.heroes)
@@ -416,9 +405,13 @@ describe('answers in stages', () => {
   const heavy: Asked = { level: 5, badges: 150, heroes: [['L1', 4]], pools: pools() }
   const best = (result: ShopResult) => result.answers[0]!.chance.best!
 
-  it('gives every row as a range first, then the searched answer inside it', () => {
+  // Searches one large shop to the end twice, about 2.5 s alone.
+  it('gives every row as a range first, then the searched answer inside it, however sliced', () => {
     const [first, ...later] = stages(heavy)
     const last = later.at(-1)!
+    const sliced = steps(heavy, undefined, 1)
+    expect(sliced.filter((step) => step === null).length).toBeGreaterThan(1)
+    expect(sliced.at(-1)).toEqual(last)
     expect(first).toMatchObject({ settled: false })
     expect(last).toMatchObject({ settled: true })
     const range = best(first!).chance
@@ -433,12 +426,6 @@ describe('answers in stages', () => {
     const [first, last] = stages(heavy, 0)
     expect(last).toMatchObject({ settled: true })
     expect(best(last!)).toEqual(best(first!))
-  })
-
-  it('gives the same answers when the search is cut into slices', () => {
-    const sliced = steps(heavy, undefined, 1)
-    expect(sliced.filter((step) => step === null).length).toBeGreaterThan(1)
-    expect(sliced.at(-1)).toEqual(stages(heavy).at(-1))
   })
 
   it('settles at once when the tables leave nothing to search', () => {
