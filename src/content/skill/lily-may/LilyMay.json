@@ -1,0 +1,62 @@
+{
+  "battle-start": {
+    "en": "When battle starts:",
+    "ja": "戦闘開始時は、次のように行動します。",
+    "ko": "전투 시작 시:",
+    "zh": "战斗开始时："
+  },
+  "defending": {
+    "en": "If Lily May is defending and there are multiple targets to interrupt, she prioritizes the front-most opponent.",
+    "ja": "メイが防衛側で、必殺技を中断できる相手が複数いる場合は、最も前にいる相手を優先します。",
+    "ko": "메이가 수비 측이고 차단할 대상이 여럿이면, 가장 앞에 있는 상대를 우선합니다.",
+    "zh": "如果五月处于防守一方且有多个目标可以打断，她会优先选择最前方的对手。"
+  },
+  "attacking": {
+    "en": "If Lily May is attacking and there are multiple targets to interrupt, she prioritizes the rear-most opponent.",
+    "ja": "メイが攻撃側で、必殺技を中断できる相手が複数いる場合は、最も後ろにいる相手を優先します。",
+    "ko": "메이가 공격 측이고 차단할 대상이 여럿이면, 가장 뒤에 있는 상대를 우선합니다.",
+    "zh": "如果五月处于进攻一方且有多个目标可以打断，她会优先选择最后方的对手。"
+  },
+  "no-target": {
+    "en": "If Lily May does not have target to interrupt, she will use Rainstorm Ballet instead.",
+    "ja": "必殺技を中断できる相手がいない場合は、代わりに「疾雨の舞」を発動します。",
+    "ko": "차단할 대상이 없으면 스톰 댄스를 대신 사용합니다.",
+    "zh": "如果五月没有可以打断的目标，她将改为使用\"疾雨之舞\"。"
+  },
+  "growth": {
+    "en": "Lily May grows in two ways. The bar under her HP and Energy bars fills with each normal attack and skill, and she grows when it is full. With Rainfall Bliss she also grows at once when an ally gives her a temporary stat buff, once for each ally. Each growth adds true damage to her next 4 attacks, and from level 3 of Rainfall Bliss it gives her next Rainstorm Ballet 2 more attacks on top of its 6.",
+    "ja": "メイが成長する方法は2つあります。HPゲージとSPゲージの下にあるゲージは通常攻撃やスキルのたびにたまり、満タンになるとメイが成長します。「雨の恵み」を解放していれば、味方から非永続的なステータスバフを受けた時にも直ちに成長します（味方1体につき1回）。成長するたびに、次の4回分の攻撃に確定ダメージが追加されます。さらに「雨の恵み」Lv.3以降は、成長1回につき、次の「疾雨の舞」の攻撃が本来の6回に加えて2回分追加されます。",
+    "ko": "메이는 두 가지 방식으로 진화합니다. HP 바와 에너지 바 아래의 경험치 바는 일반 공격과 스킬을 사용할 때마다 차오르며, 가득 차면 진화합니다. 단비가 있으면 아군이 일시적인 속성 버프를 줄 때에도 즉시 진화하며, 아군마다 1회씩만 발동합니다. 진화할 때마다 이후 공격 4회에 고정 대미지가 추가되고, 단비 3레벨부터는 다음 스톰 댄스가 기본 6회에 더해 2회 더 공격합니다.",
+    "zh": "五月有两种成长方式。她生命条和能量条下方的经验条会随每次普通攻击和技能积累，积满时获得一次成长。拥有“啜饮甘霖”后，每当一名友军给予她临时的属性增益，她也会立即成长，每名友军限一次。每次成长会让她接下来的4次攻击附带真实伤害；“啜饮甘霖”达到3级后，还会让下一次“疾雨之舞”在原有的6次攻击之外再多攻击2次。"
+  },
+  "growth-opening": {
+    "en": "A growth from an ally's buff counts in full for the Rainstorm Ballet that opens the battle when the buff reaches her before her attacks begin: before she flashes to her target, or between the flash and the first attack. With buffs from n allies the opening ballet has 6 + 2n attacks, and 4n of them, or all of them if that is fewer, deal the true damage of her growth. That can defeat a frontline enemy at the very start.",
+    "ja": "味方のバフによる成長は、メイの攻撃が始まる前にバフを受けていれば、戦闘開始時の「疾雨の舞」にすべて反映されます。対象の近くへ瞬間移動する前でも、瞬間移動してから最初の攻撃までの間でもかまいません。n体の味方からバフを受けた場合、戦闘開始時の「疾雨の舞」の攻撃回数は6+2n回になり、そのうち4n回（攻撃回数がそれより少なければすべて）に成長による確定ダメージが追加されます。これにより、戦闘が始まってすぐに前列の敵を撃破できることもあります。",
+    "ko": "아군의 버프로 인한 진화는 메이의 공격이 시작되기 전에 버프가 적용되면 전투 시작 시의 스톰 댄스에 온전히 반영됩니다. 목표에게 순간이동하기 전이거나, 순간이동과 첫 공격 사이면 됩니다. 아군 n명에게 버프를 받으면 전투 시작 시의 스톰 댄스는 6+2n회 공격하며, 그중 4n회(공격 횟수가 그보다 적으면 전부)에 진화의 고정 대미지가 추가됩니다. 이것으로 전투 시작과 동시에 전열의 적을 처치할 수도 있습니다.",
+    "zh": "来自友军增益的成长，只要增益在五月开始攻击之前生效，就会完整计入开场的“疾雨之舞”：可以是在她闪现到目标身边之前，也可以是在闪现与第一次攻击之间。若有n名友军提供增益，开场的“疾雨之舞”共有6+2n次攻击，其中4n次（若攻击次数不足4n次则为全部）附带成长带来的真实伤害，足以在开场就击败一名前排敌人。"
+  },
+  "non-permanent": {
+    "en": "A non-permanent boost is a buff with a duration, or one that lasts only while she stands in an area.",
+    "ja": "非永続的なステータス上昇効果とは、持続時間が決まっているバフ、またはメイが特定の範囲内にいる間だけ有効なバフのことです。",
+    "ko": "비영구 속성 증가 효과란 지속 시간이 있는 버프, 또는 메이가 특정 구역 안에 있는 동안에만 유지되는 버프를 말합니다.",
+    "zh": "非永久属性提升效果指有持续时间的增益，或仅在她处于某个区域内时才生效的增益。"
+  },
+  "buff-timing": {
+    "en": "A buff given with its caster's first action is in time, for example Evie's Foretold Favor. Most buffs come after a short delay, and the delay decides. The buffs of Faramor and Daimon come almost at once, and Ravion's Objective and Zandrok's Rallying Roar are usually in time. Ravion's Objective goes to a hero in the back, which makes it the easier one to land. Other buffs that count but come with a delay include Hugin's Unstoppable!, Velara's awakened Ruthless Rite, Mehira's Blissful Whip, Scarlita's buff for a low-HP ally, and those of Damian and Lyca.",
+    "ja": "イフリーの「勝利宣言」のように、味方が自身の最初の行動と同時に付与するバフは間に合います。ほとんどのバフは少し遅れて付与され、間に合うかどうかはその遅れの長さで決まります。フェルガルドとダイモンのバフはほぼ即座に付与され、サリエの任務カードとザルドの「突撃命令」もたいていは間に合います。サリエの任務カードは後ろにいる英雄に配られるため、この2つのうちではメイに受けさせやすいバフです。このほか、成長の条件は満たすものの付与が遅れるバフには、フーキンの「火力全開」、魔法陣がすべて光った後のエインの「赦さずの儀式」、メヒラの「愉悦の鞭」、スケッギョルドがHPの低い味方に付与するバフ、ダミアンやライカのバフがあります。",
+    "ko": "시전자의 첫 행동 시 부여되는 버프는 제때 적용됩니다. 이브의 승리 예고가 그 예입니다. 대부분의 버프는 짧은 지연 후에 적용되며, 지연의 길이에 따라 결과가 달라집니다. 팔라모르와 데이먼의 버프는 거의 즉시 적용되고, 사리에의 임무 카드와 잔드록의 러쉬 오더도 대체로 제때 적용됩니다. 사리에의 임무 카드는 후열 영웅에게 주어지므로 제때 적용되기가 더 쉽습니다. 그 밖에 반영되지만 지연이 있는 버프로는 후긴의 총공격, 퀸의 각성한 무자비한 의식, 메히라의 향락의 채찍, 스칼리타가 HP가 낮은 아군에게 주는 버프, 다미안과 라이카의 버프가 있습니다.",
+    "zh": "施放者首次行动时就给予的增益可以赶上，例如伊芙的“胜利预告”。大多数增益会有短暂延迟，能否赶上取决于延迟的长短。法拉莫尔和戴蒙的增益几乎立即生效，沙利叶的任务牌和赞东的“冲锋号令”通常也能赶上。沙利叶的任务牌会交给后排英雄，因此更容易及时生效。其他计入但有延迟的增益包括呼金的“火力全开”、奎茵觉醒后的“无赦秘仪”、梅希拉的“欢愉鞭挞”、斯克嘉莉德给低生命值友军的增益，以及达米安和莱卡的增益。"
+  },
+  "area-buffs": {
+    "en": "An area buff laid down before she moves counts if she starts inside it or her target stands inside it. For a buff along a path, such as Zandrok's, look at where her target stands, not only at her own tile. A buff that reaches her after her attacks have begun still makes her grow: it adds the true damage to the attacks that remain, and from level 3 of Rainfall Bliss its 2 attacks to the ballet under way.",
+    "ja": "メイが移動する前に展開された範囲バフは、メイの初期位置か対象のいる位置がその範囲内にあれば反映されます。ザルドのバフのように経路に沿って付与されるバフでは、メイ自身のマスだけでなく、対象のいる位置も確認してください。攻撃が始まった後に受けたバフでも、メイは成長します。この場合は残りの攻撃に確定ダメージが追加され、「雨の恵み」Lv.3以降は発動中の「疾雨の舞」に攻撃が2回分追加されます。",
+    "ko": "메이가 이동하기 전에 깔린 구역 버프는 메이가 그 구역 안에서 시작하거나 목표가 그 구역 안에 있으면 반영됩니다. 잔드록의 버프처럼 경로를 따라 적용되는 버프는 메이 자신의 타일뿐 아니라 목표가 서 있는 위치를 확인해야 합니다. 공격이 시작된 뒤에 적용된 버프도 메이를 진화시킵니다. 남은 공격에 고정 대미지를 추가하고, 단비 3레벨부터는 진행 중인 스톰 댄스에 공격 2회를 더합니다.",
+    "zh": "在她移动之前就已布下的区域增益，只要她起始时位于区域内，或她的目标位于区域内，就会计入。对于沿路径生效的增益（如赞东的增益），要看她的目标所在的位置，而不只是她自己的格子。在她开始攻击之后才生效的增益仍会让她成长：为剩余的攻击附加真实伤害，并且在“啜饮甘霖”3级后为正在进行的“疾雨之舞”增加2次攻击。"
+  },
+  "target": {
+    "en": "Her target is the one the game's target line shows during placement, though it can change as heroes move.",
+    "ja": "メイの対象は、配置時にゲーム内のターゲットラインが示す敵です。ただし、英雄の移動によって変わることがあります。",
+    "ko": "메이의 목표는 배치 단계에서 게임의 목표선이 가리키는 적이지만, 영웅들의 이동에 따라 바뀔 수 있습니다.",
+    "zh": "她的目标是布阵时游戏目标线所指示的敌人，但可能随英雄的移动而改变。"
+  }
+}

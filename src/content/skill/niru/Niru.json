@@ -1,0 +1,50 @@
+{
+  "targets-himself": {
+    "en": "Niru can target himself if no other ally is left.",
+    "ja": "ほかの味方が残っていない場合、ニルは自身を対象にできます。",
+    "ko": "남은 아군이 없으면 니루는 자기 자신을 대상으로 삼을 수 있습니다.",
+    "zh": "没有其他友军时，尼汝可以以自己为目标。"
+  },
+  "search-order": {
+    "en": "Niru looks for teammate characters starting from tiles adjacent to him and expanding outwards, prioritizing characters in the back. When multiple characters are in the same row, Niru will prioritize the character to the left (higher hex ID):",
+    "ja": "ニルは、自身に隣接するマスから外側へ範囲を広げながら同じチームのユニットを探し、より後ろにいるユニットを優先します。同じ横列に複数いる場合は、左（マス番号が大きい方）にいるユニットを優先します。",
+    "ko": "니루는 자신에게 인접한 타일부터 바깥쪽으로 넓혀 가며 같은 팀 영웅을 찾고, 뒤쪽에 있는 영웅을 우선합니다. 같은 행에 여러 명이 있으면 왼쪽(타일 번호가 큰 쪽)에 있는 영웅을 우선합니다:",
+    "zh": "尼汝从与他相邻的格子开始搜索队友，并向外扩展，优先选择位置更靠后的角色。当同排有多个友方角色时，尼汝会优先选择位置更靠左的角色（较高ID的格子）："
+  },
+  "ring-1": {
+    "en": "**Ring 1:** 6 tiles immediately adjacent, starting from rearmost row to frontmost row, and left to right (higher hex ID).",
+    "ja": "**1周目：**隣接する6マス。最も後ろの横列から最も前の横列へ、左から右（マス番号が大きい方から）の順に調べます。",
+    "ko": "**1번 고리:** 바로 인접한 6칸. 가장 뒤 행에서 가장 앞 행 순으로, 왼쪽에서 오른쪽으로(타일 번호가 큰 쪽부터) 확인합니다.",
+    "zh": "**第1环：**紧邻的6个格子，从最后排到最前排，从左到右（较高ID的格子）。"
+  },
+  "ring-2": {
+    "en": "**Ring 2:** 12 tiles at distance 2, starting from rearmost row to frontmost row, and left to right (higher hex ID).",
+    "ja": "**2周目：**2マス離れた位置の12マス。最も後ろの横列から最も前の横列へ、左から右（マス番号が大きい方から）の順に調べます。",
+    "ko": "**2번 고리:** 거리 2의 12칸. 가장 뒤 행에서 가장 앞 행 순으로, 왼쪽에서 오른쪽으로(타일 번호가 큰 쪽부터) 확인합니다.",
+    "zh": "**第2环：**距离为2的12个格子，从最后排到最前排，从左到右（较高ID的格子）。"
+  },
+  "and-so-on": {
+    "en": "And so on...",
+    "ja": "以降も同様です。",
+    "ko": "이후에도 같은 방식으로 이어집니다.",
+    "zh": "以此类推..."
+  },
+  "enemy-team": {
+    "en": "When on enemy team, Niru prioritizes teammates with the lower hex ID (180° rotation)",
+    "ja": "ニルが敵チームにいる場合は、同じチームのユニットのうちマス番号が小さい方を優先します（180°回転）。",
+    "ko": "적군 진영에 있을 때는 타일 번호가 더 작은 같은 팀 영웅을 우선합니다 (180° 회전)",
+    "zh": "当尼汝处于敌方阵营时，则优先选择较低ID格子上的队友（180°旋转）。"
+  },
+  "includes-summons": {
+    "en": "Niru can also target summons and clones, such as Phraesto's clone or Elijah & Lailah's Lailah (pink twin).",
+    "ja": "ニルは、プルーストの幻影やエリア&ライラのライラ（双子のうちピンクの方）のような召喚ユニットや分身も対象にできます。",
+    "ko": "니루는 플루스토의 환영이나 일리아&라이라의 라이라(분홍색 쌍둥이) 같은 소환물과 분신도 대상으로 삼을 수 있습니다.",
+    "zh": "尼汝也可以选择召唤物和分身为目标，例如蝎子的分身或双子的副体（粉色双子）。"
+  },
+  "devour-buff": {
+    "en": "Spirit Devour's temporary buff only applies to Shemira and Daimon.",
+    "ja": "「霊魂吸収」の非永続バフが付与されるのは、シェミーラとダイモンだけです。",
+    "ko": "영혼 포식의 비영구 버프는 세미라와 데이먼에게만 적용됩니다.",
+    "zh": "“吞灵汲命”的非永久增益仅对雪米拉和戴蒙生效。"
+  }
+}

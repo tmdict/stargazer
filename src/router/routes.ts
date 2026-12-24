@@ -22,7 +22,7 @@ import { PRIVACY_PATH } from '@/lib/site'
 import { APP_LOCALES, SKILL_LOCALE_CODES, type SkillLocale } from '@/lib/types/i18n'
 import { isChunkLoadError, reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
 import { loadSkillLocale } from '@/utils/skillLocale'
-import { warmSkillNotes } from '@/utils/skillNotes'
+import { loadSkillNotes } from '@/utils/skillNotes'
 
 /**
  * Shared route definitions used by both SPA and SSG modes.
@@ -52,7 +52,8 @@ async function warmSkillPage(
 ): Promise<boolean | void> {
   if (to.name !== 'skill') return
   const textLocale = to.params.textLocale as SkillLocale
-  const notes = warmSkillNotes(to.params.name as string, textLocale)
+  // The reader fetches what is missing, so a failure here is left to it.
+  const notes = loadSkillNotes(to.params.name as string).catch(() => {})
   try {
     await loadSkillLocale(textLocale)
   } catch {

@@ -1,0 +1,8 @@
+{
+  "energy-gain": {
+    "en": "Darkviper possession reduces the Energy an enemy gains from being hit. It does not drain Energy they already have.",
+    "ja": "「冥蛇」の憑依は、敵がダメージを受けた時に回復するSPを減らします。すでに持っているSPを奪うことはありません。",
+    "ko": "다크 바이퍼가 부착되면 적군이 피격 시 얻는 에너지가 줄어듭니다. 이미 가진 에너지를 빼앗지는 않습니다.",
+    "zh": "“冥蛇”附身会降低敌人的受击回能，不会扣除其已有的能量。"
+  }
+}

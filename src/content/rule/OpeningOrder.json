@@ -1,0 +1,20 @@
+{
+  "name": {
+    "en": "Opening order",
+    "ja": "戦闘開始時の行動順",
+    "ko": "전투 시작 행동 순서",
+    "zh": "开场行动顺序"
+  },
+  "teams": {
+    "en": "When a battle starts, units take their first actions one after another: all of the attacking team, then all of the defending team, each team from its front tiles to its back tiles. Artifacts take effect after the heroes' first actions.",
+    "ja": "戦闘開始時、ユニットは1体ずつ順番に最初の行動をとります。まず攻撃側の全ユニットが行動し、続いて防衛側の全ユニットが行動します。どちらのチームも、前方のマスにいるユニットから後方のマスにいるユニットへと順に行動します。残響と霊器の効果は、すべての英雄が最初の行動を終えた後に発動します。",
+    "ko": "전투 시작 시 유닛은 한 명씩 차례로 첫 행동을 합니다. 공격 측이 모두 행동한 뒤 수비 측이 행동하며, 같은 진영에서는 앞쪽 타일부터 뒤쪽 타일 순서로 행동합니다. 메아리와 아티팩트 효과는 영웅들의 첫 행동 이후에 적용됩니다.",
+    "zh": "战斗开始时，各单位依次进行首次行动：进攻方全员行动完毕后，防守方再行动；同一方内，从靠前的格子到靠后的格子依次行动。神器与灵器的效果在英雄首次行动之后才生效。"
+  },
+  "tile-numbers": {
+    "en": "The exact order follows the tile numbers: the attacking team from its highest tile number to its lowest, then the defending team from its lowest to its highest. The board shows it on Map I, with the attacking team at the bottom left.",
+    "ja": "正確な順番はマス番号で決まります。攻撃側はマス番号の大きい順に、続いて防衛側はマス番号の小さい順に行動します。下の盤面は、攻撃側を左下に置いたマップⅠでの行動順を示しています。",
+    "ko": "정확한 순서는 타일 번호를 따릅니다. 공격 측은 타일 번호가 가장 큰 타일부터 작은 타일 순서로, 이어서 수비 측은 가장 작은 타일부터 큰 타일 순서로 행동합니다. 아래 그림은 맵 I에서의 순서이며, 공격 측이 왼쪽 아래에 있습니다.",
+    "zh": "具体顺序以格子ID为准：进攻方从ID最大的格子到最小的格子，随后防守方从ID最小的格子到最大的格子。下图以地图 I 为例标出了这一顺序，进攻方位于左下。"
+  }
+}

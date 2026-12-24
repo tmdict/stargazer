@@ -1,0 +1,14 @@
+{
+  "search-order": {
+    "en": "Hepler looks for teammate characters on tiles adjacent to him, prioritizing characters in the front. When multiple characters are in the same row, Hepler will prioritize the character to the left (higher hex ID).",
+    "ja": "ホープは、自身に隣接するマスにいる同じチームのユニットを探し、より前にいるユニットを優先します。同じ横列に複数いる場合は、左（マス番号が大きい方）にいるユニットを優先します。",
+    "ko": "헤플러는 자신에게 인접한 타일의 같은 팀 영웅을 찾고, 앞쪽에 있는 영웅을 우선합니다. 같은 행에 여러 명이 있으면 왼쪽(타일 번호가 큰 쪽)에 있는 영웅을 우선합니다.",
+    "zh": "赫普搜索与自己相邻格子上的队友，优先选择位置更靠前的角色。当同排有多个友方角色时，赫普会优先选择位置更靠左的角色（较高ID的格子）。"
+  },
+  "enemy-team": {
+    "en": "When on enemy team, Hepler prioritizes teammates with the lower hex ID (180° rotation).",
+    "ja": "ホープが敵チームにいる場合は、同じチームのユニットのうちマス番号が小さい方を優先します（180°回転）。",
+    "ko": "적군 진영에 있을 때는 타일 번호가 더 작은 같은 팀 영웅을 우선합니다 (180° 회전).",
+    "zh": "当赫普处于敌方阵营时，则优先选择较低ID格子上的队友（180°旋转）。"
+  }
+}

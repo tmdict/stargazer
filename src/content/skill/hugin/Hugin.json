@@ -1,0 +1,20 @@
+{
+  "sigil-buff": {
+    "en": "The mechanical sigil's ATK bonus is a temporary buff for the ally standing on it.",
+    "ja": "連動機械による攻撃力上昇は、その上にいる味方に付与される非永続バフです。",
+    "ko": "기계 연동 장치의 공격력 증가는 그 위에 서 있는 아군에게 적용되는 비영구 버프입니다.",
+    "zh": "“机械联动装置”为装置上的友军提供的攻击力加成属于非永久增益。"
+  },
+  "outside-battlefield": {
+    "en": "The sigil's ATK bonus and the Energy from Titan's Aegis also reach an ally who is outside the battlefield, for example Damian or Sinbad.",
+    "ja": "連動機械による攻撃力上昇と、「ミラクルシールド」発動時のSP回復は、ダミアンやシンドバッドのようにフィールド外にいる味方にも適用されます。",
+    "ko": "기계 연동 장치의 공격력 증가와 미스터리 아머로 얻는 에너지는 전장 밖에 있는 아군에게도 적용됩니다. 다미안이나 신밧드가 그 예입니다.",
+    "zh": "“机械联动装置”的攻击力加成和“神奇盾甲”带来的能量，对处于场外的友军同样有效，例如达米安或辛巴达。"
+  },
+  "outside-tiles": {
+    "en": "Sinbad stands outside the battlefield behind tile 1, and Damian behind tile 2 (1 and 2 on the board below, each with a Hugin on the tile in front of it). A Hugin placed on tile 1 has Sinbad on his sigil, and a Hugin on tile 2 has Damian.",
+    "ja": "フィールド外では、シンドバッドは1番マスの後方1マスにあたる位置に、ダミアンは2番マスの後方1マスにあたる位置に立ちます。下の盤面では、1がシンドバッド、2がダミアンの位置で、それぞれの前方1マスにフーキンがいます。フーキンを1番マスに配置するとシンドバッドが、2番マスに配置するとダミアンが連動機械の上に立つことになります。",
+    "ko": "신밧드는 전장 밖에서 1번 타일의 바로 뒤에, 다미안은 2번 타일의 바로 뒤에 섭니다(아래 그림의 1과 2이며, 그 앞 타일에 후긴이 한 명씩 있습니다). 후긴을 1번 타일에 두면 신밧드가, 2번 타일에 두면 다미안이 장치 위에 서게 됩니다.",
+    "zh": "辛巴达在场外的位置位于1号格的正后方，达米安则位于2号格的正后方（下图中的1和2，其前方的格子上各有一名呼金）。把呼金放在1号格，装置上的友军就是辛巴达；放在2号格，则是达米安。"
+  }
+}

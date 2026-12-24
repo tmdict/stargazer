@@ -1,0 +1,14 @@
+{
+  "soaring-start": {
+    "en": "Soaring begins before any unit acts, so Kazim is already protected when enemies take their first actions, whichever team acts first. For example, Kordan cannot choose him as the target of Dominance Ring at the start of a battle, and the drowning from Nerion's Abyssal Embrace deals no damage to him.",
+    "ja": "「飛翔」状態は、どのユニットも行動しないうちに始まります。そのため、どちらのチームが先に行動する場合でも、敵が最初の行動をとる時点でカジムはすでに守られています。たとえば、ゴーダンは戦闘開始時にカジムを「巨剣の闘魂」の対象に選べず、ネルヴァの「冥海の抱擁」による「水難」マークもカジムにはダメージを与えません。",
+    "ko": "활공은 어떤 유닛도 행동하기 전에 시작되므로, 어느 진영이 먼저 행동하든 적군이 첫 행동을 할 때 카짐은 이미 보호받고 있습니다. 예를 들어 고르단은 전투 시작 시 카짐을 투혼의 검의 대상으로 선택할 수 없고, 네리온의 명계의 바다로 인한 익사도 카짐에게 대미지를 입히지 못합니다.",
+    "zh": "“翱翔”在所有单位行动之前就已开始，因此无论哪一方先行动，敌方进行首次行动时卡兹姆都已受到保护。例如，戈丹无法在战斗开始时选择他作为“巨剑斗魂”的目标，涅尔瓦“冥海之拥”的“溺水”也无法对他造成伤害。"
+  },
+  "wind-haste": {
+    "en": "The wind field's Haste is a temporary stat buff that takes effect with Kazim's first action. So it counts for an ally's skill that reacts to such a buff at the start of a battle, for example Silven's Oath of Fealty, as long as Kazim acts before that ally.",
+    "ja": "「風の領域」による速度上昇は非永続的なステータスバフで、カジムの最初の行動と同時に効果を発揮します。そのため、シューの「授勲式」のように戦闘開始時のこうしたバフに反応する味方のスキルの条件も満たします。ただし、カジムがその味方より先に行動する場合に限ります。",
+    "ko": "바람의 결계의 급속은 비영구 속성 버프이며, 카짐의 첫 행동 시 즉시 적용됩니다. 따라서 전투 시작 시 이런 버프에 반응하는 아군 스킬에도 반영됩니다. 실벤의 서임식이 그 예이며, 카짐이 해당 아군보다 먼저 행동해야 합니다.",
+    "zh": "“风场”的急速属于非永久属性提升，在卡兹姆首次行动时立即生效。因此它可以触发友军在战斗开始时对此类增益作出反应的技能，例如休的“授勋仪式”，前提是卡兹姆先于该友军行动。"
+  }
+}

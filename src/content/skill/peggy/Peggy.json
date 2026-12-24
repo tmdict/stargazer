@@ -1,0 +1,98 @@
+{
+  "guard-order": {
+    "en": "Each royal guard appears on the first free tile around Peggy, in this order: straight ahead, front left, front right, back left, back right, straight behind (1 to 6 on the board below). The two guards of the start of a battle take the first two free tiles.",
+    "ja": "「王家の衛兵」は、ペギーの周囲のマスのうち、次の順番で最初に空いているマスに出現します。順番は、前方1マス、左前、右前、左後ろ、右後ろ、後方1マスです（下の盤面の1～6）。戦闘開始時の衛兵2体は、この順番で最初の空きマス2つに出現します。",
+    "ko": "왕실 근위대원은 페기 주변의 빈 타일 중 다음 순서에서 가장 앞선 타일에 나타납니다. 정면, 왼쪽 앞, 오른쪽 앞, 왼쪽 뒤, 오른쪽 뒤, 바로 뒤 순서입니다(아래 그림의 1~6). 전투 시작 시의 근위대원 2명은 앞선 빈 타일 2칸을 차지합니다.",
+    "zh": "每名“皇家近卫”会出现在佩吉周围第一个空格上，顺序为：正前方、左前方、右前方、左后方、右后方、正后方（下图中的1至6）。战斗开始时的两名卫兵占据前两个空格。"
+  },
+  "taken-tiles": {
+    "en": "A tile with a hero or an obstacle on it is not free, so an ally on a front tile moves a guard to the next tile in the order. When no tile around Peggy is free, a guard appears on a taken tile in the same order. One that appears on an obstacle can walk off it to the far side of a wall.",
+    "ja": "英雄がいるマスや障害物のあるマスは空きマスではないため、前方のマスに味方がいると、衛兵はこの順番で次のマスに出現します。ペギーの周囲に空きマスがない場合、衛兵は同じ順番で、ふさがっているマスに出現します。障害物の上に出現した衛兵は、そこから壁の向こう側へ歩いて出ることができます。",
+    "ko": "영웅이나 장애물이 있는 타일은 빈 타일이 아니므로, 앞쪽 타일에 아군을 배치하면 근위대원이 다음 순서의 타일로 밀려납니다. 페기 주변에 빈 타일이 없으면 근위대원은 같은 순서로 이미 차 있는 타일에 나타납니다. 장애물 위에 나타난 근위대원은 장애물에서 벽 건너편으로 걸어 나올 수 있습니다.",
+    "zh": "有英雄或障碍物的格子不算空格，因此在前方格子放置友军会让卫兵顺延到下一个格子。当佩吉周围没有空格时，卫兵会按同样的顺序出现在被占据的格子上。出现在障碍物上的卫兵可以从障碍物走到墙的另一侧。"
+  },
+  "guards-as-targets": {
+    "en": "Peggy summons the guards with her first action. A skill that picks its target after that can pick a guard, for example Lily May's Rainstorm Ballet, Nazrik's Prey, Bonnie's Aging or Nerion's opening drowning, when Peggy's team acts first. Silvina's First Strike cannot mark a guard, but her strike can be redirected to one.",
+    "ja": "ペギーは最初の行動で衛兵を召喚します。それより後に対象を選ぶスキルは、衛兵を対象に選ぶことがあります。メイの「疾雨の舞」、ネフィルの「狩猟対象」、ボニーの「衰え」、ネルヴァが戦闘開始時に付与する「水難」マークがその例で、いずれもペギーのチームが先に行動する場合に限ります。シルヴィナの「イニシアチブ」は衛兵をマークできませんが、その攻撃が衛兵に向け直されることはあります。",
+    "ko": "페기는 첫 행동 시 근위대원을 소환합니다. 그 이후에 목표를 정하는 스킬은 근위대원을 목표로 삼을 수 있습니다. 메이의 스톰 댄스, 나페이의 사냥 대상, 보니의 쇠약, 네리온의 전투 시작 익사 표식이 그 예이며, 페기의 진영이 먼저 행동할 때에 해당합니다. 실비나의 선제공격은 근위대원에게 표식을 남길 수 없지만, 그 공격이 근위대원에게 옮겨질 수는 있습니다.",
+    "zh": "佩吉在首次行动时召唤卫兵。在此之后才选择目标的技能可以选中卫兵，例如五月的“疾雨之舞”、那非的“狩猎对象”、波妮的“衰老”或涅尔瓦开场的“溺水”，前提是佩吉一方先行动。西尔维娜的“先发制人”无法标记卫兵，但她的攻击可以被转移到卫兵身上。"
+  },
+  "kordan-perseus": {
+    "en": "A guard that appears next to an enemy Kordan lets him cast Dominance Ring at once, again only when Peggy's team acts first. One that appears right in front of an enemy Perseus makes him use a normal attack before his opening Divine Rend.",
+    "ja": "敵のゴーダンの隣に衛兵が出現すると、ゴーダンは直ちに「巨剣の闘魂」を発動できます。これも、ペギーのチームが先に行動する場合に限ります。敵のペルセウスの前方1マスに衛兵が出現すると、ペルセウスは戦闘開始時の「地割りの神槍」より先に通常攻撃を行います。",
+    "ko": "적 고르단과 인접한 타일에 나타난 근위대원은 고르단이 투혼의 검을 즉시 시전하게 만듭니다. 이 역시 페기의 진영이 먼저 행동할 때에만 해당합니다. 적 페르세우스의 바로 앞에 나타난 근위대원은 페르세우스가 전투 시작 시의 대지 가르기보다 먼저 일반 공격을 하게 만듭니다.",
+    "zh": "出现在敌方戈丹身边的卫兵会让他立即释放“巨剑斗魂”，同样仅限佩吉一方先行动时。出现在敌方珀尔修斯正前方的卫兵会让他在开场的“神锋裂地”之前先进行一次普通攻击。"
+  },
+  "never-picked": {
+    "en": "A guard is never given Ravion's Objective, chosen as Antandra's guarded ally or marked as Kazim's prey.",
+    "ja": "衛兵は、サリエの任務カードを受けることも、アンダンドラの「守護対象」に選ばれることも、カジムの「獲物」マークを付与されることもありません。",
+    "ko": "근위대원은 사리에의 임무 카드를 받지 않고, 안탄드라의 수호 대상으로 선택되지 않으며, 카짐의 사냥감 표식도 받지 않습니다.",
+    "zh": "卫兵不会获得沙利叶的任务牌，不会被选为安丹德拉的“守护对象”，也不会被标记为卡兹姆的“猎物”。"
+  },
+  "guards-as-bait": {
+    "en": "A guard sent to one side draws the enemy frontline toward it, which protects allies who can attack without moving. Area attacks aimed at a guard still hit allies near it.",
+    "ja": "片側に出現させた衛兵は敵の前列をそちらへ引きつけるため、その場から動かずに攻撃できる味方を守れます。ただし、衛兵を狙った範囲攻撃は、近くにいる味方にも当たります。",
+    "ko": "한쪽으로 보낸 근위대원은 적 전열을 그쪽으로 끌어당겨, 이동하지 않고 공격할 수 있는 아군을 보호합니다. 근위대원을 노린 범위 공격은 주변의 아군에게도 명중합니다.",
+    "zh": "被引到一侧的卫兵会把敌方前排吸引过去，从而保护无需移动即可攻击的友军。针对卫兵的范围攻击仍会命中其附近的友军。"
+  },
+  "kordan-placements": {
+    "en": "A guard appears next to an enemy Kordan in the placements below. Each board shows one of them, with the guards numbered in the order they appear.",
+    "ja": "以下の配置では、衛兵が敵のゴーダンの隣に出現します。盤面ごとに配置を1つ示しており、衛兵の番号は出現する順番です。",
+    "ko": "다음 배치에서는 근위대원이 적군 고르단과 인접하게 됩니다. 그림마다 배치 하나를 보여 주며, 숫자는 근위대원이 나타나는 순서입니다.",
+    "zh": "以下站位会让卫兵出现在敌方戈丹身边。每张图对应其中一种站位，数字表示卫兵出现的顺序。"
+  },
+  "map-1": {
+    "en": "Map I",
+    "ja": "マップⅠ",
+    "ko": "맵 I",
+    "zh": "地图 I"
+  },
+  "map-3": {
+    "en": "Map III",
+    "ja": "マップⅢ",
+    "ko": "맵 III",
+    "zh": "地图 III"
+  },
+  "map-4": {
+    "en": "Map IV",
+    "ja": "マップⅣ",
+    "ko": "맵 IV",
+    "zh": "地图 IV"
+  },
+  "map-5": {
+    "en": "Map V",
+    "ja": "マップⅤ",
+    "ko": "맵 V",
+    "zh": "地图 V"
+  },
+  "perseus-maps": {
+    "en": "On Maps II, IV and V a guard can appear right in front of an enemy Perseus.",
+    "ja": "マップⅡ、Ⅳ、Ⅴでは、衛兵が敵のペルセウスの前方1マスに出現することがあります。",
+    "ko": "맵 II, IV, V에서는 근위대원이 적군 페르세우스의 바로 앞에 나타날 수 있습니다.",
+    "zh": "在地图 II、IV 和 V 上，卫兵可能出现在敌方珀尔修斯的正前方。"
+  },
+  "front-tile-ally": {
+    "en": "An ally on one of Peggy's front tiles sends a guard to the side. On Map IV, as on the board below, the enemy frontline (purple) goes for the guards, away from allies placed on the blue tiles.",
+    "ja": "ペギーの前方のマスに味方がいると、衛兵は横に出現します。下の盤面のように、マップⅣでは敵の前列（紫色）が衛兵に向かい、青いマスに配置した味方から離れていきます。",
+    "ko": "페기의 앞쪽 타일에 아군이 있으면 근위대원은 옆으로 나타납니다. 아래 그림처럼 맵 IV에서 적 전열(보라색)은 근위대원을 공격하러 가므로, 파란색 타일에 배치한 아군에게서 멀어집니다.",
+    "zh": "佩吉前方的格子被友军占据时，卫兵会出现在侧面。如下图所示，在地图 IV 上，敌方前排（紫色）会去攻击卫兵，从而远离蓝色格子上的友军。"
+  },
+  "behind-wall": {
+    "en": "On Map II, Peggy behind the wall with little room around her sends guards over it, toward the enemy sooner. With no free tile around her both guards appear on the wall and cross it, as on the first board below, and with one free tile only one guard crosses, as on the second. The guards can draw the opening ultimate of an enemy Kordan or Perseus, or take the attacks of Gwyneth or Lily May for the frontline. Perseus's ultimate and Thador's knockdown can still reach allies behind the wall, so send a hero who advances with the guards, or keep only one ally near Peggy.",
+    "ja": "マップⅡでペギーを壁の後ろに配置し、周囲の空きマスを少なくすると、衛兵が壁を越えて、より早く敵に近づきます。ペギーの周囲に空きマスがなければ、下の1つ目の盤面のように衛兵が2体とも壁の上に出現して壁を越えます。空きマスが1つなら、2つ目の盤面のように1体だけが壁を越えます。衛兵は、敵のゴーダンやペルセウスの戦闘開始時の必殺技を引きつけたり、前列の代わりにグウィネスやメイの攻撃を受けたりできます。ただし、ペルセウスの必殺技やタドールのノックダウンは壁の後ろの味方にも届くことがあるため、衛兵と一緒に前進する英雄を入れるか、ペギーの近くに置く味方を1体だけにしましょう。",
+    "ko": "맵 II에서 페기를 벽 뒤의 좁은 자리에 배치하면 근위대원이 벽을 넘어 더 빨리 적에게 접근합니다. 페기 주변에 빈 타일이 없으면 아래 첫 번째 그림처럼 근위대원 2명이 모두 벽 위에 나타나 벽을 넘고, 빈 타일이 1칸뿐이면 두 번째 그림처럼 1명만 벽을 넘습니다. 근위대원은 적군 고르단이나 페르세우스의 전투 시작 궁극기를 유도하거나, 전열 대신 귀네스나 메이의 공격을 받아낼 수 있습니다. 다만 페르세우스의 궁극기와 튜더의 넉다운은 벽 뒤의 아군에게도 닿을 수 있으므로, 근위대원과 함께 전진할 영웅을 두거나 페기 근처에 아군을 1명만 남기는 것이 좋습니다.",
+    "zh": "在地图 II 上，把佩吉放在墙后且周围空间很小的位置，卫兵会翻过墙，更快接近敌人。她周围没有空格时，两名卫兵都会出现在墙上并翻墙，如下方第一张图所示；只有一个空格时，只有一名卫兵会翻墙，如第二张图所示。卫兵可以引出敌方戈丹或珀尔修斯的开场终极技能，或替前排承受格温妮丝或五月的攻击。珀尔修斯的终极技能和都铎的击倒仍可能波及墙后的友军，因此应安排一名能随卫兵推进的英雄，或只在佩吉附近留一名友军。"
+  },
+  "bonus-count": {
+    "en": "The bonus needs summons from 3 or more different allies alive at the same time. Daimon's Stitchy and Bryon's Elona do not count toward the 3, even though other effects, such as Florabelle's, treat them as summons.",
+    "ja": "この効果の発動には、異なる味方3体以上による召喚ユニットが、同時に生存している必要があります。ダイモンの守護人形とブライアンのエルーナは、フラベルなどのほかの効果では召喚ユニットとして扱われますが、この条件の数には含まれません。",
+    "ko": "이 효과는 서로 다른 아군 3명 이상의 소환물이 동시에 생존해야 발동합니다. 데이먼의 인형 수호령과 브라이언의 엘로나는 프라벨 등의 효과에서는 소환물로 취급되지만, 여기에는 포함되지 않습니다.",
+    "zh": "该加成需要同时存活来自3名及以上不同友军的召唤物。戴蒙的守护灵和布莱恩的艾洛娜不计入其中，尽管芙拉贝尔等英雄的效果会将它们视为召唤物。"
+  },
+  "untargetable": {
+    "en": "A summon that cannot be targeted does not receive the bonus.",
+    "ja": "対象に選択できない召喚ユニットは、この効果を受けません。",
+    "ko": "대상 지정 불가 상태인 소환물은 이 효과를 받지 못합니다.",
+    "zh": "无法被选为目标的召唤物不会获得该加成。"
+  }
+}

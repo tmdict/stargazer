@@ -1,0 +1,32 @@
+{
+  "furthest": {
+    "en": "Dunlingr automatically identifies and targets a character on his own team that is furthest away from his current tile.",
+    "ja": "ドレアルは、自身が今いるマスから最も遠い同じチームのユニットを自動的に見つけて対象にします。",
+    "ko": "던릴은 자신에게서 가장 멀리 있는 같은 팀 영웅을 대상으로 삼습니다.",
+    "zh": "顿里尔会自动识别并锁定距离他所在格子最远的友方角色。"
+  },
+  "distance": {
+    "en": "Distance calculation uses hexagonal grid distance to determine the furthest teammate. Dunlingr cannot target himself.",
+    "ja": "距離は六角形のマス目に沿って数え、最も遠い同じチームのユニットを判定します。ドレアル自身は対象になりません。",
+    "ko": "가장 먼 같은 팀 영웅은 육각 맵 기준 거리로 계산합니다. 던릴은 자기 자신을 대상으로 삼을 수 없습니다.",
+    "zh": "距离计算使用六边形网格距离来确定最远的队友。"
+  },
+  "tie": {
+    "en": "When multiple teammates have the same distance:",
+    "ja": "同じ距離のユニットが複数いる場合は、次のように決まります。",
+    "ko": "거리가 같은 영웅이 여럿일 때:",
+    "zh": "当多个队友距离相等时："
+  },
+  "ally-team": {
+    "en": "**Ally Team Dunlingr:** Prefers the teammate with the lower hex ID",
+    "ja": "**味方チームのドレアル：**マス番号が小さい方のユニットを優先します。",
+    "ko": "**아군 진영 던릴:** 타일 번호가 더 작은 영웅을 우선합니다",
+    "zh": "**友方顿里尔：**优先选择格子ID较小的队友"
+  },
+  "enemy-team": {
+    "en": "**Enemy Team Dunlingr:** Prefers the teammate with the higher hex ID (180° rotation)",
+    "ja": "**敵チームのドレアル：**マス番号が大きい方のユニットを優先します（180°回転）。",
+    "ko": "**적군 진영 던릴:** 타일 번호가 더 큰 영웅을 우선합니다 (180° 회전)",
+    "zh": "**敌方顿里尔：**优先选择格子ID较大的队友（180°旋转）"
+  }
+}

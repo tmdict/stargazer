@@ -1,0 +1,98 @@
+{
+  "symmetrical-first": {
+    "en": "Nara first checks her symmetrical tile. If an opponent is there, they become the target.",
+    "ja": "ナーラはまず自身の対称マスを確認します。そこに相手がいれば、その相手が対象になります。",
+    "ko": "나라는 먼저 자신의 대칭 타일을 확인합니다. 그 타일에 상대가 있으면 그 상대가 대상이 됩니다.",
+    "zh": "奈拉首先检查她的对称格子。如果那里有对手，则选择为目标。"
+  },
+  "spiral": {
+    "en": "If the symmetrical tile is empty, Nara searches for the nearest opponent in a clockwise spiral expanding from that tile's position:",
+    "ja": "対称マスに誰もいない場合は、そのマスを起点に時計回りの渦巻き状に範囲を広げながら、最も近い相手を探します。",
+    "ko": "대칭 타일이 비어 있으면, 그 타일에서 시계 방향 나선으로 넓혀 가며 가장 가까운 상대를 찾습니다:",
+    "zh": "如果对称格子是空的，奈拉会以顺时针螺旋模式搜索离该位置最近的对手："
+  },
+  "ring-1": {
+    "en": "**Ring 1:** 6 tiles immediately adjacent",
+    "ja": "**1周目：**隣接する6マス",
+    "ko": "**1번 고리:** 바로 인접한 6칸",
+    "zh": "**第1环：**紧邻的6个格子"
+  },
+  "ring-2": {
+    "en": "**Ring 2:** 12 tiles at distance 2",
+    "ja": "**2周目：**2マス離れた位置の12マス",
+    "ko": "**2번 고리:** 거리 2의 12칸",
+    "zh": "**第2环：**距离为2的12个格子"
+  },
+  "and-so-on": {
+    "en": "And so on...",
+    "ja": "以降も同様です。",
+    "ko": "이후에도 같은 방식으로 이어집니다.",
+    "zh": "以此类推..."
+  },
+  "walk-direction": {
+    "en": "Ally (targeting opponent) walks clockwise from top-right, while Enemy (targeting opponent) walks counter-clockwise from bottom-left (180° rotation).",
+    "ja": "相手を狙う場合、味方チームのナーラは右上から時計回りに、敵チームのナーラは左下から反時計回りに探します（180°回転）。",
+    "ko": "아군 진영(상대를 노릴 때)은 오른쪽 위에서 시계 방향으로 돌고, 적군 진영(상대를 노릴 때)은 왼쪽 아래에서 반시계 방향으로 돕니다 (180° 회전).",
+    "zh": "友方（瞄准对手）从右上角顺时针行走，而敌方（瞄准对手）从左下角逆时针行走（180°旋转）。"
+  },
+  "protected-skipped": {
+    "en": "An enemy who is invincible, unaffected or steadfast when Nara checks her target is skipped, for example Pang, who is unaffected as a battle starts, and she takes the next enemy she can pull. A hero who takes Ravion's Objective is not skipped, because it makes them unaffected only a moment into the battle, after she has chosen. If the protection comes after she has chosen, the pull is cancelled and is not sent at another enemy.",
+    "ja": "ナーラが対象を確認する時点で無敵、スーパーアーマー、安定のいずれかの状態にある敵は対象から外れ、引き寄せることのできる次の敵が選ばれます。戦闘開始時にスーパーアーマー状態になっているパンがその例です。サリエの任務カードを受けた英雄は対象から外れません。任務カードによってスーパーアーマー状態になるのは戦闘開始の少し後で、ナーラが対象を選び終えた後だからです。対象を選んだ後に相手がこうした状態になった場合、引き寄せは取り消され、別の敵に向け直されることもありません。",
+    "ko": "나라가 목표를 확인할 때 무적, 제어 면역 또는 안정 상태인 적은 건너뛰고, 끌어당길 수 있는 다음 적을 선택합니다. 전투 시작 시 제어 면역 상태인 판이 그 예입니다. 사리에의 임무 카드를 가진 영웅은 건너뛰지 않습니다. 임무 카드는 전투가 시작되고 잠시 뒤, 나라가 목표를 정한 다음에야 제어 면역 상태를 부여하기 때문입니다. 나라가 목표를 정한 뒤에 보호 효과가 적용되면 끌어당기기는 취소되며, 다른 적에게 넘어가지 않습니다.",
+    "zh": "奈拉确认目标时，处于无敌、霸体或稳定状态的敌人会被跳过，例如开场时处于霸体状态的潘，她会选择下一名可以钩取的敌人。持有沙利叶任务牌的英雄不会被跳过，因为任务牌在战斗开始片刻之后、她已选定目标时才使其进入霸体状态。若保护效果在她选定目标之后才生效，钩取会被取消，也不会转向其他敌人。"
+  },
+  "skipped-by-side": {
+    "en": "An opening unaffected state makes her skip an enemy only when Nara is on the defending side, because the whole attacking team acts before the defending team. A Nara on the attacking side still skips a hero whose protection begins before any unit acts, such as Kazim, Zorya or Damian.",
+    "ja": "戦闘開始時のスーパーアーマー状態によって敵が対象から外れるのは、ナーラが防衛側の場合だけです。攻撃側のチーム全員が、防衛側のチームより先に行動するためです。ただし攻撃側のナーラでも、カジム、ザレリヤ、ダミアンのように、どのユニットも行動しないうちから守られている英雄は対象から外します。",
+    "ko": "전투 시작 시의 제어 면역 상태는 나라가 수비 측일 때에만 그 적을 건너뛰게 합니다. 공격 측이 모두 행동한 뒤에 수비 측이 행동하기 때문입니다. 공격 측 나라도 모든 유닛이 행동하기 전에 이미 보호받는 영웅은 건너뜁니다. 카짐, 조르아, 다미안이 그 예입니다.",
+    "zh": "只有奈拉处于防守方时，开场的霸体状态才会让她跳过该敌人，因为进攻方全员都先于防守方行动。处于进攻方的奈拉仍会跳过在所有单位行动之前就已受到保护的英雄，例如卡兹姆、佐尔娅或达米安。"
+  },
+  "control": {
+    "en": "Control on Nara cancels the pull, for example Perseus's ultimate or Silvina's First Strike. With Enhance Force Lv. 2 Nara is unaffected for 3 seconds when she casts Phantom Chains, so control no longer cancels the pull.",
+    "ja": "ナーラが行動阻害効果を受けると、引き寄せは取り消されます。ペルセウスの必殺技やシルヴィナの「イニシアチブ」がその例です。覚醒の力Lv.2を解放していれば、「クルーエルチェイン」発動時にナーラが3秒間スーパーアーマー状態になるため、行動阻害効果で引き寄せが取り消されることはなくなります。",
+    "ko": "나라가 제어 효과를 받으면 끌어당기기가 취소됩니다. 페르세우스의 궁극기나 실비나의 선제공격이 그 예입니다. 각성의 힘 Lv. 2부터는 망령의 사슬 시전 시 나라가 3초 동안 제어 면역 상태가 되므로, 제어 효과로 끌어당기기가 취소되지 않습니다.",
+    "zh": "奈拉受到控制时钩取会被取消，例如珀尔修斯的终极技能或西尔维娜的“先发制人”。拥有“觉醒之力”2级时，奈拉释放“铁索勾魂”会进入3秒霸体状态，控制效果无法再取消钩取。"
+  },
+  "pull-moved": {
+    "en": "Other heroes can move the pulled enemy. An ally Kordan who casts Dominance Ring on the enemy's path knocks a ranged enemy back in the middle of the pull, which ends it. The enemy he challenged is not knocked back, so that pull goes through. An ally Lucca can bring the enemy to his own starting tile, and an ally Cyran's black hole can draw it in after the pull. An enemy who moves with a skill of their own, such as Hugin, Sinbad or Bonnie, is pulled first and moves away afterwards.",
+    "ja": "引き寄せた敵は、ほかの英雄によって動かされることがあります。味方のゴーダンが敵の引き寄せ経路上で「巨剣の闘魂」を発動すると、引き寄せの途中にいる遠距離の敵が後退させられ、引き寄せはそこで終わります。ゴーダンの挑戦対象になった敵は後退しないため、その場合は最後まで引き寄せられます。味方のルカは敵を自身の初期位置まで運ぶことがあり、味方のディアグレスのブラックホールは、引き寄せの後で敵を吸い込むことがあります。フーキン、シンドバッド、ボニーのように自身のスキルで移動する敵は、先に引き寄せられ、その後で離れていきます。",
+    "ko": "다른 영웅이 끌려오는 적의 위치를 바꿀 수 있습니다. 아군 고르단이 적이 끌려오는 경로에 투혼의 검을 시전하면 사냥 전장이 끌려오는 도중의 원거리 적을 넉백시켜 끌어당기기가 끊깁니다. 고르단이 선택한 상대는 넉백되지 않으므로 그대로 끌려옵니다. 아군 루카는 적을 자신의 시작 타일로 데려올 수 있으며, 아군 딜그레이의 블랙홀은 끌어당기기가 끝난 뒤 적을 빨아들일 수 있습니다. 후긴, 신밧드, 보니처럼 자신의 스킬로 이동하는 적은 먼저 끌려온 뒤에 이동합니다.",
+    "zh": "其他英雄可以改变被钩取敌人的位置。友方戈丹若在敌人被钩取的路径上释放“巨剑斗魂”，斗猎围场会在钩取途中击退远程敌人，钩取随之中断。被戈丹挑战的敌人不会被击退，因此仍会被钩取过来。友方卢卡可以把敌人带到自己的起始格，友方迪尔格雷的黑洞可以在钩取结束后将其吸入。靠自身技能移动的敌人，例如呼金、辛巴达或波妮，会先被钩取过来，之后才移开。"
+  },
+  "second-pull": {
+    "en": "When walls or allies who cannot move block her way after a failed pull, Nara can try again once the 4-second cooldown is over. The boards show an example on each map.",
+    "ja": "引き寄せに失敗した後、壁や動けない味方に進路をふさがれている場合、ナーラは4秒のCDが終わると再び引き寄せを試みることができます。下の盤面は、各マップでの例です。",
+    "ko": "끌어당기기가 실패한 뒤 장애물이나 움직일 수 없는 아군이 길을 막고 있으면, 나라는 4초의 쿨타임이 끝난 뒤 다시 시도할 수 있습니다. 아래 그림은 각 맵의 예시입니다.",
+    "zh": "钩取失败后，若障碍或无法移动的友军挡住了她的去路，奈拉可以在4秒冷却结束后再次尝试钩取。下列各图为每张地图上的示例。"
+  },
+  "map-1": {
+    "en": "Map I",
+    "ja": "マップⅠ",
+    "ko": "맵 I",
+    "zh": "地图 I"
+  },
+  "map-2": {
+    "en": "Map II",
+    "ja": "マップⅡ",
+    "ko": "맵 II",
+    "zh": "地图 II"
+  },
+  "map-3": {
+    "en": "Map III",
+    "ja": "マップⅢ",
+    "ko": "맵 III",
+    "zh": "地图 III"
+  },
+  "map-4": {
+    "en": "Map IV",
+    "ja": "マップⅣ",
+    "ko": "맵 IV",
+    "zh": "地图 IV"
+  },
+  "map-5": {
+    "en": "Map V",
+    "ja": "マップⅤ",
+    "ko": "맵 V",
+    "zh": "地图 V"
+  }
+}

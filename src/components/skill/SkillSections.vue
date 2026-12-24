@@ -20,7 +20,7 @@ import {
   usablePicks,
   type TagChip,
 } from '@/lib/tags'
-import type { AppLocale, SkillLocale } from '@/lib/types/i18n'
+import { isAppLocale, type AppLocale, type SkillLocale } from '@/lib/types/i18n'
 import { SLOT_ORDER, type TagPick, type TagPin } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { isChunkLoadError, reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
@@ -33,7 +33,7 @@ import {
   tagPickLabel,
 } from '@/utils/skillLabels'
 import { getSkillLanguage, getSkillNumbers } from '@/utils/skillLocale'
-import { getSkillNotes, loadSkillNotes, skillNoteLocale } from '@/utils/skillNotes'
+import { getSkillNotes, loadSkillNotes } from '@/utils/skillNotes'
 import { loadTagVocabulary } from '@/utils/tagData'
 import { SkillLangKey } from './snippetKeys'
 
@@ -166,19 +166,13 @@ const charm = computed(() => {
 // in SkillSection's v-html output, so the host listens on the article.
 const rootEl = ref<HTMLElement | null>(null)
 
-// A hero's notes exist only in the app locales, so they can be in another
-// language than the skill text. The skill route's guard warms them before the
-// page renders; the modal, and a chrome locale switched on an open page, fetch
-// them here and they show when they arrive.
-const snippetLocale = computed(() => skillNoteLocale(props.slug, props.lang, appLang.value))
-const snippetComp = computed(() =>
-  snippetLocale.value ? getSkillNotes(props.slug, snippetLocale.value) : null,
-)
+// The skill route's guard warms a hero's notes before the page renders; the
+// modal fetches them here and they show when they arrive.
+const snippetComp = computed(() => getSkillNotes(props.slug))
 watch(
-  snippetLocale,
-  (locale) => {
-    if (!locale || snippetComp.value) return
-    loadSkillNotes(props.slug, locale).catch((error: unknown) => {
+  () => props.slug,
+  (slug) => {
+    loadSkillNotes(slug).catch((error: unknown) => {
       // The pre-render has no page to reload: the failure itself is the report.
       if (import.meta.env.SSR) throw error
       const { pathname, search, hash } = window.location
@@ -188,11 +182,11 @@ watch(
   { immediate: true },
 )
 
-// Snippets resolve their strings from app locales, so they receive the locale
-// of the essay actually rendered.
+// Notes exist only in the app locales, so beside a text in any other language
+// they show in the chrome's.
 provide(
   SkillLangKey,
-  computed(() => snippetLocale.value ?? appLang.value),
+  computed(() => (isAppLocale(props.lang) ? props.lang : appLang.value)),
 )
 </script>
 

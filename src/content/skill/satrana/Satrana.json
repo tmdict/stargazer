@@ -1,0 +1,8 @@
+{
+  "range": {
+    "en": "The 2-tile range covers the 6 tiles adjacent to Satrana (labeled 1 below) and the circle around them (labeled 2); any ally standing on one of those tiles receives Sparks.",
+    "ja": "周囲2マスの範囲は、サテラに隣接する6マス（下の盤面の1）と、その外側を囲む1周分のマス（下の盤面の2）です。これらのマスにいる味方は全員、火種を持ちます。",
+    "ko": "2칸 범위는 사트라나에 인접한 6칸(아래 그림의 1)과 그 바깥을 둘러싼 타일(아래 그림의 2)을 포함합니다. 이 타일에 서 있는 아군은 모두 불씨를 받습니다.",
+    "zh": "2格范围包括紧邻萨忒娜的6个格子（下图标记为1）以及外侧一圈（标记为2），站在这些格子上的友军都会获得火种。"
+  }
+}

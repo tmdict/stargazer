@@ -1,0 +1,20 @@
+{
+  "simulation": {
+    "en": "Before the battle starts, Sherlock Holmes summons his projection on his symmetrical tile. The simulation covers his symmetrical tile plus the six tiles around it.",
+    "ja": "戦闘開始前、ホームズは自身の対称マスに「投影」を召喚します。予測分析の範囲は、対称マスとその周囲の6マスです。",
+    "ko": "전투 시작 전에 셜록 홈즈는 자신의 대칭 타일에 투영을 소환합니다. 추리 범위는 대칭 타일과 그 주변 6칸입니다.",
+    "zh": "战斗开始前，福尔摩斯会在他的对称格子召唤“投影”。推演范围为他的对称格子及其周围的6个格子。"
+  },
+  "projection": {
+    "en": "The projection Sherlock Holmes summons before battle is considered a summon.",
+    "ja": "ホームズが戦闘開始前に召喚する「投影」は、召喚ユニットとして扱われます。",
+    "ko": "셜록 홈즈가 전투 시작 전에 소환하는 투영은 소환물로 취급됩니다.",
+    "zh": "福尔摩斯在战斗开始前召唤的“投影”视为召唤物。"
+  },
+  "crime-scene": {
+    "en": "The Crime Scene is the area of Case Closed's simulation: his symmetrical tile plus the six tiles around it.",
+    "ja": "「事件現場」とは、「真相開示」の予測分析の範囲、つまりホームズの対称マスとその周囲の6マスのことです。",
+    "ko": "범죄 현장은 진상 폭로의 추리 범위, 즉 대칭 타일과 그 주변 6칸입니다.",
+    "zh": "“犯罪现场”即“真相昭示”推演的范围：他的对称格子及其周围的6个格子。"
+  }
+}

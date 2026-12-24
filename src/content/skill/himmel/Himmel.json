@@ -1,0 +1,20 @@
+{
+  "party": {
+    "en": "When a battle starts, Himmel forms a Hero Party with one Tank, one Mage, and one Support ally among the teammates on tiles adjacent to him. If any of the three classes is missing from his neighbors, no party forms.",
+    "ja": "戦闘開始時、ヒンメルは自身に隣接するマスにいる同じチームのユニットの中から、タンク、メイジ、サポートを1体ずつ選んで「冒険の仲間」を結成します。この3つの職業のうち1つでも隣接するマスにいなければ、「冒険の仲間」は結成されません。",
+    "ko": "전투가 시작되면 힘멜은 자신에게 인접한 타일의 같은 팀 영웅 가운데 탱커 1명, 마법사 1명, 서포터 1명과 모험의 동료를 이룹니다. 인접한 영웅 중에 세 직업 가운데 하나라도 없으면 모험의 동료는 결성되지 않습니다.",
+    "zh": "战斗开始时，若辛美尔相邻格子上的队友中同时存在坦克、法师与辅助职业各一名，辛美尔会与这三位友军组建“冒险伙伴”。若其中任意职业缺失，则不组建队伍。"
+  },
+  "search-order": {
+    "en": "For each class, Himmel prioritizes characters in the back. When multiple characters of that class are in the same row, Himmel will prioritize the character to the left (higher hex ID).",
+    "ja": "どの職業でも、より後ろにいるユニットを優先します。その職業のユニットが同じ横列に複数いる場合は、左（マス番号が大きい方）にいるユニットを優先します。",
+    "ko": "직업마다 뒤쪽에 있는 영웅을 우선합니다. 해당 직업의 영웅이 같은 행에 여러 명 있으면 왼쪽(타일 번호가 큰 쪽)에 있는 영웅을 우선합니다.",
+    "zh": "对于每个职业，辛美尔优先选择位置更靠后的角色。当同排有多个该职业的友方角色时，辛美尔会优先选择位置更靠左的角色（较高ID的格子）。"
+  },
+  "enemy-team": {
+    "en": "When on enemy team, Himmel prioritizes teammates with the lower hex ID (180° rotation).",
+    "ja": "ヒンメルが敵チームにいる場合は、同じチームのユニットのうちマス番号が小さい方を優先します（180°回転）。",
+    "ko": "적군 진영에 있을 때는 타일 번호가 더 작은 같은 팀 영웅을 우선합니다 (180° 회전).",
+    "zh": "当辛美尔处于敌方阵营时，则优先选择较低ID格子上的队友（180°旋转）。"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "grid-rows": {
+    "en": "The grid is organized into horizontal rows, with row 15 (hexes 44, 45) being the rearmost position for the enemy team, and row 1 (hexes 1, 2) being the rearmost for the ally team.",
+    "ja": "盤面は横列で構成されています。15番目の横列（44番マスと45番マス）が敵チームの最も後ろ、1番目の横列（1番マスと2番マス）が味方チームの最も後ろです。",
+    "ko": "맵은 가로 행으로 구성되어 있습니다. 15행(44, 45번 타일)이 적군 진영의 가장 뒤이고, 1행(1, 2번 타일)이 아군 진영의 가장 뒤입니다.",
+    "zh": "网格由多个横排组成，第15排（格子44、45）为敌方队伍的最后一排，第1排（格子1、2）为友方队伍的最后一排。"
+  },
+  "same-row": {
+    "en": "Within the same row, leftmost (higher hex IDs) tiles are considered \"further in front\" on the ally side, while rightmost (lower hex IDs) tiles are \"further in front\" on the enemy side.",
+    "ja": "同じ横列の中では、味方サイドでは左にあるマス（マス番号が大きい方）ほど「より前」、敵サイドでは右にあるマス（マス番号が小さい方）ほど「より前」として扱われます。",
+    "ko": "같은 행 안에서는 아군 진영의 경우 가장 왼쪽(타일 번호가 큰 쪽) 타일이 \"더 앞\"이고, 적군 진영의 경우 가장 오른쪽(타일 번호가 작은 쪽) 타일이 \"더 앞\"입니다.",
+    "zh": "同一排内，靠左侧（ID较大）的格子在友方一侧视为\"更靠前\"，靠右侧（ID较小）的格子在敌方一侧视为\"更靠前\"。"
+  },
+  "frontmost": {
+    "en": "The frontmost character is determined by their position on the hexagonal grid:",
+    "ja": "最も前にいるユニットは、六角形のマス目上の位置によって次のように決まります。",
+    "ko": "가장 앞에 있는 영웅은 육각 맵에서의 위치로 결정됩니다:",
+    "zh": "最靠前的角色根据其在战场上的位置确定："
+  },
+  "ally-team": {
+    "en": "**Ally Team Frieren:** Scans ally positions starting from the frontmost row, from left to right (highest tile ID to lowest), targeting the first teammate found.",
+    "ja": "**味方チームのフリーレン：**味方サイドを最も前の横列から順に、左から右へ（マス番号が大きい方から小さい方へ）調べ、最初に見つかった同じチームのユニットを対象にします。",
+    "ko": "**아군 진영 프리렌:** 아군의 위치를 가장 앞 행부터 왼쪽에서 오른쪽으로(타일 번호가 큰 타일에서 작은 타일 순으로) 살펴보고, 처음 발견한 같은 팀 영웅을 대상으로 삼습니다.",
+    "zh": "**友方芙莉莲：**从最前排开始扫描友方位置，从左到右（格子ID从大到小），锁定找到的第一个队友。"
+  },
+  "enemy-team": {
+    "en": "**Enemy Team Frieren:** Scans enemy positions in reverse order, from right to left (lowest tile ID to highest), targeting the first teammate found.",
+    "ja": "**敵チームのフリーレン：**敵サイドを逆の順番で、右から左へ（マス番号が小さい方から大きい方へ）調べ、最初に見つかった同じチームのユニットを対象にします。",
+    "ko": "**적군 진영 프리렌:** 적군의 위치를 반대 순서로, 오른쪽에서 왼쪽으로(타일 번호가 작은 타일에서 큰 타일 순으로) 살펴보고, 처음 발견한 같은 팀 영웅을 대상으로 삼습니다.",
+    "zh": "**敌方芙莉莲：**按相反顺序扫描敌方位置，从右到左（格子ID从小到大），锁定找到的第一个队友。"
+  }
+}

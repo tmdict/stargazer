@@ -2,9 +2,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
+import symmetricalRule from '@/content/rule/SymmetricalTile.json'
 import { GLOSSARY } from '@/lib/glossary'
 import { DUEL_HERO_PARTS, DUEL_ITEM_PARTS } from '@/lib/hd/interactions'
 import { APP_LOCALES } from '@/lib/types/i18n'
+import symmetricalTerm from '@/locales/glossary/symmetrical.json'
 import { formatToCamelCase } from '@/utils/nameFormatting'
 
 /**
@@ -12,12 +14,14 @@ import { formatToCamelCase } from '@/utils/nameFormatting'
  *  1. a typo'd literal `t('cat.key')` only fails at runtime (renders the key)
  *  2. locale files could drift from one string per app locale unnoticed, or
  *     lose a `{placeholder}` in one language
- *  3. a hero note could exist in some app locales only, and its page would
- *     silently show another language's
+ *  3. the rule that a note shows about symmetrical tiles repeats the Glossary's
+ *     words, and the two could drift apart
  *  4. a hero's Honor Duel part could lack a language, or cover a skill the
  *     list of parts does not name, whose skill page would then show no link
- *  5. a part or a Glossary explanation found by its file name alone could
- *     lack a language, or match no term, and show nothing with no error
+ *  5. a hero's notes, a part or a Glossary explanation found by its file name
+ *     alone could be misnamed or lack a language, and show nothing with no error
+ *  6. of two texts with one name in a note's words file, JSON keeps the later
+ *     and drops the other
  *
  * Key resolution mirrors localeLoader: app/character/artifact/game keys are flat
  * filenames (subfolders are organizational).
@@ -105,15 +109,24 @@ describe('locale files', () => {
     }
   })
 
-  it('every hero note exists in each app locale', () => {
+  it("the notes explain a symmetrical tile in the Glossary's words", () => {
+    expect(symmetricalRule.description).toMatchObject(symmetricalTerm.description)
+  })
+
+  it("every hero's notes have the file name the loader asks for", () => {
     const dir = 'src/content/skill'
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue
-      const slug = entry.name
-      const files = readdirSync(join(dir, slug))
-      for (const locale of APP_LOCALES) {
-        expect(files, `${slug} (${locale})`).toContain(`${formatToCamelCase(slug)}.${locale}.vue`)
-      }
+    for (const slug of readdirSync(dir)) {
+      expect(readdirSync(join(dir, slug)), `notes of ${slug}`).toContain(
+        `${formatToCamelCase(slug)}.vue`,
+      )
+    }
+  })
+
+  it("no name stands twice in a note's words file", () => {
+    for (const file of ['src/content/skill', 'src/content/rule'].flatMap(walkJsonFiles)) {
+      const source = readFileSync(file, 'utf-8')
+      const names = [...source.matchAll(/^ {2}"([^"]+)":/gm)].map((m) => m[1])
+      expect(names, `names in ${file}`).toEqual(Object.keys(JSON.parse(source)))
     }
   })
 

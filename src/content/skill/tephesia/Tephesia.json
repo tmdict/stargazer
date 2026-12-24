@@ -1,0 +1,8 @@
+{
+  "bloodlust": {
+    "en": "Crimson Blessing's Bloodlust is a temp buff. However, with Blood Tribute it lasts until the battle ends and is no longer considered a temporary buff.",
+    "ja": "「鮮血の恵み」の「鮮血の渇望」状態は非永続バフです。ただし、「血を捧げよ」を解放していると戦闘終了まで持続するため、非永続バフとは見なされなくなります。",
+    "ko": "피의 은총의 피의 갈망은 비영구 버프입니다. 다만 피의 공물이 있으면 전투가 끝날 때까지 지속되므로 더 이상 비영구 버프로 보지 않습니다.",
+    "zh": "“亡血恩赐”的“鲜血渴望”属于非永久增益。不过，拥有“引血为奉”时，“鲜血渴望”会持续到战斗结束，不再视为非永久增益。"
+  }
+}

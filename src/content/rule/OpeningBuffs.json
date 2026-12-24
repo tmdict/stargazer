@@ -1,0 +1,14 @@
+{
+  "name": {
+    "en": "Opening buffs",
+    "ja": "戦闘開始時のバフ",
+    "ko": "전투 시작 버프",
+    "zh": "开场增益"
+  },
+  "timing": {
+    "en": "Some skills that start with the battle give their buff with the caster's first action, and it takes effect at once, for example Kazim's Stormy Dominion or Perseus's Fertile Ground. An ally who acted before the caster has the buff only after their own first action.",
+    "ja": "戦闘開始時に発動するスキルの中には、発動者の最初の行動時にバフを付与するものがあります。このバフは、付与と同時に効果を発揮します。カジムの「風の領域」やペルセウスの「豊穣の地」がその例です。発動者より先に行動した味方がこのバフを得るのは、自身の最初の行動を終えた後になります。",
+    "ko": "전투 시작과 함께 발동하는 일부 스킬의 버프는 시전자의 첫 행동 시 즉시 적용됩니다. 카짐의 사냥의 경계나 페르세우스의 풍요의 대지가 그 예입니다. 시전자보다 먼저 행동한 아군은 자신의 첫 행동이 끝난 뒤에야 이 버프를 받습니다.",
+    "zh": "部分在战斗开始时发动的技能，其增益在施放者首次行动时立即生效，例如卡兹姆的“猎风之境”或珀尔修斯的“丰饶之地”。在施放者之前行动的友军，要到自身首次行动之后才会获得该增益。"
+  }
+}

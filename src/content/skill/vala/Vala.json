@@ -1,0 +1,32 @@
+{
+  "furthest": {
+    "en": "Vala automatically identifies and targets an opposing-team character that is furthest away from her current tile.",
+    "ja": "ヴィラは、自身が今いるマスから最も遠い相手チームのユニットを自動的に見つけて対象にします。",
+    "ko": "베라는 자신에게서 가장 멀리 있는 상대 팀 영웅을 대상으로 삼습니다.",
+    "zh": "维拉会自动识别并锁定距离她所在格子最远的对手。"
+  },
+  "distance": {
+    "en": "Distance calculation uses hexagonal grid distance to determine the furthest opponent.",
+    "ja": "距離は六角形のマス目に沿って数え、最も遠い相手を判定します。",
+    "ko": "가장 먼 상대는 육각 맵 기준 거리로 계산합니다.",
+    "zh": "距离计算使用六边形网格距离来确定最远的对手。"
+  },
+  "tie": {
+    "en": "When multiple opponents have the same distance:",
+    "ja": "同じ距離の相手が複数いる場合は、次のように決まります。",
+    "ko": "거리가 같은 상대가 여럿일 때:",
+    "zh": "当多个对手距离相等时："
+  },
+  "ally-team": {
+    "en": "**Ally Team Vala:** Prefers the opponent with the lower hex ID",
+    "ja": "**味方チームのヴィラ：**マス番号が小さい方の相手を優先します。",
+    "ko": "**아군 진영 베라:** 타일 번호가 더 작은 상대를 우선합니다",
+    "zh": "**友方维拉：**优先选择格子ID较小的对手"
+  },
+  "enemy-team": {
+    "en": "**Enemy Team Vala:** Prefers the opponent with the higher hex ID (180° rotation)",
+    "ja": "**敵チームのヴィラ：**マス番号が大きい方の相手を優先します（180°回転）。",
+    "ko": "**적군 진영 베라:** 타일 번호가 더 큰 상대를 우선합니다 (180° 회전)",
+    "zh": "**敌方维拉：**优先选择格子ID较大的对手（180°旋转）"
+  }
+}

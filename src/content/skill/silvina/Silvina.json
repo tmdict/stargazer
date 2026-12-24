@@ -1,0 +1,68 @@
+{
+  "symmetrical-first": {
+    "en": "Silvina first checks her symmetrical tile. If an opponent is there, they become the target.",
+    "ja": "シルヴィナはまず自身の対称マスを確認します。そこに相手がいれば、その相手が対象になります。",
+    "ko": "실비나는 먼저 자신의 대칭 타일을 확인합니다. 그 타일에 상대가 있으면 그 상대가 대상이 됩니다.",
+    "zh": "西尔维娜首先检查她的对称格子。如果那里有对手，则选择为目标。"
+  },
+  "spiral": {
+    "en": "If the symmetrical tile is empty, Silvina searches for the nearest opponent in a clockwise spiral expanding from that tile's position:",
+    "ja": "対称マスに誰もいない場合は、そのマスを起点に時計回りの渦巻き状に範囲を広げながら、最も近い相手を探します。",
+    "ko": "대칭 타일이 비어 있으면, 그 타일에서 시계 방향 나선으로 넓혀 가며 가장 가까운 상대를 찾습니다:",
+    "zh": "如果对称格子是空的，西尔维娜会以顺时针螺旋模式搜索离该位置最近的对手："
+  },
+  "ring-1": {
+    "en": "**Ring 1:** 6 tiles immediately adjacent",
+    "ja": "**1周目：**隣接する6マス",
+    "ko": "**1번 고리:** 바로 인접한 6칸",
+    "zh": "**第1环：**紧邻的6个格子"
+  },
+  "ring-2": {
+    "en": "**Ring 2:** 12 tiles at distance 2",
+    "ja": "**2周目：**2マス離れた位置の12マス",
+    "ko": "**2번 고리:** 거리 2의 12칸",
+    "zh": "**第2环：**距离为2的12个格子"
+  },
+  "and-so-on": {
+    "en": "And so on...",
+    "ja": "以降も同様です。",
+    "ko": "이후에도 같은 방식으로 이어집니다.",
+    "zh": "以此类推..."
+  },
+  "walk-direction": {
+    "en": "Ally (targeting opponent) walks clockwise from top-right, while Enemy (targeting opponent) walks counter-clockwise from bottom-left (180° rotation).",
+    "ja": "相手を狙う場合、味方チームのシルヴィナは右上から時計回りに、敵チームのシルヴィナは左下から反時計回りに探します（180°回転）。",
+    "ko": "아군 진영(상대를 노릴 때)은 오른쪽 위에서 시계 방향으로 돌고, 적군 진영(상대를 노릴 때)은 왼쪽 아래에서 반시계 방향으로 돕니다 (180° 회전).",
+    "zh": "友方（瞄准对手）从右上角顺时针行走，而敌方（瞄准对手）从左下角逆时针行走（180°旋转）。"
+  },
+  "landing-tile": {
+    "en": "Silvina lands on a free tile next to her target: the one farthest from where she started, so she ends up behind the target as seen from her starting tile. If no tile next to the target is free, she takes the farthest free tile one ring further out. The gold tile on each board below is where she lands.",
+    "ja": "シルヴィナは、対象に隣接する空きマスのうち、自身の初期位置から最も遠いマスに着地します。そのため、初期位置のマスから見ると、対象の背後に立つことになります。対象に隣接する空きマスがない場合は、もう1周外側にある空きマスのうち最も遠いマスに着地します。下の各盤面の金色のマスが着地位置です。",
+    "ko": "실비나는 대상과 인접한 빈 타일 중 자신이 출발한 위치에서 가장 먼 타일에 착지합니다. 따라서 출발 타일에서 볼 때 대상의 뒤쪽에 서게 됩니다. 대상과 인접한 빈 타일이 없으면 한 고리 더 바깥에서 가장 먼 빈 타일에 착지합니다. 아래 그림의 금색 타일이 착지 위치입니다.",
+    "zh": "西尔维娜会落在目标身边的一个空格上：距离她出发位置最远的那一格，因此从她的出发格看，她会落在目标身后。若目标身边没有空格，她会落在再外一环中最远的空格上。下面各图中的金色格子就是她的落点。"
+  },
+  "target-lost": {
+    "en": "The target is fixed before Silvina jumps. If that enemy can no longer be targeted when she lands, she strikes the nearest enemy she can target from her landing tile instead, and the damage and the stun follow the enemy she strikes.",
+    "ja": "対象は、シルヴィナが瞬間移動する前に決まります。着地した時点でその敵が選択不可状態になっていた場合は、代わりに、着地したマスから最も近い選択可能な敵を攻撃します。ダメージとスタンの対象も、実際に攻撃した敵になります。",
+    "ko": "실비나는 순간이동하기 전에 목표를 정합니다. 도착했을 때 그 적이 선택 불가 상태라면, 도착 타일에서 가장 가까운 선택 가능한 적을 대신 공격하며, 대미지와 스턴은 실제로 공격한 적에게 적용됩니다.",
+    "zh": "西尔维娜在闪现之前就已选定目标。若她落地时该敌人已无法被选中，她会改为攻击落点附近最近的可选中敌人，伤害和眩晕都作用于实际被攻击的敌人。"
+  },
+  "invincible-target": {
+    "en": "An enemy who is only invincible is not replaced. Whether the damage and the stun then apply is checked separately, after the target is chosen.",
+    "ja": "無敵状態になっているだけの敵は、対象のまま変わりません。その場合にダメージとスタンが適用されるかどうかは、対象が決まった後に別途判定されます。",
+    "ko": "무적 상태일 뿐인 적은 목표가 바뀌지 않습니다. 대미지와 스턴의 적용 여부는 목표를 정한 뒤 따로 판정합니다.",
+    "zh": "仅处于无敌状态的敌人不会被更换。伤害和眩晕是否生效，会在选定目标之后另行判定。"
+  },
+  "control": {
+    "en": "Control that lands on Silvina before she strikes interrupts her First Strike, for example the bewitch from Mehira's Alluring Mirage at the start of a battle, or the stun from Ludovic's Enhance Force when he stands near her target.",
+    "ja": "攻撃する前にシルヴィナが行動阻害効果を受けると、「イニシアチブ」は中断されます。たとえば、戦闘開始時のメヒラの「魅了の波」による「虜」状態や、対象の近くにいるリュボミルの覚醒の力によるスタンです。",
+    "ko": "실비나가 공격하기 전에 적용된 제어 효과는 선제공격을 끊습니다. 전투 시작 시 메히라의 매혹의 광란이 거는 집착 상태, 또는 목표 근처에 있는 루보미르의 각성의 힘에 의한 스턴이 그 예입니다.",
+    "zh": "在西尔维娜出手之前生效的控制效果会打断她的“先发制人”，例如战斗开始时梅希拉“魅影狂潮”造成的“痴迷”，或站在目标附近的柳博米尔“觉醒之力”的眩晕。"
+  },
+  "follow-up": {
+    "en": "Walls and allies around the target get in the way of her follow-up attacks, and a push or a bounce right after First Strike can keep her from finishing the target.",
+    "ja": "対象の周囲に壁があったり、対象の味方がいたりすると、シルヴィナは続けて攻撃しにくくなります。また、「イニシアチブ」の直後に後退させられたり弾き飛ばされたりすると、対象を撃破しきれないことがあります。",
+    "ko": "목표를 장애물과 아군으로 둘러싸면 후속 공격을 방해할 수 있고, 선제공격 직후 실비나를 밀어내거나 튕겨 내면 목표를 처치하지 못하게 할 수 있습니다.",
+    "zh": "用障碍和友军围住目标，可以干扰她的后续攻击；在“先发制人”之后将她推开或弹开，可以阻止她击败目标。"
+  }
+}

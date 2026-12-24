@@ -1,0 +1,20 @@
+{
+  "three-arrows": {
+    "en": "The three arrows of a normal attack are each a normal attack, but effects count them in different ways.",
+    "ja": "通常攻撃で放つ3本の矢は、いずれも通常攻撃として扱われます。ただし、その数え方は効果によって異なります。",
+    "ko": "일반 공격으로 발사하는 화살 3발은 모두 일반 공격이지만, 효과마다 세는 방식이 다릅니다.",
+    "zh": "普通攻击射出的三支箭都算普通攻击，但不同效果对它们的计数方式不同。"
+  },
+  "energy": {
+    "en": "For Energy one attack counts as 2, about twice what Nazrik recovers.",
+    "ja": "SPについては、通常攻撃1回が2回分として数えられ、回復量はネフィルの約2倍になります。",
+    "ko": "에너지는 공격 1회가 2회로 계산되어, 나페이의 약 2배를 회복합니다.",
+    "zh": "在能量方面，一次攻击按2次计算，回复量约为那非的两倍。"
+  },
+  "arrow-buffs": {
+    "en": "The buff of Zandrok's Hunter's Fury strengthens every arrow. Cassadee's buff adds its damage on one target of a volley only.",
+    "ja": "ザルドの「狩りの残響」によるバフは、3本の矢すべてを強化します。カスティーのバフによる追加ダメージは、一度に放つ3本の矢のうち、対象1体にしか発生しません。",
+    "ko": "잔드록의 헌팅 에코 버프는 화살 하나하나를 강화합니다. 카세디아의 버프는 한 번의 사격에서 대상 1명에게만 대미지를 추가합니다.",
+    "zh": "赞东“猎敌回响”的增益会强化每一支箭。科丝蒂的增益在一次齐射中只对一个目标附加伤害。"
+  }
+}

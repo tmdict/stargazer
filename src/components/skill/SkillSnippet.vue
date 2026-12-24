@@ -1,53 +1,31 @@
 <script setup lang="ts">
-import { computed, inject, ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import IconChevronRight from '@/components/ui/IconChevronRight.vue'
-import { loadAppLocales } from '@/utils/localeLoader'
-import { SkillLangKey } from './snippetKeys'
+import { useNoteLang } from './snippetKeys'
 
-// Callout wrapper inside a hero's snippet file. `titleKey` / `bodyKey` resolve
-// against `src/locales/app/<key>.json` using the lang injected by
-// <SkillSections>; use them for reusable boilerplate (the per-category
-// "guide-*" titles, the "temp-buff-definition" note) so shared copy lives in
-// one place. Slot paragraphs follow the shared body because they qualify it.
-// A `collapsed` note is a long one: it starts as its title alone and opens in
-// place. Its text stays in the page while closed, hidden in the way a
-// browser's find-in-page can still reach: a match opens the note.
+// The box a note sits in. A `collapsed` note is a long one: it starts as its
+// title alone and opens in place. Its text stays in the page while closed,
+// hidden in the way a browser's find-in-page can still reach: a match opens the
+// note.
 
 const props = defineProps<{
   title?: string
-  titleKey?: string
-  bodyKey?: string
   collapsed?: boolean
 }>()
 
 const open = ref(false)
 
-const lang = inject(
-  SkillLangKey,
-  computed(() => 'en' as const),
-)
-
-const resolvedTitle = computed(() => {
-  if (props.titleKey) {
-    return loadAppLocales()[props.titleKey]?.[lang.value] ?? props.titleKey
-  }
-  return props.title ?? ''
-})
+const lang = useNoteLang()
 
 // The button that opens a closed note is its title, so a note without one
 // stays open.
-const closable = computed(() => props.collapsed && resolvedTitle.value !== '')
-
-const resolvedBody = computed(() => {
-  if (!props.bodyKey) return ''
-  return loadAppLocales()[props.bodyKey]?.[lang.value] ?? props.bodyKey
-})
+const closable = computed(() => props.collapsed && !!props.title)
 </script>
 
 <template>
   <section class="skill-snippet" :class="{ collapsed: closable, open }" :lang>
-    <h3 v-if="resolvedTitle" class="skill-snippet-title">
+    <h3 v-if="title" class="skill-snippet-title">
       <button
         v-if="closable"
         type="button"
@@ -55,17 +33,16 @@ const resolvedBody = computed(() => {
         :aria-expanded="open"
         @click="open = !open"
       >
-        {{ resolvedTitle }}
+        {{ title }}
         <IconChevronRight class="skill-snippet-mark" :size="12" aria-hidden="true" />
       </button>
-      <template v-else>{{ resolvedTitle }}</template>
+      <template v-else>{{ title }}</template>
     </h3>
     <div
       class="skill-snippet-body"
       :hidden.attr="!closable || open ? undefined : 'until-found'"
       @beforematch="open = true"
     >
-      <p v-if="resolvedBody">{{ resolvedBody }}</p>
       <slot />
     </div>
   </section>

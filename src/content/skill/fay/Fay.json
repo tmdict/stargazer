@@ -1,0 +1,8 @@
+{
+  "def-range": {
+    "en": "The DEF buff only reaches allies within 1 tile of the enemy hit by the gem.",
+    "ja": "防御バフが届くのは、宝石がヒットした敵の周囲1マス以内にいる味方だけです。",
+    "ko": "방어력 버프는 보석에 맞은 적군으로부터 1칸 이내에 있는 아군에게만 적용됩니다.",
+    "zh": "护甲魔抗增益只对被宝石命中的敌人周围1格内的友军生效。"
+  }
+}

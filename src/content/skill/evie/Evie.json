@@ -1,0 +1,74 @@
+{
+  "symmetrical-scan": {
+    "en": "When the battle starts, Evie targets her symmetrical tile. The scanned tiles are her symmetrical tile plus the six tiles around it. Evie still investigates even if the symmetrical tile is blocked.",
+    "ja": "戦闘開始時、イフリーは自身の対称マスを対象にします。情報収集の範囲は、対称マスとその周囲の6マスです。対称マスが障害物でふさがれていても、イフリーは情報収集を行います。",
+    "ko": "전투가 시작되면 이브는 자신의 대칭 타일을 대상으로 삼습니다. 조사 범위는 대칭 타일과 그 주변 6칸입니다. 대칭 타일이 장애물로 막혀 있어도 이브는 조사를 진행합니다.",
+    "zh": "战斗开始时，伊芙会瞄准她的对称格子。目标格子为她的对称格子及其周围的6个格子。即使对称格子被阻挡，伊芙仍会进行侦查。"
+  },
+  "remaining-enemies": {
+    "en": "After these tiles, Evie investigates the remaining enemies one at a time, nearest first, counting tiles from her symmetrical tile. Between enemies at the same distance, the one on the lowest hex ID is targeted first.",
+    "ja": "これらのマスを調べた後は、残りの相手の情報を1体ずつ収集します。順番は、対称マスから数えたマス数が少ない順です。距離が同じ相手が複数いる場合は、マス番号が最も小さいマスにいる相手が先に対象になります。",
+    "ko": "이 타일들 다음에는 이브가 대칭 타일에서 가까운 순서대로 남은 적군의 정보를 순차적으로 수집합니다. 거리가 같으면 타일 번호가 가장 작은 타일의 적군을 먼저 대상으로 삼습니다.",
+    "zh": "这些格子之后，伊芙会按距离对称格子从近到远的顺序，依次收集其余敌人的情报。距离相同时，优先选择格子ID最小的敌人。"
+  },
+  "enemy-team": {
+    "en": "When on enemy team, the enemy on the highest hex ID is targeted first (180° rotation).",
+    "ja": "イフリーが敵チームにいる場合は、マス番号が最も大きいマスにいる相手が先に対象になります（180°回転）。",
+    "ko": "적군 진영 이브는 타일 번호가 가장 큰 타일의 적군을 먼저 대상으로 삼습니다 (180° 회전).",
+    "zh": "敌方伊芙则优先选择格子ID最大的敌人（180°旋转）。"
+  },
+  "boards": {
+    "en": "The boards below number the order for an Evie on your team and for an Evie on the enemy team. The tiles marked 1 are investigated at once, and the numbers outside the board are places outside the battlefield.",
+    "ja": "下の2つの盤面は、味方チームのイフリーと敵チームのイフリーについて、情報収集の順番を数字で示したものです。1と書かれたマスは同時に調べます。盤面の外にある数字は、フィールド外の位置を表します。",
+    "ko": "아래 두 그림은 아군 진영 이브와 적군 진영 이브의 순서를 숫자로 보여 줍니다. 1로 표시된 타일은 한꺼번에 조사하며, 판 밖의 숫자는 전장 밖의 위치입니다.",
+    "zh": "下面两张图分别标出了己方伊芙和敌方伊芙的顺序。标为1的格子会被同时收集情报，棋盘外的数字表示场外的位置。"
+  },
+  "thane-order": {
+    "en": "Evie's teleport and Thane's opening blink happen in the order the two teams act. If Evie's team acts first, she teleports first and an enemy Thane lands around her new position. If Thane's team acts first, he lands around her starting position before she teleports.",
+    "ja": "戦闘開始時にイフリーとセインのどちらが先に瞬間移動するかは、両チームの行動順で決まります。イフリーのチームが先に行動する場合は、イフリーが先に瞬間移動し、敵のセインはイフリーの移動先の周囲に着地します。セインのチームが先に行動する場合は、イフリーが瞬間移動する前に、セインがイフリーの初期位置の周囲に着地します。",
+    "ko": "이브의 순간이동과 세인의 시작 순간이동은 양 진영의 행동 순서대로 이루어집니다. 이브의 진영이 먼저 행동하면 이브가 먼저 순간이동하고, 적군 세인은 이브의 새 위치 주변에 도착합니다. 세인의 진영이 먼저 행동하면 세인은 이브가 순간이동하기 전에 이브의 시작 위치 주변에 도착합니다.",
+    "zh": "伊芙的瞬移与瑟恩开场的闪现按双方的行动顺序进行。若伊芙一方先行动，她会先瞬移，敌方瑟恩则落在她的新位置附近；若瑟恩一方先行动，他会在伊芙瞬移之前落在她的起始位置附近。"
+  },
+  "ravion-objective": {
+    "en": "Ravion chooses the allies for Designated Duty before Evie teleports, so she can be one of them. Mind where she starts.",
+    "ja": "サリエは、イフリーが瞬間移動する前に「任務分配」の対象になる味方を選ぶため、イフリーが選ばれることもあります。イフリーの初期位置に注意してください。",
+    "ko": "사리에는 이브가 순간이동하기 전에 임무 수행의 대상 아군을 정하므로, 이브도 대상이 될 수 있습니다. 이브의 시작 위치에 유의하세요.",
+    "zh": "沙利叶在伊芙瞬移之前就已选定“奉命行事”的友军，因此伊芙也可能被选中，布阵时需注意她的起始位置。"
+  },
+  "quill-target": {
+    "en": "When the battle starts, Evie's quill follows the rearmost ally (the teammate positioned furthest back in the formation), Evie herself is excluded.",
+    "ja": "戦闘開始時、イフリーの羽根ペンは最も後ろにいる味方（配置の中で最も後方にいる同じチームのユニット）に追随します。イフリー自身は対象になりません。",
+    "ko": "전투가 시작되면 이브의 깃펜은 가장 뒤에 있는 아군(진형에서 가장 뒤쪽에 배치된 같은 팀 영웅)을 따라갑니다. 이브 자신은 제외됩니다.",
+    "zh": "战斗开始时，伊芙的羽毛笔会跟随最靠后的友军（即布阵中最靠后的队友），不包括伊芙自己。"
+  },
+  "quill-rearmost": {
+    "en": "Rearmost is decided by hex ID:",
+    "ja": "「最も後ろ」はマス番号で決まります。",
+    "ko": "가장 뒤는 타일 번호로 정해집니다:",
+    "zh": "最靠后根据格子ID确定："
+  },
+  "quill-ally-team": {
+    "en": "**Ally Team Evie:** the ally on the lowest hex ID.",
+    "ja": "**味方チームのイフリー：**マス番号が最も小さいマスにいる同じチームのユニットです。",
+    "ko": "**아군 진영 이브:** 타일 번호가 가장 작은 타일의 아군.",
+    "zh": "**友方伊芙：**格子ID最小的友军。"
+  },
+  "quill-enemy-team": {
+    "en": "**Enemy Team Evie:** the ally on the highest hex ID (180° rotation).",
+    "ja": "**敵チームのイフリー：**マス番号が最も大きいマスにいる同じチームのユニットです（180°回転）。",
+    "ko": "**적군 진영 이브:** 타일 번호가 가장 큰 타일의 아군 (180° 회전).",
+    "zh": "**敌方伊芙：**格子ID最大的友军（180°旋转）。"
+  },
+  "quill-later": {
+    "en": "The targeting arrow shows only the initial target, later in the battle the quill moves to the ally with the highest cumulative damage dealt.",
+    "ja": "ターゲットの矢印が示すのは最初の対象だけです。戦闘が進むと、羽根ペンは合計与ダメージが最も高い味方に移ります。",
+    "ko": "타겟팅 화살표는 처음 대상만 표시합니다. 전투가 진행되면 깃펜은 누적 대미지를 가장 많이 입힌 아군에게로 옮겨 갑니다.",
+    "zh": "瞄准箭头仅显示初始目标，随着战斗进行，羽毛笔之后会转移到累计输出最高的友军身上。"
+  },
+  "quill-atk": {
+    "en": "The quill's ATK bonus takes effect with Evie's first action. So it counts for an ally's skill that reacts to buffs at the start of a battle, for example Silven's Oath of Fealty, as long as Evie acts before that ally.",
+    "ja": "羽根ペンによる攻撃力上昇は、イフリーの最初の行動と同時に効果を発揮します。そのため、シューの「授勲式」のように戦闘開始時のバフに反応する味方のスキルの条件も満たします。ただし、イフリーがその味方より先に行動する場合に限ります。",
+    "ko": "깃펜의 공격력 증가는 이브의 첫 행동 시 즉시 적용됩니다. 따라서 전투 시작 시 버프에 반응하는 아군 스킬에도 반영됩니다. 실벤의 서임식이 그 예이며, 이브가 해당 아군보다 먼저 행동해야 합니다.",
+    "zh": "羽毛笔的攻击力加成在伊芙首次行动时立即生效。因此它可以触发友军在战斗开始时对增益作出反应的技能，例如休的“授勋仪式”，前提是伊芙先于该友军行动。"
+  }
+}

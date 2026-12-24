@@ -1,0 +1,14 @@
+{
+  "search-order": {
+    "en": "Faramor looks for teammate characters on tiles adjacent to him, prioritizing characters in the back. When multiple characters are in the same row, Faramor will prioritize the character to the right (lower hex ID).",
+    "ja": "フェルガルドは、自身に隣接するマスにいる同じチームのユニットを探し、より後ろにいるユニットを優先します。同じ横列に複数いる場合は、右（マス番号が小さい方）にいるユニットを優先します。",
+    "ko": "팔라모르는 자신에게 인접한 타일의 같은 팀 영웅을 찾고, 뒤쪽에 있는 영웅을 우선합니다. 같은 행에 여러 명이 있으면 오른쪽(타일 번호가 작은 쪽)에 있는 영웅을 우선합니다.",
+    "zh": "法拉莫尔搜索与自己相邻格子上的队友，优先选择位置更靠后的角色。当同排有多个友方角色时，法拉莫尔会优先选择位置更靠右的角色（较低ID的格子）。"
+  },
+  "enemy-team": {
+    "en": "When on enemy team, Faramor prioritize teammates with the higher hex ID (180° rotation).",
+    "ja": "フェルガルドが敵チームにいる場合は、同じチームのユニットのうちマス番号が大きい方を優先します（180°回転）。",
+    "ko": "적군 진영에 있을 때는 타일 번호가 더 큰 같은 팀 영웅을 우선합니다 (180° 회전).",
+    "zh": "当法拉莫尔处于敌方阵营时，则优先选择较高ID格子上的队友（180°旋转）。"
+  }
+}

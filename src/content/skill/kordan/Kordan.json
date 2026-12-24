@@ -1,0 +1,32 @@
+{
+  "circle-buff": {
+    "en": "The hunting circle's ATK bonus is a temporary buff for allies standing inside it.",
+    "ja": "狩猟場による攻撃力上昇は、狩猟場内にいる味方に付与される非永続バフです。",
+    "ko": "사냥 전장의 공격력 증가는 그 안에 서 있는 아군에게 적용되는 비영구 버프입니다.",
+    "zh": "“斗猎围场”为围场内友军提供的攻击力加成属于非永久增益。"
+  },
+  "circle-artifacts": {
+    "en": "The hunting circle's reduction to damage and healing from outside also covers artifact damage: from the same artifact hit, a unit inside the circle, on either team, takes less damage than one outside it.",
+    "ja": "狩猟場には外部から受けるダメージ量と回復量を減らす効果があり、この効果は残響によるダメージにも適用されます。同じ残響の攻撃でも、狩猟場内にいるユニットは、味方・敵を問わず、狩猟場の外にいるユニットより受けるダメージが少なくなります。",
+    "ko": "사냥 전장의 외부 대미지·치료 감소는 메아리 대미지에도 적용됩니다. 같은 메아리 공격이라도 전장 안의 유닛은 아군과 적군을 가리지 않고 밖의 유닛보다 대미지를 덜 받습니다.",
+    "zh": "“斗猎围场”对来自外部的伤害和治疗的降低同样适用于神器伤害：同一次神器攻击，围场内的角色（无论敌我）受到的伤害低于围场外的角色。"
+  },
+  "circle-position": {
+    "en": "So against an enemy's damage artifact, position your team so that your heroes fight inside the circle.",
+    "ja": "そのため、敵がダメージを与える残響を使う場合は、味方の英雄が狩猟場内で戦えるように配置しましょう。",
+    "ko": "따라서 적의 대미지 메아리를 상대할 때는 아군 영웅이 전장 안에서 싸우도록 배치하는 것이 좋습니다.",
+    "zh": "因此面对敌方的伤害类神器时，布阵应尽量让己方英雄在围场内作战。"
+  },
+  "opening-cast": {
+    "en": "Dominance Ring starts with full Energy, so Kordan casts it with his first action when an enemy is within 1 tile. A hero who is untargetable before any unit acts is never picked. A hero who becomes invincible with their own first action can still be picked if Kordan acts first.",
+    "ja": "「巨剣の闘魂」は戦闘開始時からSPが満タンのため、1マス以内に敵がいれば、ゴーダンは最初の行動でこのスキルを発動します。どのユニットも行動しないうちから選択不可状態になっている英雄は、対象に選ばれません。自身の最初の行動で無敵状態になる英雄は、ゴーダンが先に行動する場合には対象に選ばれることがあります。",
+    "ko": "투혼의 검은 에너지가 가득 찬 상태로 시작하므로, 1칸 이내에 적이 있으면 고르단은 첫 행동에 이를 시전합니다. 모든 유닛이 행동하기 전에 이미 선택 불가 상태인 영웅은 지정되지 않습니다. 자신의 첫 행동 시 무적이 되는 영웅은 고르단이 먼저 행동하면 지정될 수 있습니다.",
+    "zh": "“巨剑斗魂”开场即拥有满能量，因此只要1格内有敌人，戈丹就会在首次行动时释放。在所有单位行动之前就已无法被选中的英雄不会被选为目标；在自身首次行动时才进入无敌状态的英雄，若戈丹先行动，仍可被选中。"
+  },
+  "map-5-tiles": {
+    "en": "On Map V the two sides' tiles touch in two places, the gold tiles on the board below. A Kordan placed on one of them next to an enemy casts Dominance Ring as the battle starts.",
+    "ja": "マップⅤでは、両サイドのマスが2か所で隣り合っています（下の盤面の金色のマス）。このマスのいずれかに配置したゴーダンは、隣に敵がいれば、戦闘開始と同時に「巨剣の闘魂」を発動します。",
+    "ko": "맵 V에서는 양쪽 진영의 타일이 두 곳에서 맞닿아 있으며, 아래 그림의 금색 타일이 그 자리입니다. 그중 한 타일에서 적과 인접한 채로 시작한 고르단은 전투 시작과 동시에 투혼의 검을 시전합니다.",
+    "zh": "在地图 V 上，双方的格子有两处相邻，即下图中的金色格子。站在其中一格并与敌人相邻的戈丹会在战斗开始时立即释放“巨剑斗魂”。"
+  }
+}

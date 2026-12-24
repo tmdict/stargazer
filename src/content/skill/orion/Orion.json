@@ -1,0 +1,8 @@
+{
+  "supporter-once": {
+    "en": "Each ally can become a Supporter only once. More buffs from the same ally do not extend the enchantment again.",
+    "ja": "「配下」になれるのは、味方1体につき1回だけです。同じ味方からさらにバフを受けても、「エンチャント」の持続時間が再び延長されることはありません。",
+    "ko": "각 아군은 한 번만 추종자가 될 수 있습니다. 같은 아군이 버프를 더 주어도 마법 부여는 다시 연장되지 않습니다.",
+    "zh": "每名友军只能成为一次“党羽”。同一名友军之后施加的增益不会再次延长“细剑附魔”。"
+  }
+}

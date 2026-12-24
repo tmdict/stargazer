@@ -1,0 +1,14 @@
+{
+  "stats": {
+    "en": "Stat reductions include ATK, DEF, Haste, Vitality, movement speed and Energy recovery.",
+    "ja": "ステータス減少効果には、攻撃力、物理・魔法防御、速度、治癒、移動速度、SP回復を下げる効果が含まれます。",
+    "ko": "속성 감소에는 공격력, 방어력, 급속, 활력, 이동 속도, 에너지 회복이 포함됩니다.",
+    "zh": "属性降低包括攻击力、护甲魔抗、急速、受愈、移动速度和回能效率。"
+  },
+  "one-per-ally": {
+    "en": "Each ally can add only one Woe per enemy, even with several debuffs. Woe stays after the debuff ends.",
+    "ja": "味方1体が敵1体に付与できる「不運」は、デバフをいくつ与えても1スタックだけです。「不運」は、デバフが終了した後も残ります。",
+    "ko": "디버프가 여러 개여도 아군 한 명이 적군 한 명에게 부여할 수 있는 불운은 1스택뿐입니다. 불운은 디버프가 끝난 뒤에도 남습니다.",
+    "zh": "每名友军对同一名敌人只能叠加1层“厄运”，即使施加多个减益也是如此。减益结束后“厄运”仍会保留。"
+  }
+}

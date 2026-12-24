@@ -1,0 +1,8 @@
+{
+  "turrets": {
+    "en": "The 2 laser turrets Zanie deploys during battle preparation do not count as summons. Her gun turret counts as a summon.",
+    "ja": "ゾーヤが戦闘準備時に設置するレーザー塔2基は、召喚ユニットとして扱われません。機銃塔は召喚ユニットとして扱われます。",
+    "ko": "조아가 전투 준비 단계에 설치하는 레이저 포탑 2개는 소환물로 취급되지 않습니다. 기관총 포탑은 소환물로 취급됩니다.",
+    "zh": "祖娅在备战阶段放置的2个激光塔不算作召唤物。她的机枪塔算作召唤物。"
+  }
+}

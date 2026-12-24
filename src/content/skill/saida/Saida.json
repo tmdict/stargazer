@@ -1,0 +1,32 @@
+{
+  "search-order": {
+    "en": "Saida looks for teammates starting from the tiles next to her and moving outward. The first 2 teammates she finds get the Drain Seeds:",
+    "ja": "シーダは、自身に隣接するマスから外側へ範囲を広げながら同じチームのユニットを探し、最初に見つかった2体に「心食いの核」を植え付けます。",
+    "ko": "시타는 자신에게 인접한 타일부터 바깥쪽으로 넓혀 가며 아군을 찾고, 처음 찾은 2명에게 흡수의 씨앗을 심습니다:",
+    "zh": "悉达从与她相邻的格子开始搜索队友，并向外扩展。最先找到的2名队友获得“吮噬心核”："
+  },
+  "ring-1": {
+    "en": "**Ring 1:** 6 tiles immediately adjacent, starting from frontmost row to rearmost row, and right to left (lower hex ID) within a row.",
+    "ja": "**1周目：**隣接する6マス。最も前の横列から最も後ろの横列へ、同じ横列の中では右から左（マス番号が小さい方から）の順に調べます。",
+    "ko": "**1번 고리:** 바로 인접한 6칸. 가장 앞 행에서 가장 뒤 행 순으로, 같은 행에서는 오른쪽에서 왼쪽으로(타일 번호가 작은 쪽부터) 확인합니다.",
+    "zh": "**第1环：**紧邻的6个格子，从最前排到最后排，同一排从右到左（较低ID的格子）。"
+  },
+  "ring-2": {
+    "en": "**Ring 2:** 12 tiles at distance 2, in the same order.",
+    "ja": "**2周目：**2マス離れた位置の12マス。順番は1周目と同じです。",
+    "ko": "**2번 고리:** 거리 2의 12칸. 같은 순서로 확인합니다.",
+    "zh": "**第2环：**距离为2的12个格子，顺序相同。"
+  },
+  "and-so-on": {
+    "en": "And so on...",
+    "ja": "以降も同様です。",
+    "ko": "이후에도 같은 방식으로 이어집니다.",
+    "zh": "以此类推..."
+  },
+  "enemy-team": {
+    "en": "When Saida is on the enemy team, the order within a row is flipped, from the higher hex ID to the lower (180° rotation).",
+    "ja": "シーダが敵チームにいる場合は、同じ横列の中での順番が逆になり、マス番号が大きい方から小さい方へ調べます（180°回転）。",
+    "ko": "시타가 적군 진영에 있으면 같은 행의 순서가 반대로 바뀌어, 타일 번호가 큰 쪽부터 확인합니다 (180° 회전).",
+    "zh": "当悉达处于敌方阵营时，同一排的顺序会翻转，从较高ID的格子到较低ID的格子（180°旋转）。"
+  }
+}

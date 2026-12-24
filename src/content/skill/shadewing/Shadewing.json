@@ -1,0 +1,32 @@
+{
+  "continuous-damage": {
+    "en": "Continuous damage is the damage or HP loss dealt by a lasting debuff such as poison, burn or bleed. Repeated hits do not count as continuous damage just because they happen every second.",
+    "ja": "持続ダメージとは、毒や炎上、出血など、効果が持続するデバフによるダメージやHP流失のことです。1秒ごとに繰り返しヒットするというだけでは、持続ダメージには該当しません。",
+    "ko": "지속 대미지는 독, 화상, 출혈처럼 지속되는 디버프가 입히는 대미지 또는 HP 손실을 말합니다. 매초 반복해서 타격한다는 이유만으로는 지속 대미지에 해당하지 않습니다.",
+    "zh": "持续伤害指中毒、燃烧、流血等持续性状态造成的伤害或生命流失。反复命中的技能不会仅因为每秒造成一次伤害就算作持续伤害。"
+  },
+  "curse-bar": {
+    "en": "The purple bar under an enemy's Energy bar shows their curse value, so it shows whether an effect counts.",
+    "ja": "敵のSPゲージの下にある紫色のゲージが呪詛値を表しているので、ある効果が呪詛値に反映されるかどうかはここで確認できます。",
+    "ko": "적 에너지 바 아래의 보라색 바가 저주 수치를 보여 주므로, 어떤 효과가 반영되는지 확인할 수 있습니다.",
+    "zh": "敌人能量条下方的紫色条显示其诅咒值，可据此确认某个效果是否计入。"
+  },
+  "counted-effects": {
+    "en": "Effects that count include Shadewing's own Crimson Venom and the wound from Razor Talons, Mirael's Bone Sear, the ignite from Satrana's Ignite Passions, Bonnie's Aging, the HP loss from Aliceth's Aegis Wings, the burn from Gwyneth's Flare Arrow and Ludovic's Lifeweaver's Blooms.",
+    "ja": "反映される効果には、デゼル自身の「血毒の羽根」、「穿つ鋭爪」で抉った傷、ミレイルの「灼骨の烈炎」、サテラの「オーバーフロー」による「燃焼」、ボニーの「衰え」、アレクシアの「守護の光翼」によるHP流失、グウィネスの「フレイムアロー」による「炎上」、リュボミルの「吸魂の冥花」があります。",
+    "ko": "반영되는 효과로는 윙 자신의 혈독의 깃털과 꿰뚫는 발톱의 상처, 미라엘의 작열하는 불길, 사트라나의 충만한 열정으로 인한 점화, 보니의 쇠약, 알렉시스의 수호의 날개로 인한 HP 손실, 귀네스의 화염의 화살로 인한 연소, 루보미르의 죽음의 꽃밭이 있습니다.",
+    "zh": "计入的效果包括：翼自身的“血毒之羽”和“利爪穿刺”造成的创伤、米瑞尔的“灼骨烈焰”、萨忒娜“热情洋溢”的“点燃”、波妮的“衰老”、亚莉克希“天护光翼”造成的生命流失、格温妮丝“烈焰之矢”的“燃烧”以及柳博米尔的“噬命花丛”。"
+  },
+  "drain-target": {
+    "en": "Shadewing gains the ATK bonus, the Life Drain and the shield only if the drain takes HP from the ally in front of him. An ally who dodges it, or who cannot lose HP at that moment, gives him nothing, for example Scarlita, Damian or Lily May at the start of a battle. Silvina in front still gives him the buffs, because she leaves her tile only a moment after the battle starts.",
+    "ja": "デゼルが攻撃力上昇、ライフスティール、シールドを獲得できるのは、前方1マスの味方から実際にHPを奪えた場合だけです。その味方が回避した場合や、その瞬間にHPを失わない状態だった場合は、何も獲得できません。戦闘開始時のスケッギョルド、ダミアン、メイがその例です。前方1マスにいるのがシルヴィナの場合は、バフを獲得できます。シルヴィナが自身のマスを離れるのは、戦闘開始のほんの少し後だからです。",
+    "ko": "윙은 앞 타일 아군의 HP를 실제로 차감했을 때에만 공격력 보너스, 생명 흡수, 실드를 획득합니다. 해당 아군이 이를 회피하거나 그 순간 HP를 잃을 수 없는 상태라면 아무것도 얻지 못합니다. 전투 시작 시의 스칼리타, 다미안, 메이가 그 예입니다. 앞 타일이 실비나라면 버프를 그대로 얻습니다. 실비나는 전투가 시작되고 잠시 뒤에야 자신의 타일을 떠나기 때문입니다.",
+    "zh": "只有成功扣除面前格队友的生命值时，翼才会获得攻击力加成、生命汲取和护盾。若该队友闪避了这次扣除，或当时无法损失生命值，翼将一无所获，例如战斗开始时的斯克嘉莉德、达米安或五月。面前格是西尔维娜时，翼仍可获得增益，因为她在战斗开始片刻之后才离开自己的格子。"
+  },
+  "icons": {
+    "en": "The Life Drain and ATK icons under Shadewing show whether the skill worked.",
+    "ja": "スキルの効果が発動したかどうかは、デゼルの下に表示されるライフスティールと攻撃力のアイコンで確認できます。",
+    "ko": "윙 아래에 표시되는 생명 흡수와 공격력 아이콘으로 스킬이 발동했는지 확인할 수 있습니다.",
+    "zh": "翼下方的生命汲取和攻击力图标可以显示技能是否生效。"
+  }
+}

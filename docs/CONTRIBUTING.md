@@ -54,7 +54,7 @@ Add `src/lib/skills/characters/<slug>.ts`, or `seasonal/` for a unit that rotate
 
 ### Adding a skill note
 
-A hero's skill note is one file per app locale, `src/content/skill/<slug>/<HeroNameCamelCase>.<lang>.vue` ([Skills](/docs/architecture/SKILLS.md#commentary-snippets)), and its boards are `GridSnippet`s. Boards that belong together sit in a `GridSnippetRow`, a board's `caption` puts a line of small text under it, and `arrows` in its grid style draw moves between tiles. A board that shows which units a skill takes puts a hero on every candidate, dims the ones it passes over (`dimmed`) and lights the border of the ones it takes (`outlined`). A board that shows an order numbers the tiles instead, since a number on a portrait is hard to read.
+A hero's skill note is a layout, `src/content/skill/<slug>/<HeroNameCamelCase>.vue`, and a `.json` of the same name with its words in every app locale ([Skills](/docs/architecture/SKILLS.md#commentary-snippets)). Name each text for what it says, and take a common title such as Targeting from `src/content/rule/shared.json`. The note's boards are `GridSnippet`s. Boards that belong together sit in a `GridSnippetRow`, a board's `caption` puts a line of small text under it, and `arrows` in its grid style draw moves between tiles. A board that shows which units a skill takes puts a hero on every candidate, dims the ones it passes over (`dimmed`) and lights the border of the ones it takes (`outlined`). A board that shows an order numbers the tiles instead, since a number on a portrait is hard to read.
 
 ### Adding a screenshot screen
 

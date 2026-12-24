@@ -1,0 +1,62 @@
+{
+  "grid-rows": {
+    "en": "The grid is organized into horizontal rows, with row 15 (hexes 44, 45) being the rearmost position for the enemy team, and row 1 (hexes 1, 2) being the rearmost for the ally team.",
+    "ja": "盤面は横列で構成されています。15番目の横列（44番マスと45番マス）が敵チームの最も後ろ、1番目の横列（1番マスと2番マス）が味方チームの最も後ろです。",
+    "ko": "맵은 가로 행으로 구성되어 있습니다. 15행(44, 45번 타일)이 적군 진영의 가장 뒤이고, 1행(1, 2번 타일)이 아군 진영의 가장 뒤입니다.",
+    "zh": "网格由多个横排组成，第15排（格子44、45）为敌方队伍的最后一排，第1排（格子1、2）为友方队伍的最后一排。"
+  },
+  "same-row": {
+    "en": "Within the same row, leftmost (higher hex IDs) tiles are considered \"further back\" on the enemy side, while rightmost (lower hex IDs) tiles are \"further back\" on the ally side.",
+    "ja": "同じ横列の中では、敵サイドでは左にあるマス（マス番号が大きい方）ほど「より後ろ」、味方サイドでは右にあるマス（マス番号が小さい方）ほど「より後ろ」として扱われます。",
+    "ko": "같은 행 안에서는 적군 진영의 경우 가장 왼쪽(타일 번호가 큰 쪽) 타일이 \"더 뒤\"이고, 아군 진영의 경우 가장 오른쪽(타일 번호가 작은 쪽) 타일이 \"더 뒤\"입니다.",
+    "zh": "同一排内，靠左侧（ID较大）的格子在友方一侧视为\"更靠前\"，靠右侧（ID较小）的格子在敌方一侧视为\"更靠前\"。"
+  },
+  "rearmost": {
+    "en": "The rearmost character is determined by their position on the hexagonal grid:",
+    "ja": "最も後ろにいるユニットは、六角形のマス目上の位置によって次のように決まります。",
+    "ko": "가장 뒤에 있는 영웅은 육각 맵에서의 위치로 결정됩니다:",
+    "zh": "最靠后的角色根据其在战场上的位置确定："
+  },
+  "ally-team": {
+    "en": "**Ally Team Pandora:** Scans ally positions starting from the rearmost row, from right to left (lowest tile ID to highest), targeting the first teammate found.",
+    "ja": "**味方チームのパンドラ：**味方サイドを最も後ろの横列から順に、右から左へ（マス番号が小さい方から大きい方へ）調べ、最初に見つかった同じチームのユニットを対象にします。",
+    "ko": "**아군 진영 판도라:** 아군의 위치를 가장 뒤 행부터 오른쪽에서 왼쪽으로(타일 번호가 작은 타일에서 큰 타일 순으로) 살펴보고, 처음 발견한 같은 팀 영웅을 대상으로 삼습니다.",
+    "zh": "**友方潘多拉：**从最后排开始扫描友方位置，从右到左（最低格子ID到最高），瞄准找到的第一个队友。"
+  },
+  "enemy-team": {
+    "en": "**Enemy Team Pandora:** Scans enemy positions in reverse order, from left to right (highest tile ID to lowest), targeting the first teammate found.",
+    "ja": "**敵チームのパンドラ：**敵サイドを逆の順番で、左から右へ（マス番号が大きい方から小さい方へ）調べ、最初に見つかった同じチームのユニットを対象にします。",
+    "ko": "**적군 진영 판도라:** 적군의 위치를 반대 순서로, 왼쪽에서 오른쪽으로(타일 번호가 큰 타일에서 작은 타일 순으로) 살펴보고, 처음 발견한 같은 팀 영웅을 대상으로 삼습니다.",
+    "zh": "**敌方潘多拉：**以相反顺序扫描敌方位置，从左到右（最高格子ID到最低），瞄准找到的第一个队友。"
+  },
+  "buffs-on-entry": {
+    "en": "Pandora takes her ally into the box before most buffs of the start of a battle are given. A buff given as the ally enters, for example Ravion's Objective or Zandrok's Rallying Roar, still reaches them. It starts counting when the ally comes out of the box, so it ends about 2 seconds later than it does for the rest of the team.",
+    "ja": "パンドラは、戦闘開始時のバフのほとんどが付与されるよりも前に、味方を箱の中に吸い込みます。味方が箱に入る瞬間に付与されるバフ（サリエの任務カードやザルドの「突撃命令」など）は、その味方にも届きます。こうしたバフの持続時間のカウントは味方が箱から出た時点で始まるため、チームのほかの英雄より約2秒遅れて終了します。",
+    "ko": "판도라는 전투 시작 시의 대부분의 버프가 적용되기 전에 아군을 상자에 넣습니다. 아군이 상자에 들어가는 순간에 받은 버프는 그대로 적용됩니다. 사리에의 임무 카드나 잔드록의 러쉬 오더가 그 예입니다. 이런 버프는 아군이 상자에서 나올 때부터 지속 시간이 흐르기 때문에, 다른 팀원보다 약 2초 늦게 끝납니다.",
+    "zh": "潘多拉把友军收入魔盒的时机早于战斗开始时的大多数增益。在友军进入魔盒的瞬间施加的增益仍会生效，例如沙利叶的任务牌或赞东的“冲锋号令”。这类增益从友军离开魔盒时才开始计时，因此会比其他队友的同一增益晚约2秒结束。"
+  },
+  "enemy-effects-on-entry": {
+    "en": "An enemy's effect put on the ally as they enter starts counting when they come out too, for example the bewitched state from Mehira's Alluring Mirage.",
+    "ja": "味方が箱に入る瞬間に敵から付与された効果も、同じく箱から出た時点で持続時間のカウントが始まります。メヒラの「魅了の波」による「虜」状態がその例です。",
+    "ko": "아군이 상자에 들어가는 순간 적이 부여한 효과도 상자에서 나올 때부터 지속 시간이 흐릅니다. 메히라의 매혹의 광란으로 받는 효과가 그 예입니다.",
+    "zh": "在友军进入魔盒的瞬间由敌人施加的效果，同样从其离开魔盒时才开始计时，例如梅希拉“魅影狂潮”的“痴迷”状态。"
+  },
+  "still-picked": {
+    "en": "The ally in the box is still picked by Nerion's opening drowning, but not by Vala's notice or Bonnie's Aging.",
+    "ja": "箱の中の味方は、ネルヴァが戦闘開始時に付与する「水難」マークの対象には選ばれますが、ヴィラの「予告状」やボニーの「衰え」の対象には選ばれません。",
+    "ko": "상자 안의 아군은 네리온이 전투 시작 시 부여하는 익사 표식의 대상이 되지만, 베라의 예고나 보니의 쇠약 대상은 되지 않습니다.",
+    "zh": "魔盒中的友军仍会被涅尔瓦开场的“溺水”选中，但不会被维拉的“预告”或波妮的“衰老”选中。"
+  },
+  "reinier-switch": {
+    "en": "Reinier's Dynamic Balance still picks a hero who is in the box, as the ally or as the enemy of the switch, but does not move them. The other hero of the pair is still moved, and the hero in the box comes out where they went in.",
+    "ja": "エニエの「動的平衡」は、箱の中にいる英雄も、エニエの味方か敵かを問わず入れ替えの対象に選びますが、その英雄を移動させることはありません。入れ替えのもう一方の英雄は通常どおり移動し、箱の中の英雄は箱に入った時の位置に出てきます。",
+    "ko": "카투투카의 동작의 균형은 상자 안의 영웅도 교환의 아군 쪽이든 적군 쪽이든 대상으로 삼지만, 그 영웅의 위치는 바꾸지 않습니다. 교환의 다른 쪽 영웅은 그대로 이동하며, 상자 안의 영웅은 들어간 자리에서 나옵니다.",
+    "zh": "雷内亚的“动态平衡”仍会选中魔盒中的英雄（无论是互换中的友军一方还是敌军一方），但不会移动该英雄。互换的另一名英雄照常被移动，魔盒中的英雄则在进入魔盒的位置出来。"
+  },
+  "box-summon": {
+    "en": "The box that remains after Pandora is defeated counts as a summon.",
+    "ja": "パンドラが撃破された後に残る箱は、召喚ユニットとして扱われます。",
+    "ko": "판도라가 처치당한 뒤 남는 상자는 소환물로 취급됩니다.",
+    "zh": "潘多拉被击败后留在场上的魔盒算作召唤物。"
+  }
+}

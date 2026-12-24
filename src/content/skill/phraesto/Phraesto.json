@@ -1,0 +1,14 @@
+{
+  "first-clone": {
+    "en": "Phraesto's first clone placed during battle preparation is not a summon.",
+    "ja": "戦闘準備時に設置されるプルーストの最初の幻影は、召喚ユニットではありません。",
+    "ko": "전투 준비 단계에 배치하는 플루스토의 첫 환영은 소환물이 아닙니다.",
+    "zh": "普鲁斯托在备战阶段放置的第一个幻象不是召唤物。"
+  },
+  "illusion": {
+    "en": "The replacement illusion is considered a summon.",
+    "ja": "新たに召喚される幻影は、召喚ユニットとして扱われます。",
+    "ko": "새로 소환되는 환영은 소환물로 취급됩니다.",
+    "zh": "重新召唤的新幻象视为召唤物。"
+  }
+}

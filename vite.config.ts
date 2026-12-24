@@ -28,7 +28,7 @@ import { HIGHLIGHT_RE, splitHighlightToken } from './src/utils/textHighlight.ts'
 // SSG Helpers
 
 // Skill routes derive from the locale dirs: every (language, hero) file on
-// disk gets a route. Optional `<HeroName>.<lang>.vue` snippet files in
+// disk gets a route. The optional `<HeroName>.vue` notes in
 // src/content/skill/ are discovered at runtime via import.meta.glob; they
 // don't gate routing.
 const skillLocaleRoot = fileURLToPath(new URL('./src/pack/text/skill', import.meta.url))

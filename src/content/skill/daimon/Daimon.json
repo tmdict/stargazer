@@ -1,0 +1,20 @@
+{
+  "search-order": {
+    "en": "Daimon looks for teammate characters on tiles immediately behind him, when multiple characters are in the same row, Daimon will prioritize the character to the left (higher hex ID).",
+    "ja": "ダイモンは、自身のすぐ後ろのマスにいる同じチームのユニットを探します。同じ横列に複数いる場合は、左（マス番号が大きい方）にいるユニットを優先します。",
+    "ko": "데이먼은 자신의 바로 뒤 타일에 있는 같은 팀 영웅을 찾습니다. 같은 행에 여러 명이 있으면 왼쪽(타일 번호가 큰 쪽)에 있는 영웅을 우선합니다.",
+    "zh": "戴蒙搜索自己正后方相邻格子上的队友，当同排有多个友方角色时，戴蒙会优先选择位置更靠左的角色（较高ID的格子）。"
+  },
+  "enemy-team": {
+    "en": "When on enemy team, Daimon prioritize teammates with the lower hex ID (180° rotation).",
+    "ja": "ダイモンが敵チームにいる場合は、同じチームのユニットのうちマス番号が小さい方を優先します（180°回転）。",
+    "ko": "적군 진영에 있을 때는 타일 번호가 더 작은 같은 팀 영웅을 우선합니다 (180° 회전).",
+    "zh": "当戴蒙处于敌方阵营时，则优先选择较低ID格子上的队友（180°旋转）。"
+  },
+  "opening-buff": {
+    "en": "The bonded ally gets Buddy Barrier's temp buff at the start of battle, when Playtime Plunder gives Daimon his first shield.",
+    "ja": "戦闘開始時、ダイモンが「生命変換」で最初のシールドを獲得すると、契約を結んだ「仲間」は「仲間の契約」の非永続バフを受けます。",
+    "ko": "계약을 맺은 아군은 전투 시작 시 생명 전이로 데이먼이 첫 실드를 얻을 때 동료 계약의 비영구 버프를 받습니다.",
+    "zh": "战斗开始时，“生命转移”为戴蒙提供首个护盾，伙伴随即获得“伙伴契约”的非永久增益。"
+  }
+}

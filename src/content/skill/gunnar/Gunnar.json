@@ -1,0 +1,20 @@
+{
+  "doomfield-buff": {
+    "en": "Absolute Defense grants a temporary buff to the ally in the Doomfield.",
+    "ja": "「絶対防御」は、「災厄中枢」の上にいる味方に非永続バフを付与します。",
+    "ko": "절대 방어는 재앙의 영역에 있는 아군에게 비영구 버프를 부여합니다.",
+    "zh": "“绝对防御”会为“灾厄枢纽”内的友军提供非永久增益。"
+  },
+  "doomfield-end": {
+    "en": "The Doomfield's ATK and range bonuses last only while Gunnar is alive and the ally stays on its tile. If the ally leaves, the bonuses end after about 3 seconds and the Doomfield disappears: returning to the tile behind Gunnar does not bring it back. If Gunnar is defeated, the Doomfield and both bonuses end at once.",
+    "ja": "「災厄中枢」による攻撃力と射程の上昇は、レトゥムが生存していて、対象の味方がそのマスにとどまっている間だけ持続します。味方がマスを離れると、約3秒後に2つの効果が終了し、「災厄中枢」も消失します。その後にレトゥムの後方1マスへ戻っても、「災厄中枢」は復活しません。レトゥムが撃破されると、「災厄中枢」と2つの効果は直ちに消失します。",
+    "ko": "재앙의 영역의 공격력과 일반 공격 사거리 증가는 군나르가 살아 있고 해당 아군이 그 타일에 머무는 동안에만 유지됩니다. 아군이 타일을 벗어나면 약 3초 뒤 버프가 사라지고 재앙의 영역도 함께 사라지며, 군나르 뒤로 돌아와도 다시 생성되지 않습니다. 군나르가 처치되면 재앙의 영역과 두 버프가 즉시 사라집니다.",
+    "zh": "“灾厄枢纽”的攻击力和普通攻击距离加成仅在勒图姆存活且该友军停留在枢纽所在格时有效。友军离开后，加成约3秒后消失，“灾厄枢纽”也随之消失，此后即使回到勒图姆身后也不会重新生成。勒图姆被击败时，“灾厄枢纽”和两项加成立即消失。"
+  },
+  "ally-range": {
+    "en": "The Doomfield does not check the ally's own range. A melee hero still walks into their own range before attacking, so they leave the tile and lose the bonuses, for example Perseus (range 1) or Korin (range 2).",
+    "ja": "「災厄中枢」は、味方の本来の射程を考慮しません。近距離の英雄は、本来の射程内まで歩いて近づいてから攻撃するため、マスを離れて効果を失います。ペルセウス（射程1マス）やコリン（射程2マス）がその例です。",
+    "ko": "재앙의 영역은 아군의 본래 사거리를 따지지 않습니다. 근접 영웅은 여전히 본래 사거리까지 다가간 뒤 공격하므로, 그 타일을 벗어나 버프를 잃습니다. 페르세우스(사거리 1칸), 콜린(사거리 2칸)이 그 예입니다.",
+    "zh": "“灾厄枢纽”不看友军自身的普通攻击距离。近战英雄仍会先走到自身的攻击距离内再攻击，因此会离开枢纽所在格并失去加成，例如珀尔修斯（攻击距离1格）或科林（攻击距离2格）。"
+  }
+}

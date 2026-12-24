@@ -1,0 +1,20 @@
+{
+  "stat-transfer": {
+    "en": "Ruthless Rite's stat transfer is a temp buff. However, with Enhance Force it lasts until the battle ends and is no longer considered a temporary buff.",
+    "ja": "「赦さずの儀式」で味方に移されるステータスは非永続バフです。ただし、覚醒の力を解放していると戦闘終了まで持続するため、非永続バフとは見なされなくなります。",
+    "ko": "무자비한 의식의 속성 이전은 비영구 버프입니다. 다만 각성의 힘이 있으면 전투가 끝날 때까지 지속되므로 더 이상 비영구 버프로 보지 않습니다.",
+    "zh": "“无赦秘仪”的属性转移属于非永久增益。不过，拥有觉醒之力时，属性转移会持续到战斗结束，不再视为非永久增益。"
+  },
+  "haste-reduction": {
+    "en": "An enemy who is unaffected at the moment a circle awakens does not get its Haste reduction, and still does not get it once the state has ended, as long as they stay in the circle. An enemy who leaves the circle and enters it again does get the reduction.",
+    "ja": "魔法陣が光り出した瞬間にスーパーアーマー状態だった敵は、その魔法陣の速度減少効果を受けません。魔法陣の範囲内にとどまっている限り、スーパーアーマー状態が終わった後も受けません。魔法陣の範囲から出て再び入った敵は、速度減少効果を受けます。",
+    "ko": "마법진이 활성화되는 순간 제어 면역 상태인 적은 급속 감소 효과를 받지 않으며, 마법진 범위 안에 계속 머무는 한 제어 면역이 끝난 뒤에도 받지 않습니다. 마법진 범위를 벗어났다가 다시 들어온 적은 급속 감소 효과를 받습니다.",
+    "zh": "法阵被点亮的瞬间处于霸体状态的敌人不会受到其急速降低效果；只要一直留在法阵范围内，霸体状态结束后也不会受到该效果。离开法阵范围后再次进入的敌人则会受到急速降低。"
+  },
+  "haste-examples": {
+    "en": "Ravion, who can be unaffected as a battle starts, and a hero who has just taken his Objective are examples. Lily May is unaffected at the start too, but Rainstorm Ballet carries her out of the circle and back in, so she gets the reduction.",
+    "ja": "戦闘開始時にスーパーアーマー状態になることがあるサリエや、サリエの任務カードを受け取ったばかりの英雄がその例です。メイも戦闘開始時はスーパーアーマー状態ですが、「疾雨の舞」で魔法陣の範囲から出て再び戻るため、速度減少効果を受けます。",
+    "ko": "전투 시작 시 제어 면역 상태일 수 있는 사리에, 그리고 사리에의 임무 카드를 막 받은 영웅이 그 예입니다. 메이도 전투 시작 시 제어 면역 상태이지만, 스톰 댄스로 마법진 범위를 벗어났다가 돌아오므로 급속 감소 효과를 받습니다.",
+    "zh": "例如开场时可能处于霸体状态的沙利叶，以及刚领到其任务牌的英雄。五月开场时同样处于霸体状态，但“疾雨之舞”会让她离开法阵范围后再回来，因此她会受到急速降低。"
+  }
+}

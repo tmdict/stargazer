@@ -3,11 +3,10 @@ import { computed, useSlots } from 'vue'
 
 import { SLOT_ORDER, type SlotKey } from '@/lib/types/skill'
 
-// Root of a per-hero snippet file, whose named slots are the hero's skill
-// slots. The skill reader renders the file once under each skill section and
-// names that section's slot in `only`, which reaches this root as a
-// fallthrough attribute of the file. Without it every slot renders, in skill
-// order.
+// Root of a hero's notes, whose named slots are the hero's skill slots. The
+// skill reader renders the layout once under each skill section and names that
+// section's slot in `only`, which reaches this root as a fallthrough attribute
+// of the layout. Without it every slot renders, in skill order.
 
 defineProps<{ only?: SlotKey }>()
 

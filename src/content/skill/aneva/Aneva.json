@@ -1,0 +1,50 @@
+{
+  "search": {
+    "en": "On its first cast, Rending Hook goes to the opponent closest to Aneva's symmetrical tile. The guillotine she summons when a battle starts picks its target the same way.",
+    "ja": "「刺し穿つチェーンソー」は、初めて発動する時、ウェニエルの対称マスに最も近い相手を対象にします。戦闘開始時に召喚する「処刑台」も、同じ方法で対象を選びます。",
+    "ko": "사슬 가시는 최초 시전 시 아네바의 대칭 타일에 가장 가까운 상대를 대상으로 합니다. 전투 시작 시 소환하는 처형대도 같은 방식으로 대상을 고릅니다.",
+    "zh": "“链刺破军”首次释放时，会选择最接近恩妮瑞尔对称格子的对手。战斗开始时召唤的“处刑台”也按同样的方式选择目标。"
+  },
+  "empty-tile": {
+    "en": "If the symmetrical tile is empty, Aneva takes the nearest opponent, ring by ring outward from that tile:",
+    "ja": "対称マスに誰もいない場合は、そのマスから外側へ1周ずつ範囲を広げ、最も近い相手を対象にします。",
+    "ko": "대칭 타일이 비어 있으면, 그 타일에서 고리를 하나씩 넓혀 가며 가장 가까운 상대를 찾습니다:",
+    "zh": "如果对称格子是空的，恩妮瑞尔会从该位置一环一环向外寻找最近的对手："
+  },
+  "ring-1": {
+    "en": "**Ring 1:** 6 tiles immediately adjacent",
+    "ja": "**1周目：**隣接する6マス",
+    "ko": "**1번 고리:** 바로 인접한 6칸",
+    "zh": "**第1环：**紧邻的6个格子"
+  },
+  "ring-2": {
+    "en": "**Ring 2:** 12 tiles at distance 2",
+    "ja": "**2周目：**2マス離れた位置の12マス",
+    "ko": "**2번 고리:** 거리 2의 12칸",
+    "zh": "**第2环：**距离为2的12个格子"
+  },
+  "and-so-on": {
+    "en": "And so on...",
+    "ja": "以降も同様です。",
+    "ko": "이후에도 같은 방식으로 이어집니다.",
+    "zh": "以此类推..."
+  },
+  "within-ring": {
+    "en": "Within a ring the rearmost opponent comes first, decided by hex ID:",
+    "ja": "同じ周の中では最も後ろにいる相手が優先され、その順番はマス番号で決まります。",
+    "ko": "같은 고리 안에서는 가장 뒤에 있는 상대가 먼저이며, 타일 번호로 정해집니다:",
+    "zh": "同一环内，最靠后的对手优先，根据格子ID确定："
+  },
+  "ally-team": {
+    "en": "**Ally Team Aneva:** from the highest hex ID down.",
+    "ja": "**味方チームのウェニエル：**マス番号が大きい方から順に選びます。",
+    "ko": "**아군 진영 아네바:** 타일 번호가 큰 순서대로.",
+    "zh": "**友方恩妮瑞尔：**按格子ID从大到小的顺序。"
+  },
+  "enemy-team": {
+    "en": "**Enemy Team Aneva:** from the lowest hex ID up (180° rotation).",
+    "ja": "**敵チームのウェニエル：**マス番号が小さい方から順に選びます（180°回転）。",
+    "ko": "**적군 진영 아네바:** 타일 번호가 작은 순서대로 (180° 회전).",
+    "zh": "**敌方恩妮瑞尔：**按格子ID从小到大的顺序（180°旋转）。"
+  }
+}

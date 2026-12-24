@@ -1,23 +1,13 @@
 <script setup lang="ts">
-import { computed, inject } from 'vue'
-
 import SkillRule from '@/components/skill/SkillRule.vue'
-import { SkillLangKey } from '@/components/skill/snippetKeys'
-import { loadAppLocales, loadGlossaryLocales } from '@/utils/localeLoader'
+import { useNoteWords } from '@/components/skill/useNoteWords'
+import words from './SymmetricalTile.json'
 
-// The text is the Glossary's own entry, so the two cannot drift apart.
-
-const lang = inject(
-  SkillLangKey,
-  computed(() => 'en' as const),
-)
-
-const name = computed(() => loadAppLocales()['symmetrical-tile'][lang.value])
-const description = computed(() => loadGlossaryLocales().symmetrical.description?.[lang.value])
+const t = useNoteWords(words)
 </script>
 
 <template>
-  <SkillRule :name>
-    <p>{{ description }}</p>
+  <SkillRule :name="t('name')">
+    <p>{{ t('description') }}</p>
   </SkillRule>
 </template>

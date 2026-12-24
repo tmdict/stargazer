@@ -1,0 +1,62 @@
+{
+  "column": {
+    "en": "A column is the straight line of tiles from Thane's tile toward the opposing side.",
+    "ja": "縦列とは、セインのいるマスから相手サイドへ向かってまっすぐ並ぶマスの列のことです。",
+    "ko": "열은 세인이 선 타일에서 상대 진영 쪽으로 곧게 이어지는 타일의 줄입니다.",
+    "zh": "列是指从瑟恩所在格子朝对手阵营笔直延伸的一列格子。"
+  },
+  "column-order": {
+    "en": "Thane duels the rearmost opponent in his own column (1), then in the column to his left (2), then in the column to his right (3). Left and right are as Thane faces the opposing side, so they swap for Thane on the enemy team (180° rotation).",
+    "ja": "セインは、自身の縦列（1）、左隣の縦列（2）、右隣の縦列（3）の順に、各列で最も後ろにいる相手と手合わせをします。左右は、セインが相手サイドを向いた状態での左右です。そのため、敵チームのセインでは左右が入れ替わります（180°回転）。",
+    "ko": "세인은 먼저 자신이 위치한 열(1)에서 가장 뒤에 있는 상대와 대결하고, 이어서 왼쪽 열(2), 오른쪽 열(3) 순으로 대결합니다. 왼쪽과 오른쪽은 세인이 상대를 바라보는 방향을 기준으로 하므로, 적군 진영의 세인은 좌우가 반대입니다 (180° 회전).",
+    "zh": "瑟恩先与自身所在列（1）最靠后的对手切磋，然后是左列（2），最后是右列（3）。左右以瑟恩面朝对手的方向为准，所以敌方瑟恩的左右相反（180°旋转）。"
+  },
+  "opponents-fixed": {
+    "en": "The opponents are fixed when the battle starts, from where the enemy heroes stand then. A column with no enemy hero is skipped. An opponent who moves or becomes untargetable stays his opponent, and no other hero takes their place.",
+    "ja": "手合わせの相手は、戦闘開始時に、その時点で敵英雄がいる位置をもとに決まります。敵英雄がいない縦列は飛ばされます。相手が移動したり選択不可状態になったりしても、手合わせの相手は変わらず、ほかの英雄が代わりになることはありません。",
+    "ko": "대결 상대는 전투가 시작될 때 적군 영웅의 위치를 기준으로 정해집니다. 적군 영웅이 없는 열은 건너뜁니다. 상대가 이동하거나 타겟팅 불가 상태가 되어도 계속 세인의 대결 상대이며, 다른 영웅이 대신하지 않습니다.",
+    "zh": "切磋对象在战斗开始时根据敌方英雄当时的位置确定。没有敌方英雄的列会被跳过。切磋对象即使移动或进入不可被选中状态，仍然是瑟恩的切磋对象，其他英雄不会顶替。"
+  },
+  "landing-tile": {
+    "en": "Thane lands on the free tile next to his opponent that is the fewest tiles from where he stands. When several are equally far, he takes the first of them in a fixed order of directions around his opponent. That order stays the same on the battlefield for both teams, so it does not turn with his side. It is also why the order for an opponent on his left is not the mirror image of the one on his right. The first three boards below are for a Thane on the ally team, the last three for one on the enemy team. If every tile around the opponent is taken, he lands on the nearest one anyway.",
+    "ja": "セインは、相手に隣接する空きマスのうち、自身のいる位置からのマス数が最も少ないマスに着地します。距離が同じマスが複数ある場合は、相手の周囲の方向ごとに決まっている一定の順番に従い、順番が最も早いマスを選びます。この順番はフィールド上でどちらのチームでも同じで、セインのサイドに合わせて回転することはありません。相手が左にいる場合の順番が、右にいる場合の順番を左右反転したものにならないのも、そのためです。下の盤面のうち、最初の3つは味方チームのセイン、残りの3つは敵チームのセインの場合です。相手の周囲のマスがすべて埋まっている場合でも、そのうち最も近いマスに着地します。",
+    "ko": "세인은 상대와 인접한 빈 타일 중 자신이 서 있는 위치에서 칸 수가 가장 적은 타일에 착지합니다. 거리가 같은 타일이 여럿이면 상대 주변의 정해진 방향 순서에서 가장 앞선 타일을 고릅니다. 이 순서는 전장에서 양쪽 팀 모두 같으며, 세인의 진영에 따라 회전하지 않습니다. 그래서 상대가 왼쪽에 있을 때의 순서는 오른쪽에 있을 때 순서의 거울상이 아닙니다. 아래 그림에서 앞의 세 개는 아군 진영의 세인, 뒤의 세 개는 적군 진영의 세인입니다. 상대 주변 타일이 모두 차 있어도 그중 가장 가까운 타일에 착지합니다.",
+    "zh": "瑟恩会落在切磋对象身边、距离自己当前位置格数最少的空格上。若有多个空格距离相同，他会按一个固定的方向顺序在对象周围选取第一个。这个顺序在战场上对双方都相同，不会随他所在的一方而旋转。因此，对象在他左侧时的顺序，也不是对象在他右侧时顺序的镜像。下面前三张图是友方的瑟恩，后三张图是敌方的瑟恩。若对象周围的格子都被占据，他仍会落在其中最近的一格。"
+  },
+  "own-column": {
+    "en": "His own column",
+    "ja": "自身の縦列",
+    "ko": "자신이 위치한 열",
+    "zh": "自身所在列"
+  },
+  "left-column": {
+    "en": "Column to his left",
+    "ja": "左隣の縦列",
+    "ko": "왼쪽 열",
+    "zh": "左列"
+  },
+  "right-column": {
+    "en": "Column to his right",
+    "ja": "右隣の縦列",
+    "ko": "오른쪽 열",
+    "zh": "右列"
+  },
+  "duel-holds-skills": {
+    "en": "While a duel lasts, his opponent cannot start a skill that opens a battle, for example Silvina's First Strike or Nara's Phantom Chains. The skill is cast once the duel ends, not lost: Satrana's and Bonnie's opening skills come late in the same way. An opponent who is unaffected or invincible is not held back.",
+    "ja": "手合わせ中、相手は戦闘開始時のスキルを発動できません。シルヴィナの「イニシアチブ」やナーラの「クルーエルチェイン」がその例です。そのスキルは失われるわけではなく、手合わせが終わった後に発動します。サテラとボニーの戦闘開始時のスキルも、同じように遅れて発動します。スーパーアーマー状態または無敵状態の相手は、この制限を受けません。",
+    "ko": "대결이 진행되는 동안 상대는 전투 시작 스킬을 시전할 수 없습니다. 실비나의 선제공격이나 나라의 망령의 사슬이 그 예입니다. 이 스킬은 사라지지 않고 대결이 끝난 뒤 시전됩니다. 사트라나와 보니의 전투 시작 스킬도 같은 방식으로 늦어집니다. 제어 면역 또는 무적 상태인 상대는 이 제한을 받지 않습니다.",
+    "zh": "切磋期间，对方无法释放开场技能，例如西尔维娜的“先发制人”或奈拉的“铁索勾魂”。该技能会在切磋结束后释放，而不是失效：萨忒娜和波妮的开场技能同样会延后。处于霸体或无敌状态的对象不受此限制。"
+  },
+  "cast-in-progress": {
+    "en": "A skill already being cast when Thane arrives is not stopped. Kordan next to an enemy casts Dominance Ring with his first action, before Thane blinks.",
+    "ja": "セインが着地した時点ですでに発動中のスキルは、止められません。敵に隣接しているゴーダンは、セインが瞬間移動するより前に、最初の行動で「巨剣の闘魂」を発動します。",
+    "ko": "세인이 도착했을 때 이미 시전 중인 스킬은 끊기지 않습니다. 적과 인접한 고르단은 첫 행동 시 투혼의 검을 시전하며, 이는 세인의 순간이동보다 먼저입니다.",
+    "zh": "瑟恩到达时已经在释放中的技能不会被打断。身边有敌人的戈丹会在首次行动时释放“巨剑斗魂”，早于瑟恩的闪现。"
+  },
+  "evie-order": {
+    "en": "Thane's blink and Evie's opening teleport happen in the order the two teams act. If Thane's team acts first, he lands around her starting position, otherwise around her new one. Thane becomes unaffected with his first action, before he blinks, so Nara's Phantom Chains passes him over when he acts before her.",
+    "ja": "戦闘開始時にセインとイフリーのどちらが先に瞬間移動するかは、両チームの行動順で決まります。セインのチームが先に行動する場合、セインはイフリーの初期位置の周囲に着地し、そうでない場合は移動後の位置の周囲に着地します。セインは瞬間移動より前、最初の行動でスーパーアーマー状態になります。そのため、セインがナーラより先に行動する場合、ナーラの「クルーエルチェイン」はセインを対象に選びません。",
+    "ko": "세인의 순간이동과 이브의 전투 시작 순간이동은 두 진영의 행동 순서에 따라 이루어집니다. 세인의 진영이 먼저 행동하면 세인은 이브의 시작 위치 주변에 착지하고, 그렇지 않으면 이브가 이동한 위치 주변에 착지합니다. 세인은 순간이동하기 전, 첫 행동 시 제어 면역 상태가 되므로, 세인이 나라보다 먼저 행동하면 나라의 망령의 사슬은 세인을 건너뜁니다.",
+    "zh": "瑟恩的闪现和伊芙的开场传送按双方队伍的行动顺序进行。若瑟恩一方先行动，他会落在伊芙的起始位置附近，否则落在她传送后的位置附近。瑟恩在首次行动时、闪现之前就进入霸体状态，因此当他先于奈拉行动时，奈拉的“铁索勾魂”会跳过他。"
+  }
+}

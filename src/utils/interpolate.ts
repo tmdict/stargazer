@@ -12,6 +12,11 @@ export interface TextPart {
   to?: string
 }
 
+// `text` in parts, with what stands between a pair of `**` marked.
+export function boldParts(text: string): TextPart[] {
+  return text.split('**').map((piece, i) => ({ text: piece, marked: i % 2 === 1 }))
+}
+
 // `text` in parts, each known `{key}` token replaced by the parts given for it,
 // so what goes in can be styled apart from the words around it.
 export function interpolateParts(

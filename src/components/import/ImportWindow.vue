@@ -13,12 +13,14 @@ import ImportScreenThumb from '@/components/import/ImportScreenThumb.vue'
 import ImportShotCard from '@/components/import/ImportShotCard.vue'
 import BaseModal from '@/components/modals/BaseModal.vue'
 import ImageDropZone from '@/components/ui/ImageDropZone.vue'
+import TextParts from '@/components/ui/TextParts.vue'
 import type { ShotStatusView } from '@/components/import/shotStatus'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import type { ImportShotList, ListShot } from '@/composables/useImportShotList'
 import { usePasteImages } from '@/composables/usePasteImages'
 import { useToast } from '@/composables/useToast'
 import { useI18nStore } from '@/stores/i18n'
+import { boldParts } from '@/utils/interpolate'
 
 import '@/styles/import.css'
 
@@ -46,7 +48,7 @@ const i18n = useI18nStore()
 const { error } = useToast()
 const { shots, referenceStatus, learnedCount, progress } = list
 
-const tipParts = computed(() => tip.split('**'))
+const tipParts = computed(() => boldParts(tip))
 
 watch(
   () => show,
@@ -85,12 +87,7 @@ const handleForgetLearned = (): void => {
           <ImportReferenceNote :status="referenceStatus" @retry="list.ensureReferences()" />
         </div>
         <ImportScreenThumb :screen />
-        <p class="note intro">
-          <template v-for="(part, i) in tipParts" :key="i">
-            <strong v-if="i % 2">{{ part }}</strong>
-            <template v-else>{{ part }}</template>
-          </template>
-        </p>
+        <p class="note intro"><TextParts :parts="tipParts" /></p>
       </header>
 
       <section class="drop-section">

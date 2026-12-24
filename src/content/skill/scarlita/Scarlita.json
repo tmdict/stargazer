@@ -1,0 +1,8 @@
+{
+  "def-buff": {
+    "en": "With Enhance Force, the shielded ally also gets a temporary Phys & Magic DEF buff. The shield alone does not count as a temporary stat buff.",
+    "ja": "覚醒の力を解放していると、シールドを付与された味方は物理・魔法防御の非永続バフも受けます。シールドだけでは、非永続的なステータスバフには該当しません。",
+    "ko": "각성의 힘이 있으면 실드를 받은 아군은 물리 방어력과 마법 방어력 비영구 버프도 함께 받습니다. 실드만으로는 비영구 속성 버프에 해당하지 않습니다.",
+    "zh": "拥有觉醒之力时，受护盾保护的友军还会获得非永久的护甲与魔抗增益。仅有护盾不算作非永久属性提升效果。"
+  }
+}

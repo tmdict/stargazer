@@ -1,0 +1,14 @@
+{
+  "potion-target": {
+    "en": "When several allies within 2 tiles are above 600 Energy at the same moment, the energy potion goes to the one furthest forward: the ally on the highest hex ID.",
+    "ja": "周囲2マス以内に、SPが600より高い味方が同時に複数いる場合、「SPポーション」は最も前にいる味方、つまりマス番号が最も大きい味方が飲みます。",
+    "ko": "주변 2칸 이내에서 여러 아군의 에너지가 동시에 600보다 높으면, 에너지 포션은 가장 앞쪽에 있는 아군, 즉 타일 번호가 가장 큰 아군이 사용합니다.",
+    "zh": "当周围2格内同时有多名友军的能量高于600时，“能量药剂”会优先给位置最靠前的友军，即所在格子ID最高的友军。"
+  },
+  "enemy-team": {
+    "en": "When on enemy team, the ally on the lowest hex ID drinks it first (180° rotation).",
+    "ja": "ロワンが敵チームにいる場合は、マス番号が最も小さい味方が先に飲みます（180°回転）。",
+    "ko": "로완이 적 팀일 때는 타일 번호가 가장 작은 아군이 먼저 사용합니다(180° 회전).",
+    "zh": "当罗万处于敌方阵营时，则优先给较低ID格子上的友军（180°旋转）。"
+  }
+}

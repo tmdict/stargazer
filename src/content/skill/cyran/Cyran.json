@@ -1,0 +1,20 @@
+{
+  "animations": {
+    "en": "Cyran's normal attack has two animations: a left-hand strike and a staff strike. The staff strike appears to recover faster, so between two equally built Cyrans with the same Haste, the one using the staff strike casts his first ultimate sooner.",
+    "ja": "ディアグレスの通常攻撃には、左手で打つモーションと杖で打つモーションの2種類があります。杖のモーションのほうが攻撃後の隙が短いとみられるため、育成状況と速度が同じディアグレス同士では、杖のモーションで攻撃した側が最初の必殺技を先に発動します。",
+    "ko": "딜그레이의 일반 공격에는 왼손으로 때리는 동작과 지팡이로 때리는 동작, 두 가지가 있습니다. 지팡이 동작이 더 빨리 끝나는 것으로 보이며, 급속과 육성 상태가 같다면 지팡이 동작을 쓰는 딜그레이가 첫 궁극기를 더 빨리 사용합니다.",
+    "zh": "迪尔格雷的普通攻击有两种动作：左手击打和法杖击打。法杖击打的收招似乎更快，因此在急速和养成相同的情况下，使用法杖击打的迪尔格雷会更早释放第一次终极技能。"
+  },
+  "same-animation": {
+    "en": "If both use the same animation, the Cyran on the attacking side casts first.",
+    "ja": "双方が同じモーションの場合は、攻撃側のディアグレスが先に発動します。",
+    "ko": "양쪽이 같은 동작을 쓰면 공격 측 딜그레이가 먼저 사용합니다.",
+    "zh": "若双方使用相同的动作，则进攻方的迪尔格雷先释放。"
+  },
+  "first-hit": {
+    "en": "Distance and placement matter too: they change when the first normal attack lands, and with it the Energy gained.",
+    "ja": "距離と配置も影響します。最初の通常攻撃が当たるタイミングが変わり、それに伴って獲得するSPも変わるためです。",
+    "ko": "거리와 배치도 영향을 줍니다. 첫 일반 공격이 명중하는 시점과 그에 따른 에너지 획득량이 달라지기 때문입니다.",
+    "zh": "距离和站位也有影响：它们会改变第一次普通攻击命中的时间，进而改变获得的能量。"
+  }
+}

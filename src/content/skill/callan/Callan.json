@@ -1,0 +1,8 @@
+{
+  "radius": {
+    "en": "The shield's 2-tile radius covers the 6 tiles adjacent to Callan (labeled 1 below) and the circle around them (labeled 2); allies standing on those tiles have half the damage they take absorbed by the shield while it holds.",
+    "ja": "シールドの効果が及ぶ周囲2マスの範囲は、ゴーランに隣接する6マス（下の盤面の1）と、その外側を囲む1周分のマス（下の盤面の2）です。シールドが存在している間、これらのマスにいる味方が受けるダメージの半分を、シールドが代わりに受けます。",
+    "ko": "실드의 2칸 반경은 카렌에 인접한 6칸(아래 그림의 1)과 그 바깥을 둘러싼 타일(아래 그림의 2)을 포함합니다. 이 타일에 서 있는 아군은 실드가 유지되는 동안 받는 대미지의 절반을 실드가 대신 흡수합니다.",
+    "zh": "护盾的2格范围包括紧邻铐兰的6个格子（下图标记为1）以及外侧一圈（标记为2）。护盾存在期间，站在这些格子上的友军受到的伤害有一半由护盾承担。"
+  }
+}

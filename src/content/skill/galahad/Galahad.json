@@ -1,0 +1,68 @@
+{
+  "shadow": {
+    "en": "Galahad's shadow is considered a summon.",
+    "ja": "ガラハッドの残像は召喚ユニットとして扱われます。",
+    "ko": "갈라하드의 잔상은 소환물로 취급됩니다.",
+    "zh": "加拉哈德的残影视为召唤物。"
+  },
+  "hp-loss": {
+    "en": "The HP the immobilized target loses is HP loss, not damage: shields, DEF and damage reduction do not lower it.",
+    "ja": "拘束された対象が失うHPは、ダメージではなくHP流失です。そのため、シールド、物理・魔法防御、被ダメージ軽減では減らせません。",
+    "ko": "구속된 대상이 잃는 HP는 대미지가 아니라 HP 유실이므로, 보호막, 방어력, 대미지 감소로 줄일 수 없습니다.",
+    "zh": "被禁锢的目标失去的生命值属于生命流失，而不是伤害，因此护盾、护甲魔抗和伤害减免都无法降低它。"
+  },
+  "separate-effects": {
+    "en": "The immobilize and the HP loss are separate effects. A target who resists the immobilize still loses the HP, for example Tilaya while her shield keeps her unaffected.",
+    "ja": "拘束とHP流失は別々の効果です。拘束を受けない対象でも、HPは失います。たとえば、シールドによってスーパーアーマー状態になっているティラヤがこれにあたります。",
+    "ko": "구속과 HP 유실은 서로 별개의 효과입니다. 대상이 구속을 받지 않더라도 HP는 잃습니다. 보호막이 유지되는 동안 제어 면역 상태인 틸로아가 그 예입니다.",
+    "zh": "禁锢和生命流失是两个独立的效果。即使目标免疫了禁锢，仍会失去生命值，例如护盾存在期间处于霸体状态的缇洛亚。"
+  },
+  "search-order": {
+    "en": "Galahad looks for teammate characters starting from tiles adjacent to her and expanding outwards, prioritizing characters in the back. When multiple characters are in the same row, Galahad will prioritize the character to the right (lower hex ID):",
+    "ja": "ガラハッドは、自身に隣接するマスから外側へ範囲を広げながら同じチームのユニットを探し、より後ろにいるユニットを優先します。同じ横列に複数いる場合は、右（マス番号が小さい方）にいるユニットを優先します。",
+    "ko": "갈라하드는 자신에게 인접한 타일부터 바깥쪽으로 넓혀 가며 같은 팀 영웅을 찾고, 뒤쪽에 있는 영웅을 우선합니다. 같은 행에 여러 명이 있으면 오른쪽(타일 번호가 작은 쪽)에 있는 영웅을 우선합니다:",
+    "zh": "加拉哈德从与她相邻的格子开始搜索队友，并向外扩展，优先选择位置更靠后的角色。当同排有多个友方角色时，加拉哈德会优先选择位置更靠右的角色（较低ID的格子）："
+  },
+  "ring-1": {
+    "en": "**Ring 1:** 6 tiles immediately adjacent, starting from rearmost row to frontmost row, and right to left (lower hex ID).",
+    "ja": "**1周目：**隣接する6マス。最も後ろの横列から最も前の横列へ、右から左（マス番号が小さい方から）の順に調べます。",
+    "ko": "**1번 고리:** 바로 인접한 6칸. 가장 뒤 행에서 가장 앞 행 순으로, 오른쪽에서 왼쪽으로(타일 번호가 작은 쪽부터) 확인합니다.",
+    "zh": "**第1环：**紧邻的6个格子，从最后排到最前排，从右到左（较低ID的格子）。"
+  },
+  "ring-2": {
+    "en": "**Ring 2:** 12 tiles at distance 2, starting from rearmost row to frontmost row, and right to left (lower hex ID).",
+    "ja": "**2周目：**2マス離れた位置の12マス。最も後ろの横列から最も前の横列へ、右から左（マス番号が小さい方から）の順に調べます。",
+    "ko": "**2번 고리:** 거리 2의 12칸. 가장 뒤 행에서 가장 앞 행 순으로, 오른쪽에서 왼쪽으로(타일 번호가 작은 쪽부터) 확인합니다.",
+    "zh": "**第2环：**距离为2的12个格子，从最后排到最前排，从右到左（较低ID的格子）。"
+  },
+  "and-so-on": {
+    "en": "And so on...",
+    "ja": "以降も同様です。",
+    "ko": "이후에도 같은 방식으로 이어집니다.",
+    "zh": "以此类推..."
+  },
+  "enemy-team": {
+    "en": "When on enemy team, Galahad prioritize teammates with the higher hex ID (180° rotation)",
+    "ja": "ガラハッドが敵チームにいる場合は、同じチームのユニットのうちマス番号が大きい方を優先します（180°回転）。",
+    "ko": "적군 진영에 있을 때는 타일 번호가 더 큰 같은 팀 영웅을 우선합니다 (180° 회전)",
+    "zh": "当加拉哈德处于敌方阵营时，则优先选择较高ID格子上的队友（180°旋转）。"
+  },
+  "skips-summons": {
+    "en": "Galahad will only target main characters, skipping summons and clones such as Phraesto's clone or Elijah & Lailah's Lailah (pink twin).",
+    "ja": "ガラハッドが対象にするのは英雄本体だけです。プルーストの幻影や、エリア&ライラのライラ（双子のうちピンクの方）のような召喚ユニットや分身は飛ばします。",
+    "ko": "갈라하드는 본체 영웅만 대상으로 삼으며, 플루스토의 환영이나 일리아&라이라의 라이라(분홍색 쌍둥이) 같은 소환물과 분신은 건너뜁니다.",
+    "zh": "加拉哈德只会选择本体角色为目标，跳过召唤物和分身，例如蝎子的分身或双子的副体（粉色双子）。"
+  },
+  "marked-shadow": {
+    "en": "The marked ally's shadow is considered a summon.",
+    "ja": "マークした味方の残像は召喚ユニットとして扱われます。",
+    "ko": "표식이 부여된 아군의 잔상은 소환물로 취급됩니다.",
+    "zh": "被标记的友方英雄的残影视为召唤物。"
+  },
+  "merlin-buffs": {
+    "en": "Merlin's buffs include the buffs of the team's artifact. While she is steadfast, Galahad cannot be moved against her will, for example by Nara's Phantom Chains.",
+    "ja": "マーリンによるバフには、チームの残響によるバフも含まれます。安定状態の間、ガラハッドは強制移動の効果を受けません。たとえば、ナーラの「クルーエルチェイン」で引き寄せられることはありません。",
+    "ko": "팀 아티팩트가 주는 버프도 멀린의 버프에 포함됩니다. 안정 상태의 갈라하드는 강제로 이동되지 않으며, 예를 들어 나라의 망령의 사슬에 끌려가지 않습니다.",
+    "zh": "队伍灵器施加的增益也属于梅林的增益。处于稳定状态时，加拉哈德不会被强制移动，例如不会被奈拉的“铁索勾魂”拉走。"
+  }
+}
