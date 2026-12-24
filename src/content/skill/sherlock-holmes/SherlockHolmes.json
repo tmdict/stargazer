@@ -3,18 +3,54 @@
     "en": "Before the battle starts, Sherlock Holmes summons his projection on his symmetrical tile. The simulation covers his symmetrical tile plus the six tiles around it.",
     "ja": "戦闘開始前、ホームズは自身の対称マスに「投影」を召喚します。予測分析の範囲は、対称マスとその周囲の6マスです。",
     "ko": "전투 시작 전에 셜록 홈즈는 자신의 대칭 타일에 투영을 소환합니다. 추리 범위는 대칭 타일과 그 주변 6칸입니다.",
-    "zh": "战斗开始前，福尔摩斯会在他的对称格子召唤“投影”。推演范围为他的对称格子及其周围的6个格子。"
+    "zh": "战斗开始前，福尔摩斯会在他的对称格子召唤“投影”。推演范围为他的对称格子及其周围的6个格子。",
+    "zh-tw": "戰鬥開始前，福爾摩斯會在自己的對稱格召喚「投影」。推演範圍涵蓋他的對稱格，加上其周圍的6格。",
+    "ru": "Перед началом битвы Шерлок Холмс призывает свою проекцию на свою симметричную клетку. Симуляция охватывает его симметричную клетку и шесть клеток вокруг неё.",
+    "fr": "Avant le début du combat, Sherlock Holmes invoque sa projection sur sa case symétrique. La simulation couvre sa case symétrique et les six cases qui l'entourent.",
+    "de": "Bevor der Kampf beginnt, beschwört Sherlock Holmes seine Projektion auf seinem symmetrischen Feld. Die Simulation umfasst sein symmetrisches Feld und die sechs Felder darum herum.",
+    "es": "Antes de que comience la batalla, Sherlock Holmes invoca su proyección en su casilla simétrica. La simulación abarca su casilla simétrica y las seis casillas que la rodean.",
+    "pt": "Antes de a batalha começar, Sherlock Holmes invoca a projeção dele no espaço simétrico dele. A Simulação cobre o espaço simétrico dele e os seis espaços ao redor desse espaço.",
+    "it": "Prima che inizi la battaglia, Sherlock Holmes evoca la sua proiezione sulla propria casella simmetrica. La Simulazione copre la sua casella simmetrica e le sei caselle attorno a essa.",
+    "pl": "Przed rozpoczęciem bitwy Sherlock Holmes przywołuje swoją projekcję na swoim symetrycznym polu. Symulacja obejmuje jego symetryczne pole oraz sześć pól wokół niego.",
+    "tr": "Savaş başlamadan önce Sherlock Holmes, kendi simetrik altıgeninde projeksiyonunu çağırır. Simülasyon, onun simetrik altıgenini ve bunun etrafındaki 6 altıgeni kapsar.",
+    "id": "Sebelum pertempuran dimulai, Sherlock Holmes memanggil proyeksinya di petak simetrisnya. Simulasinya mencakup petak simetrisnya beserta enam petak di sekelilingnya.",
+    "vi": "Trước khi trận chiến bắt đầu, Sherlock Holmes triệu hồi hình chiếu của ông trên ô đối xứng của ông. Mô Phỏng bao phủ ô đối xứng của ông cùng với sáu ô xung quanh ô đó.",
+    "th": "ก่อนเริ่มต้นการต่อสู้ เชอร์ล็อก โฮล์มส์จะเรียกภาพฉายของเขาออกมาบนช่องสมมาตรของเขา การจำลองครอบคลุมช่องสมมาตรของเขากับอีก 6 ช่องที่อยู่รอบๆ ช่องนั้น"
   },
   "projection": {
     "en": "The projection Sherlock Holmes summons before battle is considered a summon.",
     "ja": "ホームズが戦闘開始前に召喚する「投影」は、召喚ユニットとして扱われます。",
     "ko": "셜록 홈즈가 전투 시작 전에 소환하는 투영은 소환물로 취급됩니다.",
-    "zh": "福尔摩斯在战斗开始前召唤的“投影”视为召唤物。"
+    "zh": "福尔摩斯在战斗开始前召唤的“投影”视为召唤物。",
+    "zh-tw": "福爾摩斯在戰鬥前召喚的「投影」視為召喚物。",
+    "ru": "Проекция, которую Шерлок Холмс призывает перед битвой, считается призванным существом.",
+    "fr": "La projection que Sherlock Holmes invoque avant le combat est considérée comme une invocation.",
+    "de": "Die Projektion, die Sherlock Holmes vor dem Kampf beschwört, gilt als Beschwörung.",
+    "es": "La proyección que Sherlock Holmes invoca antes de la batalla se considera una invocación.",
+    "pt": "A projeção que Sherlock Holmes invoca antes da batalha é considerada uma invocação.",
+    "it": "La proiezione che Sherlock Holmes evoca prima della battaglia è considerata un'evocazione.",
+    "pl": "Projekcja, którą Sherlock Holmes przywołuje przed bitwą, jest uznawana za przywołańca.",
+    "tr": "Sherlock Holmes'un savaştan önce çağırdığı projeksiyon çağrılmış birim sayılır.",
+    "id": "Proyeksi yang dipanggil Sherlock Holmes sebelum pertempuran dianggap sebagai unit panggilan.",
+    "vi": "Hình chiếu mà Sherlock Holmes triệu hồi trước trận chiến được tính là vật triệu hồi.",
+    "th": "ภาพฉายที่เชอร์ล็อก โฮล์มส์เรียกออกมาก่อนการต่อสู้ถือเป็นยูนิตที่ถูกเรียกออกมา"
   },
   "crime-scene": {
     "en": "The Crime Scene is the area of Case Closed's simulation: his symmetrical tile plus the six tiles around it.",
     "ja": "「事件現場」とは、「真相開示」の予測分析の範囲、つまりホームズの対称マスとその周囲の6マスのことです。",
     "ko": "범죄 현장은 진상 폭로의 추리 범위, 즉 대칭 타일과 그 주변 6칸입니다.",
-    "zh": "“犯罪现场”即“真相昭示”推演的范围：他的对称格子及其周围的6个格子。"
+    "zh": "“犯罪现场”即“真相昭示”推演的范围：他的对称格子及其周围的6个格子。",
+    "zh-tw": "「犯罪現場」是「真相昭示」的推演區域：他的對稱格，加上其周圍的6格。",
+    "ru": "Место преступления — это область симуляции умения «Дело закрыто»: его симметричная клетка и шесть клеток вокруг неё.",
+    "fr": "La Scène de crime est la zone de la simulation d'« Affaire classée » : la case symétrique de Sherlock Holmes et les six cases qui l'entourent.",
+    "de": "Der Tatort ist der Bereich der Simulation von „Fall abgeschlossen“: sein symmetrisches Feld und die sechs Felder darum herum.",
+    "es": "La Escena del crimen es el área de la simulación de «Caso cerrado»: su casilla simétrica y las seis casillas que la rodean.",
+    "pt": "A Cena do Crime é a área da Simulação de \"Caso Encerrado\": o espaço simétrico dele e os seis espaços ao redor desse espaço.",
+    "it": "La Scena del crimine è l'area della Simulazione di Caso chiuso: la casella simmetrica di Holmes e le sei caselle attorno a essa.",
+    "pl": "Miejsce zbrodni to obszar symulacji z umiejętności „Sprawa zamknięta”: symetryczne pole Sherlocka oraz sześć pól wokół tego pola.",
+    "tr": "Olay Yeri, \"Dosya Kapandı\" yeteneğinin simülasyon alanıdır: Sherlock Holmes'un simetrik altıgeni ve bunun etrafındaki 6 altıgen.",
+    "id": "Tempat Kejadian Perkara adalah area simulasi dari Case Closed: petak simetrisnya beserta enam petak di sekelilingnya.",
+    "vi": "Hiện Trường Vụ Án là khu vực Mô Phỏng của Vụ Án Kết Thúc: ô đối xứng của ông cùng với sáu ô xung quanh ô đó.",
+    "th": "\"สถานที่เกิดเหตุ\" คือพื้นที่การจำลองของ \"ปิดคดี\": ช่องสมมาตรของเขากับอีก 6 ช่องที่อยู่รอบๆ ช่องนั้น"
   }
 }

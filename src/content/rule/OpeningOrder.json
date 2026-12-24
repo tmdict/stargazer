@@ -3,18 +3,54 @@
     "en": "Opening order",
     "ja": "戦闘開始時の行動順",
     "ko": "전투 시작 행동 순서",
-    "zh": "开场行动顺序"
+    "zh": "开场行动顺序",
+    "zh-tw": "開場行動順序",
+    "ru": "Порядок действий в начале битвы",
+    "fr": "Ordre d'action en début de combat",
+    "de": "Reihenfolge zu Kampfbeginn",
+    "es": "Orden de acción al comienzo de la batalla",
+    "pt": "Ordem de ação no início da batalha",
+    "it": "Ordine d'azione a inizio battaglia",
+    "pl": "Kolejność działań na początku bitwy",
+    "tr": "Savaş başlangıcı eylem sıralaması",
+    "id": "Urutan tindakan di awal pertempuran",
+    "vi": "Thứ tự hành động đầu trận",
+    "th": "ลำดับการลงมือตอนเริ่มต้นการต่อสู้"
   },
   "teams": {
     "en": "When a battle starts, units take their first actions one after another: all of the attacking team, then all of the defending team, each team from its front tiles to its back tiles. Artifacts take effect after the heroes' first actions.",
     "ja": "戦闘開始時、ユニットは1体ずつ順番に最初の行動をとります。まず攻撃側の全ユニットが行動し、続いて防衛側の全ユニットが行動します。どちらのチームも、前方のマスにいるユニットから後方のマスにいるユニットへと順に行動します。残響と霊器の効果は、すべての英雄が最初の行動を終えた後に発動します。",
     "ko": "전투 시작 시 유닛은 한 명씩 차례로 첫 행동을 합니다. 공격 측이 모두 행동한 뒤 수비 측이 행동하며, 같은 진영에서는 앞쪽 타일부터 뒤쪽 타일 순서로 행동합니다. 메아리와 아티팩트 효과는 영웅들의 첫 행동 이후에 적용됩니다.",
-    "zh": "战斗开始时，各单位依次进行首次行动：进攻方全员行动完毕后，防守方再行动；同一方内，从靠前的格子到靠后的格子依次行动。神器与灵器的效果在英雄首次行动之后才生效。"
+    "zh": "战斗开始时，各单位依次进行首次行动：进攻方全员行动完毕后，防守方再行动；同一方内，从靠前的格子到靠后的格子依次行动。神器与灵器的效果在英雄首次行动之后才生效。",
+    "zh-tw": "戰鬥開始時，各角色依序進行首次行動：先是進攻方全隊，再來是防守方全隊，每一隊都由前方的格子到後方的格子。神器與靈器在英雄的首次行動之後才生效。",
+    "ru": "Когда начинается битва, боевые единицы совершают первые действия одна за другой: сначала вся атакующая команда, затем вся обороняющаяся, и в каждой команде — от передних клеток к задним. Артефакты срабатывают после первых действий героев.",
+    "fr": "Au début du combat, les unités effectuent leur première action l'une après l'autre : d'abord toute l'équipe en attaque, puis toute l'équipe en défense, chaque équipe allant de ses cases avant à ses cases arrière. Les artefacts prennent effet après les premières actions des héros.",
+    "de": "Zu Kampfbeginn führen die Einheiten ihre ersten Aktionen nacheinander aus: erst das gesamte angreifende Team, dann das gesamte verteidigende Team, jedes Team von seinen vorderen Feldern zu seinen hinteren Feldern. Artefakte wirken erst nach den ersten Aktionen der Helden.",
+    "es": "Cuando comienza la batalla, las unidades realizan sus primeras acciones una tras otra: primero todo el equipo atacante y luego todo el equipo defensor, y cada equipo va desde sus casillas delanteras hasta sus casillas traseras. Los artefactos surten efecto después de las primeras acciones de los héroes.",
+    "pt": "Quando uma batalha começa, as unidades realizam suas primeiras ações uma após a outra: toda a equipe atacante, depois toda a equipe defensora, cada equipe dos espaços da frente para os espaços do fundo. Os artefatos entram em vigor depois das primeiras ações dos heróis.",
+    "it": "A inizio battaglia, le unità compiono le loro prime azioni una dopo l'altra: prima tutta la squadra in attacco, poi tutta la squadra in difesa, e in ogni squadra dalle caselle più avanzate a quelle più arretrate. I manufatti hanno effetto dopo le prime azioni degli eroi.",
+    "pl": "Na początku bitwy jednostki wykonują swoje pierwsze działania jedna po drugiej: najpierw cała drużyna atakująca, potem cała drużyna broniąca się, a każda drużyna od swoich pól z przodu do pól z tyłu. Artefakty zaczynają działać po pierwszych działaniach bohaterów.",
+    "tr": "Savaş başladığında birimler ilk eylemlerini birbiri ardına gerçekleştirir: önce saldıran takımın tamamı, sonra savunan takımın tamamı. Her takımda sıralama ön altıgenlerden arka altıgenlere doğrudur. Eserler, kahramanların ilk eylemlerinden sonra etkili olur.",
+    "id": "Saat pertempuran dimulai, unit-unit melakukan tindakan pertama mereka satu per satu: seluruh tim penyerang, lalu seluruh tim bertahan, masing-masing tim dari petak depan ke petak belakangnya. Artefak mulai berefek setelah tindakan pertama para hero.",
+    "vi": "Khi trận chiến bắt đầu, các đơn vị lần lượt thực hiện hành động đầu tiên của mình: toàn bộ phe tấn công, sau đó là toàn bộ phe phòng thủ, mỗi phe đi từ các ô phía trước đến các ô phía sau. Di Vật có hiệu lực sau khi các tướng đã thực hiện hành động đầu tiên.",
+    "th": "เมื่อเริ่มต้นการต่อสู้ ยูนิตจะลงมือครั้งแรกทีละตัวตามลำดับ: ทีมฝ่ายรุกทั้งทีมก่อน แล้วจึงเป็นทีมฝ่ายรับทั้งทีม แต่ละทีมไล่จากช่องด้านหน้าไปยังช่องด้านหลัง อาร์ติแฟกต์จะมีผลหลังจากการลงมือครั้งแรกของเหล่าฮีโร่"
   },
   "tile-numbers": {
     "en": "The exact order follows the tile numbers: the attacking team from its highest tile number to its lowest, then the defending team from its lowest to its highest. The board shows it on Map I, with the attacking team at the bottom left.",
     "ja": "正確な順番はマス番号で決まります。攻撃側はマス番号の大きい順に、続いて防衛側はマス番号の小さい順に行動します。下の盤面は、攻撃側を左下に置いたマップⅠでの行動順を示しています。",
     "ko": "정확한 순서는 타일 번호를 따릅니다. 공격 측은 타일 번호가 가장 큰 타일부터 작은 타일 순서로, 이어서 수비 측은 가장 작은 타일부터 큰 타일 순서로 행동합니다. 아래 그림은 맵 I에서의 순서이며, 공격 측이 왼쪽 아래에 있습니다.",
-    "zh": "具体顺序以格子ID为准：进攻方从ID最大的格子到最小的格子，随后防守方从ID最小的格子到最大的格子。下图以地图 I 为例标出了这一顺序，进攻方位于左下。"
+    "zh": "具体顺序以格子ID为准：进攻方从ID最大的格子到最小的格子，随后防守方从ID最小的格子到最大的格子。下图以地图 I 为例标出了这一顺序，进攻方位于左下。",
+    "zh-tw": "確切順序依格子編號而定：進攻方由最大的格子編號到最小的編號，接著防守方由最小的編號到最大的編號。棋盤以地圖I展示此順序，進攻方位於左下方。",
+    "ru": "Точный порядок определяется номерами клеток: атакующая команда действует от наибольшего номера к наименьшему, затем обороняющаяся — от наименьшего к наибольшему. Схема показывает этот порядок на карте I; атакующая команда находится внизу слева.",
+    "fr": "L'ordre exact suit les numéros de case : l'équipe en attaque va de son plus grand numéro de case au plus petit, puis l'équipe en défense va de son plus petit au plus grand. Le schéma montre cet ordre sur la Carte I, avec l'équipe en attaque en bas à gauche.",
+    "de": "Die genaue Reihenfolge richtet sich nach den Feldnummern: das angreifende Team von seiner höchsten Feldnummer zu seiner niedrigsten, danach das verteidigende Team von seiner niedrigsten zu seiner höchsten. Die Abbildung zeigt die Reihenfolge auf Karte I, mit dem angreifenden Team unten links.",
+    "es": "El orden exacto sigue los números de casilla: el equipo atacante va de su número de casilla mayor al menor, y luego el equipo defensor va de su número menor al mayor. El diagrama lo muestra en el Mapa I, con el equipo atacante abajo a la izquierda.",
+    "pt": "A ordem exata segue os números dos espaços: a equipe atacante vai do maior número de espaço ao menor e, em seguida, a equipe defensora vai do menor ao maior. O tabuleiro mostra essa ordem no Mapa I, com a equipe atacante no canto inferior esquerdo.",
+    "it": "L'ordine esatto segue i numeri di casella: la squadra in attacco va dal numero di casella più alto al più basso, poi la squadra in difesa va dal più basso al più alto. Lo schema lo mostra sulla Mappa I, con la squadra in attacco in basso a sinistra.",
+    "pl": "Dokładna kolejność wynika z numerów pól: drużyna atakująca od najwyższego numeru pola do najniższego, a następnie drużyna broniąca się od najniższego do najwyższego. Schemat pokazuje ją na Mapie I, z drużyną atakującą w lewym dolnym rogu.",
+    "tr": "Kesin sıralama altıgen numaralarına göredir: Önce saldıran takım en büyük altıgen numarasından en küçüğüne, ardından savunan takım en küçüğünden en büyüğüne doğru eylemde bulunur. Şema bunu, saldıran takım sol altta olacak şekilde Harita I üzerinde gösterir.",
+    "id": "Urutan persisnya mengikuti nomor petak: tim penyerang dari nomor petak terbesar ke terkecil, lalu tim bertahan dari nomor petak terkecil ke terbesar. Gambar menunjukkan urutan ini di Peta I, dengan tim penyerang di kiri bawah.",
+    "vi": "Thứ tự chính xác tuân theo số hiệu ô: phe tấn công đi từ số hiệu ô lớn nhất đến nhỏ nhất, sau đó phe phòng thủ đi từ số hiệu ô nhỏ nhất đến lớn nhất. Sơ đồ thể hiện thứ tự này trên Bản Đồ I, với phe tấn công ở phía dưới bên trái.",
+    "th": "ลำดับที่แน่นอนเป็นไปตามหมายเลขช่อง: ทีมฝ่ายรุกไล่จากหมายเลขช่องมากที่สุดไปน้อยที่สุด จากนั้นทีมฝ่ายรับไล่จากหมายเลขช่องน้อยที่สุดไปมากที่สุด กระดานแสดงลำดับนี้บนแผนที่ I โดยทีมฝ่ายรุกอยู่ทางซ้ายล่าง"
   }
 }

@@ -3,6 +3,18 @@
     "en": "The DEF buff only reaches allies within 1 tile of the enemy hit by the gem.",
     "ja": "防御バフが届くのは、宝石がヒットした敵の周囲1マス以内にいる味方だけです。",
     "ko": "방어력 버프는 보석에 맞은 적군으로부터 1칸 이내에 있는 아군에게만 적용됩니다.",
-    "zh": "护甲魔抗增益只对被宝石命中的敌人周围1格内的友军生效。"
+    "zh": "护甲魔抗增益只对被宝石命中的敌人周围1格内的友军生效。",
+    "zh-tw": "護甲或魔抗增益只會作用於被寶石命中的敵人周圍1格內的友軍。",
+    "ru": "Усиление защиты получают только союзники в радиусе 1 клетки от врага, в которого попал самоцвет.",
+    "fr": "Le buff de DÉF n'atteint que les alliés dans un rayon de 1 case autour de l'ennemi touché par la gemme.",
+    "de": "Der VTD-Buff erreicht nur Verbündete innerhalb von 1 Feld um den Gegner, der vom Edelstein getroffen wurde.",
+    "es": "La ventaja de DEF llega solo a los aliados que están a 1 casilla de distancia o menos del enemigo golpeado por la gema.",
+    "pt": "O incremento de DEF só alcança aliados a até 1 espaço do inimigo atingido pela gema.",
+    "it": "Il potenziamento alla DIF raggiunge solo gli alleati entro 1 casella dal nemico colpito dalla gemma.",
+    "pl": "Wzmocnienie OBR obejmuje tylko sojuszników w promieniu 1 pola od wroga trafionego klejnotem.",
+    "tr": "SAV buff'ı, yalnızca cevherin isabet ettiği düşmana en fazla 1 altıgen uzaklıktaki müttefiklere ulaşır.",
+    "id": "Buff DEF hanya menjangkau sekutu dalam jarak 1 petak dari musuh yang terkena permata.",
+    "vi": "Hiệu ứng có lợi về DEF chỉ tác động đến các đồng minh trong phạm vi 1 ô quanh kẻ địch bị viên ngọc đánh trúng.",
+    "th": "บัฟ DEF ส่งผลถึงเฉพาะพันธมิตรที่อยู่ภายใน 1 ช่องจากศัตรูที่โดนอัญมณีเท่านั้น"
   }
 }

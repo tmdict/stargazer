@@ -3,18 +3,54 @@
     "en": "When a battle starts, Himmel forms a Hero Party with one Tank, one Mage, and one Support ally among the teammates on tiles adjacent to him. If any of the three classes is missing from his neighbors, no party forms.",
     "ja": "戦闘開始時、ヒンメルは自身に隣接するマスにいる同じチームのユニットの中から、タンク、メイジ、サポートを1体ずつ選んで「冒険の仲間」を結成します。この3つの職業のうち1つでも隣接するマスにいなければ、「冒険の仲間」は結成されません。",
     "ko": "전투가 시작되면 힘멜은 자신에게 인접한 타일의 같은 팀 영웅 가운데 탱커 1명, 마법사 1명, 서포터 1명과 모험의 동료를 이룹니다. 인접한 영웅 중에 세 직업 가운데 하나라도 없으면 모험의 동료는 결성되지 않습니다.",
-    "zh": "战斗开始时，若辛美尔相邻格子上的队友中同时存在坦克、法师与辅助职业各一名，辛美尔会与这三位友军组建“冒险伙伴”。若其中任意职业缺失，则不组建队伍。"
+    "zh": "战斗开始时，若辛美尔相邻格子上的队友中同时存在坦克、法师与辅助职业各一名，辛美尔会与这三位友军组建“冒险伙伴”。若其中任意职业缺失，则不组建队伍。",
+    "zh-tw": "戰鬥開始時，欣梅爾會與相鄰格子上的隊友中的一名坦克、一名法師和一名輔助組成「冒險夥伴」。若與他相鄰的隊友缺少這三種職業中的任何一種，就不會組成隊伍。",
+    "ru": "В начале битвы Химмель создаёт «Геройский отряд» с одним танком, одним магом и одним героем поддержки из союзников на соседних с ним клетках. Если хотя бы одного из трёх классов среди соседей не хватает, отряд не создаётся.",
+    "fr": "Au début du combat, Himmel forme un « Groupe héroïque » avec un tank, un mage et un soutien alliés parmi les coéquipiers situés sur les cases qui lui sont adjacentes. Si l'une des trois classes manque parmi ses voisins, aucun groupe ne se forme.",
+    "de": "Zu Kampfbeginn bildet Himmel aus den Verbündeten auf den an ihn angrenzenden Feldern eine „Heldengruppe“ mit einem Tank, einem Magier und einem Unterstützungs-Verbündeten. Fehlt eine der drei Klassen unter seinen Nachbarn, entsteht keine Gruppe.",
+    "es": "Cuando comienza la batalla, Himmel forma un «Grupo de héroes» con un aliado tanque, un aliado mago y un aliado de apoyo de entre los compañeros de equipo ubicados en las casillas adyacentes a él. Si falta alguna de las tres clases entre sus vecinos, no se forma ningún grupo.",
+    "pt": "Quando uma batalha começa, Himmel forma um \"Grupo de Heróis\" com um aliado Tanque, um aliado Mago e um aliado de Apoio entre os companheiros de equipe nos espaços adjacentes a ele. Se alguma das três classes faltar entre os vizinhos dele, nenhum grupo se forma.",
+    "it": "A inizio battaglia, Himmel forma un Gruppo di eroi con un alleato Colosso, un alleato Mago e un alleato Supporto tra i compagni di squadra sulle caselle adiacenti a lui. Se tra i suoi vicini manca una qualsiasi delle tre classi, non si forma alcun gruppo.",
+    "pl": "Na początku bitwy Himmel tworzy Drużynę bohaterów z jednym obrońcą, jednym magiem i jednym sojusznikiem wsparcia, wybranymi spośród sojuszników na polach sąsiadujących z nim. Jeśli wśród jego sąsiadów brakuje którejkolwiek z tych trzech klas, Drużyna bohaterów nie powstaje.",
+    "tr": "Savaş başladığında Himmel, kendisine bitişik altıgenlerdeki takım arkadaşları arasından bir Tank, bir Büyücü ve bir Destek müttefikle \"Kahraman Grubu\" oluşturur. Komşuları arasında bu üç sınıftan herhangi biri eksikse grup oluşmaz.",
+    "id": "Saat pertempuran dimulai, Himmel membentuk Hero Party dengan satu sekutu Tank, satu sekutu Mage, dan satu sekutu Support dari antara rekan setim di petak-petak yang bersebelahan dengannya. Jika salah satu dari ketiga kelas itu tidak ada di antara rekan setim yang bersebelahan dengannya, party tidak terbentuk.",
+    "vi": "Khi trận chiến bắt đầu, Himmel lập một Tổ Đội Anh Hùng cùng với một đồng minh hệ Đỡ Đòn, một đồng minh hệ Pháp Sư và một đồng minh hệ Hỗ Trợ trong số các đồng đội trên những ô lân cận anh. Nếu các đồng đội lân cận thiếu bất kỳ hệ nào trong ba hệ này, tổ đội sẽ không được lập.",
+    "th": "เมื่อเริ่มต้นการต่อสู้ ฮิมเมลจะตั้ง \"ปาร์ตี้ฮีโร่\" กับพันธมิตรคลาสแทงก์ 1 คน นักเวท 1 คน และสนับสนุน 1 คน จากเพื่อนร่วมทีมบนช่องที่อยู่ติดกับเขา หากคนที่อยู่ติดกับเขาขาดคลาสใดคลาสหนึ่งใน 3 คลาสนี้ ปาร์ตี้จะไม่ถูกตั้งขึ้น"
   },
   "search-order": {
     "en": "For each class, Himmel prioritizes characters in the back. When multiple characters of that class are in the same row, Himmel will prioritize the character to the left (higher hex ID).",
     "ja": "どの職業でも、より後ろにいるユニットを優先します。その職業のユニットが同じ横列に複数いる場合は、左（マス番号が大きい方）にいるユニットを優先します。",
     "ko": "직업마다 뒤쪽에 있는 영웅을 우선합니다. 해당 직업의 영웅이 같은 행에 여러 명 있으면 왼쪽(타일 번호가 큰 쪽)에 있는 영웅을 우선합니다.",
-    "zh": "对于每个职业，辛美尔优先选择位置更靠后的角色。当同排有多个该职业的友方角色时，辛美尔会优先选择位置更靠左的角色（较高ID的格子）。"
+    "zh": "对于每个职业，辛美尔优先选择位置更靠后的角色。当同排有多个该职业的友方角色时，辛美尔会优先选择位置更靠左的角色（较高ID的格子）。",
+    "zh-tw": "對每種職業，欣梅爾都優先選擇靠後的角色。若同一行有多名該職業的角色，欣梅爾會優先選擇靠左（格子編號較大）的角色。",
+    "ru": "В каждом классе Химмель предпочитает персонажей, стоящих дальше позади. Если в одном ряду несколько персонажей этого класса, Химмель предпочитает того, кто левее (больший номер клетки).",
+    "fr": "Pour chaque classe, Himmel donne la priorité aux personnages situés plus en arrière. Quand plusieurs personnages de cette classe sont dans la même rangée, Himmel donne la priorité à celui qui est le plus à gauche (plus grand numéro de case).",
+    "de": "Bei jeder Klasse bevorzugt Himmel Charaktere, die weiter hinten stehen. Stehen mehrere Charaktere dieser Klasse in derselben Reihe, bevorzugt Himmel den weiter links (höhere Feldnummer).",
+    "es": "Para cada clase, Himmel da prioridad a los personajes ubicados más atrás en la formación. Cuando hay varios personajes de esa clase en la misma fila, Himmel da prioridad al que está a la izquierda (número de casilla mayor).",
+    "pt": "Para cada classe, Himmel prioriza personagens mais ao fundo. Quando há vários personagens dessa classe na mesma fileira, Himmel prioriza o personagem à esquerda (maior número de espaço).",
+    "it": "Per ogni classe, Himmel dà priorità ai personaggi più arretrati. Quando più personaggi di quella classe sono nella stessa fila, Himmel dà priorità a quello più a sinistra (numero di casella più alto).",
+    "pl": "W każdej klasie Himmel daje pierwszeństwo postaciom z tyłu formacji. Gdy w tym samym rzędzie jest kilka postaci tej klasy, Himmel daje pierwszeństwo tej po lewej (wyższy numer pola).",
+    "tr": "Himmel, her sınıf için dizilişin arka tarafındaki karakterlere öncelik verir. Aynı sırada o sınıftan birden fazla karakter varsa soldakine (daha büyük altıgen numarası) öncelik verir.",
+    "id": "Untuk setiap kelas, Himmel memprioritaskan karakter di bagian belakang. Jika ada beberapa karakter dari kelas itu di baris yang sama, Himmel akan memprioritaskan karakter yang lebih ke kiri (nomor petak lebih besar).",
+    "vi": "Với mỗi hệ, Himmel ưu tiên các nhân vật ở phần sau của đội hình. Khi có nhiều nhân vật thuộc hệ đó ở cùng hàng, Himmel sẽ ưu tiên nhân vật ở bên trái (số hiệu ô lớn hơn).",
+    "th": "ในแต่ละคลาส ฮิมเมลจะให้ความสำคัญกับตัวละครที่อยู่แถวหลังก่อน หากมีตัวละครคลาสนั้นหลายคนอยู่ในแถวเดียวกัน ฮิมเมลจะให้ความสำคัญกับคนที่อยู่ซ้ายกว่า (หมายเลขช่องมากกว่า)"
   },
   "enemy-team": {
     "en": "When on enemy team, Himmel prioritizes teammates with the lower hex ID (180° rotation).",
     "ja": "ヒンメルが敵チームにいる場合は、同じチームのユニットのうちマス番号が小さい方を優先します（180°回転）。",
     "ko": "적군 진영에 있을 때는 타일 번호가 더 작은 같은 팀 영웅을 우선합니다 (180° 회전).",
-    "zh": "当辛美尔处于敌方阵营时，则优先选择较低ID格子上的队友（180°旋转）。"
+    "zh": "当辛美尔处于敌方阵营时，则优先选择较低ID格子上的队友（180°旋转）。",
+    "zh-tw": "在敵方時，欣梅爾優先選擇格子編號較小的隊友（旋轉180°）。",
+    "ru": "В команде врага Химмель предпочитает союзников с меньшим номером клетки (поворот на 180°).",
+    "fr": "Dans l'équipe ennemie, Himmel donne la priorité aux coéquipiers ayant le plus petit numéro de case (rotation de 180°).",
+    "de": "Im gegnerischen Team bevorzugt Himmel Verbündete mit der niedrigeren Feldnummer (180°-Drehung).",
+    "es": "Cuando está en el equipo enemigo, Himmel da prioridad a los compañeros de equipo con el número de casilla menor (rotación de 180°).",
+    "pt": "Quando está na equipe inimiga, Himmel prioriza companheiros de equipe em espaços de menor número (rotação de 180°).",
+    "it": "Quando è nella squadra nemica, Himmel dà priorità ai compagni di squadra con il numero di casella più basso (rotazione di 180°).",
+    "pl": "Gdy Himmel jest w drużynie wroga, daje pierwszeństwo swoim sojusznikom na polach o niższych numerach (obrót o 180°).",
+    "tr": "Himmel düşman takımdayken altıgen numarası daha küçük olan takım arkadaşlarına öncelik verir (180° döndürme).",
+    "id": "Jika berada di tim musuh, Himmel memprioritaskan rekan setim dengan nomor petak lebih kecil (rotasi 180°).",
+    "vi": "Khi ở phe địch, Himmel ưu tiên đồng đội có số hiệu ô nhỏ hơn (xoay 180°).",
+    "th": "เมื่ออยู่ในทีมศัตรู ฮิมเมลจะให้ความสำคัญกับเพื่อนร่วมทีมที่มีหมายเลขช่องน้อยกว่า (หมุน 180°)"
   }
 }

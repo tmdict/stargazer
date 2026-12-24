@@ -3,6 +3,18 @@
     "en": "Darkviper possession reduces the Energy an enemy gains from being hit. It does not drain Energy they already have.",
     "ja": "「冥蛇」の憑依は、敵がダメージを受けた時に回復するSPを減らします。すでに持っているSPを奪うことはありません。",
     "ko": "다크 바이퍼가 부착되면 적군이 피격 시 얻는 에너지가 줄어듭니다. 이미 가진 에너지를 빼앗지는 않습니다.",
-    "zh": "“冥蛇”附身会降低敌人的受击回能，不会扣除其已有的能量。"
+    "zh": "“冥蛇”附身会降低敌人的受击回能，不会扣除其已有的能量。",
+    "zh-tw": "「冥蛇」附身會減少敵人受擊時獲得的能量，但不會扣除他們已有的能量。",
+    "ru": "Когда тёмная змея захватывает врага, он получает меньше энергии от полученных ударов. Уже имеющуюся энергию это не отнимает.",
+    "fr": "La possession par un Noir-aspic réduit l'énergie qu'un ennemi gagne en étant touché. Elle ne draine pas l'énergie qu'il a déjà.",
+    "de": "Die Besessenheit durch eine Finsterviper verringert die Energie, die ein Gegner durch erlittene Treffer gewinnt. Sie entzieht ihm keine Energie, die er bereits hat.",
+    "es": "La posesión de la Vipeoscura reduce la energía que un enemigo obtiene al recibir golpes. No le quita la energía que ya tiene.",
+    "pt": "A possessão por uma Umbrivíbora reduz a Energia que um inimigo ganha ao ser atingido. Ela não drena a Energia que ele já tem.",
+    "it": "La possessione da parte di una Vipera oscura riduce l'Energia che un nemico ottiene quando viene colpito. Non sottrae l'Energia che ha già.",
+    "pl": "Opętanie przez mroczną żmiję zmniejsza energię, którą wróg zyskuje, gdy zostaje trafiony. Nie odbiera energii, którą wróg już ma.",
+    "tr": "Kara Engerek'in ele geçirmesi, bir düşmanın vurulduğunda kazandığı Enerjiyi azaltır. Düşmanın zaten sahip olduğu Enerjiyi tüketmez.",
+    "id": "Darkviper yang merasuki musuh mengurangi Energy yang diperoleh musuh itu saat terkena hit. Efek ini tidak menguras Energy yang sudah dimilikinya.",
+    "vi": "Việc bị U Minh Xà giữ chặt làm giảm lượng Năng Lượng mà kẻ địch nhận được khi bị đánh trúng. Nó không rút đi Năng Lượng mà chúng đã có.",
+    "th": "การครอบงำของ \"อสรพิษมืด\" ลดพลังงานที่ศัตรูได้รับเมื่อโดนโจมตี แต่ไม่ดูดพลังงานที่ศัตรูมีอยู่แล้ว"
   }
 }

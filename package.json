@@ -7,6 +7,7 @@
     "data": "tsx scripts/data.ts",
     "data:pin": "tsx scripts/data.ts pin",
     "fits": "npm run data && tsx scripts/fits.ts",
+    "notes": "npm run data && tsx scripts/notes.ts",
     "dev": "npm run data && vite",
     "build": "tsx scripts/data.ts build && vue-tsc --build && NODE_ENV=production vite-ssg build",
     "build:ssg": "tsx scripts/data.ts build && NODE_ENV=production vite-ssg build",

@@ -12,9 +12,10 @@ const TILE_COLOR = SKILL_COLORS.purple
 // top-left (5); the ally team starts at bottom-left, and the enemy team's order
 // is the same turned 180 degrees. The order alternates sides, so the shared
 // row scan does not fit.
+const ALLY_ORDER = [3, 4, 2, 1, 5, 0]
 const NEIGHBOUR_ORDER: Record<Team, number[]> = {
-  [Team.ALLY]: [3, 4, 2, 1, 5, 0],
-  [Team.ENEMY]: [0, 5, 1, 2, 4, 3],
+  [Team.ALLY]: ALLY_ORDER,
+  [Team.ENEMY]: ALLY_ORDER.map((position) => (position + 3) % 6),
 }
 
 // The first adjacent ally, in neighbour order, whose symmetrical tile holds an

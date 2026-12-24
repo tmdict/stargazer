@@ -3,12 +3,36 @@
     "en": "Stat reductions include ATK, DEF, Haste, Vitality, movement speed and Energy recovery.",
     "ja": "ステータス減少効果には、攻撃力、物理・魔法防御、速度、治癒、移動速度、SP回復を下げる効果が含まれます。",
     "ko": "속성 감소에는 공격력, 방어력, 급속, 활력, 이동 속도, 에너지 회복이 포함됩니다.",
-    "zh": "属性降低包括攻击力、护甲魔抗、急速、受愈、移动速度和回能效率。"
+    "zh": "属性降低包括攻击力、护甲魔抗、急速、受愈、移动速度和回能效率。",
+    "zh-tw": "屬性降低包括攻擊力、護甲與魔抗、急速、受癒、移動速度和能量恢復的降低。",
+    "ru": "К снижению характеристик относится снижение атаки, защиты, ускорения, жизненной силы, скорости движения и восстановления энергии.",
+    "fr": "Les réductions de statistiques comprennent celles de l'ATQ, de la DÉF, de la vitesse, de la vitalité, de la vitesse de mouvement et de la récupération d'énergie.",
+    "de": "Zu den Werte-Reduzierungen gehören ANG, VTD, Hast, Lebenskraft, Bewegungsgeschwindigkeit und Energie-Wiederherstellung.",
+    "es": "Las reducciones de estadísticas incluyen ATQ, DEF, celeridad, vitalidad, velocidad de movimiento y recuperación de energía.",
+    "pt": "As reduções de atributos incluem ATQ, DEF, Aceleração, Vitalidade, velocidade de locomoção e recuperação de Energia.",
+    "it": "Le riduzioni dei valori comprendono ATT, DIF, Veemenza, Vitalità, velocità di movimento e recupero di Energia.",
+    "pl": "Do zmniejszenia statystyk należy zmniejszenie ATK, OBR, pośpiechu, witalności, szybkości ruchu i odzyskiwania energii.",
+    "tr": "Nitelik azaltmalarına SLD, SAV, Çabukluk, Yaşam Gücü, hareket hızı ve Enerji yenileme dâhildir.",
+    "id": "Pengurangan stat mencakup ATK, DEF, Haste, Vitality, kecepatan gerak, dan pemulihan Energy.",
+    "vi": "Các hiệu ứng giảm chỉ số bao gồm giảm ATK, DEF, Cấp Tốc, Sinh Lực, tốc độ di chuyển và khả năng hồi phục Năng Lượng.",
+    "th": "การลดค่าสถานะรวมถึงการลด ATK, DEF, ความไว, พลังกาย, ความเร็วการเคลื่อนที่ และการฟื้นฟูพลังงาน"
   },
   "one-per-ally": {
     "en": "Each ally can add only one Woe per enemy, even with several debuffs. Woe stays after the debuff ends.",
     "ja": "味方1体が敵1体に付与できる「不運」は、デバフをいくつ与えても1スタックだけです。「不運」は、デバフが終了した後も残ります。",
     "ko": "디버프가 여러 개여도 아군 한 명이 적군 한 명에게 부여할 수 있는 불운은 1스택뿐입니다. 불운은 디버프가 끝난 뒤에도 남습니다.",
-    "zh": "每名友军对同一名敌人只能叠加1层“厄运”，即使施加多个减益也是如此。减益结束后“厄运”仍会保留。"
+    "zh": "每名友军对同一名敌人只能叠加1层“厄运”，即使施加多个减益也是如此。减益结束后“厄运”仍会保留。",
+    "zh-tw": "每名友軍對每名敵人只能疊加1層「厄運」，即使施加了多個減益也一樣。減益結束後，「厄運」仍會保留。",
+    "ru": "Каждый союзник может добавить каждому врагу только одно накопление «Неудачи», даже если накладывает несколько ослаблений. «Неудача» остаётся и после окончания ослабления.",
+    "fr": "Chaque allié ne peut ajouter qu'un seul cumul d'Infortune par ennemi, même avec plusieurs debuffs. L'Infortune reste après la fin du debuff.",
+    "de": "Jeder Verbündete kann pro Gegner nur einen Leid-Stapel hinzufügen, selbst mit mehreren Debuffs. Leid bleibt bestehen, nachdem der Debuff geendet hat.",
+    "es": "Cada aliado puede añadir solo una acumulación de Desgracia por enemigo, incluso con varias desventajas. La Desgracia se mantiene después de que termina la desventaja.",
+    "pt": "Cada aliado só pode adicionar um acúmulo de Desgraça por inimigo, mesmo com várias penalidades. A Desgraça permanece depois que a penalidade termina.",
+    "it": "Ogni alleato può aggiungere un solo accumulo di Sventura per nemico, anche con diversi malus. Sventura resta anche dopo la fine del malus.",
+    "pl": "Każdy sojusznik może nałożyć na danego wroga tylko jeden ładunek Rozpaczy, nawet jeśli wywołuje kilka osłabień. Rozpacz pozostaje po zakończeniu osłabienia.",
+    "tr": "Her müttefik, birden fazla debuff uygulasa bile düşman başına yalnızca 1 Keder ekleyebilir. Keder, debuff sona erdikten sonra da kalır.",
+    "id": "Setiap sekutu hanya dapat menambahkan satu Woe pada setiap musuh, bahkan dengan beberapa debuff. Woe tetap ada setelah debuff berakhir.",
+    "vi": "Mỗi đồng minh chỉ có thể thêm một tầng Bi Ai cho mỗi kẻ địch, kể cả khi gây nhiều hiệu ứng bất lợi. Bi Ai vẫn còn sau khi hiệu ứng bất lợi kết thúc.",
+    "th": "พันธมิตรแต่ละคนเพิ่ม \"เคราะห์ร้าย\" ให้ศัตรูแต่ละตัวได้เพียง 1 สแต็คเท่านั้น แม้จะใส่ดีบัฟหลายอย่างก็ตาม \"เคราะห์ร้าย\" จะยังคงอยู่หลังจากดีบัฟสิ้นสุดลง"
   }
 }

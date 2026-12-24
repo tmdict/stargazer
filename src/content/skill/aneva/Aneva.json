@@ -3,48 +3,90 @@
     "en": "On its first cast, Rending Hook goes to the opponent closest to Aneva's symmetrical tile. The guillotine she summons when a battle starts picks its target the same way.",
     "ja": "「刺し穿つチェーンソー」は、初めて発動する時、ウェニエルの対称マスに最も近い相手を対象にします。戦闘開始時に召喚する「処刑台」も、同じ方法で対象を選びます。",
     "ko": "사슬 가시는 최초 시전 시 아네바의 대칭 타일에 가장 가까운 상대를 대상으로 합니다. 전투 시작 시 소환하는 처형대도 같은 방식으로 대상을 고릅니다.",
-    "zh": "“链刺破军”首次释放时，会选择最接近恩妮瑞尔对称格子的对手。战斗开始时召唤的“处刑台”也按同样的方式选择目标。"
+    "zh": "“链刺破军”首次释放时，会选择最接近恩妮瑞尔对称格子的对手。战斗开始时召唤的“处刑台”也按同样的方式选择目标。",
+    "zh-tw": "首次施放時，「鏈刺破軍」會以最靠近恩妮瑞爾對稱格的對手為目標。她在戰鬥開始時召喚的處刑台也以相同方式選擇目標。",
+    "ru": "При первом применении «Раздирающий крюк» летит в противника, ближайшего к симметричной клетке Аневы. Гильотина, которую она призывает в начале битвы, выбирает цель так же.",
+    "fr": "Lors de sa première utilisation, « Crochet déchirant » vise l'adversaire le plus proche de la case symétrique d'Aneva. La guillotine qu'elle invoque au début du combat choisit sa cible de la même façon.",
+    "de": "Beim ersten Wirken zielt „Reißhaken“ auf den Gegner, der Anevas symmetrischem Feld am nächsten ist. Die Guillotine, die sie zu Kampfbeginn beschwört, wählt ihr Ziel auf dieselbe Weise.",
+    "es": "En su primer uso, «Gancho desgarrador» va hacia el oponente más cercano a la casilla simétrica de Aneva. La guillotina que ella invoca cuando comienza la batalla elige su objetivo de la misma manera.",
+    "pt": "No primeiro uso, \"Gancho Dilacerante\" vai para o adversário mais próximo do espaço simétrico de Aneva. A guilhotina que ela invoca quando uma batalha começa escolhe o alvo da mesma forma.",
+    "it": "Al suo primo lancio, Gancio lacerante prende di mira l'avversario più vicino alla casella simmetrica di Aneva. La ghigliottina che lei evoca a inizio battaglia sceglie il bersaglio allo stesso modo.",
+    "pl": "Przy pierwszym użyciu „Rozdzierający hak” obiera za cel przeciwnika najbliższego symetrycznemu polu Anevy. Gilotyna, którą Aneva przywołuje na początku bitwy, wybiera cel w ten sam sposób.",
+    "tr": "\"Paralayan Kanca\", ilk kullanımında Aneva'nın simetrik altıgenine en yakın rakibe gider. Aneva'nın savaş başladığında çağırdığı giyotin de hedefini aynı şekilde seçer.",
+    "id": "Saat pertama kali dilancarkan, Rending Hook mengincar lawan yang paling dekat dengan petak simetris Aneva. Guillotine yang dipanggilnya saat pertempuran dimulai memilih target dengan cara yang sama.",
+    "vi": "Trong lần thi triển đầu tiên, Móc Xích Phá Quân nhắm vào đối thủ ở gần ô đối xứng của Aneva nhất. Máy chém mà cô triệu hồi khi trận chiến bắt đầu cũng chọn mục tiêu theo cùng cách đó.",
+    "th": "ในการร่ายครั้งแรก \"ตะขอฉีกกระชาก\" จะพุ่งไปหาคู่ต่อสู้ที่อยู่ใกล้ช่องสมมาตรของอาเนวาที่สุด กิโยตินที่เธออัญเชิญเมื่อเริ่มต้นการต่อสู้ก็เลือกเป้าหมายด้วยวิธีเดียวกัน"
   },
   "empty-tile": {
     "en": "If the symmetrical tile is empty, Aneva takes the nearest opponent, ring by ring outward from that tile:",
     "ja": "対称マスに誰もいない場合は、そのマスから外側へ1周ずつ範囲を広げ、最も近い相手を対象にします。",
     "ko": "대칭 타일이 비어 있으면, 그 타일에서 고리를 하나씩 넓혀 가며 가장 가까운 상대를 찾습니다:",
-    "zh": "如果对称格子是空的，恩妮瑞尔会从该位置一环一环向外寻找最近的对手："
-  },
-  "ring-1": {
-    "en": "**Ring 1:** 6 tiles immediately adjacent",
-    "ja": "**1周目：**隣接する6マス",
-    "ko": "**1번 고리:** 바로 인접한 6칸",
-    "zh": "**第1环：**紧邻的6个格子"
-  },
-  "ring-2": {
-    "en": "**Ring 2:** 12 tiles at distance 2",
-    "ja": "**2周目：**2マス離れた位置の12マス",
-    "ko": "**2번 고리:** 거리 2의 12칸",
-    "zh": "**第2环：**距离为2的12个格子"
-  },
-  "and-so-on": {
-    "en": "And so on...",
-    "ja": "以降も同様です。",
-    "ko": "이후에도 같은 방식으로 이어집니다.",
-    "zh": "以此类推..."
+    "zh": "如果对称格子是空的，恩妮瑞尔会从该位置一环一环向外寻找最近的对手：",
+    "zh-tw": "若對稱格是空的，恩妮瑞爾會選擇最近的對手，從該格開始逐圈向外搜尋：",
+    "ru": "Если симметричная клетка пуста, Анева выбирает ближайшего противника, проверяя кольцо за кольцом наружу от этой клетки:",
+    "fr": "Si la case symétrique est vide, Aneva prend l'adversaire le plus proche, anneau par anneau, en s'éloignant de cette case :",
+    "de": "Ist das symmetrische Feld leer, nimmt Aneva den nächsten Gegner, Ring für Ring von diesem Feld nach außen:",
+    "es": "Si la casilla simétrica está vacía, Aneva elige al oponente más cercano, anillo por anillo hacia afuera desde esa casilla:",
+    "pt": "Se o espaço simétrico estiver vazio, Aneva escolhe o adversário mais próximo, anel por anel, a partir desse espaço para fora:",
+    "it": "Se la casella simmetrica è vuota, Aneva sceglie l'avversario più vicino, un anello alla volta da quella casella verso l'esterno:",
+    "pl": "Jeśli symetryczne pole jest puste, Aneva wybiera najbliższego przeciwnika, szukając pierścień po pierścieniu na zewnątrz od tego pola:",
+    "tr": "Simetrik altıgen boşsa Aneva, o altıgenden dışa doğru halka halka ilerleyerek en yakın rakibi seçer:",
+    "id": "Jika petak simetris itu kosong, Aneva memilih lawan terdekat, ring demi ring ke arah luar dari petak tersebut:",
+    "vi": "Nếu ô đối xứng trống, Aneva chọn đối thủ gần nhất, xét lần lượt từng vòng từ ô đó ra ngoài:",
+    "th": "หากช่องสมมาตรว่างอยู่ อาเนวาจะเลือกคู่ต่อสู้ที่อยู่ใกล้ที่สุด โดยไล่จากช่องนั้นออกไปด้านนอกทีละวง:"
   },
   "within-ring": {
     "en": "Within a ring the rearmost opponent comes first, decided by hex ID:",
     "ja": "同じ周の中では最も後ろにいる相手が優先され、その順番はマス番号で決まります。",
     "ko": "같은 고리 안에서는 가장 뒤에 있는 상대가 먼저이며, 타일 번호로 정해집니다:",
-    "zh": "同一环内，最靠后的对手优先，根据格子ID确定："
+    "zh": "同一环内，最靠后的对手优先，根据格子ID确定：",
+    "zh-tw": "同一圈內優先選擇最後方的對手，依格子編號判定：",
+    "ru": "В пределах кольца первым идёт самый задний противник, это определяется по номеру клетки:",
+    "fr": "Au sein d'un anneau, l'adversaire le plus en arrière passe en premier, selon le numéro de case :",
+    "de": "Innerhalb eines Rings kommt der hinterste Gegner zuerst, bestimmt durch die Feldnummer:",
+    "es": "Dentro de un anillo, el oponente ubicado más atrás va primero, según el número de casilla:",
+    "pt": "Dentro de um anel, o adversário mais ao fundo vem primeiro, o que é decidido pelo número do espaço:",
+    "it": "All'interno di un anello viene prima l'avversario più arretrato, in base al numero di casella:",
+    "pl": "W obrębie pierścienia pierwszy jest przeciwnik najbardziej wysunięty do tyłu, o czym decyduje numer pola:",
+    "tr": "Bir halkanın içinde önce en arkadaki rakip gelir; bu, altıgen numarasına göre belirlenir:",
+    "id": "Di dalam satu ring, lawan paling belakang didahulukan, ditentukan oleh nomor petak:",
+    "vi": "Trong cùng một vòng, đối thủ đứng sau cùng được chọn trước, xác định theo số hiệu ô:",
+    "th": "ในวงเดียวกัน คู่ต่อสู้ที่อยู่หลังสุดจะมาก่อน โดยตัดสินจากหมายเลขช่อง:"
   },
   "ally-team": {
     "en": "**Ally Team Aneva:** from the highest hex ID down.",
     "ja": "**味方チームのウェニエル：**マス番号が大きい方から順に選びます。",
     "ko": "**아군 진영 아네바:** 타일 번호가 큰 순서대로.",
-    "zh": "**友方恩妮瑞尔：**按格子ID从大到小的顺序。"
+    "zh": "**友方恩妮瑞尔：**按格子ID从大到小的顺序。",
+    "zh-tw": "**我方恩妮瑞爾：**從最大的格子編號往下。",
+    "ru": "**Анева в вашей команде:** от наибольшего номера клетки к меньшим.",
+    "fr": "**Aneva de l'équipe alliée :** à partir du plus grand numéro de case, en ordre décroissant.",
+    "de": "**Aneva im verbündeten Team:** von der höchsten Feldnummer abwärts.",
+    "es": "**Aneva del equipo aliado:** en orden descendente, desde el número de casilla mayor.",
+    "pt": "**Aneva da equipe aliada:** do maior número de espaço para baixo.",
+    "it": "**Aneva nella squadra alleata:** dal numero di casella più alto in giù.",
+    "pl": "**Aneva w sojuszniczej drużynie:** od najwyższego numeru pola w dół.",
+    "tr": "**Müttefik takımdaki Aneva:** en büyük altıgen numarasından başlayıp küçüğe doğru.",
+    "id": "**Aneva Tim Sekutu:** mulai dari nomor petak terbesar lalu menurun.",
+    "vi": "**Aneva phe đồng minh:** từ số hiệu ô lớn nhất trở xuống.",
+    "th": "**อาเนวาในทีมพันธมิตร:** ไล่จากหมายเลขช่องมากที่สุดลงมา"
   },
   "enemy-team": {
     "en": "**Enemy Team Aneva:** from the lowest hex ID up (180° rotation).",
     "ja": "**敵チームのウェニエル：**マス番号が小さい方から順に選びます（180°回転）。",
     "ko": "**적군 진영 아네바:** 타일 번호가 작은 순서대로 (180° 회전).",
-    "zh": "**敌方恩妮瑞尔：**按格子ID从小到大的顺序（180°旋转）。"
+    "zh": "**敌方恩妮瑞尔：**按格子ID从小到大的顺序（180°旋转）。",
+    "zh-tw": "**敵方恩妮瑞爾：**從最小的格子編號往上（旋轉180°）。",
+    "ru": "**Анева в команде врага:** от наименьшего номера клетки к большим (поворот на 180°).",
+    "fr": "**Aneva de l'équipe ennemie :** à partir du plus petit numéro de case, en ordre croissant (rotation de 180°).",
+    "de": "**Aneva im gegnerischen Team:** von der niedrigsten Feldnummer aufwärts (180°-Drehung).",
+    "es": "**Aneva del equipo enemigo:** en orden ascendente, desde el número de casilla menor (rotación de 180°).",
+    "pt": "**Aneva da equipe inimiga:** do menor número de espaço para cima (rotação de 180°).",
+    "it": "**Aneva nella squadra nemica:** dal numero di casella più basso in su (rotazione di 180°).",
+    "pl": "**Aneva w drużynie wroga:** od najniższego numeru pola w górę (obrót o 180°).",
+    "tr": "**Düşman takımdaki Aneva:** en küçük altıgen numarasından başlayıp büyüğe doğru (180° döndürme).",
+    "id": "**Aneva Tim Musuh:** mulai dari nomor petak terkecil lalu menaik (rotasi 180°).",
+    "vi": "**Aneva phe địch:** từ số hiệu ô nhỏ nhất trở lên (xoay 180°).",
+    "th": "**อาเนวาในทีมศัตรู:** ไล่จากหมายเลขช่องน้อยที่สุดขึ้นไป (หมุน 180°)"
   }
 }

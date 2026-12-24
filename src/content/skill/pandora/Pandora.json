@@ -1,62 +1,128 @@
 {
-  "grid-rows": {
-    "en": "The grid is organized into horizontal rows, with row 15 (hexes 44, 45) being the rearmost position for the enemy team, and row 1 (hexes 1, 2) being the rearmost for the ally team.",
-    "ja": "盤面は横列で構成されています。15番目の横列（44番マスと45番マス）が敵チームの最も後ろ、1番目の横列（1番マスと2番マス）が味方チームの最も後ろです。",
-    "ko": "맵은 가로 행으로 구성되어 있습니다. 15행(44, 45번 타일)이 적군 진영의 가장 뒤이고, 1행(1, 2번 타일)이 아군 진영의 가장 뒤입니다.",
-    "zh": "网格由多个横排组成，第15排（格子44、45）为敌方队伍的最后一排，第1排（格子1、2）为友方队伍的最后一排。"
-  },
-  "same-row": {
-    "en": "Within the same row, leftmost (higher hex IDs) tiles are considered \"further back\" on the enemy side, while rightmost (lower hex IDs) tiles are \"further back\" on the ally side.",
-    "ja": "同じ横列の中では、敵サイドでは左にあるマス（マス番号が大きい方）ほど「より後ろ」、味方サイドでは右にあるマス（マス番号が小さい方）ほど「より後ろ」として扱われます。",
-    "ko": "같은 행 안에서는 적군 진영의 경우 가장 왼쪽(타일 번호가 큰 쪽) 타일이 \"더 뒤\"이고, 아군 진영의 경우 가장 오른쪽(타일 번호가 작은 쪽) 타일이 \"더 뒤\"입니다.",
-    "zh": "同一排内，靠左侧（ID较大）的格子在友方一侧视为\"更靠前\"，靠右侧（ID较小）的格子在敌方一侧视为\"更靠前\"。"
-  },
-  "rearmost": {
-    "en": "The rearmost character is determined by their position on the hexagonal grid:",
-    "ja": "最も後ろにいるユニットは、六角形のマス目上の位置によって次のように決まります。",
-    "ko": "가장 뒤에 있는 영웅은 육각 맵에서의 위치로 결정됩니다:",
-    "zh": "最靠后的角色根据其在战场上的位置确定："
-  },
   "ally-team": {
     "en": "**Ally Team Pandora:** Scans ally positions starting from the rearmost row, from right to left (lowest tile ID to highest), targeting the first teammate found.",
     "ja": "**味方チームのパンドラ：**味方サイドを最も後ろの横列から順に、右から左へ（マス番号が小さい方から大きい方へ）調べ、最初に見つかった同じチームのユニットを対象にします。",
     "ko": "**아군 진영 판도라:** 아군의 위치를 가장 뒤 행부터 오른쪽에서 왼쪽으로(타일 번호가 작은 타일에서 큰 타일 순으로) 살펴보고, 처음 발견한 같은 팀 영웅을 대상으로 삼습니다.",
-    "zh": "**友方潘多拉：**从最后排开始扫描友方位置，从右到左（最低格子ID到最高），瞄准找到的第一个队友。"
+    "zh": "**友方潘多拉：**从最后排开始扫描友方位置，从右到左（最低格子ID到最高），瞄准找到的第一个队友。",
+    "zh-tw": "**我方潘朵拉：**從最後方的行開始掃描我方位置，由右至左（格子編號由最小到最大），選擇第一個找到的隊友。",
+    "ru": "**Пандора в вашей команде:** просматривает позиции вашей команды, начиная с самого заднего ряда, справа налево (от наименьшего номера клетки к наибольшему), и выбирает целью первого найденного союзника.",
+    "fr": "**Pandora de l'équipe alliée :** parcourt les positions alliées à partir de la rangée la plus en arrière, de droite à gauche (du plus petit numéro de case au plus grand), et cible le premier coéquipier trouvé.",
+    "de": "**Pandora im verbündeten Team:** Durchsucht die verbündeten Positionen ab der hintersten Reihe, von rechts nach links (von der niedrigsten Feldnummer zur höchsten), und visiert den ersten Verbündeten an, den sie findet.",
+    "es": "**Pandora del equipo aliado:** recorre las posiciones aliadas a partir de la fila de más atrás, de derecha a izquierda (del número de casilla menor al mayor), y elige como objetivo al primer compañero de equipo que encuentra.",
+    "pt": "**Pandora da equipe aliada:** examina as posições aliadas a partir da fileira mais ao fundo, da direita para a esquerda (do menor número de espaço ao maior), e escolhe como alvo o primeiro companheiro de equipe que encontra.",
+    "it": "**Pandora nella squadra alleata:** esamina le posizioni alleate a partire dalla fila più arretrata, da destra a sinistra (dal numero di casella più basso al più alto), e sceglie come bersaglio il primo compagno di squadra trovato.",
+    "pl": "**Pandora w sojuszniczej drużynie:** sprawdza pozycje po stronie sojuszniczej, zaczynając od rzędu najbardziej wysuniętego do tyłu, od prawej do lewej (od najniższego numeru pola do najwyższego), i obiera za cel pierwszego znalezionego sojusznika.",
+    "tr": "**Müttefik takımdaki Pandora:** Müttefik konumlarını en arkadaki sıradan başlayarak sağdan sola (en küçük altıgen numarasından en büyüğüne) tarar ve bulduğu ilk takım arkadaşını hedef alır.",
+    "id": "**Pandora Tim Sekutu:** Memindai posisi sekutu mulai dari baris paling belakang, dari kanan ke kiri (nomor petak terkecil ke terbesar), dan menargetkan rekan setim pertama yang ditemukan.",
+    "vi": "**Pandora phe đồng minh:** Quét các vị trí của phe đồng minh bắt đầu từ hàng sau cùng, từ phải sang trái (từ số hiệu ô nhỏ nhất đến lớn nhất), và nhắm vào đồng đội đầu tiên tìm thấy.",
+    "th": "**แพนโดราในทีมพันธมิตร:** ไล่ดูตำแหน่งของทีมพันธมิตรโดยเริ่มจากแถวหลังสุด จากขวาไปซ้าย (หมายเลขช่องน้อยที่สุดไปมากที่สุด) และเลือกเพื่อนร่วมทีมคนแรกที่พบเป็นเป้าหมาย"
   },
   "enemy-team": {
     "en": "**Enemy Team Pandora:** Scans enemy positions in reverse order, from left to right (highest tile ID to lowest), targeting the first teammate found.",
     "ja": "**敵チームのパンドラ：**敵サイドを逆の順番で、左から右へ（マス番号が大きい方から小さい方へ）調べ、最初に見つかった同じチームのユニットを対象にします。",
     "ko": "**적군 진영 판도라:** 적군의 위치를 반대 순서로, 왼쪽에서 오른쪽으로(타일 번호가 큰 타일에서 작은 타일 순으로) 살펴보고, 처음 발견한 같은 팀 영웅을 대상으로 삼습니다.",
-    "zh": "**敌方潘多拉：**以相反顺序扫描敌方位置，从左到右（最高格子ID到最低），瞄准找到的第一个队友。"
+    "zh": "**敌方潘多拉：**以相反顺序扫描敌方位置，从左到右（最高格子ID到最低），瞄准找到的第一个队友。",
+    "zh-tw": "**敵方潘朵拉：**以相反的順序掃描敵方位置，由左至右（格子編號由最大到最小），選擇第一個找到的隊友。",
+    "ru": "**Пандора в команде врага:** просматривает позиции врага в обратном порядке, слева направо (от наибольшего номера клетки к наименьшему), и выбирает целью первого найденного союзника.",
+    "fr": "**Pandora de l'équipe ennemie :** parcourt les positions ennemies dans l'ordre inverse, de gauche à droite (du plus grand numéro de case au plus petit), et cible le premier coéquipier trouvé.",
+    "de": "**Pandora im gegnerischen Team:** Durchsucht die gegnerischen Positionen in umgekehrter Reihenfolge, von links nach rechts (von der höchsten Feldnummer zur niedrigsten), und visiert den ersten Verbündeten an, den sie findet.",
+    "es": "**Pandora del equipo enemigo:** recorre las posiciones enemigas en orden inverso, de izquierda a derecha (del número de casilla mayor al menor), y elige como objetivo al primer compañero de equipo que encuentra.",
+    "pt": "**Pandora da equipe inimiga:** examina as posições inimigas na ordem inversa, da esquerda para a direita (do maior número de espaço ao menor), e escolhe como alvo o primeiro companheiro de equipe que encontra.",
+    "it": "**Pandora nella squadra nemica:** esamina le posizioni nemiche nell'ordine inverso, da sinistra a destra (dal numero di casella più alto al più basso), e sceglie come bersaglio il primo compagno di squadra trovato.",
+    "pl": "**Pandora w drużynie wroga:** sprawdza pozycje po stronie wroga w odwrotnej kolejności, od lewej do prawej (od najwyższego numeru pola do najniższego), i obiera za cel pierwszego znalezionego członka swojej drużyny.",
+    "tr": "**Düşman takımdaki Pandora:** Düşman konumlarını ters sıralamayla, soldan sağa (en büyük altıgen numarasından en küçüğüne) tarar ve bulduğu ilk takım arkadaşını hedef alır.",
+    "id": "**Pandora Tim Musuh:** Memindai posisi musuh dalam urutan terbalik, dari kiri ke kanan (nomor petak terbesar ke terkecil), dan menargetkan rekan setim pertama yang ditemukan.",
+    "vi": "**Pandora phe địch:** Quét các vị trí của phe địch theo thứ tự ngược lại, từ trái sang phải (từ số hiệu ô lớn nhất đến nhỏ nhất), và nhắm vào đồng đội đầu tiên tìm thấy.",
+    "th": "**แพนโดราในทีมศัตรู:** ไล่ดูตำแหน่งของทีมศัตรูในลำดับย้อนกลับ จากซ้ายไปขวา (หมายเลขช่องมากที่สุดไปน้อยที่สุด) และเลือกเพื่อนร่วมทีมคนแรกที่พบเป็นเป้าหมาย"
   },
   "buffs-on-entry": {
     "en": "Pandora takes her ally into the box before most buffs of the start of a battle are given. A buff given as the ally enters, for example Ravion's Objective or Zandrok's Rallying Roar, still reaches them. It starts counting when the ally comes out of the box, so it ends about 2 seconds later than it does for the rest of the team.",
     "ja": "パンドラは、戦闘開始時のバフのほとんどが付与されるよりも前に、味方を箱の中に吸い込みます。味方が箱に入る瞬間に付与されるバフ（サリエの任務カードやザルドの「突撃命令」など）は、その味方にも届きます。こうしたバフの持続時間のカウントは味方が箱から出た時点で始まるため、チームのほかの英雄より約2秒遅れて終了します。",
     "ko": "판도라는 전투 시작 시의 대부분의 버프가 적용되기 전에 아군을 상자에 넣습니다. 아군이 상자에 들어가는 순간에 받은 버프는 그대로 적용됩니다. 사리에의 임무 카드나 잔드록의 러쉬 오더가 그 예입니다. 이런 버프는 아군이 상자에서 나올 때부터 지속 시간이 흐르기 때문에, 다른 팀원보다 약 2초 늦게 끝납니다.",
-    "zh": "潘多拉把友军收入魔盒的时机早于战斗开始时的大多数增益。在友军进入魔盒的瞬间施加的增益仍会生效，例如沙利叶的任务牌或赞东的“冲锋号令”。这类增益从友军离开魔盒时才开始计时，因此会比其他队友的同一增益晚约2秒结束。"
+    "zh": "潘多拉把友军收入魔盒的时机早于战斗开始时的大多数增益。在友军进入魔盒的瞬间施加的增益仍会生效，例如沙利叶的任务牌或赞东的“冲锋号令”。这类增益从友军离开魔盒时才开始计时，因此会比其他队友的同一增益晚约2秒结束。",
+    "zh-tw": "潘朵拉會在戰鬥開始時的多數增益給予之前，就把友軍帶入魔盒。在該友軍進入時給予的增益，例如沙利葉的任務牌或詹東的「衝鋒號令」，仍會對其生效。這類增益在友軍離開魔盒時才開始計時，因此會比隊伍其他成員晚約2秒結束。",
+    "ru": "Пандора забирает союзника в шкатулку до того, как раздаётся большинство усилений начала битвы. Усиление, которое даётся в момент, когда союзник входит в шкатулку, например задача Равиона или «Вдохновляющий рёв» Зандрока, всё же до него доходит. Отсчёт его времени начинается, когда союзник выходит из шкатулки, поэтому оно заканчивается примерно на 2 с. позже, чем у остальной команды.",
+    "fr": "Pandora fait entrer son allié dans la boîte avant que la plupart des buffs de début de combat ne soient conférés. Un buff conféré au moment où l'allié entre, par exemple l'objectif de Ravian ou « Cri de ralliement » de Zandrok, l'atteint quand même. Sa durée commence à s'écouler quand l'allié sort de la boîte ; il prend donc fin environ 2 s plus tard que pour le reste de l'équipe.",
+    "de": "Pandora zieht ihren Verbündeten in die Büchse, bevor die meisten Buffs zu Kampfbeginn gewährt werden. Ein Buff, der gewährt wird, während der Verbündete in die Büchse kommt, zum Beispiel Ravions „Ziel“ oder Zandroks „Aufmunterndes Gebrüll“, erreicht ihn trotzdem. Seine Dauer beginnt erst zu laufen, wenn der Verbündete aus der Büchse kommt, daher endet er etwa 2 Sekunden später als beim Rest des Teams.",
+    "es": "Pandora mete a su aliado en la caja antes de que se otorguen la mayoría de las ventajas del comienzo de la batalla. Una ventaja otorgada mientras el aliado entra, por ejemplo, el objetivo de «Deber designado» de Ravion o «Rugido arengador» de Zandrok, le llega de todos modos. Empieza a contar cuando el aliado sale de la caja, por lo que termina unos 2 segundos más tarde que para el resto del equipo.",
+    "pt": "Pandora leva o aliado dela para dentro da caixa antes que a maioria dos incrementos do início de uma batalha seja concedida. Um incremento concedido enquanto o aliado entra, por exemplo o Objetivo de Ravion ou \"Brado de Batalha\", de Zandrok, ainda chega a ele. O tempo desse incremento começa a contar quando o aliado sai da caixa, então ele termina cerca de 2 segundos mais tarde do que para o restante da equipe.",
+    "it": "Pandora porta il suo alleato nello scrigno prima che venga fornita la maggior parte dei potenziamenti di inizio battaglia. Un potenziamento fornito mentre l'alleato entra, ad esempio l'obiettivo di Ravion o Ruggito motivante di Zandrok, lo raggiunge comunque. Il suo tempo inizia a scorrere quando l'alleato esce dallo scrigno, quindi termina circa 2 secondi più tardi che per il resto della squadra.",
+    "pl": "Pandora zabiera swojego sojusznika do puszki, zanim zostanie nadana większość wzmocnień z początku bitwy. Wzmocnienie nadawane w chwili, gdy sojusznik wchodzi do puszki, na przykład zadanie Raviona lub „Mobilizujący ryk” Zandroka, i tak do niego dociera. Jego czas zaczyna się liczyć, gdy sojusznik wyjdzie z puszki, więc kończy się około 2 sekundy później niż u reszty drużyny.",
+    "tr": "Pandora, müttefikini savaş başlangıcındaki buff'ların çoğu verilmeden önce kutuya alır. Müttefik kutuya girerken verilen bir buff yine de ona ulaşır; örneğin Ravion'un Görevi veya Zandrok'un \"Akın Narası\" yeteneği. Bu buff'ın süresi, müttefik kutudan çıktığında işlemeye başlar; bu yüzden takımın geri kalanındakinden yaklaşık 2 saniye daha geç sona erer.",
+    "id": "Pandora memasukkan sekutunya ke dalam kotak sebelum sebagian besar buff awal pertempuran diberikan. Buff yang diberikan saat sekutu itu masuk, misalnya Tugas dari Ravion atau Rallying Roar milik Zandrok, tetap mencapainya. Durasinya mulai dihitung saat sekutu itu keluar dari kotak, jadi buff itu berakhir sekitar 2 detik lebih lambat daripada pada anggota tim lainnya.",
+    "vi": "Pandora đưa đồng minh của cô vào chiếc hộp trước khi hầu hết hiệu ứng có lợi ở đầu trận được cấp. Hiệu ứng có lợi được cấp đúng lúc đồng minh đi vào, ví dụ như Mục Tiêu của Ravion hoặc Hiệu Lệnh Xung Phong của Zandrok, vẫn đến được với họ. Thời hạn của nó bắt đầu tính khi đồng minh ra khỏi chiếc hộp, nên nó kết thúc muộn hơn khoảng 2 giây so với những người còn lại trong đội.",
+    "th": "แพนโดราพาพันธมิตรของเธอเข้าไปในกล่องก่อนที่บัฟตอนเริ่มต้นการต่อสู้ส่วนใหญ่จะถูกมอบให้ บัฟที่มอบในจังหวะที่พันธมิตรเข้าไป เช่น \"ภารกิจ\" ของราวิออน หรือ \"คำรามบันดาลใจ\" ของแซนด์ร็อก ยังส่งผลถึงพันธมิตรคนนั้น บัฟนี้จะเริ่มนับเวลาเมื่อพันธมิตรออกมาจากกล่อง จึงสิ้นสุดช้ากว่าบัฟของคนอื่นๆ ในทีมประมาณ 2 วินาที"
   },
   "enemy-effects-on-entry": {
     "en": "An enemy's effect put on the ally as they enter starts counting when they come out too, for example the bewitched state from Mehira's Alluring Mirage.",
     "ja": "味方が箱に入る瞬間に敵から付与された効果も、同じく箱から出た時点で持続時間のカウントが始まります。メヒラの「魅了の波」による「虜」状態がその例です。",
     "ko": "아군이 상자에 들어가는 순간 적이 부여한 효과도 상자에서 나올 때부터 지속 시간이 흐릅니다. 메히라의 매혹의 광란으로 받는 효과가 그 예입니다.",
-    "zh": "在友军进入魔盒的瞬间由敌人施加的效果，同样从其离开魔盒时才开始计时，例如梅希拉“魅影狂潮”的“痴迷”状态。"
+    "zh": "在友军进入魔盒的瞬间由敌人施加的效果，同样从其离开魔盒时才开始计时，例如梅希拉“魅影狂潮”的“痴迷”状态。",
+    "zh-tw": "友軍進入魔盒時被施加的敵方效果，也會在其離開時才開始計時，例如梅希拉「魅影狂潮」造成的「痴迷」狀態。",
+    "ru": "Отсчёт времени эффекта врага, наложенного на союзника при входе, тоже начинается, когда он выходит, например околдованности от умения Мегиры «Манящий мираж».",
+    "fr": "La durée d'un effet ennemi appliqué à l'allié au moment où il entre commence elle aussi à s'écouler quand il sort, par exemple l'état ensorcelé dû à « Mirage envoûtant » de Mehira.",
+    "de": "Auch die Dauer eines gegnerischen Effekts, der dem Verbündeten beim Hineinkommen zugefügt wird, beginnt erst zu laufen, wenn der Verbündete herauskommt, zum Beispiel beim verzauberten Zustand durch Mehiras „Verlockende Illusion“.",
+    "es": "El efecto de un enemigo aplicado al aliado mientras entra también empieza a contar cuando sale, por ejemplo, el estado hechizado de «Espejismo atrapante» de Mehira.",
+    "pt": "O efeito de um inimigo aplicado ao aliado enquanto ele entra também começa a contar quando ele sai, por exemplo a condição enfeitiçada de \"Miragem Sedutora\", de Mehira.",
+    "it": "Anche il tempo di un effetto applicato da un nemico all'alleato mentre entra inizia a scorrere quando l'alleato esce, ad esempio lo stato di ammaliamento di Miraggio ammaliante di Mehira.",
+    "pl": "Czas efektu, który wróg nałoży na sojusznika, gdy ten wchodzi, też zaczyna się liczyć po jego wyjściu. Tak jest na przykład z urokiem z umiejętności „Nęcący miraż” Mehiry.",
+    "tr": "Müttefik kutuya girerken bir düşmanın ona uyguladığı etkinin süresi de müttefik kutudan çıktığında işlemeye başlar; örneğin Mehira'nın \"Büyüleyici Serap\" yeteneğinden gelen büyülenmiş durumu.",
+    "id": "Efek musuh yang dikenakan pada sekutu itu saat dia masuk juga mulai dihitung saat dia keluar, misalnya status Bewitch dari Alluring Mirage milik Mehira.",
+    "vi": "Hiệu ứng mà một kẻ địch gây lên đồng minh đúng lúc họ đi vào cũng bắt đầu tính thời gian khi họ ra ngoài, ví dụ như trạng thái mê hoặc từ Sóng Trào Cuồng Mị của Mehira.",
+    "th": "เอฟเฟกต์ของศัตรูที่ใส่พันธมิตรในจังหวะที่เข้าไปก็เริ่มนับเวลาเมื่อออกมาจากกล่องเช่นกัน เช่น สถานะถูกสะกดจาก \"มายาล่อลวง\" ของเมฮิร่า"
   },
   "still-picked": {
     "en": "The ally in the box is still picked by Nerion's opening drowning, but not by Vala's notice or Bonnie's Aging.",
     "ja": "箱の中の味方は、ネルヴァが戦闘開始時に付与する「水難」マークの対象には選ばれますが、ヴィラの「予告状」やボニーの「衰え」の対象には選ばれません。",
     "ko": "상자 안의 아군은 네리온이 전투 시작 시 부여하는 익사 표식의 대상이 되지만, 베라의 예고나 보니의 쇠약 대상은 되지 않습니다.",
-    "zh": "魔盒中的友军仍会被涅尔瓦开场的“溺水”选中，但不会被维拉的“预告”或波妮的“衰老”选中。"
+    "zh": "魔盒中的友军仍会被涅尔瓦开场的“溺水”选中，但不会被维拉的“预告”或波妮的“衰老”选中。",
+    "zh-tw": "魔盒中的友軍仍會被涅爾瓦開場的「溺水」選中，但不會被維拉的「預告」或波妮的「衰老」選中。",
+    "ru": "Утопление Нериона в начале битвы всё равно выбирает союзника в шкатулке, а уведомление Валы и старение Бонни — нет.",
+    "fr": "L'allié dans la boîte est quand même choisi par la noyade de Nérion au début du combat, mais pas par l'avis de Vala ni par la Vieillesse de Bonnie.",
+    "de": "Der Verbündete in der Büchse wird trotzdem von Nerions Ertrinken zu Kampfbeginn ausgewählt, nicht aber von Valas Vorankündigung oder Bonnies Altern.",
+    "es": "El ahogamiento inicial de Nerión sigue eligiendo al aliado que está en la caja, pero el Aviso de Vala y el Envejecimiento de Bonnie no lo eligen.",
+    "pt": "O aliado na caixa ainda é escolhido pelo afogamento de Nerion no início da batalha, mas não pelo aviso de Vala nem pelo Envelhecimento de Bonnie.",
+    "it": "L'alleato nello scrigno viene comunque scelto dall'annegamento iniziale di Nerion, ma non dall'avvertimento di Vala né da Invecchiamento di Bonnie.",
+    "pl": "Sojusznik w puszce wciąż zostaje wybrany przez początkowe tonięcie Neriona, ale nie przez zawiadomienie Vali ani postarzenie Bonnie.",
+    "tr": "Kutudaki müttefik, Nerion'un savaş başlangıcındaki boğuluyor etkisi tarafından yine de seçilir; ancak Vala'nın bildirisi veya Bonnie'nin Yaşlanma etkisi tarafından seçilmez.",
+    "id": "Sekutu di dalam kotak tetap dipilih oleh drowning awal pertempuran dari Nerion, tetapi tidak oleh peringatan Vala atau Aging milik Bonnie.",
+    "vi": "Đồng minh trong chiếc hộp vẫn bị hiệu ứng nhấn chìm đầu trận của Nerion chọn, nhưng không bị Thông Báo của Vala hoặc Lão Hóa của Bonnie chọn.",
+    "th": "พันธมิตรที่อยู่ในกล่องยังถูกเลือกโดยการจมน้ำของเนเรียนตอนเริ่มต้นการต่อสู้ แต่จะไม่ถูกเลือกโดย \"ประกาศ\" ของวาลาหรือ \"แก่ตัว\" ของบอนนี"
   },
   "reinier-switch": {
     "en": "Reinier's Dynamic Balance still picks a hero who is in the box, as the ally or as the enemy of the switch, but does not move them. The other hero of the pair is still moved, and the hero in the box comes out where they went in.",
     "ja": "エニエの「動的平衡」は、箱の中にいる英雄も、エニエの味方か敵かを問わず入れ替えの対象に選びますが、その英雄を移動させることはありません。入れ替えのもう一方の英雄は通常どおり移動し、箱の中の英雄は箱に入った時の位置に出てきます。",
     "ko": "카투투카의 동작의 균형은 상자 안의 영웅도 교환의 아군 쪽이든 적군 쪽이든 대상으로 삼지만, 그 영웅의 위치는 바꾸지 않습니다. 교환의 다른 쪽 영웅은 그대로 이동하며, 상자 안의 영웅은 들어간 자리에서 나옵니다.",
-    "zh": "雷内亚的“动态平衡”仍会选中魔盒中的英雄（无论是互换中的友军一方还是敌军一方），但不会移动该英雄。互换的另一名英雄照常被移动，魔盒中的英雄则在进入魔盒的位置出来。"
+    "zh": "雷内亚的“动态平衡”仍会选中魔盒中的英雄（无论是互换中的友军一方还是敌军一方），但不会移动该英雄。互换的另一名英雄照常被移动，魔盒中的英雄则在进入魔盒的位置出来。",
+    "zh-tw": "雷內亞的「動態平衡」仍會選擇魔盒中的英雄，無論是作為換位的友軍還是敵人，但不會移動該英雄。這一對中的另一名英雄仍會被移動，而魔盒中的英雄會從進入的位置出來。",
+    "ru": "«Динамический баланс» Рейнира всё равно выбирает героя в шкатулке, будь он союзником или врагом в этом обмене, но не перемещает его. Второй герой пары всё равно перемещается, а герой из шкатулки выходит там, где вошёл.",
+    "fr": "« Équilibre dynamique » de Reinier choisit quand même un héros qui est dans la boîte, que ce soit comme allié ou comme ennemi de l'échange, mais ne le déplace pas. L'autre héros de la paire est quand même déplacé, et le héros dans la boîte ressort là où il est entré.",
+    "de": "Reiniers „Dynamisches Gleichgewicht“ wählt einen Helden, der in der Büchse ist, trotzdem aus, ob als Verbündeten oder als Gegner des Tauschs, bewegt ihn aber nicht. Der andere Held des Paars wird trotzdem bewegt, und der Held in der Büchse kommt dort heraus, wo er hineingekommen ist.",
+    "es": "«Equilibrio dinámico» de Reinier sigue eligiendo a un héroe que está en la caja, como el aliado o como el enemigo del intercambio, pero no lo mueve. El otro héroe del par se mueve de todos modos, y el héroe que está en la caja sale donde entró.",
+    "pt": "\"Equilíbrio Dinâmico\", de Reinier, ainda escolhe um herói que está na caixa, como o aliado ou como o inimigo da troca, mas não o move. O outro herói do par ainda é movido, e o herói na caixa sai no lugar em que entrou.",
+    "it": "Equilibrio dinamico di Reinier sceglie comunque un eroe che è nello scrigno, come alleato o come nemico dello scambio, ma non lo sposta. L'altro eroe della coppia viene comunque spostato, e l'eroe nello scrigno esce nel punto in cui è entrato.",
+    "pl": "„Dynamiczna równowaga” Reiniera wciąż wybiera bohatera, który jest w puszce, jako sojusznika lub jako wroga w tej zamianie, ale go nie przemieszcza. Drugi bohater z pary i tak zostaje przemieszczony, a bohater w puszce wychodzi tam, gdzie wszedł.",
+    "tr": "Reinier'ın \"Dinamik Denge\" yeteneği, kutudaki bir kahramanı yer değişiminin müttefiki ya da düşmanı olarak yine de seçer, ancak onu hareket ettirmez. Çiftin diğer kahramanı yine de hareket ettirilir ve kutudaki kahraman, kutuya girdiği yerde ortaya çıkar.",
+    "id": "Dynamic Balance milik Reinier tetap memilih hero yang berada di dalam kotak, baik sebagai sekutu maupun sebagai musuh dalam pertukaran itu, tetapi tidak memindahkannya. Hero lain dari pasangan itu tetap dipindahkan, dan hero di dalam kotak keluar di tempat dia masuk.",
+    "vi": "Cân Xứng Biến Chuyển của Reinier vẫn chọn một tướng đang ở trong chiếc hộp, dù với vai trò đồng minh hay kẻ địch của lần hoán đổi, nhưng không di chuyển tướng đó. Tướng còn lại trong cặp vẫn bị di chuyển, còn tướng trong chiếc hộp sẽ ra ở đúng nơi họ đã đi vào.",
+    "th": "\"สมดุลพลวัต\" ของไรเนียร์ยังเลือกฮีโร่ที่อยู่ในกล่อง ไม่ว่าจะในฐานะพันธมิตรหรือในฐานะศัตรูของการสลับ แต่จะไม่เคลื่อนย้ายฮีโร่คนนั้น ฮีโร่อีกคนในคู่นั้นยังถูกเคลื่อนย้าย และฮีโร่ที่อยู่ในกล่องจะออกมาตรงจุดที่เข้าไป"
   },
   "box-summon": {
     "en": "The box that remains after Pandora is defeated counts as a summon.",
     "ja": "パンドラが撃破された後に残る箱は、召喚ユニットとして扱われます。",
     "ko": "판도라가 처치당한 뒤 남는 상자는 소환물로 취급됩니다.",
-    "zh": "潘多拉被击败后留在场上的魔盒算作召唤物。"
+    "zh": "潘多拉被击败后留在场上的魔盒算作召唤物。",
+    "zh-tw": "潘朵拉被擊敗後留下的魔盒算作召喚物。",
+    "ru": "Шкатулка, которая остаётся после поражения Пандоры, считается призванным существом.",
+    "fr": "La boîte qui reste après la défaite de Pandora compte comme une invocation.",
+    "de": "Die Büchse, die zurückbleibt, nachdem Pandora besiegt wurde, zählt als Beschwörung.",
+    "es": "La caja que queda después de que Pandora cae derrotada cuenta como una invocación.",
+    "pt": "A caixa que permanece depois que Pandora é derrotada conta como uma invocação.",
+    "it": "Lo scrigno che resta dopo la sconfitta di Pandora conta come evocazione.",
+    "pl": "Puszka, która zostaje po pokonaniu Pandory, liczy się jako przywołaniec.",
+    "tr": "Pandora alt edildikten sonra geride kalan kutu çağrılmış birim sayılır.",
+    "id": "Kotak yang tersisa setelah Pandora dikalahkan dihitung sebagai unit panggilan.",
+    "vi": "Chiếc hộp còn lại sau khi Pandora bị đánh bại được tính là vật triệu hồi.",
+    "th": "กล่องที่ยังคงอยู่หลังจากแพนโดราพ่ายแพ้ถือเป็นยูนิตที่ถูกเรียกออกมา"
   }
 }

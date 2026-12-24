@@ -3,18 +3,54 @@
     "en": "Daimon looks for teammate characters on tiles immediately behind him, when multiple characters are in the same row, Daimon will prioritize the character to the left (higher hex ID).",
     "ja": "ダイモンは、自身のすぐ後ろのマスにいる同じチームのユニットを探します。同じ横列に複数いる場合は、左（マス番号が大きい方）にいるユニットを優先します。",
     "ko": "데이먼은 자신의 바로 뒤 타일에 있는 같은 팀 영웅을 찾습니다. 같은 행에 여러 명이 있으면 왼쪽(타일 번호가 큰 쪽)에 있는 영웅을 우선합니다.",
-    "zh": "戴蒙搜索自己正后方相邻格子上的队友，当同排有多个友方角色时，戴蒙会优先选择位置更靠左的角色（较高ID的格子）。"
+    "zh": "戴蒙搜索自己正后方相邻格子上的队友，当同排有多个友方角色时，戴蒙会优先选择位置更靠左的角色（较高ID的格子）。",
+    "zh-tw": "戴蒙會尋找緊鄰自己身後的格子上的隊友角色。若同一行有多名角色，戴蒙會優先選擇靠左（格子編號較大）的角色。",
+    "ru": "Дэймон ищет союзных персонажей на клетках непосредственно позади себя. Если в одном ряду несколько персонажей, Дэймон предпочитает того, кто левее (больший номер клетки).",
+    "fr": "Daimon cherche des coéquipiers sur les cases situées juste derrière lui. Quand plusieurs personnages sont dans la même rangée, Daimon donne la priorité à celui qui est le plus à gauche (plus grand numéro de case).",
+    "de": "Daimon sucht auf den Feldern unmittelbar hinter sich nach Verbündeten. Stehen mehrere Charaktere in derselben Reihe, bevorzugt Daimon den weiter links (höhere Feldnummer).",
+    "es": "Daimon busca compañeros de equipo en las casillas que están inmediatamente detrás de él; cuando hay varios personajes en la misma fila, Daimon da prioridad al que está a la izquierda (número de casilla mayor).",
+    "pt": "Daimon procura companheiros de equipe nos espaços imediatamente atrás dele; quando há vários personagens na mesma fileira, Daimon prioriza o personagem à esquerda (maior número de espaço).",
+    "it": "Daimon cerca i compagni di squadra sulle caselle immediatamente dietro di lui; quando più personaggi sono nella stessa fila, Daimon dà priorità a quello più a sinistra (numero di casella più alto).",
+    "pl": "Daimon szuka postaci ze swojej drużyny na polach bezpośrednio za nim. Gdy w tym samym rzędzie jest kilka postaci, Daimon daje pierwszeństwo tej po lewej (wyższy numer pola).",
+    "tr": "Daimon, hemen arkasındaki altıgenlerde takım arkadaşı arar. Aynı sırada birden fazla karakter varsa soldakine (daha büyük altıgen numarası) öncelik verir.",
+    "id": "Daimon mencari karakter rekan setim di petak-petak tepat di belakangnya. Jika ada beberapa karakter di baris yang sama, Daimon akan memprioritaskan karakter yang lebih ke kiri (nomor petak lebih besar).",
+    "vi": "Daimon tìm đồng đội trên các ô ngay phía sau cậu; khi có nhiều nhân vật ở cùng hàng, Daimon sẽ ưu tiên nhân vật ở bên trái (số hiệu ô lớn hơn).",
+    "th": "ไดม่อนค้นหาเพื่อนร่วมทีมบนช่องที่อยู่ติดกับเขาทางด้านหลัง หากมีตัวละครหลายคนอยู่ในแถวเดียวกัน ไดม่อนจะให้ความสำคัญกับคนที่อยู่ซ้ายกว่า (หมายเลขช่องมากกว่า)"
   },
   "enemy-team": {
     "en": "When on enemy team, Daimon prioritize teammates with the lower hex ID (180° rotation).",
     "ja": "ダイモンが敵チームにいる場合は、同じチームのユニットのうちマス番号が小さい方を優先します（180°回転）。",
     "ko": "적군 진영에 있을 때는 타일 번호가 더 작은 같은 팀 영웅을 우선합니다 (180° 회전).",
-    "zh": "当戴蒙处于敌方阵营时，则优先选择较低ID格子上的队友（180°旋转）。"
+    "zh": "当戴蒙处于敌方阵营时，则优先选择较低ID格子上的队友（180°旋转）。",
+    "zh-tw": "在敵方時，戴蒙優先選擇格子編號較小的隊友（旋轉180°）。",
+    "ru": "В команде врага Дэймон предпочитает союзников с меньшим номером клетки (поворот на 180°).",
+    "fr": "Dans l'équipe ennemie, Daimon donne la priorité aux coéquipiers ayant le plus petit numéro de case (rotation de 180°).",
+    "de": "Im gegnerischen Team bevorzugt Daimon Verbündete mit der niedrigeren Feldnummer (180°-Drehung).",
+    "es": "Cuando está en el equipo enemigo, Daimon da prioridad a los compañeros de equipo con el número de casilla menor (rotación de 180°).",
+    "pt": "Quando está na equipe inimiga, Daimon prioriza companheiros de equipe em espaços de menor número (rotação de 180°).",
+    "it": "Quando è nella squadra nemica, Daimon dà priorità ai compagni di squadra con il numero di casella più basso (rotazione di 180°).",
+    "pl": "Gdy Daimon jest w drużynie wroga, daje pierwszeństwo swoim sojusznikom na polach o niższych numerach (obrót o 180°).",
+    "tr": "Daimon düşman takımdayken altıgen numarası daha küçük olan takım arkadaşlarına öncelik verir (180° döndürme).",
+    "id": "Jika berada di tim musuh, Daimon memprioritaskan rekan setim dengan nomor petak lebih kecil (rotasi 180°).",
+    "vi": "Khi ở phe địch, Daimon ưu tiên đồng đội có số hiệu ô nhỏ hơn (xoay 180°).",
+    "th": "เมื่ออยู่ในทีมศัตรู ไดม่อนจะให้ความสำคัญกับเพื่อนร่วมทีมที่มีหมายเลขช่องน้อยกว่า (หมุน 180°)"
   },
   "opening-buff": {
     "en": "The bonded ally gets Buddy Barrier's temp buff at the start of battle, when Playtime Plunder gives Daimon his first shield.",
     "ja": "戦闘開始時、ダイモンが「生命変換」で最初のシールドを獲得すると、契約を結んだ「仲間」は「仲間の契約」の非永続バフを受けます。",
     "ko": "계약을 맺은 아군은 전투 시작 시 생명 전이로 데이먼이 첫 실드를 얻을 때 동료 계약의 비영구 버프를 받습니다.",
-    "zh": "战斗开始时，“生命转移”为戴蒙提供首个护盾，伙伴随即获得“伙伴契约”的非永久增益。"
+    "zh": "战斗开始时，“生命转移”为戴蒙提供首个护盾，伙伴随即获得“伙伴契约”的非永久增益。",
+    "zh-tw": "戰鬥開始時，「生命轉移」為戴蒙帶來第一個護盾，此時締結契約的友軍會獲得「夥伴契約」的非永久增益。",
+    "ru": "Союзник в связи получает временное усиление от умения «Дружеская защита» в начале битвы, когда «Озорная шалость» даёт Дэймону первый щит.",
+    "fr": "L'allié lié reçoit le buff temporaire de « Barrière amicale » au début du combat, quand « Pillage ludique » donne à Daimon son premier bouclier.",
+    "de": "Der verbundene Verbündete erhält den temporären Buff von „Kumpel-Barriere“ zu Kampfbeginn, sobald „Spiel-Plünderung“ Daimon seinen ersten Schild gewährt.",
+    "es": "El aliado vinculado recibe la ventaja temporal de «Barrera fraternal» al comienzo de la batalla, cuando «Saqueo lúdico» le da a Daimon su primer escudo.",
+    "pt": "O aliado vinculado recebe o incremento temporário de \"Barreira Camarada\" no início da batalha, quando \"Saque Astuto\" dá a Daimon seu primeiro escudo.",
+    "it": "L'alleato vincolato riceve il potenziamento temporaneo di Barriera amica all'inizio della battaglia, quando Saccheggio divertente fornisce a Daimon il suo primo scudo.",
+    "pl": "Powiązany sojusznik otrzymuje tymczasowe wzmocnienie z umiejętności „Bariera dla przyjaciół” na początku bitwy, gdy „Zabawa w grabież” daje Daimonowi jego pierwszą tarczę.",
+    "tr": "Daimon'ın bağ kurduğu müttefik, \"Dost Bariyeri\" yeteneğinin geçici buff'ını savaşın başında, \"Eğlenceli Yağma\" Daimon'a ilk kalkanını verdiğinde alır.",
+    "id": "Sekutu yang terikat mendapatkan buff sementara dari Buddy Barrier di awal pertempuran, saat Playtime Plunder memberi Daimon shield pertamanya.",
+    "vi": "Đồng minh liên kết nhận hiệu ứng có lợi tạm thời của Rào Chắn Chiến Hữu khi trận chiến bắt đầu, lúc Tranh Cướp Giờ Chơi cấp cho Daimon khiên chắn đầu tiên.",
+    "th": "พันธมิตรที่ผูกสัมพันธ์ด้วยจะได้รับบัฟชั่วคราวของ \"บาเรียคู่หู\" ตอนเริ่มต้นการต่อสู้ ในจังหวะที่ \"เล่นปล้นสะดม\" มอบโล่แรกให้ไดม่อน"
   }
 }

@@ -3,18 +3,54 @@
     "en": "Ruthless Rite's stat transfer is a temp buff. However, with Enhance Force it lasts until the battle ends and is no longer considered a temporary buff.",
     "ja": "「赦さずの儀式」で味方に移されるステータスは非永続バフです。ただし、覚醒の力を解放していると戦闘終了まで持続するため、非永続バフとは見なされなくなります。",
     "ko": "무자비한 의식의 속성 이전은 비영구 버프입니다. 다만 각성의 힘이 있으면 전투가 끝날 때까지 지속되므로 더 이상 비영구 버프로 보지 않습니다.",
-    "zh": "“无赦秘仪”的属性转移属于非永久增益。不过，拥有觉醒之力时，属性转移会持续到战斗结束，不再视为非永久增益。"
+    "zh": "“无赦秘仪”的属性转移属于非永久增益。不过，拥有觉醒之力时，属性转移会持续到战斗结束，不再视为非永久增益。",
+    "zh-tw": "「無赦祕儀」的屬性轉移是非永久增益。不過，擁有「覺醒之力」時，它會持續到戰鬥結束，不再視為非永久增益。",
+    "ru": "Перенос характеристик умения «Безжалостный ритуал» — временное усиление. Однако с умением «Лучшая сила» он длится до конца битвы и больше не считается временным усилением.",
+    "fr": "Le transfert de statistiques de « Rite impitoyable » est un buff temporaire. Cependant, avec « Force décuplée », il dure jusqu'à la fin du combat et n'est plus considéré comme un buff temporaire.",
+    "de": "Die Übertragung von Werten durch „Gnadenloses Ritual“ ist ein temporärer Buff. Mit „Kraft verbessern“ hält sie jedoch bis zum Ende des Kampfes an und gilt nicht mehr als temporärer Buff.",
+    "es": "La transferencia de estadísticas de «Rito despiadado» es una ventaja temporal. Sin embargo, con «Potenciar fuerza» dura hasta que termina la batalla y ya no se considera una ventaja temporal.",
+    "pt": "A transferência de atributos de \"Rito Inclemente\" é um incremento temporário. No entanto, com \"Força Concentrada\" ela dura até o fim da batalha e não é mais considerada um incremento temporário.",
+    "it": "Il trasferimento di valori di Rito spietato è un potenziamento temporaneo. Tuttavia, con Forza amplificata dura fino al termine della battaglia e non è più considerato un potenziamento temporaneo.",
+    "pl": "Przekazanie statystyk z umiejętności „Bezwzględny rytuał” to tymczasowe wzmocnienie. Jednak z umiejętnością „Przyrost siły” trwa ono do końca bitwy i nie jest już uznawane za tymczasowe wzmocnienie.",
+    "tr": "\"Acımasız Ayini\" yeteneğinin nitelik aktarımı geçici bir buff'tır. Ancak \"Kuvvet Geliştirme\" ile savaş bitene kadar sürer ve artık geçici buff sayılmaz.",
+    "id": "Transfer stat dari Ruthless Rite adalah buff sementara. Namun, dengan Enhance Force, transfer stat itu bertahan hingga pertempuran berakhir dan tidak lagi dianggap sebagai buff sementara.",
+    "vi": "Phần chuyển chỉ số của Nghi Lễ Tàn Độc là hiệu ứng có lợi tạm thời. Tuy nhiên, với Cường Hóa Lực Lượng, nó kéo dài đến hết trận và không còn được coi là hiệu ứng có lợi tạm thời.",
+    "th": "การถ่ายโอนค่าพลังของ \"พิธีกรรมไร้ปรานี\" เป็นบัฟชั่วคราว อย่างไรก็ตาม เมื่อมี \"พลังเพิ่มพูน\" บัฟนี้จะคงอยู่ไปจนกระทั่งการต่อสู้สิ้นสุดและไม่ถือเป็นบัฟชั่วคราวอีกต่อไป"
   },
   "haste-reduction": {
     "en": "An enemy who is unaffected at the moment a circle awakens does not get its Haste reduction, and still does not get it once the state has ended, as long as they stay in the circle. An enemy who leaves the circle and enters it again does get the reduction.",
     "ja": "魔法陣が光り出した瞬間にスーパーアーマー状態だった敵は、その魔法陣の速度減少効果を受けません。魔法陣の範囲内にとどまっている限り、スーパーアーマー状態が終わった後も受けません。魔法陣の範囲から出て再び入った敵は、速度減少効果を受けます。",
     "ko": "마법진이 활성화되는 순간 제어 면역 상태인 적은 급속 감소 효과를 받지 않으며, 마법진 범위 안에 계속 머무는 한 제어 면역이 끝난 뒤에도 받지 않습니다. 마법진 범위를 벗어났다가 다시 들어온 적은 급속 감소 효과를 받습니다.",
-    "zh": "法阵被点亮的瞬间处于霸体状态的敌人不会受到其急速降低效果；只要一直留在法阵范围内，霸体状态结束后也不会受到该效果。离开法阵范围后再次进入的敌人则会受到急速降低。"
+    "zh": "法阵被点亮的瞬间处于霸体状态的敌人不会受到其急速降低效果；只要一直留在法阵范围内，霸体状态结束后也不会受到该效果。离开法阵范围后再次进入的敌人则会受到急速降低。",
+    "zh-tw": "法陣被點亮的瞬間處於霸體的敵人，不會受到其急速降低效果，而且只要留在法陣內，霸體結束後也仍然不會受到。離開法陣後再次進入的敵人，則會受到急速降低效果。",
+    "ru": "Враг, невосприимчивый в момент пробуждения круга, не получает от него снижения ускорения и не получит его даже после окончания невосприимчивости, пока остаётся в круге. Враг, который выходит из круга и снова входит в него, получает снижение.",
+    "fr": "Un ennemi qui a le statut résistance au moment où un cercle s'éveille ne subit pas la réduction de vitesse de ce cercle, et ne la subit toujours pas une fois ce statut terminé, tant que l'ennemi reste dans le cercle. Un ennemi qui quitte le cercle et y entre de nouveau subit bien la réduction.",
+    "de": "Ein Gegner, der in dem Moment hartnäckig ist, in dem ein Kreis erwacht, erhält dessen Hast-Reduzierung nicht, und auch nach dem Ende dieses Zustands erhält er sie nicht, solange er im Kreis bleibt. Ein Gegner, der den Kreis verlässt und ihn wieder betritt, erhält die Reduzierung.",
+    "es": "Un enemigo que es inmutable en el momento en que un círculo despierta no recibe la reducción de celeridad de ese círculo, y sigue sin recibirla después de que el estado termina, mientras permanezca en el círculo. Un enemigo que sale del círculo y vuelve a entrar en él sí recibe la reducción.",
+    "pt": "Um inimigo que está incólume no momento em que um círculo desperta não sofre a redução de Aceleração desse círculo, e continua sem sofrê-la depois que a condição termina, enquanto permanecer no círculo. Um inimigo que sai do círculo e entra nele de novo sofre a redução.",
+    "it": "Un nemico che è intoccabile nel momento in cui un cerchio si risveglia non riceve la sua riduzione di Veemenza, e continua a non riceverla una volta terminato lo stato, finché resta nel cerchio. Un nemico che lascia il cerchio e vi rientra riceve invece la riduzione.",
+    "pl": "Wróg, który ma brak wpływu w chwili aktywacji kręgu, nie dostaje jego zmniejszenia pośpiechu i nie dostaje go także po zakończeniu tego stanu, dopóki pozostaje w kręgu. Wróg, który opuści krąg i wejdzie do niego ponownie, dostaje to zmniejszenie.",
+    "tr": "Bir çemberin uyandığı anda etkilenemez olan bir düşman, çemberin Çabukluk azaltmasını almaz; çemberin içinde kaldığı sürece, etkilenemez durumu sona erdikten sonra da almaz. Çemberden çıkıp tekrar giren bir düşman ise azaltmayı alır.",
+    "id": "Musuh yang unaffected pada saat sebuah lingkaran menjadi aktif tidak mendapatkan pengurangan Haste dari lingkaran itu, dan tetap tidak mendapatkannya setelah status itu berakhir, selama musuh itu tetap berada di dalam lingkaran. Musuh yang meninggalkan lingkaran lalu memasukinya lagi akan mendapatkan pengurangan tersebut.",
+    "vi": "Kẻ địch đang không bị ảnh hưởng vào đúng lúc một ma pháp trận thức tỉnh sẽ không chịu hiệu ứng giảm Cấp Tốc của ma pháp trận đó, và vẫn không chịu hiệu ứng này sau khi trạng thái ấy kết thúc, chừng nào chúng còn ở trong ma pháp trận. Kẻ địch rời khỏi ma pháp trận rồi đi vào lại thì có chịu hiệu ứng giảm này.",
+    "th": "ศัตรูที่อยู่ในสถานะไม่ได้รับผลในจังหวะที่วงเวทตื่นขึ้นจะไม่โดนการลดความไวของวงเวทนั้น และยังคงไม่โดนแม้สถานะนั้นสิ้นสุดลงแล้ว ตราบใดที่ยังอยู่ในวงเวท ส่วนศัตรูที่ออกจากวงเวทแล้วกลับเข้ามาอีกจะโดนการลดความไวนั้น"
   },
   "haste-examples": {
     "en": "Ravion, who can be unaffected as a battle starts, and a hero who has just taken his Objective are examples. Lily May is unaffected at the start too, but Rainstorm Ballet carries her out of the circle and back in, so she gets the reduction.",
     "ja": "戦闘開始時にスーパーアーマー状態になることがあるサリエや、サリエの任務カードを受け取ったばかりの英雄がその例です。メイも戦闘開始時はスーパーアーマー状態ですが、「疾雨の舞」で魔法陣の範囲から出て再び戻るため、速度減少効果を受けます。",
     "ko": "전투 시작 시 제어 면역 상태일 수 있는 사리에, 그리고 사리에의 임무 카드를 막 받은 영웅이 그 예입니다. 메이도 전투 시작 시 제어 면역 상태이지만, 스톰 댄스로 마법진 범위를 벗어났다가 돌아오므로 급속 감소 효과를 받습니다.",
-    "zh": "例如开场时可能处于霸体状态的沙利叶，以及刚领到其任务牌的英雄。五月开场时同样处于霸体状态，但“疾雨之舞”会让她离开法阵范围后再回来，因此她会受到急速降低。"
+    "zh": "例如开场时可能处于霸体状态的沙利叶，以及刚领到其任务牌的英雄。五月开场时同样处于霸体状态，但“疾雨之舞”会让她离开法阵范围后再回来，因此她会受到急速降低。",
+    "zh-tw": "例如戰鬥開始時可能處於霸體的沙利葉，以及剛接下他的任務牌的英雄。五月在開場時也處於霸體，但「疾雨之舞」會把她帶出法陣再帶回來，因此她會受到急速降低效果。",
+    "ru": "Примеры — Равион, который может быть невосприимчив в начале битвы, и герой, только что принявший его задачу. Лили Мэй тоже невосприимчива в начале битвы, но «Балет ливня» выносит её из круга и возвращает обратно, поэтому она получает снижение.",
+    "fr": "Ravian, qui peut avoir le statut résistance au début du combat, et un héros qui vient de recevoir l'objectif de Ravian en sont des exemples. Lily May a aussi le statut résistance au début, mais « Ballet torrentiel » la fait sortir du cercle puis y revenir, et elle subit donc la réduction.",
+    "de": "Beispiele sind Ravion, der zu Kampfbeginn hartnäckig sein kann, und ein Held, der gerade Ravions „Ziel“ angenommen hat. Auch Lily May ist zu Beginn hartnäckig, aber „Regensturmballett“ trägt sie aus dem Kreis heraus und wieder hinein, daher erhält sie die Reduzierung.",
+    "es": "Son ejemplos Ravion, que puede ser inmutable cuando comienza la batalla, y un héroe que acaba de aceptar el objetivo de «Deber designado» de Ravion. Lily May también es inmutable al comienzo, pero «Balé tormentoso» la lleva fuera del círculo y de vuelta a él, por lo que recibe la reducción.",
+    "pt": "Ravion, que pode estar incólume quando uma batalha começa, e um herói que acabou de receber o Objetivo dele são exemplos. Lily May também está incólume no início, mas \"Balé da Tormenta\" a leva para fora do círculo e de volta para dentro, então ela sofre a redução.",
+    "it": "Ne sono esempi Ravion, che può essere intoccabile a inizio battaglia, e un eroe che ha appena ricevuto il suo obiettivo. Anche Lily May è intoccabile all'inizio, ma Ballo temporalesco la porta fuori dal cerchio e poi di nuovo dentro, quindi riceve la riduzione.",
+    "pl": "Przykładami są Ravion, który może mieć brak wpływu na początku bitwy, oraz bohater, który właśnie przyjął jego zadanie. Lily May też ma brak wpływu na początku, ale „Burzowy balet” wyprowadza ją z kręgu i z powrotem do niego, więc dostaje ona to zmniejszenie.",
+    "tr": "Savaş başlarken etkilenemez olabilen Ravion buna bir örnektir; onun Görevini yeni almış bir kahraman da öyledir. Lily May de başlangıçta etkilenemezdir, ancak \"Fırtına Balesi\" onu çemberin dışına çıkarıp yeniden içine getirir; bu yüzden azaltmayı alır.",
+    "id": "Contohnya adalah Ravion, yang bisa unaffected saat pertempuran dimulai, dan hero yang baru saja menerima Tugas darinya. Lily May juga unaffected di awal pertempuran, tetapi Rainstorm Balet membawanya keluar dari lingkaran lalu masuk kembali, jadi dia mendapatkan pengurangan itu.",
+    "vi": "Ví dụ như Ravion, người có thể không bị ảnh hưởng khi trận chiến bắt đầu, và một tướng vừa mới nhận Mục Tiêu của anh. Lily May cũng không bị ảnh hưởng ở đầu trận, nhưng Vũ Điệu Cốc Vũ đưa cô ra khỏi ma pháp trận rồi trở lại, nên cô chịu hiệu ứng giảm này.",
+    "th": "ตัวอย่างคือราวิออน ซึ่งอาจอยู่ในสถานะไม่ได้รับผลตอนเริ่มต้นการต่อสู้ และฮีโร่ที่เพิ่งได้รับ \"ภารกิจ\" ของเขา ลิลี เมย์ก็อยู่ในสถานะไม่ได้รับผลตอนเริ่มต้นเช่นกัน แต่ \"ระบำพายุฝน\" พาเธอออกจากวงเวทแล้วกลับเข้ามา เธอจึงโดนการลดความไวนั้น"
   }
 }

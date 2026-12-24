@@ -3,30 +3,72 @@
     "en": "Saida looks for teammates starting from the tiles next to her and moving outward. The first 2 teammates she finds get the Drain Seeds:",
     "ja": "シーダは、自身に隣接するマスから外側へ範囲を広げながら同じチームのユニットを探し、最初に見つかった2体に「心食いの核」を植え付けます。",
     "ko": "시타는 자신에게 인접한 타일부터 바깥쪽으로 넓혀 가며 아군을 찾고, 처음 찾은 2명에게 흡수의 씨앗을 심습니다:",
-    "zh": "悉达从与她相邻的格子开始搜索队友，并向外扩展。最先找到的2名队友获得“吮噬心核”："
+    "zh": "悉达从与她相邻的格子开始搜索队友，并向外扩展。最先找到的2名队友获得“吮噬心核”：",
+    "zh-tw": "悉達從自己身旁的格子開始尋找隊友，並向外擴展。她最先找到的2名隊友會獲得「吮噬心核」：",
+    "ru": "Саида ищет союзников, начиная с соседних клеток и двигаясь наружу. Первые 2 найденных союзника получают семена истощения:",
+    "fr": "Saida cherche des coéquipiers en partant des cases à côté d'elle et en s'éloignant vers l'extérieur. Les 2 premiers coéquipiers qu'elle trouve reçoivent les Germes voraces :",
+    "de": "Saida sucht nach Verbündeten, zuerst auf den Feldern neben ihr und dann immer weiter nach außen. Die ersten 2 Verbündeten, die sie findet, erhalten die Entzug-Samen:",
+    "es": "Saida busca compañeros de equipo a partir de las casillas que están junto a ella y avanza hacia afuera. Los primeros 2 compañeros de equipo que encuentra reciben las semillas drenadoras:",
+    "pt": "Saida procura companheiros de equipe a partir dos espaços ao lado dela, avançando para fora. Os 2 primeiros companheiros de equipe que ela encontra recebem as Sementes Drenadoras:",
+    "it": "Saida cerca i compagni di squadra a partire dalle caselle accanto a lei, spostandosi verso l'esterno. I primi 2 compagni di squadra che trova ricevono i semi del salasso:",
+    "pl": "Saida szuka sojuszników, zaczynając od pól obok niej i przesuwając się na zewnątrz. Pierwszych 2 sojuszników, których znajdzie, otrzymuje wysysające nasiona:",
+    "tr": "Saida, takım arkadaşlarını yanındaki altıgenlerden başlayıp dışa doğru ilerleyerek arar. Bulduğu ilk 2 takım arkadaşı Soğurma Tohumlarını alır:",
+    "id": "Saida mencari rekan setim mulai dari petak-petak yang bersebelahan dengannya lalu bergerak ke luar. 2 rekan setim pertama yang ditemukannya mendapatkan Drain Seed:",
+    "vi": "Saida tìm đồng đội bắt đầu từ các ô ngay cạnh cô rồi tiến dần ra ngoài. 2 đồng đội đầu tiên cô tìm thấy sẽ nhận Hạt Mầm Hút Cạn:",
+    "th": "ไซดาค้นหาเพื่อนร่วมทีมโดยเริ่มจากช่องที่อยู่ติดกับเธอแล้วไล่ออกไปด้านนอก เพื่อนร่วมทีม 2 คนแรกที่เธอพบจะได้รับ \"เมล็ดพันธุ์ดูด\":"
   },
   "ring-1": {
     "en": "**Ring 1:** 6 tiles immediately adjacent, starting from frontmost row to rearmost row, and right to left (lower hex ID) within a row.",
     "ja": "**1周目：**隣接する6マス。最も前の横列から最も後ろの横列へ、同じ横列の中では右から左（マス番号が小さい方から）の順に調べます。",
     "ko": "**1번 고리:** 바로 인접한 6칸. 가장 앞 행에서 가장 뒤 행 순으로, 같은 행에서는 오른쪽에서 왼쪽으로(타일 번호가 작은 쪽부터) 확인합니다.",
-    "zh": "**第1环：**紧邻的6个格子，从最前排到最后排，同一排从右到左（较低ID的格子）。"
+    "zh": "**第1环：**紧邻的6个格子，从最前排到最后排，同一排从右到左（较低ID的格子）。",
+    "zh-tw": "**第1圈：**緊鄰的6格，從最前方的行到最後方的行，同一行內由右至左（格子編號較小者優先）。",
+    "ru": "**Кольцо 1:** 6 соседних клеток, от самого переднего ряда к самому заднему и справа налево в пределах ряда (сначала меньший номер клетки).",
+    "fr": "**Anneau 1 :** 6 cases immédiatement adjacentes, de la rangée la plus en avant à la rangée la plus en arrière, et de droite à gauche au sein d'une rangée (d'abord le plus petit numéro de case).",
+    "de": "**Ring 1:** 6 unmittelbar angrenzende Felder, von der vordersten zur hintersten Reihe und innerhalb einer Reihe von rechts nach links (niedrigere Feldnummer zuerst).",
+    "es": "**Anillo 1:** 6 casillas inmediatamente adyacentes, desde la fila de más adelante hasta la fila de más atrás, y de derecha a izquierda (primero el número de casilla menor) dentro de una misma fila.",
+    "pt": "**Anel 1:** 6 espaços imediatamente adjacentes, da fileira mais à frente até a fileira mais ao fundo, e da direita para a esquerda (primeiro o menor número de espaço) dentro de uma fileira.",
+    "it": "**Anello 1:** 6 caselle immediatamente adiacenti, dalla fila più avanzata alla fila più arretrata e, all'interno di una fila, da destra a sinistra (prima il numero di casella più basso).",
+    "pl": "**Pierścień 1:** 6 bezpośrednio sąsiadujących pól, od rzędu najbardziej wysuniętego do przodu do rzędu najbardziej wysuniętego do tyłu, a w obrębie rzędu od prawej do lewej (najpierw niższy numer pola).",
+    "tr": "**1. halka:** Hemen bitişikteki 6 altıgen; en öndeki sıradan en arkadaki sıraya doğru ve her sıra içinde sağdan sola (daha küçük altıgen numarasından başlayarak).",
+    "id": "**Ring 1:** 6 petak yang bersebelahan langsung, mulai dari baris paling depan ke baris paling belakang, dan dari kanan ke kiri (nomor petak lebih kecil lebih dulu) dalam satu baris.",
+    "vi": "**Vòng 1:** 6 ô lân cận ngay sát bên, bắt đầu từ hàng trước cùng đến hàng sau cùng, và trong cùng một hàng thì từ phải (số hiệu ô nhỏ hơn) sang trái.",
+    "th": "**วงที่ 1:** 6 ช่องที่อยู่ติดกันโดยตรง เริ่มจากแถวหน้าสุดไปแถวหลังสุด และภายในแถวเดียวกันไล่จากขวาไปซ้าย (หมายเลขช่องน้อยกว่าก่อน)"
   },
   "ring-2": {
     "en": "**Ring 2:** 12 tiles at distance 2, in the same order.",
     "ja": "**2周目：**2マス離れた位置の12マス。順番は1周目と同じです。",
     "ko": "**2번 고리:** 거리 2의 12칸. 같은 순서로 확인합니다.",
-    "zh": "**第2环：**距离为2的12个格子，顺序相同。"
-  },
-  "and-so-on": {
-    "en": "And so on...",
-    "ja": "以降も同様です。",
-    "ko": "이후에도 같은 방식으로 이어집니다.",
-    "zh": "以此类推..."
+    "zh": "**第2环：**距离为2的12个格子，顺序相同。",
+    "zh-tw": "**第2圈：**距離為2的12格，順序相同。",
+    "ru": "**Кольцо 2:** 12 клеток на расстоянии 2, в том же порядке.",
+    "fr": "**Anneau 2 :** 12 cases à une distance de 2, dans le même ordre.",
+    "de": "**Ring 2:** 12 Felder im Abstand 2, in derselben Reihenfolge.",
+    "es": "**Anillo 2:** 12 casillas a distancia 2, en el mismo orden.",
+    "pt": "**Anel 2:** 12 espaços a uma distância de 2, na mesma ordem.",
+    "it": "**Anello 2:** 12 caselle a distanza 2, nello stesso ordine.",
+    "pl": "**Pierścień 2:** 12 pól w odległości 2, w tej samej kolejności.",
+    "tr": "**2. halka:** 2 altıgen uzaklıktaki 12 altıgen, aynı sıralamayla.",
+    "id": "**Ring 2:** 12 petak pada jarak 2, dengan urutan yang sama.",
+    "vi": "**Vòng 2:** 12 ô ở khoảng cách 2, theo cùng thứ tự đó.",
+    "th": "**วงที่ 2:** 12 ช่องที่ระยะ 2 ในลำดับเดียวกัน"
   },
   "enemy-team": {
     "en": "When Saida is on the enemy team, the order within a row is flipped, from the higher hex ID to the lower (180° rotation).",
     "ja": "シーダが敵チームにいる場合は、同じ横列の中での順番が逆になり、マス番号が大きい方から小さい方へ調べます（180°回転）。",
     "ko": "시타가 적군 진영에 있으면 같은 행의 순서가 반대로 바뀌어, 타일 번호가 큰 쪽부터 확인합니다 (180° 회전).",
-    "zh": "当悉达处于敌方阵营时，同一排的顺序会翻转，从较高ID的格子到较低ID的格子（180°旋转）。"
+    "zh": "当悉达处于敌方阵营时，同一排的顺序会翻转，从较高ID的格子到较低ID的格子（180°旋转）。",
+    "zh-tw": "當悉達在敵方時，同一行內的順序會反過來，由較大的格子編號到較小的格子編號（旋轉180°）。",
+    "ru": "Если Саида в команде врага, порядок в пределах ряда обратный: от большего номера клетки к меньшему (поворот на 180°).",
+    "fr": "Quand Saida est dans l'équipe ennemie, l'ordre au sein d'une rangée est inversé, du plus grand numéro de case au plus petit (rotation de 180°).",
+    "de": "Gehört Saida zum gegnerischen Team, ist die Reihenfolge innerhalb einer Reihe umgekehrt, von der höheren Feldnummer zur niedrigeren (180°-Drehung).",
+    "es": "Cuando Saida está en el equipo enemigo, el orden dentro de una misma fila se invierte, del número de casilla mayor al menor (rotación de 180°).",
+    "pt": "Quando Saida está na equipe inimiga, a ordem dentro de uma fileira se inverte, do maior número de espaço ao menor (rotação de 180°).",
+    "it": "Quando Saida è nella squadra nemica, l'ordine all'interno di una fila si inverte, dal numero di casella più alto al più basso (rotazione di 180°).",
+    "pl": "Gdy Saida jest w drużynie wroga, kolejność w obrębie rzędu jest odwrócona: od wyższego numeru pola do niższego (obrót o 180°).",
+    "tr": "Saida düşman takımdayken bir sıra içindeki sıralama tersine döner: daha büyük altıgen numarasından daha küçüğüne doğru (180° döndürme).",
+    "id": "Jika Saida berada di tim musuh, urutan dalam satu baris dibalik, dari nomor petak lebih besar ke nomor petak lebih kecil (rotasi 180°).",
+    "vi": "Khi Saida ở phe địch, thứ tự trong cùng một hàng bị đảo ngược, từ số hiệu ô lớn hơn đến nhỏ hơn (xoay 180°).",
+    "th": "เมื่อไซดาอยู่ในทีมศัตรู ลำดับภายในแถวเดียวกันจะกลับด้าน โดยไล่จากหมายเลขช่องมากกว่าไปน้อยกว่า (หมุน 180°)"
   }
 }

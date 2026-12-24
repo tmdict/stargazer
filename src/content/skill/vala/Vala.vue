@@ -13,8 +13,8 @@ const t = useNoteWords(words)
     <template #skill2>
       <SkillSnippet :title="t('guide-targeting')">
         <p>{{ t('furthest') }}</p>
-        <p>{{ t('distance') }}</p>
-        <p>{{ t('tie') }}</p>
+        <p>{{ t('furthest-distance') }}</p>
+        <p>{{ t('furthest-tie') }}</p>
         <ul>
           <li><NoteText :text="t('ally-team')" /></li>
           <li><NoteText :text="t('enemy-team')" /></li>

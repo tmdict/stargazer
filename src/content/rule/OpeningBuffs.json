@@ -3,12 +3,36 @@
     "en": "Opening buffs",
     "ja": "戦闘開始時のバフ",
     "ko": "전투 시작 버프",
-    "zh": "开场增益"
+    "zh": "开场增益",
+    "zh-tw": "開場增益",
+    "ru": "Усиления в начале битвы",
+    "fr": "Buffs de début de combat",
+    "de": "Buffs zu Kampfbeginn",
+    "es": "Ventajas al comienzo de la batalla",
+    "pt": "Incrementos no início da batalha",
+    "it": "Potenziamenti di inizio battaglia",
+    "pl": "Wzmocnienia na początku bitwy",
+    "tr": "Savaş başlangıcı buff'ları",
+    "id": "Buff di awal pertempuran",
+    "vi": "Hiệu ứng có lợi đầu trận",
+    "th": "บัฟตอนเริ่มต้นการต่อสู้"
   },
   "timing": {
     "en": "Some skills that start with the battle give their buff with the caster's first action, and it takes effect at once, for example Kazim's Stormy Dominion or Perseus's Fertile Ground. An ally who acted before the caster has the buff only after their own first action.",
     "ja": "戦闘開始時に発動するスキルの中には、発動者の最初の行動時にバフを付与するものがあります。このバフは、付与と同時に効果を発揮します。カジムの「風の領域」やペルセウスの「豊穣の地」がその例です。発動者より先に行動した味方がこのバフを得るのは、自身の最初の行動を終えた後になります。",
     "ko": "전투 시작과 함께 발동하는 일부 스킬의 버프는 시전자의 첫 행동 시 즉시 적용됩니다. 카짐의 사냥의 경계나 페르세우스의 풍요의 대지가 그 예입니다. 시전자보다 먼저 행동한 아군은 자신의 첫 행동이 끝난 뒤에야 이 버프를 받습니다.",
-    "zh": "部分在战斗开始时发动的技能，其增益在施放者首次行动时立即生效，例如卡兹姆的“猎风之境”或珀尔修斯的“丰饶之地”。在施放者之前行动的友军，要到自身首次行动之后才会获得该增益。"
+    "zh": "部分在战斗开始时发动的技能，其增益在施放者首次行动时立即生效，例如卡兹姆的“猎风之境”或珀尔修斯的“丰饶之地”。在施放者之前行动的友军，要到自身首次行动之后才会获得该增益。",
+    "zh-tw": "有些在戰鬥開始時發動的技能，會隨施放者的首次行動給予增益，並且立即生效，例如卡茲姆的「獵風之境」或珀爾修斯的「豐饒之地」。比施放者更早行動的友軍，要到自己的首次行動之後才會擁有該增益。",
+    "ru": "Некоторые умения, срабатывающие в начале битвы, дают своё усиление вместе с первым действием применяющего их героя, и оно вступает в силу сразу, например «Владения ветролова» Казима или «Плодородная почва» Персея. Союзник, который действовал раньше этого героя, получает усиление только после собственного первого действия.",
+    "fr": "Certaines compétences qui se déclenchent au début du combat confèrent leur buff lors de la première action du lanceur, et ce buff prend effet immédiatement, par exemple « Règne de la tempête » de Kazim ou « Terre nourricière » de Persée. Un allié qui a agi avant le lanceur n'a le buff qu'après sa propre première action.",
+    "de": "Einige Fertigkeiten, die mit dem Kampf beginnen, gewähren ihren Buff mit der ersten Aktion des Wirkers, und der Buff wirkt sofort, zum Beispiel Kazims „Stürmische Herrschaft“ oder Perseus’ „Fruchtbarer Boden“. Ein Verbündeter, der vor dem Wirker gehandelt hat, hat den Buff erst nach seiner eigenen ersten Aktion.",
+    "es": "Algunas habilidades que se activan con el comienzo de la batalla otorgan su ventaja con la primera acción del lanzador, y esta surte efecto de inmediato; por ejemplo, «Dominio tormentoso» de Kazim o «Tierra fértil» de Perseus. Un aliado que actuó antes que el lanzador solo tiene la ventaja después de su propia primera acción.",
+    "pt": "Algumas habilidades que começam junto com a batalha concedem seu incremento com a primeira ação do lançador, e ele entra em vigor imediatamente, por exemplo \"Domínio Tempestuoso\", de Kazim, ou \"Solo Fértil\", de Perseus. Um aliado que agiu antes do lançador só tem o incremento depois da própria primeira ação.",
+    "it": "Alcune abilità che si attivano con l'inizio della battaglia forniscono il loro potenziamento con la prima azione dell'esecutore, e questo ha effetto subito, ad esempio Dominio tempestoso di Kazim o Terreno fertile di Perseus. Un alleato che ha agito prima dell'esecutore ha il potenziamento solo dopo la propria prima azione.",
+    "pl": "Niektóre umiejętności, które uruchamiają się na początku bitwy, dają swoje wzmocnienie wraz z pierwszym działaniem bohatera, który ich używa, i zaczyna ono działać od razu. Tak jest na przykład z umiejętnością „Burzowe panowanie” Kazima lub „Żyzna ziemia” Perseusa. Sojusznik, który działał przed tym bohaterem, ma wzmocnienie dopiero po własnym pierwszym działaniu.",
+    "tr": "Savaşla birlikte başlayan bazı yetenekler (örneğin Kazim'in \"Fırtınalı Egemenlik\" veya Perseus'un \"Verimli Topraklar\" yeteneği) buff'larını yeteneği kullananın ilk eylemiyle birlikte verir ve bu buff hemen etkili olur. Yeteneği kullanandan önce eylemde bulunmuş bir müttefik, buff'a ancak kendi ilk eyleminden sonra sahip olur.",
+    "id": "Beberapa skill yang aktif saat pertempuran dimulai memberikan buff-nya bersamaan dengan tindakan pertama penggunanya, dan buff itu langsung berlaku, misalnya Stormy Dominion milik Kazim atau Fertile Ground milik Perseus. Sekutu yang bertindak sebelum pengguna skill tersebut baru memiliki buff itu setelah tindakan pertamanya sendiri.",
+    "vi": "Một số kỹ năng bắt đầu cùng lúc với trận chiến sẽ cấp hiệu ứng có lợi cùng với hành động đầu tiên của người thi triển, và hiệu ứng đó có hiệu lực ngay lập tức, ví dụ như Quyền Năng Bão Tố của Kazim hoặc Vùng Đất Màu Mỡ của Perseus. Đồng minh nào đã hành động trước người thi triển thì chỉ có hiệu ứng này sau hành động đầu tiên của chính đồng minh đó.",
+    "th": "สกิลบางอย่างที่เริ่มทำงานพร้อมการต่อสู้จะมอบบัฟในการลงมือครั้งแรกของผู้ร่าย และบัฟนั้นมีผลทันที เช่น \"อาณาจักรพายุ\" ของคาซิม หรือ \"ผืนดินอุดมสมบูรณ์\" ของเพอร์เซอุส พันธมิตรที่ลงมือก่อนผู้ร่ายจะมีบัฟนี้หลังจากการลงมือครั้งแรกของตัวเองแล้วเท่านั้น"
   }
 }

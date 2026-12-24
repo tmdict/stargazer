@@ -3,18 +3,54 @@
     "en": "Absolute Defense grants a temporary buff to the ally in the Doomfield.",
     "ja": "「絶対防御」は、「災厄中枢」の上にいる味方に非永続バフを付与します。",
     "ko": "절대 방어는 재앙의 영역에 있는 아군에게 비영구 버프를 부여합니다.",
-    "zh": "“绝对防御”会为“灾厄枢纽”内的友军提供非永久增益。"
+    "zh": "“绝对防御”会为“灾厄枢纽”内的友军提供非永久增益。",
+    "zh-tw": "「絕對防禦」會給予「災厄樞紐」上的友軍一個非永久增益。",
+    "ru": "«Абсолютная защита» даёт временное усиление союзнику на поле рока.",
+    "fr": "« Défense absolue » confère un buff temporaire à l'allié dans le Champ du destin.",
+    "de": "„Absolute Verteidigung“ gewährt dem Verbündeten im Unheilsfeld einen temporären Buff.",
+    "es": "«Defensa absoluta» otorga una ventaja temporal al aliado que está en el campo de perdición.",
+    "pt": "\"Defesa Absoluta\" concede um incremento temporário ao aliado no Campo da Perdição.",
+    "it": "Difesa totale fornisce un potenziamento temporaneo all'alleato nel Campo apocalittico.",
+    "pl": "„Ochrona absolutna” zapewnia tymczasowe wzmocnienie sojusznikowi w Polu Zagłady.",
+    "tr": "\"Mutlak Savunma\", Kıyamet Alanı'ndaki müttefike geçici bir buff verir.",
+    "id": "Absolute Defense memberikan buff sementara kepada sekutu di dalam Doomfield.",
+    "vi": "Phòng Thủ Tuyệt Đối cấp một hiệu ứng có lợi tạm thời cho người đồng minh đang ở trong Vùng Diệt Vong.",
+    "th": "\"ป้องกันสัมบูรณ์\" มอบบัฟชั่วคราวให้พันธมิตรที่อยู่ใน \"ทุ่งมรณะ\""
   },
   "doomfield-end": {
     "en": "The Doomfield's ATK and range bonuses last only while Gunnar is alive and the ally stays on its tile. If the ally leaves, the bonuses end after about 3 seconds and the Doomfield disappears: returning to the tile behind Gunnar does not bring it back. If Gunnar is defeated, the Doomfield and both bonuses end at once.",
     "ja": "「災厄中枢」による攻撃力と射程の上昇は、レトゥムが生存していて、対象の味方がそのマスにとどまっている間だけ持続します。味方がマスを離れると、約3秒後に2つの効果が終了し、「災厄中枢」も消失します。その後にレトゥムの後方1マスへ戻っても、「災厄中枢」は復活しません。レトゥムが撃破されると、「災厄中枢」と2つの効果は直ちに消失します。",
     "ko": "재앙의 영역의 공격력과 일반 공격 사거리 증가는 군나르가 살아 있고 해당 아군이 그 타일에 머무는 동안에만 유지됩니다. 아군이 타일을 벗어나면 약 3초 뒤 버프가 사라지고 재앙의 영역도 함께 사라지며, 군나르 뒤로 돌아와도 다시 생성되지 않습니다. 군나르가 처치되면 재앙의 영역과 두 버프가 즉시 사라집니다.",
-    "zh": "“灾厄枢纽”的攻击力和普通攻击距离加成仅在勒图姆存活且该友军停留在枢纽所在格时有效。友军离开后，加成约3秒后消失，“灾厄枢纽”也随之消失，此后即使回到勒图姆身后也不会重新生成。勒图姆被击败时，“灾厄枢纽”和两项加成立即消失。"
+    "zh": "“灾厄枢纽”的攻击力和普通攻击距离加成仅在勒图姆存活且该友军停留在枢纽所在格时有效。友军离开后，加成约3秒后消失，“灾厄枢纽”也随之消失，此后即使回到勒图姆身后也不会重新生成。勒图姆被击败时，“灾厄枢纽”和两项加成立即消失。",
+    "zh-tw": "「災厄樞紐」的攻擊力和普通攻擊距離加成，只在勒圖姆存活且該友軍留在其格子上時有效。若該友軍離開，加成會在約3秒後結束，「災厄樞紐」也會消失：回到勒圖姆身後的格子並不會讓它重新出現。若勒圖姆被擊敗，「災厄樞紐」和兩項加成會立即結束。",
+    "ru": "Бонусы поля рока к атаке и дальности обычной атаки действуют, только пока Гуннар жив и союзник остаётся на клетке поля. Если союзник уходит, бонусы заканчиваются примерно через 3 с., а поле рока исчезает: возвращение на клетку позади Гуннара его не восстановит. Если Гуннар терпит поражение, поле рока и оба бонуса заканчиваются сразу.",
+    "fr": "Les bonus d'ATQ et de portée du Champ du destin ne durent que tant que Gunnar est en vie et que l'allié reste sur la case du Champ. Si l'allié la quitte, les bonus prennent fin au bout d'environ 3 s et le Champ du destin disparaît : revenir sur la case derrière Gunnar ne le fait pas réapparaître. Si Gunnar est vaincu, le Champ du destin et les deux bonus prennent fin immédiatement.",
+    "de": "Die Boni des Unheilsfelds auf ANG und Reichweite halten nur an, solange Gunnar am Leben ist und der Verbündete auf dem Unheilsfeld bleibt. Verlässt der Verbündete es, enden die Boni nach etwa 3 Sekunden und das Unheilsfeld verschwindet: Eine Rückkehr auf das Feld hinter Gunnar bringt es nicht zurück. Wird Gunnar besiegt, enden das Unheilsfeld und beide Boni sofort.",
+    "es": "Las bonificaciones de ATQ y de alcance del campo de perdición duran solo mientras Gunnar está vivo y el aliado permanece en la casilla del campo. Si el aliado la abandona, las bonificaciones terminan después de unos 3 segundos y el campo de perdición desaparece: volver a la casilla detrás de Gunnar no lo recupera. Si Gunnar cae derrotado, el campo de perdición y ambas bonificaciones terminan de inmediato.",
+    "pt": "Os bônus de ATQ e de alcance do Campo da Perdição duram apenas enquanto Gunnar está vivo e o aliado permanece no espaço do campo. Se o aliado sair, os bônus terminam depois de cerca de 3 segundos e o Campo da Perdição desaparece: voltar ao espaço atrás de Gunnar não o traz de volta. Se Gunnar for derrotado, o Campo da Perdição e os dois bônus terminam imediatamente.",
+    "it": "I bonus all'ATT e alla gittata del Campo apocalittico durano solo finché Gunnar è in vita e l'alleato resta sulla casella del campo. Se l'alleato se ne va, i bonus terminano dopo circa 3 secondi e il Campo apocalittico scompare: tornare sulla casella dietro Gunnar non lo fa riapparire. Se Gunnar viene sconfitto, il Campo apocalittico ed entrambi i bonus terminano subito.",
+    "pl": "Premie do ATK i zasięgu z Pola Zagłady utrzymują się tylko tak długo, jak długo Gunnar żyje, a sojusznik pozostaje na polu, na którym ono leży. Jeśli sojusznik odejdzie, premie kończą się po około 3 sekundach, a Pole Zagłady znika: powrót na pole za Gunnarem go nie przywraca. Jeśli Gunnar zostanie pokonany, Pole Zagłady i obie premie kończą się od razu.",
+    "tr": "Kıyamet Alanı'nın SLD ve menzil bonusları, yalnızca Gunnar hayatta olduğu ve müttefik alanın altıgeninde kaldığı sürece devam eder. Müttefik ayrılırsa bonuslar yaklaşık 3 saniye sonra sona erer ve Kıyamet Alanı kaybolur; Gunnar'ın arkasındaki altıgene dönmek onu geri getirmez. Gunnar alt edilirse Kıyamet Alanı ve her iki bonus anında sona erer.",
+    "id": "Bonus ATK dan jangkauan dari Doomfield hanya bertahan selama Gunnar masih hidup dan sekutu itu tetap berada di petak Doomfield. Jika sekutu itu pergi, kedua bonus berakhir setelah sekitar 3 detik dan Doomfield menghilang: kembali ke petak di belakang Gunnar tidak memunculkannya lagi. Jika Gunnar dikalahkan, Doomfield dan kedua bonus langsung berakhir.",
+    "vi": "Phần cộng thêm ATK và phạm vi đòn đánh thường của Vùng Diệt Vong chỉ kéo dài khi Gunnar còn sống và đồng minh vẫn ở trên ô của vùng này. Nếu đồng minh rời đi, các phần cộng thêm kết thúc sau khoảng 3 giây và Vùng Diệt Vong biến mất: quay lại ô phía sau Gunnar cũng không khiến nó xuất hiện trở lại. Nếu Gunnar bị đánh bại, Vùng Diệt Vong và cả hai phần cộng thêm kết thúc ngay lập tức.",
+    "th": "โบนัส ATK และระยะการโจมตีธรรมดาจาก \"ทุ่งมรณะ\" จะคงอยู่เฉพาะตอนที่กุนนาร์ยังมีชีวิตอยู่และพันธมิตรคนนั้นยังอยู่บนช่องของทุ่ง หากพันธมิตรออกไป โบนัสจะสิ้นสุดหลังผ่านไปประมาณ 3 วินาที และ \"ทุ่งมรณะ\" จะหายไป: การกลับไปที่ช่องด้านหลังกุนนาร์ไม่ทำให้ทุ่งกลับมาอีก หากกุนนาร์พ่ายแพ้ \"ทุ่งมรณะ\" และโบนัสทั้งสองจะสิ้นสุดทันที"
   },
   "ally-range": {
     "en": "The Doomfield does not check the ally's own range. A melee hero still walks into their own range before attacking, so they leave the tile and lose the bonuses, for example Perseus (range 1) or Korin (range 2).",
     "ja": "「災厄中枢」は、味方の本来の射程を考慮しません。近距離の英雄は、本来の射程内まで歩いて近づいてから攻撃するため、マスを離れて効果を失います。ペルセウス（射程1マス）やコリン（射程2マス）がその例です。",
     "ko": "재앙의 영역은 아군의 본래 사거리를 따지지 않습니다. 근접 영웅은 여전히 본래 사거리까지 다가간 뒤 공격하므로, 그 타일을 벗어나 버프를 잃습니다. 페르세우스(사거리 1칸), 콜린(사거리 2칸)이 그 예입니다.",
-    "zh": "“灾厄枢纽”不看友军自身的普通攻击距离。近战英雄仍会先走到自身的攻击距离内再攻击，因此会离开枢纽所在格并失去加成，例如珀尔修斯（攻击距离1格）或科林（攻击距离2格）。"
+    "zh": "“灾厄枢纽”不看友军自身的普通攻击距离。近战英雄仍会先走到自身的攻击距离内再攻击，因此会离开枢纽所在格并失去加成，例如珀尔修斯（攻击距离1格）或科林（攻击距离2格）。",
+    "zh-tw": "「災厄樞紐」不會檢查友軍自身的普通攻擊距離。近戰英雄仍會先走進自己的攻擊距離再攻擊，因此會離開該格子並失去加成，例如珀爾修斯（攻擊距離1）或科林（攻擊距離2）。",
+    "ru": "Поле рока не учитывает собственную дальность союзника. Герой ближнего боя всё равно подходит на свою дальность, прежде чем атаковать, поэтому уходит с клетки и теряет бонусы, например Персей (дальность 1) или Корин (дальность 2).",
+    "fr": "Le Champ du destin ne vérifie pas la portée propre de l'allié. Un héros de mêlée avance quand même jusqu'à sa propre portée avant d'attaquer ; il quitte donc la case et perd les bonus, par exemple Persée (portée de 1) ou Korin (portée de 2).",
+    "de": "Das Unheilsfeld berücksichtigt die eigene Reichweite des Verbündeten nicht. Ein Nahkampfheld läuft vor dem Angriff trotzdem bis auf seine eigene Reichweite heran, verlässt dadurch das Feld und verliert die Boni, zum Beispiel Perseus (Reichweite 1) oder Korin (Reichweite 2).",
+    "es": "El campo de perdición no tiene en cuenta el alcance propio del aliado. Un héroe cuerpo a cuerpo camina de todos modos hasta su propio alcance antes de atacar, por lo que abandona la casilla y pierde las bonificaciones, por ejemplo, Perseus (alcance 1) o Korin (alcance 2).",
+    "pt": "O Campo da Perdição não verifica o alcance do próprio aliado. Um herói de combate corpo a corpo ainda caminha até ter o inimigo dentro do próprio alcance antes de atacar, então ele sai do espaço e perde os bônus, por exemplo Perseus (alcance 1) ou Korin (alcance 2).",
+    "it": "Il Campo apocalittico non tiene conto della gittata propria dell'alleato. Un eroe da mischia si avvicina comunque fino alla propria gittata prima di attaccare, quindi lascia la casella e perde i bonus, ad esempio Perseus (gittata 1) o Korin (gittata 2).",
+    "pl": "Pole Zagłady nie sprawdza własnego zasięgu sojusznika. Bohater walczący wręcz przed atakiem i tak podchodzi na odległość własnego zasięgu, więc opuszcza to pole i traci premie, na przykład Perseus (zasięg 1) lub Korin (zasięg 2).",
+    "tr": "Kıyamet Alanı, müttefikin kendi menzilini dikkate almaz. Yakın dövüş kahramanı saldırmadan önce yine de kendi menziline kadar yürür; bu yüzden altıgenden ayrılır ve bonusları kaybeder. Perseus (menzil 1) veya Korin (menzil 2) buna örnektir.",
+    "id": "Doomfield tidak memeriksa jangkauan sekutu itu sendiri. Hero jarak dekat tetap berjalan hingga target masuk ke jangkauannya sendiri sebelum menyerang, jadi dia meninggalkan petak tersebut dan kehilangan bonusnya, misalnya Perseus (jangkauan 1) atau Korin (jangkauan 2).",
+    "vi": "Vùng Diệt Vong không xét đến phạm vi đòn đánh thường của chính đồng minh. Tướng cận chiến vẫn đi đến khi kẻ địch nằm trong phạm vi của chính mình rồi mới tấn công, nên họ rời khỏi ô và mất các phần cộng thêm, ví dụ như Perseus (phạm vi 1) hoặc Korin (phạm vi 2).",
+    "th": "\"ทุ่งมรณะ\" ไม่ตรวจดูระยะการโจมตีธรรมดาของตัวพันธมิตรเอง ฮีโร่ระยะประชิดยังคงเดินเข้าไปจนถึงระยะของตัวเองก่อนโจมตี จึงออกจากช่องนั้นและเสียโบนัสไป เช่น เพอร์เซอุส (ระยะ 1) หรือโคริน (ระยะ 2)"
   }
 }

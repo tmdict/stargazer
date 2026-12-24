@@ -32,6 +32,7 @@ npm run test          # all tests (test:unit, test:it, test:watch)
 npm run data          # copy the data pack into src/pack/ (dev, test and check run it first)
 npm run data:pin      # record in data.lock the data pack version the build uses
 npm run fits          # make the data pack's fit table in the DATA_PACK_DIR folder
+npm run notes         # list where a skill note's translations differ from its English
 ```
 
 ## Common tasks
@@ -54,7 +55,7 @@ Add `src/lib/skills/characters/<slug>.ts`, or `seasonal/` for a unit that rotate
 
 ### Adding a skill note
 
-A hero's skill note is a layout, `src/content/skill/<slug>/<HeroNameCamelCase>.vue`, and a `.json` of the same name with its words in every app locale ([Skills](/docs/architecture/SKILLS.md#commentary-snippets)). Name each text for what it says, and take a common title such as Targeting from `src/content/rule/shared.json`. The note's boards are `GridSnippet`s. Boards that belong together sit in a `GridSnippetRow`, a board's `caption` puts a line of small text under it, and `arrows` in its grid style draw moves between tiles. A board that shows which units a skill takes puts a hero on every candidate, dims the ones it passes over (`dimmed`) and lights the border of the ones it takes (`outlined`). A board that shows an order numbers the tiles instead, since a number on a portrait is hard to read.
+A hero's skill note is a layout, `src/content/skill/<slug>/<HeroNameCamelCase>.vue`, and a `.json` of the same name with its words in every skill text language ([Skills](/docs/architecture/SKILLS.md#commentary-snippets)). Name each text for what it says, and take a common title such as Targeting from `src/content/rule/shared.json`. The note's boards are `GridSnippet`s. Boards that belong together sit in a `GridSnippetRow`, a board's `caption` puts a line of small text under it, and `arrows` in its grid style draw moves between tiles. A board that shows which units a skill takes puts a hero on every candidate, dims the ones it passes over (`dimmed`) and lights the border of the ones it takes (`outlined`). A board that shows an order numbers the tiles instead, since a number on a portrait is hard to read. [Note Terms](/docs/architecture/skills/NOTE_TERMS.md) has the words for the languages that are not site languages. Run `npm run notes` when the words are done, and look at each line it prints for them.
 
 ### Adding a screenshot screen
 

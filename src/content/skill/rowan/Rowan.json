@@ -3,12 +3,36 @@
     "en": "When several allies within 2 tiles are above 600 Energy at the same moment, the energy potion goes to the one furthest forward: the ally on the highest hex ID.",
     "ja": "周囲2マス以内に、SPが600より高い味方が同時に複数いる場合、「SPポーション」は最も前にいる味方、つまりマス番号が最も大きい味方が飲みます。",
     "ko": "주변 2칸 이내에서 여러 아군의 에너지가 동시에 600보다 높으면, 에너지 포션은 가장 앞쪽에 있는 아군, 즉 타일 번호가 가장 큰 아군이 사용합니다.",
-    "zh": "当周围2格内同时有多名友军的能量高于600时，“能量药剂”会优先给位置最靠前的友军，即所在格子ID最高的友军。"
+    "zh": "当周围2格内同时有多名友军的能量高于600时，“能量药剂”会优先给位置最靠前的友军，即所在格子ID最高的友军。",
+    "zh-tw": "當2格範圍內有多名友軍同時高於600點能量時，「能量藥劑」會給予最靠前的一名，即格子編號最大的友軍。",
+    "ru": "Если сразу у нескольких союзников в радиусе 2 клеток больше 600 энергии, энергозелье достаётся тому, кто дальше всех впереди: союзнику с наибольшим номером клетки.",
+    "fr": "Quand plusieurs alliés dans un rayon de 2 cases dépassent 600 points d'énergie au même moment, la potion d'énergie va à celui qui est le plus en avant : l'allié sur le plus grand numéro de case.",
+    "de": "Haben mehrere Verbündete innerhalb von 2 Feldern im selben Moment mehr als 600 Energie, geht der Energietrank an den, der am weitesten vorn steht: den Verbündeten auf dem Feld mit der höchsten Nummer.",
+    "es": "Cuando varios aliados a 2 casillas de distancia o menos superan los 600 de energía en el mismo momento, la poción energética es para el que está más adelante: el aliado que está en la casilla de número mayor.",
+    "pt": "Quando vários aliados a até 2 espaços estão acima de 600 de Energia no mesmo momento, a poção de energia vai para o que está mais à frente: o aliado no espaço de maior número.",
+    "it": "Quando più alleati entro 2 caselle hanno nello stesso momento più di 600 di Energia, la pozione di Energia va a quello più avanti di tutti: l'alleato con il numero di casella più alto.",
+    "pl": "Gdy kilku sojuszników w promieniu 2 pól ma w tej samej chwili więcej niż 600 pkt energii, mikstura energii trafia do tego najbardziej wysuniętego do przodu: sojusznika na polu o najwyższym numerze.",
+    "tr": "2 altıgen içindeki birkaç müttefikin Enerjisi aynı anda 600'ün üzerindeyse enerji iksiri en ileride olana, yani en büyük altıgen numarasındaki müttefike gider.",
+    "id": "Jika beberapa sekutu dalam jarak 2 petak memiliki Energy di atas 600 pada saat yang sama, Energy Potion diberikan kepada sekutu yang paling depan: sekutu di nomor petak terbesar.",
+    "vi": "Khi nhiều đồng minh trong phạm vi 2 ô có trên 600 Năng Lượng vào cùng một thời điểm, Thuốc Năng Lượng dành cho người ở xa nhất về phía trước: đồng minh đứng trên ô có số hiệu lớn nhất.",
+    "th": "เมื่อพันธมิตรหลายคนภายใน 2 ช่องมีพลังงานสูงกว่า 600 หน่วยในจังหวะเดียวกัน โพชั่นพลังงานจะไปหาคนที่อยู่หน้าสุดในกลุ่มนั้น: พันธมิตรที่อยู่บนหมายเลขช่องมากที่สุด"
   },
   "enemy-team": {
     "en": "When on enemy team, the ally on the lowest hex ID drinks it first (180° rotation).",
     "ja": "ロワンが敵チームにいる場合は、マス番号が最も小さい味方が先に飲みます（180°回転）。",
     "ko": "로완이 적 팀일 때는 타일 번호가 가장 작은 아군이 먼저 사용합니다(180° 회전).",
-    "zh": "当罗万处于敌方阵营时，则优先给较低ID格子上的友军（180°旋转）。"
+    "zh": "当罗万处于敌方阵营时，则优先给较低ID格子上的友军（180°旋转）。",
+    "zh-tw": "在敵方時，由格子編號最小的友軍先飲用（旋轉180°）。",
+    "ru": "В команде врага его первым выпивает союзник с наименьшим номером клетки (поворот на 180°).",
+    "fr": "Quand Rowan est dans l'équipe ennemie, c'est l'allié sur le plus petit numéro de case qui la boit en premier (rotation de 180°).",
+    "de": "Gehört Rowan zum gegnerischen Team, trinkt zuerst der Verbündete auf dem Feld mit der niedrigsten Nummer den Energietrank (180°-Drehung).",
+    "es": "Cuando está en el equipo enemigo, el primero en beberla es el aliado que está en la casilla de número menor (rotación de 180°).",
+    "pt": "Quando ele está na equipe inimiga, o aliado no espaço de menor número bebe a poção primeiro (rotação de 180°).",
+    "it": "Quando è nella squadra nemica, la beve per primo l'alleato con il numero di casella più basso (rotazione di 180°).",
+    "pl": "Gdy Rowan jest w drużynie wroga, pierwszy wypija ją jego sojusznik na polu o najniższym numerze (obrót o 180°).",
+    "tr": "Rowan düşman takımdayken iksiri önce en küçük altıgen numarasındaki müttefik içer (180° döndürme).",
+    "id": "Jika Rowan berada di tim musuh, sekutu di nomor petak terkecil meminumnya lebih dulu (rotasi 180°).",
+    "vi": "Khi Rowan ở phe địch, đồng minh đứng trên ô có số hiệu nhỏ nhất uống thuốc trước (xoay 180°).",
+    "th": "เมื่อโรแวนอยู่ในทีมศัตรู พันธมิตรที่อยู่บนหมายเลขช่องน้อยที่สุดจะได้ดื่มก่อน (หมุน 180°)"
   }
 }

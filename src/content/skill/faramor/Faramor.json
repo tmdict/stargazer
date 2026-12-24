@@ -3,12 +3,36 @@
     "en": "Faramor looks for teammate characters on tiles adjacent to him, prioritizing characters in the back. When multiple characters are in the same row, Faramor will prioritize the character to the right (lower hex ID).",
     "ja": "フェルガルドは、自身に隣接するマスにいる同じチームのユニットを探し、より後ろにいるユニットを優先します。同じ横列に複数いる場合は、右（マス番号が小さい方）にいるユニットを優先します。",
     "ko": "팔라모르는 자신에게 인접한 타일의 같은 팀 영웅을 찾고, 뒤쪽에 있는 영웅을 우선합니다. 같은 행에 여러 명이 있으면 오른쪽(타일 번호가 작은 쪽)에 있는 영웅을 우선합니다.",
-    "zh": "法拉莫尔搜索与自己相邻格子上的队友，优先选择位置更靠后的角色。当同排有多个友方角色时，法拉莫尔会优先选择位置更靠右的角色（较低ID的格子）。"
+    "zh": "法拉莫尔搜索与自己相邻格子上的队友，优先选择位置更靠后的角色。当同排有多个友方角色时，法拉莫尔会优先选择位置更靠右的角色（较低ID的格子）。",
+    "zh-tw": "法拉莫爾會尋找與自己相鄰的格子上的隊友角色，優先選擇靠後的角色。若同一行有多名角色，法拉莫爾會優先選擇靠右（格子編號較小）的角色。",
+    "ru": "Фарамор ищет союзных персонажей на соседних клетках и предпочитает тех, кто стоит дальше позади. Если в одном ряду несколько персонажей, Фарамор предпочитает того, кто правее (меньший номер клетки).",
+    "fr": "Faramor cherche des coéquipiers sur les cases qui lui sont adjacentes et donne la priorité aux personnages situés plus en arrière. Quand plusieurs personnages sont dans la même rangée, Faramor donne la priorité à celui qui est le plus à droite (plus petit numéro de case).",
+    "de": "Faramor sucht auf den an ihn angrenzenden Feldern nach Verbündeten und bevorzugt Charaktere, die weiter hinten stehen. Stehen mehrere Charaktere in derselben Reihe, bevorzugt Faramor den weiter rechts (niedrigere Feldnummer).",
+    "es": "Faramor busca compañeros de equipo en las casillas adyacentes a él y da prioridad a los personajes ubicados más atrás en la formación. Cuando hay varios personajes en la misma fila, Faramor da prioridad al que está a la derecha (número de casilla menor).",
+    "pt": "Faramor procura companheiros de equipe nos espaços adjacentes a ele e prioriza personagens mais ao fundo. Quando há vários personagens na mesma fileira, Faramor prioriza o personagem à direita (menor número de espaço).",
+    "it": "Faramor cerca i compagni di squadra sulle caselle adiacenti a lui, dando priorità ai personaggi più arretrati. Quando più personaggi sono nella stessa fila, Faramor dà priorità a quello più a destra (numero di casella più basso).",
+    "pl": "Faramor szuka postaci ze swojej drużyny na polach sąsiadujących z nim, a pierwszeństwo daje postaciom z tyłu formacji. Gdy w tym samym rzędzie jest kilka postaci, Faramor daje pierwszeństwo tej po prawej (niższy numer pola).",
+    "tr": "Faramor, kendisine bitişik altıgenlerde takım arkadaşı arar ve dizilişin arka tarafındaki karakterlere öncelik verir. Aynı sırada birden fazla karakter varsa sağdakine (daha küçük altıgen numarası) öncelik verir.",
+    "id": "Faramor mencari karakter rekan setim di petak-petak yang bersebelahan dengannya, dengan memprioritaskan karakter di bagian belakang. Jika ada beberapa karakter di baris yang sama, Faramor akan memprioritaskan karakter yang lebih ke kanan (nomor petak lebih kecil).",
+    "vi": "Faramor tìm đồng đội trên các ô lân cận anh, ưu tiên các nhân vật ở phần sau của đội hình. Khi có nhiều nhân vật ở cùng hàng, Faramor sẽ ưu tiên nhân vật ở bên phải (số hiệu ô nhỏ hơn).",
+    "th": "ฟารามอร์ค้นหาเพื่อนร่วมทีมบนช่องที่อยู่ติดกับเขา โดยให้ความสำคัญกับตัวละครที่อยู่แถวหลังก่อน หากมีตัวละครหลายคนอยู่ในแถวเดียวกัน ฟารามอร์จะให้ความสำคัญกับคนที่อยู่ขวากว่า (หมายเลขช่องน้อยกว่า)"
   },
   "enemy-team": {
     "en": "When on enemy team, Faramor prioritize teammates with the higher hex ID (180° rotation).",
     "ja": "フェルガルドが敵チームにいる場合は、同じチームのユニットのうちマス番号が大きい方を優先します（180°回転）。",
     "ko": "적군 진영에 있을 때는 타일 번호가 더 큰 같은 팀 영웅을 우선합니다 (180° 회전).",
-    "zh": "当法拉莫尔处于敌方阵营时，则优先选择较高ID格子上的队友（180°旋转）。"
+    "zh": "当法拉莫尔处于敌方阵营时，则优先选择较高ID格子上的队友（180°旋转）。",
+    "zh-tw": "在敵方時，法拉莫爾優先選擇格子編號較大的隊友（旋轉180°）。",
+    "ru": "В команде врага Фарамор предпочитает союзников с большим номером клетки (поворот на 180°).",
+    "fr": "Dans l'équipe ennemie, Faramor donne la priorité aux coéquipiers ayant le plus grand numéro de case (rotation de 180°).",
+    "de": "Im gegnerischen Team bevorzugt Faramor Verbündete mit der höheren Feldnummer (180°-Drehung).",
+    "es": "Cuando está en el equipo enemigo, Faramor da prioridad a los compañeros de equipo con el número de casilla mayor (rotación de 180°).",
+    "pt": "Quando está na equipe inimiga, Faramor prioriza companheiros de equipe em espaços de maior número (rotação de 180°).",
+    "it": "Quando è nella squadra nemica, Faramor dà priorità ai compagni di squadra con il numero di casella più alto (rotazione di 180°).",
+    "pl": "Gdy Faramor jest w drużynie wroga, daje pierwszeństwo swoim sojusznikom na polach o wyższych numerach (obrót o 180°).",
+    "tr": "Faramor düşman takımdayken altıgen numarası daha büyük olan takım arkadaşlarına öncelik verir (180° döndürme).",
+    "id": "Jika berada di tim musuh, Faramor memprioritaskan rekan setim dengan nomor petak lebih besar (rotasi 180°).",
+    "vi": "Khi ở phe địch, Faramor ưu tiên đồng đội có số hiệu ô lớn hơn (xoay 180°).",
+    "th": "เมื่ออยู่ในทีมศัตรู ฟารามอร์จะให้ความสำคัญกับเพื่อนร่วมทีมที่มีหมายเลขช่องมากกว่า (หมุน 180°)"
   }
 }

@@ -3,30 +3,54 @@
     "en": "Vala automatically identifies and targets an opposing-team character that is furthest away from her current tile.",
     "ja": "ヴィラは、自身が今いるマスから最も遠い相手チームのユニットを自動的に見つけて対象にします。",
     "ko": "베라는 자신에게서 가장 멀리 있는 상대 팀 영웅을 대상으로 삼습니다.",
-    "zh": "维拉会自动识别并锁定距离她所在格子最远的对手。"
-  },
-  "distance": {
-    "en": "Distance calculation uses hexagonal grid distance to determine the furthest opponent.",
-    "ja": "距離は六角形のマス目に沿って数え、最も遠い相手を判定します。",
-    "ko": "가장 먼 상대는 육각 맵 기준 거리로 계산합니다.",
-    "zh": "距离计算使用六边形网格距离来确定最远的对手。"
-  },
-  "tie": {
-    "en": "When multiple opponents have the same distance:",
-    "ja": "同じ距離の相手が複数いる場合は、次のように決まります。",
-    "ko": "거리가 같은 상대가 여럿일 때:",
-    "zh": "当多个对手距离相等时："
+    "zh": "维拉会自动识别并锁定距离她所在格子最远的对手。",
+    "zh-tw": "維拉會自動找出並選擇離自己目前所在格最遠的對方角色。",
+    "ru": "Вала автоматически находит и выбирает целью персонажа команды противника, который дальше всего от её текущей клетки.",
+    "fr": "Vala repère et cible automatiquement le personnage de l'équipe adverse le plus éloigné de sa case actuelle.",
+    "de": "Vala erkennt automatisch den Charakter des anderen Teams, der am weitesten von ihrem aktuellen Feld entfernt ist, und visiert ihn an.",
+    "es": "Vala identifica automáticamente al personaje del equipo contrario que está más lejos de su casilla actual y lo elige como objetivo.",
+    "pt": "Vala identifica automaticamente e escolhe como alvo o personagem da equipe adversária que está mais distante do espaço atual dela.",
+    "it": "Vala individua e prende di mira automaticamente il personaggio della squadra avversaria più lontano dalla casella in cui lei si trova.",
+    "pl": "Vala automatycznie rozpoznaje i obiera za cel postać z przeciwnej drużyny, która jest najdalej od jej obecnego pola.",
+    "tr": "Vala, rakip takımdaki karakterlerden kendi mevcut altıgenine en uzak olanı otomatik olarak belirleyip hedef alır.",
+    "id": "Vala secara otomatis mencari dan menargetkan karakter tim lawan yang paling jauh dari petaknya saat ini.",
+    "vi": "Vala tự động xác định và nhắm vào nhân vật của phe đối thủ ở xa ô hiện tại của cô nhất.",
+    "th": "วาลาจะค้นหาและเลือกตัวละครของทีมตรงข้ามที่อยู่ไกลจากช่องปัจจุบันของเธอที่สุดเป็นเป้าหมายโดยอัตโนมัติ"
   },
   "ally-team": {
     "en": "**Ally Team Vala:** Prefers the opponent with the lower hex ID",
     "ja": "**味方チームのヴィラ：**マス番号が小さい方の相手を優先します。",
     "ko": "**아군 진영 베라:** 타일 번호가 더 작은 상대를 우선합니다",
-    "zh": "**友方维拉：**优先选择格子ID较小的对手"
+    "zh": "**友方维拉：**优先选择格子ID较小的对手",
+    "zh-tw": "**我方維拉：**優先選擇格子編號較小的對手",
+    "ru": "**Вала в вашей команде:** предпочитает противника с меньшим номером клетки",
+    "fr": "**Vala de l'équipe alliée :** donne la priorité à l'adversaire ayant le plus petit numéro de case",
+    "de": "**Vala im verbündeten Team:** Bevorzugt den Gegner mit der niedrigeren Feldnummer",
+    "es": "**Vala del equipo aliado:** da prioridad al oponente con el número de casilla menor",
+    "pt": "**Vala da equipe aliada:** prefere o adversário no espaço de menor número",
+    "it": "**Vala nella squadra alleata:** preferisce l'avversario con il numero di casella più basso",
+    "pl": "**Vala w sojuszniczej drużynie:** pierwszeństwo ma przeciwnik na polu o niższym numerze",
+    "tr": "**Müttefik takımdaki Vala:** Altıgen numarası daha küçük olan rakibi tercih eder",
+    "id": "**Vala Tim Sekutu:** Memprioritaskan lawan dengan nomor petak lebih kecil",
+    "vi": "**Vala phe đồng minh:** Ưu tiên đối thủ có số hiệu ô nhỏ hơn",
+    "th": "**วาลาในทีมพันธมิตร:** ให้ความสำคัญกับคู่ต่อสู้ที่มีหมายเลขช่องน้อยกว่า"
   },
   "enemy-team": {
     "en": "**Enemy Team Vala:** Prefers the opponent with the higher hex ID (180° rotation)",
     "ja": "**敵チームのヴィラ：**マス番号が大きい方の相手を優先します（180°回転）。",
     "ko": "**적군 진영 베라:** 타일 번호가 더 큰 상대를 우선합니다 (180° 회전)",
-    "zh": "**敌方维拉：**优先选择格子ID较大的对手（180°旋转）"
+    "zh": "**敌方维拉：**优先选择格子ID较大的对手（180°旋转）",
+    "zh-tw": "**敵方維拉：**優先選擇格子編號較大的對手（旋轉180°）",
+    "ru": "**Вала в команде врага:** предпочитает противника с большим номером клетки (поворот на 180°)",
+    "fr": "**Vala de l'équipe ennemie :** donne la priorité à l'adversaire ayant le plus grand numéro de case (rotation de 180°)",
+    "de": "**Vala im gegnerischen Team:** Bevorzugt den Gegner mit der höheren Feldnummer (180°-Drehung)",
+    "es": "**Vala del equipo enemigo:** da prioridad al oponente con el número de casilla mayor (rotación de 180°)",
+    "pt": "**Vala da equipe inimiga:** prefere o adversário no espaço de maior número (rotação de 180°)",
+    "it": "**Vala nella squadra nemica:** preferisce l'avversario con il numero di casella più alto (rotazione di 180°)",
+    "pl": "**Vala w drużynie wroga:** pierwszeństwo ma przeciwnik na polu o wyższym numerze (obrót o 180°)",
+    "tr": "**Düşman takımdaki Vala:** Altıgen numarası daha büyük olan rakibi tercih eder (180° döndürme)",
+    "id": "**Vala Tim Musuh:** Memprioritaskan lawan dengan nomor petak lebih besar (rotasi 180°)",
+    "vi": "**Vala phe địch:** Ưu tiên đối thủ có số hiệu ô lớn hơn (xoay 180°)",
+    "th": "**วาลาในทีมศัตรู:** ให้ความสำคัญกับคู่ต่อสู้ที่มีหมายเลขช่องมากกว่า (หมุน 180°)"
   }
 }

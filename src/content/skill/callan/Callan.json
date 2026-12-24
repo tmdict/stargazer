@@ -3,6 +3,18 @@
     "en": "The shield's 2-tile radius covers the 6 tiles adjacent to Callan (labeled 1 below) and the circle around them (labeled 2); allies standing on those tiles have half the damage they take absorbed by the shield while it holds.",
     "ja": "シールドの効果が及ぶ周囲2マスの範囲は、ゴーランに隣接する6マス（下の盤面の1）と、その外側を囲む1周分のマス（下の盤面の2）です。シールドが存在している間、これらのマスにいる味方が受けるダメージの半分を、シールドが代わりに受けます。",
     "ko": "실드의 2칸 반경은 카렌에 인접한 6칸(아래 그림의 1)과 그 바깥을 둘러싼 타일(아래 그림의 2)을 포함합니다. 이 타일에 서 있는 아군은 실드가 유지되는 동안 받는 대미지의 절반을 실드가 대신 흡수합니다.",
-    "zh": "护盾的2格范围包括紧邻铐兰的6个格子（下图标记为1）以及外侧一圈（标记为2）。护盾存在期间，站在这些格子上的友军受到的伤害有一半由护盾承担。"
+    "zh": "护盾的2格范围包括紧邻铐兰的6个格子（下图标记为1）以及外侧一圈（标记为2）。护盾存在期间，站在这些格子上的友军受到的伤害有一半由护盾承担。",
+    "zh-tw": "護盾的2格半徑涵蓋與銬蘭相鄰的6格（下圖標示1）以及外圍的一圈（標示2）；護盾存在期間，站在這些格子上的友軍所受傷害有一半由護盾吸收。",
+    "ru": "Радиус щита в 2 клетки охватывает 6 клеток рядом с Караном (на схеме ниже отмечены цифрой 1) и круг клеток вокруг них (цифра 2). Пока щит держится, он поглощает половину урона, получаемого союзниками на этих клетках.",
+    "fr": "Le rayon de 2 cases du bouclier couvre les 6 cases adjacentes à Callan (marquées 1 ci-dessous) et l'anneau qui les entoure (marqué 2) ; tant que le bouclier tient, il absorbe la moitié des dégâts que subissent les alliés qui se tiennent sur ces cases.",
+    "de": "Der 2-Felder-Radius des Schilds umfasst die 6 an Callan angrenzenden Felder (unten mit 1 markiert) und den Kreis um sie herum (mit 2 markiert). Solange der Schild hält, absorbiert er die Hälfte des Schadens, den Verbündete auf diesen Feldern erleiden.",
+    "es": "El radio de 2 casillas del escudo cubre las 6 casillas adyacentes a Callan (marcadas con 1 abajo) y el círculo que las rodea (marcado con 2); mientras el escudo se mantiene, absorbe la mitad del daño que reciben los aliados ubicados en esas casillas.",
+    "pt": "O raio de 2 espaços do escudo cobre os 6 espaços adjacentes a Callan (marcados com 1 abaixo) e o círculo ao redor deles (marcado com 2); os aliados que estão nesses espaços têm metade do dano que recebem absorvida pelo escudo enquanto ele durar.",
+    "it": "Il raggio di 2 caselle dello scudo copre le 6 caselle adiacenti a Callan (indicate con 1 qui sotto) e il cerchio attorno a esse (indicato con 2); finché lo scudo resiste, metà dei danni subiti dagli alleati che si trovano su quelle caselle viene assorbita dallo scudo.",
+    "pl": "Promień tarczy wynoszący 2 pola obejmuje 6 pól sąsiadujących z Callanem (oznaczonych poniżej jako 1) oraz krąg wokół nich (oznaczony jako 2). Dopóki tarcza się utrzymuje, pochłania połowę obrażeń otrzymywanych przez sojuszników stojących na tych polach.",
+    "tr": "Kalkanın 2 altıgenlik yarıçapı, Callan'a bitişik 6 altıgeni (aşağıda 1 ile gösterilen) ve onların etrafındaki halkayı (2 ile gösterilen) kapsar. Kalkan dayandığı sürece, bu altıgenlerde duran müttefiklerin aldığı hasarın yarısını kalkan soğurur.",
+    "id": "Radius 2 petak dari shield ini mencakup 6 petak yang bersebelahan dengan Callan (diberi label 1 di bawah) dan ring di sekelilingnya (diberi label 2); separuh damage yang diterima sekutu yang berdiri di petak-petak itu diserap oleh shield tersebut selama shield itu masih bertahan.",
+    "vi": "Bán kính 2 ô của khiên chắn bao gồm 6 ô lân cận Callan (đánh số 1 bên dưới) và vòng ô bao quanh các ô đó (đánh số 2); chừng nào khiên chắn còn tồn tại, đồng minh đứng trên các ô này được khiên chắn hấp thụ một nửa sát thương phải nhận.",
+    "th": "รัศมี 2 ช่องของโล่ครอบคลุม 6 ช่องที่อยู่ติดกับคัลลัน (มีเลข 1 กำกับในภาพด้านล่าง) และวงที่ล้อมรอบช่องเหล่านั้น (มีเลข 2 กำกับ) แดเมจครึ่งหนึ่งที่พันธมิตรซึ่งยืนอยู่บนช่องเหล่านี้ได้รับจะถูกโล่ดูดซับไว้ ตราบใดที่โล่ยังคงอยู่"
   }
 }

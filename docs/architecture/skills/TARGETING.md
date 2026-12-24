@@ -33,7 +33,7 @@ The only row that matters on this board is the diagonal row, `q - r` (`Hex.getDi
 
 `getSymmetricalHexId` swaps q and r, which reflects a hex across the board's middle diagonal and keeps `q + r + s = 0`. It returns `undefined` when the mirror falls off the grid, and a hex on the middle diagonal mirrors to itself.
 
-`spiralSearchFromTile` (Silvina, Nara) walks rings outward from a centre hex. Within a ring an ally caster walks clockwise from just past top-right, and an enemy caster counter-clockwise from just past bottom-left. It never examines the centre tile, so callers test the mirror tile first and reach the spiral only when it holds no enemy.
+`spiralSearchFromTile` (Silvina, Nara) walks rings outward from a centre hex. Both teams walk a ring clockwise, an ally caster from its top-right tile and an enemy caster from its bottom-left tile. It never examines the centre tile, so callers test the mirror tile first and reach the spiral only when it holds no enemy.
 
 Aneva measures from the same mirror tile without a spiral: she takes the enemy unit at the smallest hex distance from it, and of units equally close the rearmost of the searched team, its highest hex id on the enemy team and its lowest on the ally team.
 

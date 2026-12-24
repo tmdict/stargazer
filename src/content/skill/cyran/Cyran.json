@@ -3,18 +3,54 @@
     "en": "Cyran's normal attack has two animations: a left-hand strike and a staff strike. The staff strike appears to recover faster, so between two equally built Cyrans with the same Haste, the one using the staff strike casts his first ultimate sooner.",
     "ja": "ディアグレスの通常攻撃には、左手で打つモーションと杖で打つモーションの2種類があります。杖のモーションのほうが攻撃後の隙が短いとみられるため、育成状況と速度が同じディアグレス同士では、杖のモーションで攻撃した側が最初の必殺技を先に発動します。",
     "ko": "딜그레이의 일반 공격에는 왼손으로 때리는 동작과 지팡이로 때리는 동작, 두 가지가 있습니다. 지팡이 동작이 더 빨리 끝나는 것으로 보이며, 급속과 육성 상태가 같다면 지팡이 동작을 쓰는 딜그레이가 첫 궁극기를 더 빨리 사용합니다.",
-    "zh": "迪尔格雷的普通攻击有两种动作：左手击打和法杖击打。法杖击打的收招似乎更快，因此在急速和养成相同的情况下，使用法杖击打的迪尔格雷会更早释放第一次终极技能。"
+    "zh": "迪尔格雷的普通攻击有两种动作：左手击打和法杖击打。法杖击打的收招似乎更快，因此在急速和养成相同的情况下，使用法杖击打的迪尔格雷会更早释放第一次终极技能。",
+    "zh-tw": "迪爾格雷的普通攻擊有兩種動作：左手攻擊和法杖攻擊。法杖攻擊的收招似乎較快，因此兩名培養程度相同、急速也相同的迪爾格雷之中，使用法杖攻擊的一名會更早施放首次終極技能。",
+    "ru": "У обычной атаки Сайрана две анимации: удар левой рукой и удар посохом. После удара посохом он, по-видимому, восстанавливается быстрее, поэтому из двух одинаково развитых Сайранов с равным ускорением первое абсолютное умение раньше применит тот, кто бьёт посохом.",
+    "fr": "L'attaque normale de Cyran a deux animations : un coup de la main gauche et un coup de bâton. Cyran semble récupérer plus vite après le coup de bâton ; ainsi, entre deux Cyran améliorés de la même façon et ayant la même vitesse, celui qui utilise le coup de bâton lance sa première ultime plus tôt.",
+    "de": "Cyrans normaler Angriff hat zwei Animationen: einen Schlag mit der linken Hand und einen Schlag mit dem Stab. Nach dem Stabschlag scheint Cyran schneller wieder angriffsbereit zu sein. Von zwei gleich ausgebauten Cyrans mit derselben Hast wirkt daher derjenige mit dem Stabschlag seine erste Ultimative Fertigkeit früher.",
+    "es": "El ataque normal de Cyran tiene dos animaciones: un golpe con la mano izquierda y un golpe con el báculo. El golpe con el báculo parece recuperarse más rápido, así que, entre dos Cyran igual de desarrollados y con la misma celeridad, el que usa el golpe con el báculo lanza antes su primera habilidad definitiva.",
+    "pt": "O ataque normal de Cyran tem duas animações: um golpe com a mão esquerda e um golpe com o cajado. O golpe com o cajado parece ter uma recuperação mais rápida; por isso, entre dois Cyrans igualmente desenvolvidos e com a mesma Aceleração, o que usa o golpe com o cajado lança sua primeira Habilidade Extrema mais cedo.",
+    "it": "L'attacco normale di Cyran ha due animazioni: un colpo con la mano sinistra e un colpo con il bastone. Il colpo con il bastone sembra avere un recupero più rapido, quindi, tra due Cyran sviluppati allo stesso modo e con la stessa Veemenza, è quello che usa il colpo con il bastone a lanciare per primo la sua prima Super.",
+    "pl": "Normalny atak Cyrana ma dwie animacje: uderzenie lewą ręką i uderzenie kosturem. Wygląda na to, że po uderzeniu kosturem Cyran szybciej wraca do gotowości, więc z dwóch jednakowo rozwiniętych Cyranów o tym samym pośpiechu ten, który uderza kosturem, wcześniej używa swojej pierwszej superzdolności.",
+    "tr": "Cyran'ın normal saldırısının iki animasyonu vardır: sol el vuruşu ve asa vuruşu. Asa vuruşunun toparlanması daha hızlı görünüyor; bu yüzden aynı Çabukluğa sahip ve eşit şekilde geliştirilmiş iki Cyran'dan asa vuruşunu kullanan, ilk Ultisini daha erken kullanır.",
+    "id": "Serangan normal Cyran memiliki dua animasi: pukulan tangan kiri dan pukulan tongkat. Pukulan tongkat tampaknya pulih lebih cepat, jadi di antara dua Cyran yang dikembangkan setara dan memiliki Haste yang sama, Cyran yang menggunakan pukulan tongkat melancarkan Ultimate pertamanya lebih cepat.",
+    "vi": "Đòn đánh thường của Cyran có hai hoạt ảnh: đòn đánh bằng tay trái và đòn đánh bằng trượng. Đòn đánh bằng trượng có vẻ thu đòn nhanh hơn, vì vậy giữa hai Cyran được nâng cấp như nhau và có cùng Cấp Tốc, Cyran dùng đòn đánh bằng trượng sẽ thi triển Đòn Tối Thượng đầu tiên sớm hơn.",
+    "th": "การโจมตีธรรมดาของไซรันมี 2 ท่า: ตีด้วยมือซ้ายและตีด้วยคทา ท่าตีด้วยคทาดูเหมือนจะคืนท่าได้เร็วกว่า ดังนั้นระหว่างไซรัน 2 คนที่พัฒนามาเท่ากันและมีความไวเท่ากัน คนที่ใช้ท่าตีด้วยคทาจะร่ายไม้ตายครั้งแรกได้เร็วกว่า"
   },
   "same-animation": {
     "en": "If both use the same animation, the Cyran on the attacking side casts first.",
     "ja": "双方が同じモーションの場合は、攻撃側のディアグレスが先に発動します。",
     "ko": "양쪽이 같은 동작을 쓰면 공격 측 딜그레이가 먼저 사용합니다.",
-    "zh": "若双方使用相同的动作，则进攻方的迪尔格雷先释放。"
+    "zh": "若双方使用相同的动作，则进攻方的迪尔格雷先释放。",
+    "zh-tw": "若雙方使用相同的動作，則進攻方的迪爾格雷先施放。",
+    "ru": "Если у обоих одинаковая анимация, первым умение применяет Сайран атакующей стороны.",
+    "fr": "Si les deux utilisent la même animation, le Cyran de l'équipe en attaque lance son ultime en premier.",
+    "de": "Verwenden beide dieselbe Animation, wirkt der Cyran auf der angreifenden Seite zuerst.",
+    "es": "Si ambos usan la misma animación, el Cyran del equipo atacante lanza primero su habilidad definitiva.",
+    "pt": "Se ambos usarem a mesma animação, o Cyran do lado atacante lança primeiro.",
+    "it": "Se entrambi usano la stessa animazione, il Cyran nella squadra in attacco lancia per primo.",
+    "pl": "Jeśli obaj używają tej samej animacji, pierwszy używa superzdolności Cyran po stronie atakującej.",
+    "tr": "İkisi de aynı animasyonu kullanıyorsa saldıran taraftaki Cyran Ultisini önce kullanır.",
+    "id": "Jika keduanya menggunakan animasi yang sama, Cyran di tim penyerang melancarkannya lebih dulu.",
+    "vi": "Nếu cả hai dùng cùng một hoạt ảnh, Cyran ở phe tấn công thi triển trước.",
+    "th": "หากทั้งคู่ใช้ท่าเดียวกัน ไซรันที่อยู่ฝ่ายรุกจะร่ายก่อน"
   },
   "first-hit": {
     "en": "Distance and placement matter too: they change when the first normal attack lands, and with it the Energy gained.",
     "ja": "距離と配置も影響します。最初の通常攻撃が当たるタイミングが変わり、それに伴って獲得するSPも変わるためです。",
     "ko": "거리와 배치도 영향을 줍니다. 첫 일반 공격이 명중하는 시점과 그에 따른 에너지 획득량이 달라지기 때문입니다.",
-    "zh": "距离和站位也有影响：它们会改变第一次普通攻击命中的时间，进而改变获得的能量。"
+    "zh": "距离和站位也有影响：它们会改变第一次普通攻击命中的时间，进而改变获得的能量。",
+    "zh-tw": "距離和站位也有影響：它們會改變第一次普通攻擊命中的時間，並連帶改變獲得的能量。",
+    "ru": "Расстояние и расстановка тоже важны: они меняют момент, когда попадает первая обычная атака, а вместе с ним и количество полученной энергии.",
+    "fr": "La distance et le placement comptent aussi : ils changent le moment où la première attaque normale touche et, avec lui, l'énergie gagnée.",
+    "de": "Auch Abstand und Aufstellung spielen eine Rolle: Sie verändern, wann der erste normale Angriff trifft, und damit auch die dabei gewonnene Energie.",
+    "es": "La distancia y la ubicación también importan: cambian el momento en que impacta el primer ataque normal y, con ello, la energía obtenida.",
+    "pt": "A distância e o posicionamento também importam: eles mudam o momento em que o primeiro ataque normal acerta e, com ele, a Energia ganha.",
+    "it": "Contano anche la distanza e il posizionamento: cambiano il momento in cui il primo attacco normale va a segno e, con esso, l'Energia ottenuta.",
+    "pl": "Odległość i ustawienie też mają znaczenie: zmieniają moment, w którym trafia pierwszy normalny atak, a wraz z nim zyskiwaną energię.",
+    "tr": "Mesafe ve yerleşim de önemlidir: İlk normal saldırının ne zaman isabet ettiğini ve bununla birlikte kazanılan Enerjiyi değiştirirler.",
+    "id": "Jarak dan penempatan juga berpengaruh: keduanya mengubah kapan serangan normal pertama mengenai target, dan dengan begitu juga Energy yang diperoleh.",
+    "vi": "Khoảng cách và vị trí xếp cũng có ảnh hưởng: chúng làm thay đổi thời điểm đòn đánh thường đầu tiên trúng đích, và cùng với đó là lượng Năng Lượng nhận được.",
+    "th": "ระยะห่างและตำแหน่งการวางก็มีผลเช่นกัน: สองอย่างนี้ทำให้จังหวะที่การโจมตีธรรมดาครั้งแรกโดนเป้าหมายเปลี่ยนไป และพลังงานที่ได้รับก็เปลี่ยนตามไปด้วย"
   }
 }

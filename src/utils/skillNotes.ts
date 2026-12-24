@@ -1,8 +1,8 @@
 /* A hero's notes: the optional commentary at
  * src/content/skill/<slug>/<HeroName>.vue, one lazy chunk per hero that holds
- * the layout and its words in every app locale. A skill page shows its notes in
- * the first render, as the pre-rendered page has them, so the skill route's
- * guard warms them and the reader reads them synchronously. */
+ * the layout and its words in every skill text locale. A skill page shows its
+ * notes in the first render, as the pre-rendered page has them, so the skill
+ * route's guard warms them and the reader reads them synchronously. */
 
 import { shallowReactive, type Component } from 'vue'
 

@@ -27,8 +27,8 @@ const t = useNoteWords(words)
       <SkillSnippet :title="t('guide-targeting')">
         <p>{{ t('search-order') }}</p>
         <ul>
-          <li><NoteText :text="t('ring-1')" /></li>
-          <li><NoteText :text="t('ring-2')" /></li>
+          <li><NoteText :text="t('ring-1-rear-first')" /></li>
+          <li><NoteText :text="t('ring-2-rear-first')" /></li>
           <li>{{ t('and-so-on') }}</li>
         </ul>
         <p>{{ t('enemy-team') }}</p>

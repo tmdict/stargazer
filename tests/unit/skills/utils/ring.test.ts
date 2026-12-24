@@ -24,14 +24,24 @@ describe('spiralSearchFromTile', () => {
     expect(result?.targetHexId).toBe(5)
   })
 
-  it('walks clockwise for ally casters and counter-clockwise for enemy casters', () => {
-    // Hexes 8 and 10 are both adjacent to hex 9 but sit at angles that the
-    // two walk directions visit in opposite order
-    placeOnTile(grid, 8, 101, Team.ALLY)
-    placeOnTile(grid, 10, 102, Team.ALLY)
+  // Guards a bug: an enemy caster walked counter-clockwise and reached the
+  // bottom-left tile last.
+  it.each([
+    { caster: Team.ALLY, order: [0, 1, 2, 3, 4, 5] },
+    { caster: Team.ENEMY, order: [3, 4, 5, 0, 1, 2] },
+  ])('walks a ring clockwise from the start of team $caster', ({ caster, order }) => {
+    const board = new Grid()
+    const centre = board.getHexById(23)
+    const ring = order.map((direction) => board.getTile(centre.neighbor(direction)).hex.getId())
+    for (const hexId of ring) placeOnTile(board, hexId, 100 + hexId, Team.ALLY)
 
-    expect(spiralSearchFromTile(grid, 9, Team.ALLY, Team.ALLY)?.targetHexId).toBe(10)
-    expect(spiralSearchFromTile(grid, 9, Team.ALLY, Team.ENEMY)?.targetHexId).toBe(8)
+    const walked = ring.map(() => {
+      const hexId = spiralSearchFromTile(board, 23, Team.ALLY, caster)!.targetHexId!
+      delete board.getTileById(hexId).characterId
+      return hexId
+    })
+
+    expect(walked).toEqual(ring)
   })
 })
 

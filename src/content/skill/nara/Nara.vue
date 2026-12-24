@@ -22,8 +22,8 @@ const t = useNoteWords(words)
         <RuleSymmetricalTile />
         <p>{{ t('spiral') }}</p>
         <ul>
-          <li><NoteText :text="t('ring-1')" /></li>
-          <li><NoteText :text="t('ring-2')" /></li>
+          <li><NoteText :text="t('ring-1-tiles')" /></li>
+          <li><NoteText :text="t('ring-2-tiles')" /></li>
           <li>{{ t('and-so-on') }}</li>
         </ul>
         <GridSnippet :grid-style="gridStyles.main" />

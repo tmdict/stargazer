@@ -3,30 +3,36 @@
     "en": "Cassadee looks for teammate characters starting from tiles adjacent to her and expanding outwards, prioritizing characters in the back. When multiple characters are in the same row, Cassadee will prioritize the character to the right (lower hex ID):",
     "ja": "カスティーは、自身に隣接するマスから外側へ範囲を広げながら同じチームのユニットを探し、より後ろにいるユニットを優先します。同じ横列に複数いる場合は、右（マス番号が小さい方）にいるユニットを優先します。",
     "ko": "카세디아는 자신에게 인접한 타일부터 바깥쪽으로 넓혀 가며 같은 팀 영웅을 찾고, 뒤쪽에 있는 영웅을 우선합니다. 같은 행에 여러 명이 있으면 오른쪽(타일 번호가 작은 쪽)에 있는 영웅을 우선합니다:",
-    "zh": "科丝蒂从与她相邻的格子开始搜索队友，并向外扩展，优先选择位置更靠后的角色。当同排有多个友方角色时，科丝蒂会优先选择位置更靠右的角色（较低ID的格子）："
-  },
-  "ring-1": {
-    "en": "**Ring 1:** 6 tiles immediately adjacent, starting from rearmost row to frontmost row, and right to left (lower hex ID).",
-    "ja": "**1周目：**隣接する6マス。最も後ろの横列から最も前の横列へ、右から左（マス番号が小さい方から）の順に調べます。",
-    "ko": "**1번 고리:** 바로 인접한 6칸. 가장 뒤 행에서 가장 앞 행 순으로, 오른쪽에서 왼쪽으로(타일 번호가 작은 쪽부터) 확인합니다.",
-    "zh": "**第1环：**紧邻的6个格子，从最后排到最前排，从右到左（较低ID的格子）。"
-  },
-  "ring-2": {
-    "en": "**Ring 2:** 12 tiles at distance 2, starting from rearmost row to frontmost row, and right to left (lower hex ID).",
-    "ja": "**2周目：**2マス離れた位置の12マス。最も後ろの横列から最も前の横列へ、右から左（マス番号が小さい方から）の順に調べます。",
-    "ko": "**2번 고리:** 거리 2의 12칸. 가장 뒤 행에서 가장 앞 행 순으로, 오른쪽에서 왼쪽으로(타일 번호가 작은 쪽부터) 확인합니다.",
-    "zh": "**第2环：**距离为2的12个格子，从最后排到最前排，从右到左（较低ID的格子）。"
-  },
-  "and-so-on": {
-    "en": "And so on...",
-    "ja": "以降も同様です。",
-    "ko": "이후에도 같은 방식으로 이어집니다.",
-    "zh": "以此类推..."
+    "zh": "科丝蒂从与她相邻的格子开始搜索队友，并向外扩展，优先选择位置更靠后的角色。当同排有多个友方角色时，科丝蒂会优先选择位置更靠右的角色（较低ID的格子）：",
+    "zh-tw": "科絲蒂會從與自己相鄰的格子開始尋找隊友角色，並向外擴展，優先選擇靠後的角色。若同一行有多名角色，科絲蒂會優先選擇靠右（格子編號較小）的角色：",
+    "ru": "Кассидия ищет союзных персонажей, начиная с соседних клеток и двигаясь наружу, и предпочитает тех, кто стоит дальше позади. Если в одном ряду несколько персонажей, Кассидия предпочитает того, кто правее (меньший номер клетки):",
+    "fr": "Cassadee cherche des coéquipiers en partant des cases qui lui sont adjacentes et en s'éloignant vers l'extérieur, et donne la priorité aux personnages situés plus en arrière. Quand plusieurs personnages sont dans la même rangée, Cassadee donne la priorité à celui qui est le plus à droite (plus petit numéro de case) :",
+    "de": "Cassadee sucht nach Verbündeten, zuerst auf den an sie angrenzenden Feldern und dann immer weiter nach außen, und bevorzugt Charaktere, die weiter hinten stehen. Stehen mehrere Charaktere in derselben Reihe, bevorzugt Cassadee den weiter rechts (niedrigere Feldnummer):",
+    "es": "Cassadee busca compañeros de equipo a partir de las casillas adyacentes a ella y hacia afuera, y da prioridad a los personajes ubicados más atrás en la formación. Cuando hay varios personajes en la misma fila, Cassadee da prioridad al que está a la derecha (número de casilla menor):",
+    "pt": "Cassadee procura companheiros de equipe a partir dos espaços adjacentes a ela, expandindo a busca para fora, e prioriza personagens mais ao fundo. Quando há vários personagens na mesma fileira, Cassadee prioriza o personagem à direita (menor número de espaço):",
+    "it": "Cassadee cerca i compagni di squadra a partire dalle caselle adiacenti a lei, espandendosi verso l'esterno e dando priorità ai personaggi più arretrati. Quando più personaggi sono nella stessa fila, Cassadee dà priorità a quello più a destra (numero di casella più basso):",
+    "pl": "Cassadee szuka postaci ze swojej drużyny, zaczynając od pól sąsiadujących z nią i przesuwając się na zewnątrz, a pierwszeństwo daje postaciom z tyłu formacji. Gdy w tym samym rzędzie jest kilka postaci, Cassadee daje pierwszeństwo tej po prawej (niższy numer pola):",
+    "tr": "Cassadee, takım arkadaşlarını kendisine bitişik altıgenlerden başlayıp dışa doğru genişleyerek arar ve dizilişin arka tarafındaki karakterlere öncelik verir. Aynı sırada birden fazla karakter varsa sağdakine (daha küçük altıgen numarası) öncelik verir:",
+    "id": "Cassadee mencari karakter rekan setim mulai dari petak-petak yang bersebelahan dengannya lalu meluas ke luar, dengan memprioritaskan karakter di bagian belakang. Jika ada beberapa karakter di baris yang sama, Cassadee akan memprioritaskan karakter yang lebih ke kanan (nomor petak lebih kecil):",
+    "vi": "Cassadee tìm đồng đội bắt đầu từ các ô lân cận cô rồi mở rộng dần ra ngoài, ưu tiên các nhân vật ở phần sau của đội hình. Khi có nhiều nhân vật ở cùng hàng, Cassadee sẽ ưu tiên nhân vật ở bên phải (số hiệu ô nhỏ hơn):",
+    "th": "คาสซาดีค้นหาเพื่อนร่วมทีมโดยเริ่มจากช่องที่อยู่ติดกับเธอแล้วขยายออกไปด้านนอก โดยให้ความสำคัญกับตัวละครที่อยู่แถวหลังก่อน หากมีตัวละครหลายคนอยู่ในแถวเดียวกัน คาสซาดีจะให้ความสำคัญกับคนที่อยู่ขวากว่า (หมายเลขช่องน้อยกว่า):"
   },
   "enemy-team": {
     "en": "When on enemy team, Cassadee prioritize teammates with the higher hex ID (180° rotation).",
     "ja": "カスティーが敵チームにいる場合は、同じチームのユニットのうちマス番号が大きい方を優先します（180°回転）。",
     "ko": "적군 진영에 있을 때는 타일 번호가 더 큰 같은 팀 영웅을 우선합니다 (180° 회전).",
-    "zh": "当科丝蒂处于敌方阵营时，则优先选择较高ID格子上的队友（180°旋转）。"
+    "zh": "当科丝蒂处于敌方阵营时，则优先选择较高ID格子上的队友（180°旋转）。",
+    "zh-tw": "在敵方時，科絲蒂優先選擇格子編號較大的隊友（旋轉180°）。",
+    "ru": "В команде врага Кассидия предпочитает союзников с большим номером клетки (поворот на 180°).",
+    "fr": "Dans l'équipe ennemie, Cassadee donne la priorité aux coéquipiers ayant le plus grand numéro de case (rotation de 180°).",
+    "de": "Im gegnerischen Team bevorzugt Cassadee Verbündete mit der höheren Feldnummer (180°-Drehung).",
+    "es": "Cuando está en el equipo enemigo, Cassadee da prioridad a los compañeros de equipo con el número de casilla mayor (rotación de 180°).",
+    "pt": "Quando está na equipe inimiga, Cassadee prioriza companheiros de equipe em espaços de maior número (rotação de 180°).",
+    "it": "Quando è nella squadra nemica, Cassadee dà priorità ai compagni di squadra con il numero di casella più alto (rotazione di 180°).",
+    "pl": "Gdy Cassadee jest w drużynie wroga, daje pierwszeństwo swoim sojusznikom na polach o wyższych numerach (obrót o 180°).",
+    "tr": "Cassadee düşman takımdayken altıgen numarası daha büyük olan takım arkadaşlarına öncelik verir (180° döndürme).",
+    "id": "Jika berada di tim musuh, Cassadee memprioritaskan rekan setim dengan nomor petak lebih besar (rotasi 180°).",
+    "vi": "Khi ở phe địch, Cassadee ưu tiên đồng đội có số hiệu ô lớn hơn (xoay 180°).",
+    "th": "เมื่ออยู่ในทีมศัตรู คาสซาดีจะให้ความสำคัญกับเพื่อนร่วมทีมที่มีหมายเลขช่องมากกว่า (หมุน 180°)"
   }
 }

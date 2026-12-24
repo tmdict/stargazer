@@ -3,18 +3,54 @@
     "en": "The mechanical sigil's ATK bonus is a temporary buff for the ally standing on it.",
     "ja": "連動機械による攻撃力上昇は、その上にいる味方に付与される非永続バフです。",
     "ko": "기계 연동 장치의 공격력 증가는 그 위에 서 있는 아군에게 적용되는 비영구 버프입니다.",
-    "zh": "“机械联动装置”为装置上的友军提供的攻击力加成属于非永久增益。"
+    "zh": "“机械联动装置”为装置上的友军提供的攻击力加成属于非永久增益。",
+    "zh-tw": "機械連動裝置的攻擊力加成，對站在上面的友軍來說是非永久增益。",
+    "ru": "Бонус механического знака к атаке — это временное усиление для союзника, стоящего на знаке.",
+    "fr": "Le bonus d'ATQ du sceau mécanique est un buff temporaire pour l'allié qui se tient dessus.",
+    "de": "Der ANG-Bonus des mechanischen Siegels ist ein temporärer Buff für den Verbündeten, der darauf steht.",
+    "es": "La bonificación de ATQ del sello mecánico es una ventaja temporal para el aliado que está sobre él.",
+    "pt": "O bônus de ATQ do selo mecânico é um incremento temporário para o aliado que está sobre ele.",
+    "it": "Il bonus all'ATT del sigillo meccanico è un potenziamento temporaneo per l'alleato che si trova su di esso.",
+    "pl": "Premia do ATK z mechanicznego znaku to tymczasowe wzmocnienie dla stojącego na nim sojusznika.",
+    "tr": "Mekanik işaretin SLD bonusu, üzerinde duran müttefik için geçici bir buff'tır.",
+    "id": "Bonus ATK dari sigil mekanis adalah buff sementara bagi sekutu yang berdiri di atasnya.",
+    "vi": "Phần cộng thêm ATK của dấu ấn cơ khí là hiệu ứng có lợi tạm thời cho người đồng minh đứng trên đó.",
+    "th": "โบนัส ATK จากเครื่องหมายกลไกเป็นบัฟชั่วคราวสำหรับพันธมิตรที่ยืนอยู่บนเครื่องหมายนั้น"
   },
   "outside-battlefield": {
     "en": "The sigil's ATK bonus and the Energy from Titan's Aegis also reach an ally who is outside the battlefield, for example Damian or Sinbad.",
     "ja": "連動機械による攻撃力上昇と、「ミラクルシールド」発動時のSP回復は、ダミアンやシンドバッドのようにフィールド外にいる味方にも適用されます。",
     "ko": "기계 연동 장치의 공격력 증가와 미스터리 아머로 얻는 에너지는 전장 밖에 있는 아군에게도 적용됩니다. 다미안이나 신밧드가 그 예입니다.",
-    "zh": "“机械联动装置”的攻击力加成和“神奇盾甲”带来的能量，对处于场外的友军同样有效，例如达米安或辛巴达。"
+    "zh": "“机械联动装置”的攻击力加成和“神奇盾甲”带来的能量，对处于场外的友军同样有效，例如达米安或辛巴达。",
+    "zh-tw": "機械連動裝置的攻擊力加成以及「神奇盾甲」帶來的能量，也能傳給身處戰場之外的友軍，例如達米安或辛巴達。",
+    "ru": "Бонус знака к атаке и энергия от умения «Защита титана» доходят и до союзника за пределами поля боя, например до Дамиана или Синбада.",
+    "fr": "Le bonus d'ATQ du sceau et l'énergie apportée par « Égide titanesque » atteignent aussi un allié qui se trouve hors du champ de bataille, par exemple Damian ou Sinbad.",
+    "de": "Der ANG-Bonus des Siegels und die Energie durch „Aigis des Titanen“ erreichen auch einen Verbündeten, der sich außerhalb des Schlachtfelds befindet, zum Beispiel Damian oder Sinbad.",
+    "es": "La bonificación de ATQ del sello y la energía de «Égida del titán» también llegan a un aliado que está fuera del campo de batalla, por ejemplo, Damian o Sinbad.",
+    "pt": "O bônus de ATQ do selo e a Energia de \"Égide de Titã\" também alcançam um aliado que está fora do campo de batalha, por exemplo Damian ou Sinbad.",
+    "it": "Il bonus all'ATT del sigillo e l'Energia di Egida del titano raggiungono anche un alleato che si trova fuori dal campo di battaglia, ad esempio Damian o Sinbad.",
+    "pl": "Premia do ATK z mechanicznego znaku i energia z umiejętności „Egida tytana” docierają też do sojusznika, który jest poza polem bitwy, na przykład Damiana lub Sinbada.",
+    "tr": "İşaretin SLD bonusu ve \"Titan Kalkanı\" yeteneğinden gelen Enerji, savaş alanının dışında olan bir müttefike de ulaşır; örneğin Damian'a veya Sinbad'a.",
+    "id": "Bonus ATK dari sigil dan Energy dari Titan's Aegis juga menjangkau sekutu yang berada di luar medan pertempuran, misalnya Damian atau Sinbad.",
+    "vi": "Phần cộng thêm ATK của dấu ấn và Năng Lượng từ Titan Bảo Hộ cũng tác động đến một đồng minh ở ngoài chiến trường, ví dụ như Damian hoặc Sinbad.",
+    "th": "โบนัส ATK จากเครื่องหมายกลไกและพลังงานจาก \"โล่อีจิสของไททัน\" ส่งผลถึงพันธมิตรที่อยู่นอกสนามรบด้วย เช่น เดเมียนหรือซินแบด"
   },
   "outside-tiles": {
     "en": "Sinbad stands outside the battlefield behind tile 1, and Damian behind tile 2 (1 and 2 on the board below, each with a Hugin on the tile in front of it). A Hugin placed on tile 1 has Sinbad on his sigil, and a Hugin on tile 2 has Damian.",
     "ja": "フィールド外では、シンドバッドは1番マスの後方1マスにあたる位置に、ダミアンは2番マスの後方1マスにあたる位置に立ちます。下の盤面では、1がシンドバッド、2がダミアンの位置で、それぞれの前方1マスにフーキンがいます。フーキンを1番マスに配置するとシンドバッドが、2番マスに配置するとダミアンが連動機械の上に立つことになります。",
     "ko": "신밧드는 전장 밖에서 1번 타일의 바로 뒤에, 다미안은 2번 타일의 바로 뒤에 섭니다(아래 그림의 1과 2이며, 그 앞 타일에 후긴이 한 명씩 있습니다). 후긴을 1번 타일에 두면 신밧드가, 2번 타일에 두면 다미안이 장치 위에 서게 됩니다.",
-    "zh": "辛巴达在场外的位置位于1号格的正后方，达米安则位于2号格的正后方（下图中的1和2，其前方的格子上各有一名呼金）。把呼金放在1号格，装置上的友军就是辛巴达；放在2号格，则是达米安。"
+    "zh": "辛巴达在场外的位置位于1号格的正后方，达米安则位于2号格的正后方（下图中的1和2，其前方的格子上各有一名呼金）。把呼金放在1号格，装置上的友军就是辛巴达；放在2号格，则是达米安。",
+    "zh-tw": "辛巴達站在格子1後方的戰場外，達米安則站在格子2後方的戰場外（下方棋盤的1和2，兩人前方的格子上各有一名呼金）。放在格子1的呼金，站在其機械連動裝置上的是辛巴達；放在格子2的呼金，則是達米安。",
+    "ru": "Синбад стоит за пределами поля боя позади клетки 1, а Дамиан — позади клетки 2 (1 и 2 на схеме ниже, на клетке перед каждым из них стоит Хьюгин). На знаке Хьюгина с клетки 1 стоит Синбад, а на знаке Хьюгина с клетки 2 — Дамиан.",
+    "fr": "Sinbad se tient hors du champ de bataille, derrière la case 1, et Damian derrière la case 2 (1 et 2 sur le schéma ci-dessous, chacun avec un Hugin sur la case devant). Un Hugin placé sur la case 1 a Sinbad sur son sceau, et un Hugin sur la case 2 a Damian.",
+    "de": "Sinbad steht außerhalb des Schlachtfelds hinter Feld 1 und Damian hinter Feld 2 (1 und 2 in der Abbildung unten, jeweils mit einem Hugin auf dem Feld davor). Ein Hugin auf Feld 1 hat Sinbad auf seinem Siegel, ein Hugin auf Feld 2 hat Damian darauf.",
+    "es": "Sinbad se ubica fuera del campo de batalla detrás de la casilla 1, y Damian, detrás de la casilla 2 (1 y 2 en el diagrama de abajo, cada uno con un Hugin en la casilla que tiene delante). Un Hugin colocado en la casilla 1 tiene a Sinbad sobre su sello, y un Hugin en la casilla 2 tiene a Damian.",
+    "pt": "Sinbad fica fora do campo de batalha atrás do espaço 1, e Damian, atrás do espaço 2 (1 e 2 no tabuleiro abaixo, cada um com um Hugin no espaço à frente). Um Hugin posicionado no espaço 1 tem Sinbad sobre o selo dele, e um Hugin no espaço 2 tem Damian.",
+    "it": "Sinbad si trova fuori dal campo di battaglia dietro la casella 1, e Damian dietro la casella 2 (1 e 2 nello schema qui sotto, ciascuno con un Hugin sulla casella davanti a sé). Un Hugin posizionato sulla casella 1 ha Sinbad sul suo sigillo, e un Hugin sulla casella 2 ha Damian.",
+    "pl": "Sinbad stoi poza polem bitwy za polem 1, a Damian za polem 2 (1 i 2 na schemacie poniżej, każdy z Huginem na polu przed nim). Hugin ustawiony na polu 1 ma na swoim znaku Sinbada, a Hugin na polu 2 ma na nim Damiana.",
+    "tr": "Sinbad savaş alanının dışında, 1 numaralı altıgenin arkasında durur; Damian ise 2 numaralı altıgenin arkasında durur (aşağıdaki şemada 1 ve 2; her birinin önündeki altıgende bir Hugin vardır). Hugin 1 numaralı altıgene yerleştirilirse işaretinin üzerinde Sinbad, 2 numaralı altıgene yerleştirilirse Damian bulunur.",
+    "id": "Sinbad berdiri di luar medan pertempuran di belakang petak 1, dan Damian di belakang petak 2 (1 dan 2 pada gambar di bawah, masing-masing dengan Hugin di petak di depannya). Jika Hugin ditempatkan di petak 1, Sinbad berada di atas sigilnya, dan jika Hugin ditempatkan di petak 2, Damian yang berada di atasnya.",
+    "vi": "Sinbad đứng ngoài chiến trường phía sau ô số 1, còn Damian đứng phía sau ô số 2 (vị trí 1 và 2 trên sơ đồ bên dưới, mỗi vị trí có một Hugin trên ô phía trước nó). Hugin được đặt trên ô số 1 sẽ có Sinbad trên dấu ấn của mình, còn Hugin trên ô số 2 sẽ có Damian.",
+    "th": "ซินแบดยืนอยู่นอกสนามรบด้านหลังช่อง 1 และเดเมียนยืนอยู่ด้านหลังช่อง 2 (เลข 1 และ 2 บนกระดานด้านล่าง โดยแต่ละตำแหน่งมีฮิวกินอยู่บนช่องด้านหน้า) ฮิวกินที่วางไว้บนช่อง 1 จะมีซินแบดอยู่บนเครื่องหมายกลไกของเขา ส่วนฮิวกินที่อยู่บนช่อง 2 จะมีเดเมียน"
   }
 }

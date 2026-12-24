@@ -3,12 +3,36 @@
     "en": "Hepler looks for teammate characters on tiles adjacent to him, prioritizing characters in the front. When multiple characters are in the same row, Hepler will prioritize the character to the left (higher hex ID).",
     "ja": "ホープは、自身に隣接するマスにいる同じチームのユニットを探し、より前にいるユニットを優先します。同じ横列に複数いる場合は、左（マス番号が大きい方）にいるユニットを優先します。",
     "ko": "헤플러는 자신에게 인접한 타일의 같은 팀 영웅을 찾고, 앞쪽에 있는 영웅을 우선합니다. 같은 행에 여러 명이 있으면 왼쪽(타일 번호가 큰 쪽)에 있는 영웅을 우선합니다.",
-    "zh": "赫普搜索与自己相邻格子上的队友，优先选择位置更靠前的角色。当同排有多个友方角色时，赫普会优先选择位置更靠左的角色（较高ID的格子）。"
+    "zh": "赫普搜索与自己相邻格子上的队友，优先选择位置更靠前的角色。当同排有多个友方角色时，赫普会优先选择位置更靠左的角色（较高ID的格子）。",
+    "zh-tw": "赫普會尋找與自己相鄰的格子上的隊友角色，優先選擇靠前的角色。若同一行有多名角色，赫普會優先選擇靠左（格子編號較大）的角色。",
+    "ru": "Хеплер ищет союзных персонажей на соседних клетках и предпочитает тех, кто стоит дальше впереди. Если в одном ряду несколько персонажей, Хеплер предпочитает того, кто левее (больший номер клетки).",
+    "fr": "Hepler cherche des coéquipiers sur les cases qui lui sont adjacentes et donne la priorité aux personnages situés plus en avant. Quand plusieurs personnages sont dans la même rangée, Hepler donne la priorité à celui qui est le plus à gauche (plus grand numéro de case).",
+    "de": "Hepler sucht auf den an ihn angrenzenden Feldern nach Verbündeten und bevorzugt Charaktere, die weiter vorn stehen. Stehen mehrere Charaktere in derselben Reihe, bevorzugt Hepler den weiter links (höhere Feldnummer).",
+    "es": "Hepler busca compañeros de equipo en las casillas adyacentes a él y da prioridad a los personajes ubicados más adelante en la formación. Cuando hay varios personajes en la misma fila, Hepler da prioridad al que está a la izquierda (número de casilla mayor).",
+    "pt": "Hepler procura companheiros de equipe nos espaços adjacentes a ele e prioriza personagens mais à frente. Quando há vários personagens na mesma fileira, Hepler prioriza o personagem à esquerda (maior número de espaço).",
+    "it": "Hepler cerca i compagni di squadra sulle caselle adiacenti a lui, dando priorità ai personaggi più avanzati. Quando più personaggi sono nella stessa fila, Hepler dà priorità a quello più a sinistra (numero di casella più alto).",
+    "pl": "Hepler szuka postaci ze swojej drużyny na polach sąsiadujących z nim, a pierwszeństwo daje postaciom z przodu formacji. Gdy w tym samym rzędzie jest kilka postaci, Hepler daje pierwszeństwo tej po lewej (wyższy numer pola).",
+    "tr": "Hepler, kendisine bitişik altıgenlerde takım arkadaşı arar ve dizilişin ön tarafındaki karakterlere öncelik verir. Aynı sırada birden fazla karakter varsa soldakine (daha büyük altıgen numarası) öncelik verir.",
+    "id": "Hepler mencari karakter rekan setim di petak-petak yang bersebelahan dengannya, dengan memprioritaskan karakter di bagian depan. Jika ada beberapa karakter di baris yang sama, Hepler akan memprioritaskan karakter yang lebih ke kiri (nomor petak lebih besar).",
+    "vi": "Hepler tìm đồng đội trên các ô lân cận ông, ưu tiên các nhân vật ở phần trước của đội hình. Khi có nhiều nhân vật ở cùng hàng, Hepler sẽ ưu tiên nhân vật ở bên trái (số hiệu ô lớn hơn).",
+    "th": "เฮปเลอร์ค้นหาเพื่อนร่วมทีมบนช่องที่อยู่ติดกับเขา โดยให้ความสำคัญกับตัวละครที่อยู่แถวหน้าก่อน หากมีตัวละครหลายคนอยู่ในแถวเดียวกัน เฮปเลอร์จะให้ความสำคัญกับคนที่อยู่ซ้ายกว่า (หมายเลขช่องมากกว่า)"
   },
   "enemy-team": {
     "en": "When on enemy team, Hepler prioritizes teammates with the lower hex ID (180° rotation).",
     "ja": "ホープが敵チームにいる場合は、同じチームのユニットのうちマス番号が小さい方を優先します（180°回転）。",
     "ko": "적군 진영에 있을 때는 타일 번호가 더 작은 같은 팀 영웅을 우선합니다 (180° 회전).",
-    "zh": "当赫普处于敌方阵营时，则优先选择较低ID格子上的队友（180°旋转）。"
+    "zh": "当赫普处于敌方阵营时，则优先选择较低ID格子上的队友（180°旋转）。",
+    "zh-tw": "在敵方時，赫普優先選擇格子編號較小的隊友（旋轉180°）。",
+    "ru": "В команде врага Хеплер предпочитает союзников с меньшим номером клетки (поворот на 180°).",
+    "fr": "Dans l'équipe ennemie, Hepler donne la priorité aux coéquipiers ayant le plus petit numéro de case (rotation de 180°).",
+    "de": "Im gegnerischen Team bevorzugt Hepler Verbündete mit der niedrigeren Feldnummer (180°-Drehung).",
+    "es": "Cuando está en el equipo enemigo, Hepler da prioridad a los compañeros de equipo con el número de casilla menor (rotación de 180°).",
+    "pt": "Quando está na equipe inimiga, Hepler prioriza companheiros de equipe em espaços de menor número (rotação de 180°).",
+    "it": "Quando è nella squadra nemica, Hepler dà priorità ai compagni di squadra con il numero di casella più basso (rotazione di 180°).",
+    "pl": "Gdy Hepler jest w drużynie wroga, daje pierwszeństwo swoim sojusznikom na polach o niższych numerach (obrót o 180°).",
+    "tr": "Hepler düşman takımdayken altıgen numarası daha küçük olan takım arkadaşlarına öncelik verir (180° döndürme).",
+    "id": "Jika berada di tim musuh, Hepler memprioritaskan rekan setim dengan nomor petak lebih kecil (rotasi 180°).",
+    "vi": "Khi ở phe địch, Hepler ưu tiên đồng đội có số hiệu ô nhỏ hơn (xoay 180°).",
+    "th": "เมื่ออยู่ในทีมศัตรู เฮปเลอร์จะให้ความสำคัญกับเพื่อนร่วมทีมที่มีหมายเลขช่องน้อยกว่า (หมุน 180°)"
   }
 }

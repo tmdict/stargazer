@@ -11,6 +11,7 @@
 - Content text (popups, skill page, Help) uses the text roles in `src/styles/content.css` (plain `h1`/`h2`/`h3`/`p`/`li` inside `.content`, plus `.reading-secondary` and `.reading-meta`) instead of setting its own size, line height or color; detailed tooltips use `TooltipCard`
 - Korean text written for the site calls a place on the map 타일 (빈 타일, 44번 타일, 타일 번호) and uses 칸 only to count tiles or measure distance (인접한 6칸, 2칸 이내); imported game text is kept word for word
 - Japanese text written for the site calls a place on the map マス and counts tiles and distance in マス too (空きマス, 隣接する6マス, 2マス以内), and writes a numbered tile as N番マス (44番マス); game terms are the game's own Japanese, never a transliteration of the English; imported game text is kept word for word
+- A skill note's words change in all its languages together. A reviewer writes each changed translation back in English without looking at the original, then compares the two sentence by sentence: left and right, lowest and highest, ally and enemy, a dropped "not", numbers
 - A control that must match another shares its definition, never a copy of its values: the same component first, else a token in `src/styles/variables.css`, else a shared class in `src/styles/` for a look that spans unrelated markup. A new dropdown is a `DropdownSelect` (custom menu content in its default slot, every row a `DropdownRow`) instead of its own trigger, panel and rows; a two-step confirm button's label is a `ConfirmLabel` and its armed state the `confirm-armed` class (ring and pulse) over its own danger fill, while a low-key text link only turns red; a hero picker is sorted with `compareCharacters`
 - A page's buttons, menus and pickers each sit in a `PageControlsItem` that names their place on a phone, inside a `PageControls`; a page never lays out its own phone toolbar. A new one is a `ControlButton`, a `ChoicePicker` for one choice among several, or a `DropdownSelect`. [Page controls](./docs/ARCHITECTURE.md#page-controls) says what goes in which place
 - A colour that differs between the light and dark looks is a token in `src/styles/variables.css`, with its light value on `:root` and its dark value under `[data-theme='dark']`. A colour written directly in a component has to read correctly in both looks
@@ -61,6 +62,7 @@ System docs:
 - [Skills](./docs/architecture/SKILLS.md) - The skill engine on the grid, artifact targeting, skill text and pages, search, mechanic tags
 - [Companions](./docs/architecture/skills/COMPANION.md) - Skill-spawned companion units
 - [Skill Targeting](./docs/architecture/skills/TARGETING.md) - Targeting helpers for skills
+- [Note Terms](./docs/architecture/skills/NOTE_TERMS.md) - The words the skill notes use in the languages beyond the site's own
 - [Teams](./docs/architecture/TEAMS.md) - Teams page: modes, storage, saved-team library, rosters, Drive sync
 - [Screenshot Import](./docs/architecture/IMPORT.md) - The team, roster and matchup imports, the engine and references they share, and their limits
 - [Seasonal Content](./docs/architecture/SEASONAL.md) - Phantimals, seasonal artifacts, charms, season cutover

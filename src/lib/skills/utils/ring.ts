@@ -19,15 +19,10 @@ export enum ScanDirection {
 }
 
 /**
- * Searches outward  from a given tile (usually a symmetrical tile) in a spiral pattern
- * until finding the first target.
- *
- * Search pattern:
- * - Ally team: Walks clockwise starting after top-right position (q+N, r-N)
- * - Enemy team: Walks counter-clockwise starting after bottom-left position (q-N, r+N)
- *
- * The search expands ring by ring (distance 1, 2, 3...) until a target is found.
- * Within each ring, tiles are checked in the appropriate walk order.
+ * Searches outward from a given tile (usually a symmetrical tile), ring by ring,
+ * until finding the first target. Both teams walk a ring clockwise: an ally
+ * caster from its top-right tile, an enemy caster, turned 180 degrees, from its
+ * bottom-left tile.
  */
 export function spiralSearchFromTile(
   grid: Grid,
@@ -36,71 +31,26 @@ export function spiralSearchFromTile(
   casterTeam: Team,
 ): SkillTargetInfo | null {
   const centerHex = grid.getHexById(centerHexId)
+  const candidates = new Map(
+    getTeamTargetCandidates(grid, targetTeam).map((c) => [c.hexId, c.characterId]),
+  )
+  const maxDistance = Math.max(
+    0,
+    ...[...candidates.keys()].map((hexId) => centerHex.distance(grid.getHexById(hexId))),
+  )
+  const startDirection = casterTeam === Team.ALLY ? 0 : 3
 
-  const candidates = getTeamTargetCandidates(grid, targetTeam)
-  if (candidates.length === 0) return null
-
-  // Create lookup structures for efficient checking
-  const candidateTileSet = new Set(candidates.map((c) => c.hexId))
-  const candidateMap = new Map(candidates.map((c) => [c.hexId, c.characterId]))
-
-  // Find the maximum distance to any candidate
-  let maxDistance = 0
-  for (const candidate of candidates) {
-    const candidateHex = grid.getHexById(candidate.hexId)
-    if (!candidateHex) continue
-    const distance = centerHex.distance(candidateHex)
-    if (distance > maxDistance) maxDistance = distance
-  }
-
-  const allTiles = grid.getAllTiles()
-
-  // Search expanding rings from distance 1 outward
   for (let distance = 1; distance <= maxDistance; distance++) {
-    const ringTiles: Array<{ hexId: number; angle: number }> = []
+    let hex = centerHex
+    for (let step = 0; step < distance; step++) hex = hex.neighbor(startDirection)
 
-    // Collect all tiles at the current distance
-    for (const tile of allTiles) {
-      if (tile?.hex && centerHex.distance(tile.hex) === distance) {
-        const tileHex = tile.hex
-        const tileId = tileHex.getId()
-        const dq = tileHex.q - centerHex.q
-        const dr = tileHex.r - centerHex.r
-
-        // Convert hex coordinates to angle for sorting
-        const x = (3 / 2) * dq
-        const y = Math.sqrt(3) * (dr + dq / 2)
-        const angle = Math.atan2(y, x)
-
-        // Normalize angle based on team's walk direction
-        // Ally: clockwise from top-right
-        // Enemy: counter-clockwise from bottom-left
-        let normalizedAngle: number
-        if (casterTeam === Team.ALLY) {
-          // Ally team: Start walk after top-right (-60°), normalize from -30°
-          // This creates a clockwise walk starting just after the top-right position
-          normalizedAngle = (angle + Math.PI / 6 + 2 * Math.PI) % (2 * Math.PI)
-        } else {
-          // Enemy team: Start walk after bottom-left (120°), normalize from 150° and reverse
-          // This creates a counter-clockwise walk starting just after the bottom-left position
-          const tempAngle = (angle - (5 * Math.PI) / 6 + 2 * Math.PI) % (2 * Math.PI)
-          normalizedAngle = 2 * Math.PI - tempAngle
-        }
-
-        ringTiles.push({ hexId: tileId, angle: normalizedAngle })
-      }
-    }
-
-    // Sort tiles by their angle to create the spiral walk order
-    ringTiles.sort((a, b) => a.angle - b.angle)
-
-    // Walk through tiles in spiral order and return the first target found
-    for (const tile of ringTiles) {
-      if (candidateTileSet.has(tile.hexId)) {
-        return {
-          targetHexId: tile.hexId,
-          targetCharacterId: candidateMap.get(tile.hexId)!,
-        }
+    // From the ring's corner in direction d, its next side runs in direction d + 2.
+    for (let side = 0; side < 6; side++) {
+      for (let step = 0; step < distance; step++) {
+        const targetHexId = grid.getTileOrUndefined(hex)?.hex.getId()
+        const targetCharacterId = targetHexId && candidates.get(targetHexId)
+        if (targetHexId && targetCharacterId) return { targetHexId, targetCharacterId }
+        hex = hex.neighbor((startDirection + side + 2) % 6)
       }
     }
   }

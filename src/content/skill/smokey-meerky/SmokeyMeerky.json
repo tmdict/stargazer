@@ -2,7 +2,19 @@
   "aroma-buff": {
     "en": "Energizing Formula's temp buff reaches allies through the aroma that Special Aroma creates at the start of battle.",
     "ja": "「眠気覚し」の非永続バフは、戦闘開始時に「特製アロマ」が生成するアロマを介して味方に付与されます。",
-    "ko": "전투 시작 시 특제 향기의 범위 안에 있는 아군은 각성제의 비영구 버프를 받습니다.",
-    "zh": "“提神配方”的非永久增益通过“特制香薰”在战斗开始时制造的香薰作用于友军。"
+    "ko": "각성제의 비영구 버프는 전투 시작 시 특제 향기가 생성하는 향기를 통해 아군에게 적용됩니다.",
+    "zh": "“提神配方”的非永久增益通过“特制香薰”在战斗开始时制造的香薰作用于友军。",
+    "zh-tw": "「提神配方」的非永久增益，透過戰鬥開始時「特製香薰」產生的香薰傳給友軍。",
+    "ru": "Временное усиление умения «Энергетическая формула» доходит до союзников через аромат, который создаёт «Особый аромат» в начале битвы.",
+    "fr": "Le buff temporaire de « Formule énergisante » atteint les alliés grâce à l'arôme créé par « Arôme spécial » au début du combat.",
+    "de": "Der temporäre Buff von „Belebendes Rezept“ erreicht Verbündete über das Aroma, das „Spezialaroma“ zu Kampfbeginn erzeugt.",
+    "es": "La ventaja temporal de «Fórmula energizante» llega a los aliados a través del aroma que «Aroma especial» crea al comienzo de la batalla.",
+    "pt": "O incremento temporário de \"Fórmula Energizante\" chega aos aliados pelo aroma que \"Aroma Especial\" cria no início da batalha.",
+    "it": "Il potenziamento temporaneo di Formula energizzante raggiunge gli alleati attraverso l'aroma che Aroma speciale crea a inizio battaglia.",
+    "pl": "Tymczasowe wzmocnienie z umiejętności „Wzmacniająca receptura” dociera do sojuszników przez aromat, który „Specjalny aromat” tworzy na początku bitwy.",
+    "tr": "\"Canlandırıcı Formül\" yeteneğinin geçici buff'ı müttefiklere, \"Özel Aroma\" yeteneğinin savaşın başında oluşturduğu aroma aracılığıyla ulaşır.",
+    "id": "Buff sementara dari Energizing Formula mencapai sekutu melalui aroma yang diciptakan Special Aroma di awal pertempuran.",
+    "vi": "Hiệu ứng có lợi tạm thời của Bí Kíp Tăng Lực đến với các đồng minh thông qua mùi hương mà Hương Thơm Đặc Biệt tạo ra khi trận chiến bắt đầu.",
+    "th": "บัฟชั่วคราวของ \"สูตรเพิ่มพลังงาน\" ส่งผลถึงพันธมิตรผ่านกลิ่นหอมที่ \"กลิ่นพิเศษ\" สร้างขึ้นตอนเริ่มต้นการต่อสู้"
   }
 }

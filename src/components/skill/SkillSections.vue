@@ -20,7 +20,7 @@ import {
   usablePicks,
   type TagChip,
 } from '@/lib/tags'
-import { isAppLocale, type AppLocale, type SkillLocale } from '@/lib/types/i18n'
+import type { AppLocale, SkillLocale } from '@/lib/types/i18n'
 import { SLOT_ORDER, type TagPick, type TagPin } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { isChunkLoadError, reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
@@ -182,11 +182,9 @@ watch(
   { immediate: true },
 )
 
-// Notes exist only in the app locales, so beside a text in any other language
-// they show in the chrome's.
 provide(
   SkillLangKey,
-  computed(() => (isAppLocale(props.lang) ? props.lang : appLang.value)),
+  computed(() => props.lang),
 )
 </script>
 

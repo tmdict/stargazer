@@ -3,96 +3,162 @@
     "en": "Nara first checks her symmetrical tile. If an opponent is there, they become the target.",
     "ja": "ナーラはまず自身の対称マスを確認します。そこに相手がいれば、その相手が対象になります。",
     "ko": "나라는 먼저 자신의 대칭 타일을 확인합니다. 그 타일에 상대가 있으면 그 상대가 대상이 됩니다.",
-    "zh": "奈拉首先检查她的对称格子。如果那里有对手，则选择为目标。"
+    "zh": "奈拉首先检查她的对称格子。如果那里有对手，则选择为目标。",
+    "zh-tw": "奈拉會先檢查自己的對稱格。若該處有對手，該對手便成為目標。",
+    "ru": "Сначала Нара проверяет свою симметричную клетку. Если там есть противник, он становится целью.",
+    "fr": "Nara vérifie d'abord sa case symétrique. Si un adversaire s'y trouve, il devient la cible.",
+    "de": "Nara prüft zuerst ihr symmetrisches Feld. Steht dort ein Gegner, wird er das Ziel.",
+    "es": "Nara primero comprueba su casilla simétrica. Si hay un oponente allí, ese oponente se convierte en el objetivo.",
+    "pt": "Nara verifica primeiro o espaço simétrico dela. Se houver um adversário ali, ele se torna o alvo.",
+    "it": "Nara controlla prima la sua casella simmetrica. Se lì c'è un avversario, diventa lui il bersaglio.",
+    "pl": "Nara najpierw sprawdza swoje symetryczne pole. Jeśli jest tam przeciwnik, zostaje on celem.",
+    "tr": "Nara önce kendi simetrik altıgenini kontrol eder. Orada bir rakip varsa hedef o olur.",
+    "id": "Nara pertama-tama memeriksa petak simetrisnya. Jika ada lawan di sana, lawan itu menjadi target.",
+    "vi": "Trước tiên, Nara kiểm tra ô đối xứng của cô. Nếu có một đối thủ ở đó, đối thủ ấy trở thành mục tiêu.",
+    "th": "ก่อนอื่นนาร่าจะตรวจดูช่องสมมาตรของเธอ หากมีคู่ต่อสู้อยู่ที่นั่น คู่ต่อสู้คนนั้นจะกลายเป็นเป้าหมาย"
   },
   "spiral": {
     "en": "If the symmetrical tile is empty, Nara searches for the nearest opponent in a clockwise spiral expanding from that tile's position:",
     "ja": "対称マスに誰もいない場合は、そのマスを起点に時計回りの渦巻き状に範囲を広げながら、最も近い相手を探します。",
     "ko": "대칭 타일이 비어 있으면, 그 타일에서 시계 방향 나선으로 넓혀 가며 가장 가까운 상대를 찾습니다:",
-    "zh": "如果对称格子是空的，奈拉会以顺时针螺旋模式搜索离该位置最近的对手："
-  },
-  "ring-1": {
-    "en": "**Ring 1:** 6 tiles immediately adjacent",
-    "ja": "**1周目：**隣接する6マス",
-    "ko": "**1번 고리:** 바로 인접한 6칸",
-    "zh": "**第1环：**紧邻的6个格子"
-  },
-  "ring-2": {
-    "en": "**Ring 2:** 12 tiles at distance 2",
-    "ja": "**2周目：**2マス離れた位置の12マス",
-    "ko": "**2번 고리:** 거리 2의 12칸",
-    "zh": "**第2环：**距离为2的12个格子"
-  },
-  "and-so-on": {
-    "en": "And so on...",
-    "ja": "以降も同様です。",
-    "ko": "이후에도 같은 방식으로 이어집니다.",
-    "zh": "以此类推..."
+    "zh": "如果对称格子是空的，奈拉会以顺时针螺旋模式搜索离该位置最近的对手：",
+    "zh-tw": "若對稱格是空的，奈拉會從該格的位置開始，以順時針螺旋向外擴展，搜尋最近的對手：",
+    "ru": "Если симметричная клетка пуста, Нара ищет ближайшего противника по спирали, которая расширяется по часовой стрелке от этой клетки:",
+    "fr": "Si la case symétrique est vide, Nara cherche l'adversaire le plus proche en suivant une spirale dans le sens horaire qui s'élargit à partir de cette case :",
+    "de": "Ist das symmetrische Feld leer, sucht Nara den nächsten Gegner in einer Spirale im Uhrzeigersinn, die sich von der Position dieses Felds aus ausbreitet:",
+    "es": "Si la casilla simétrica está vacía, Nara busca al oponente más cercano en una espiral en sentido horario que se expande desde la posición de esa casilla:",
+    "pt": "Se o espaço simétrico estiver vazio, Nara procura o adversário mais próximo em uma espiral no sentido horário que se expande a partir da posição desse espaço:",
+    "it": "Se la casella simmetrica è vuota, Nara cerca l'avversario più vicino lungo una spirale in senso orario che si espande dalla posizione di quella casella:",
+    "pl": "Jeśli symetryczne pole jest puste, Nara szuka najbliższego przeciwnika po spirali zgodnej z ruchem wskazówek zegara, która rozszerza się od pozycji tego pola:",
+    "tr": "Simetrik altıgen boşsa Nara, o altıgenin konumundan saat yönünde genişleyen bir sarmal izleyerek en yakın rakibi arar:",
+    "id": "Jika petak simetris itu kosong, Nara mencari lawan terdekat dalam spiral searah jarum jam yang meluas dari posisi petak tersebut:",
+    "vi": "Nếu ô đối xứng trống, Nara tìm đối thủ gần nhất theo đường xoắn ốc thuận chiều kim đồng hồ, mở rộng dần từ vị trí của ô đó:",
+    "th": "หากช่องสมมาตรว่างอยู่ นาร่าจะค้นหาคู่ต่อสู้ที่อยู่ใกล้ที่สุดเป็นเกลียวตามเข็มนาฬิกาที่ขยายออกจากตำแหน่งของช่องนั้น:"
   },
   "walk-direction": {
-    "en": "Ally (targeting opponent) walks clockwise from top-right, while Enemy (targeting opponent) walks counter-clockwise from bottom-left (180° rotation).",
-    "ja": "相手を狙う場合、味方チームのナーラは右上から時計回りに、敵チームのナーラは左下から反時計回りに探します（180°回転）。",
-    "ko": "아군 진영(상대를 노릴 때)은 오른쪽 위에서 시계 방향으로 돌고, 적군 진영(상대를 노릴 때)은 왼쪽 아래에서 반시계 방향으로 돕니다 (180° 회전).",
-    "zh": "友方（瞄准对手）从右上角顺时针行走，而敌方（瞄准对手）从左下角逆时针行走（180°旋转）。"
+    "en": "Ally (targeting opponent) walks clockwise from top-right, while Enemy (targeting opponent) also walks clockwise, but from bottom-left (180° rotation).",
+    "ja": "相手を狙う場合、味方チームのナーラは右上から時計回りに、敵チームのナーラは左下から同じく時計回りに探します（180°回転）。",
+    "ko": "아군 진영(상대를 노릴 때)은 오른쪽 위에서 시계 방향으로 돌고, 적군 진영(상대를 노릴 때)은 왼쪽 아래에서 마찬가지로 시계 방향으로 돕니다 (180° 회전).",
+    "zh": "友方（瞄准对手）从右上角顺时针行走，而敌方（瞄准对手）从左下角同样顺时针行走（180°旋转）。",
+    "zh-tw": "我方（以對手為目標）從右上方開始順時針搜尋，敵方（以對手為目標）則從左下方開始，同樣順時針搜尋（旋轉180°）。",
+    "ru": "В вашей команде (цель — противник) поиск идёт по часовой стрелке от правой верхней клетки, а в команде врага (цель — противник) — тоже по часовой стрелке, но от левой нижней (поворот на 180°).",
+    "fr": "Dans l'équipe alliée (en ciblant un adversaire), elle parcourt les cases dans le sens horaire à partir du haut à droite, tandis que dans l'équipe ennemie (en ciblant un adversaire), elle les parcourt aussi dans le sens horaire, mais à partir du bas à gauche (rotation de 180°).",
+    "de": "Im verbündeten Team (Ziel: Gegner) verläuft die Suche im Uhrzeigersinn ab oben rechts, im gegnerischen Team (Ziel: Gegner) ebenfalls im Uhrzeigersinn, aber ab unten links (180°-Drehung).",
+    "es": "En el equipo aliado (con un oponente como objetivo), el recorrido va en sentido horario desde arriba a la derecha, mientras que en el equipo enemigo (con un oponente como objetivo) va también en sentido horario, pero desde abajo a la izquierda (rotación de 180°).",
+    "pt": "Na equipe aliada (mirando em um adversário), a busca segue no sentido horário a partir da posição superior direita, enquanto na equipe inimiga (mirando em um adversário) ela também segue no sentido horário, mas a partir da posição inferior esquerda (rotação de 180°).",
+    "it": "Nella squadra alleata (bersaglio: avversario) la ricerca procede in senso orario partendo dall'alto a destra, mentre nella squadra nemica (bersaglio: avversario) procede anch'essa in senso orario, ma partendo dal basso a sinistra (rotazione di 180°).",
+    "pl": "W sojuszniczej drużynie (cel: przeciwnik) kolejność biegnie zgodnie z ruchem wskazówek zegara od prawej górnej strony, a w drużynie wroga (cel: przeciwnik) również zgodnie z ruchem wskazówek zegara, ale od lewej dolnej strony (obrót o 180°).",
+    "tr": "Müttefik (rakibi hedef alırken) sağ üstten başlayarak saat yönünde ilerler; Düşman (rakibi hedef alırken) ise sol alttan başlayarak yine saat yönünde ilerler (180° döndürme).",
+    "id": "Sekutu (menargetkan lawan) menyusuri searah jarum jam mulai dari kanan atas, sedangkan Musuh (menargetkan lawan) juga menyusuri searah jarum jam, tetapi mulai dari kiri bawah (rotasi 180°).",
+    "vi": "Phe đồng minh (nhắm vào đối thủ) đi thuận chiều kim đồng hồ từ phía trên bên phải, còn phe địch (nhắm vào đối thủ) cũng đi thuận chiều kim đồng hồ, nhưng từ phía dưới bên trái (xoay 180°).",
+    "th": "ทีมพันธมิตร (เลือกคู่ต่อสู้เป็นเป้าหมาย) ไล่ตามเข็มนาฬิกาจากขวาบน ส่วนทีมศัตรู (เลือกคู่ต่อสู้เป็นเป้าหมาย) ก็ไล่ตามเข็มนาฬิกาเช่นกัน แต่จากซ้ายล่าง (หมุน 180°)"
   },
   "protected-skipped": {
     "en": "An enemy who is invincible, unaffected or steadfast when Nara checks her target is skipped, for example Pang, who is unaffected as a battle starts, and she takes the next enemy she can pull. A hero who takes Ravion's Objective is not skipped, because it makes them unaffected only a moment into the battle, after she has chosen. If the protection comes after she has chosen, the pull is cancelled and is not sent at another enemy.",
     "ja": "ナーラが対象を確認する時点で無敵、スーパーアーマー、安定のいずれかの状態にある敵は対象から外れ、引き寄せることのできる次の敵が選ばれます。戦闘開始時にスーパーアーマー状態になっているパンがその例です。サリエの任務カードを受けた英雄は対象から外れません。任務カードによってスーパーアーマー状態になるのは戦闘開始の少し後で、ナーラが対象を選び終えた後だからです。対象を選んだ後に相手がこうした状態になった場合、引き寄せは取り消され、別の敵に向け直されることもありません。",
     "ko": "나라가 목표를 확인할 때 무적, 제어 면역 또는 안정 상태인 적은 건너뛰고, 끌어당길 수 있는 다음 적을 선택합니다. 전투 시작 시 제어 면역 상태인 판이 그 예입니다. 사리에의 임무 카드를 가진 영웅은 건너뛰지 않습니다. 임무 카드는 전투가 시작되고 잠시 뒤, 나라가 목표를 정한 다음에야 제어 면역 상태를 부여하기 때문입니다. 나라가 목표를 정한 뒤에 보호 효과가 적용되면 끌어당기기는 취소되며, 다른 적에게 넘어가지 않습니다.",
-    "zh": "奈拉确认目标时，处于无敌、霸体或稳定状态的敌人会被跳过，例如开场时处于霸体状态的潘，她会选择下一名可以钩取的敌人。持有沙利叶任务牌的英雄不会被跳过，因为任务牌在战斗开始片刻之后、她已选定目标时才使其进入霸体状态。若保护效果在她选定目标之后才生效，钩取会被取消，也不会转向其他敌人。"
+    "zh": "奈拉确认目标时，处于无敌、霸体或稳定状态的敌人会被跳过，例如开场时处于霸体状态的潘，她会选择下一名可以钩取的敌人。持有沙利叶任务牌的英雄不会被跳过，因为任务牌在战斗开始片刻之后、她已选定目标时才使其进入霸体状态。若保护效果在她选定目标之后才生效，钩取会被取消，也不会转向其他敌人。",
+    "zh-tw": "當奈拉檢查目標時，處於無敵、霸體或穩定狀態的敵人會被跳過，例如戰鬥開始時處於霸體的潘，她會改選下一個能鉤取的敵人。接下沙利葉任務牌的英雄不會被跳過，因為任務牌要到戰鬥開始後片刻才使其獲得霸體，那時她已選定目標。若保護效果在她選定目標之後才出現，鉤取會被取消，且不會轉向其他敵人。",
+    "ru": "Враг, который неуязвим, невосприимчив или непоколебим в момент, когда Нара проверяет цель, пропускается, например Панг, невосприимчивый в начале битвы, и она выбирает следующего врага, которого может притянуть. Герой, принимающий задачу Равиона, не пропускается: она делает его невосприимчивым лишь через мгновение после начала битвы, когда Нара уже сделала выбор. Если защита появляется после её выбора, притягивание отменяется и не направляется на другого врага.",
+    "fr": "Un ennemi qui est invincible, inébranlable ou qui a le statut résistance quand Nara vérifie sa cible est ignoré, par exemple Pang, qui a le statut résistance au début du combat, et Nara prend l'ennemi suivant qu'elle peut attirer. Un héros qui reçoit l'objectif de Ravian n'est pas ignoré, car cet objectif ne lui confère le statut résistance qu'un instant après le début du combat, une fois que Nara a choisi. Si la protection arrive après son choix, l'attraction est annulée et n'est pas lancée sur un autre ennemi.",
+    "de": "Ein Gegner, der unbesiegbar, hartnäckig oder standhaft ist, wenn Nara ihr Ziel prüft, wird übersprungen, zum Beispiel Pang, der zu Kampfbeginn hartnäckig ist, und sie nimmt den nächsten Gegner, den sie heranziehen kann. Ein Held, der Ravions „Ziel“ annimmt, wird nicht übersprungen, denn es macht ihn erst einen Moment nach Beginn des Kampfes hartnäckig, nachdem sie gewählt hat. Kommt der Schutz, nachdem sie gewählt hat, wird das Heranziehen abgebrochen und nicht auf einen anderen Gegner gerichtet.",
+    "es": "Un enemigo que es invencible, inmutable o inalterable cuando Nara comprueba su objetivo se omite, por ejemplo, Pang, que es inmutable cuando comienza la batalla, y ella elige al siguiente enemigo que puede atraer. Un héroe que acepta el objetivo de «Deber designado» de Ravion no se omite, porque aceptarlo no lo vuelve inmutable hasta un momento después de comenzar la batalla, cuando ella ya ha elegido. Si la protección llega después de que ella ha elegido, la atracción se cancela y no se dirige a otro enemigo.",
+    "pt": "Um inimigo que está invencível, incólume ou inabalável quando Nara verifica o alvo dela é ignorado, por exemplo Pang, que está incólume quando uma batalha começa, e ela escolhe o próximo inimigo que pode puxar. Um herói que recebe o Objetivo de Ravion não é ignorado, porque o Objetivo só o deixa incólume um instante depois do início da batalha, quando ela já escolheu. Se a proteção vier depois que ela escolheu, o puxão é cancelado e não é direcionado a outro inimigo.",
+    "it": "Un nemico che è invincibile, intoccabile o stabile quando Nara controlla il suo bersaglio viene saltato, ad esempio Pang, che è intoccabile a inizio battaglia, e lei sceglie il nemico successivo che può attirare. Un eroe che riceve l'obiettivo di Ravion non viene saltato, perché l'obiettivo lo rende intoccabile solo un attimo dopo l'inizio della battaglia, quando lei ha già scelto. Se la protezione arriva dopo che lei ha scelto, il trascinamento viene annullato e non viene rivolto a un altro nemico.",
+    "pl": "Wróg, który w chwili, gdy Nara sprawdza swój cel, jest niewrażliwy, niezłomny lub ma brak wpływu, zostaje pominięty, na przykład Pang, który ma brak wpływu na początku bitwy, a Nara wybiera następnego wroga, którego może przyciągnąć. Bohater, który przyjmuje zadanie Raviona, nie jest pomijany, ponieważ zadanie daje mu brak wpływu dopiero chwilę po rozpoczęciu bitwy, gdy Nara już wybrała. Jeśli ochrona pojawi się po jej wyborze, przyciągnięcie zostaje anulowane i nie jest kierowane na innego wroga.",
+    "tr": "Nara hedefini kontrol ettiği sırada dokunulmaz, etkilenemez veya kararlı olan bir düşman atlanır (örneğin savaş başlarken etkilenemez olan Pang) ve Nara, çekebileceği bir sonraki düşmanı seçer. Ravion'un Görevini alan bir kahraman atlanmaz; çünkü Görev onu ancak savaşın başlamasından kısa bir süre sonra, Nara seçimini yaptıktan sonra etkilenemez kılar. Koruma, Nara seçimini yaptıktan sonra gelirse çekme iptal olur ve başka bir düşmana yönlendirilmez.",
+    "id": "Musuh yang invincible, unaffected, atau steadfast saat Nara memeriksa targetnya akan dilewati, misalnya Pang, yang unaffected saat pertempuran dimulai, dan Nara memilih musuh berikutnya yang dapat ditariknya. Hero yang menerima Tugas dari Ravion tidak dilewati, karena Tugas itu baru membuatnya unaffected sesaat setelah pertempuran dimulai, setelah Nara memilih. Jika perlindungan itu datang setelah Nara memilih, tarikannya dibatalkan dan tidak diarahkan ke musuh lain.",
+    "vi": "Kẻ địch đang bất khả chiến bại, không bị ảnh hưởng hoặc kiên định vào lúc Nara kiểm tra mục tiêu sẽ bị bỏ qua, ví dụ như Pang, tướng ở trạng thái không bị ảnh hưởng khi trận chiến bắt đầu, và cô chọn kẻ địch tiếp theo mà cô có thể kéo. Tướng nhận Mục Tiêu của Ravion không bị bỏ qua, vì Mục Tiêu chỉ khiến họ không bị ảnh hưởng sau khi trận chiến đã diễn ra được một thoáng, tức là sau khi cô đã chọn xong. Nếu sự bảo vệ đến sau khi cô đã chọn, cú kéo bị hủy và không được chuyển sang kẻ địch khác.",
+    "th": "ศัตรูที่อยู่ในสถานะอมตะ ไม่ได้รับผล หรือมั่นคงในตอนที่นาร่าตรวจดูเป้าหมายจะถูกข้ามไป เช่น ปัง ซึ่งอยู่ในสถานะไม่ได้รับผลตอนเริ่มต้นการต่อสู้ แล้วเธอจะเลือกศัตรูตัวถัดไปที่เธอดึงได้ ฮีโร่ที่ได้รับ \"ภารกิจ\" ของราวิออนจะไม่ถูกข้าม เพราะ \"ภารกิจ\" ทำให้ฮีโร่คนนั้นอยู่ในสถานะไม่ได้รับผลก็ต่อเมื่อการต่อสู้เริ่มไปแล้วครู่หนึ่ง ซึ่งเป็นหลังจากที่เธอเลือกเป้าหมายแล้ว หากการปกป้องมาหลังจากที่เธอเลือกแล้ว การดึงจะถูกยกเลิกและจะไม่ถูกส่งไปที่ศัตรูตัวอื่น"
   },
   "skipped-by-side": {
     "en": "An opening unaffected state makes her skip an enemy only when Nara is on the defending side, because the whole attacking team acts before the defending team. A Nara on the attacking side still skips a hero whose protection begins before any unit acts, such as Kazim, Zorya or Damian.",
     "ja": "戦闘開始時のスーパーアーマー状態によって敵が対象から外れるのは、ナーラが防衛側の場合だけです。攻撃側のチーム全員が、防衛側のチームより先に行動するためです。ただし攻撃側のナーラでも、カジム、ザレリヤ、ダミアンのように、どのユニットも行動しないうちから守られている英雄は対象から外します。",
     "ko": "전투 시작 시의 제어 면역 상태는 나라가 수비 측일 때에만 그 적을 건너뛰게 합니다. 공격 측이 모두 행동한 뒤에 수비 측이 행동하기 때문입니다. 공격 측 나라도 모든 유닛이 행동하기 전에 이미 보호받는 영웅은 건너뜁니다. 카짐, 조르아, 다미안이 그 예입니다.",
-    "zh": "只有奈拉处于防守方时，开场的霸体状态才会让她跳过该敌人，因为进攻方全员都先于防守方行动。处于进攻方的奈拉仍会跳过在所有单位行动之前就已受到保护的英雄，例如卡兹姆、佐尔娅或达米安。"
+    "zh": "只有奈拉处于防守方时，开场的霸体状态才会让她跳过该敌人，因为进攻方全员都先于防守方行动。处于进攻方的奈拉仍会跳过在所有单位行动之前就已受到保护的英雄，例如卡兹姆、佐尔娅或达米安。",
+    "zh-tw": "只有當奈拉在防守方時，開場的霸體狀態才會讓她跳過敵人，因為進攻方全隊都先於防守方行動。進攻方的奈拉仍會跳過保護效果在任何角色行動之前就開始的英雄，例如卡茲姆、佐爾婭或達米安。",
+    "ru": "Невосприимчивость в начале битвы заставляет её пропустить врага, только когда Нара на обороняющейся стороне, потому что вся атакующая команда действует раньше обороняющейся. Нара на атакующей стороне всё равно пропускает героя, чья защита начинается до действий любых боевых единиц, например Казима, Зорию или Дамиана.",
+    "fr": "Un statut résistance de début de combat ne fait ignorer un ennemi à Nara que si elle est dans l'équipe en défense, car toute l'équipe en attaque agit avant l'équipe en défense. Une Nara de l'équipe en attaque ignore quand même un héros dont la protection commence avant que la moindre unité n'agisse, comme Kazim, Zorya ou Damian.",
+    "de": "Ein Zustand, der einen Gegner zu Kampfbeginn hartnäckig macht, lässt Nara ihn nur dann überspringen, wenn sie auf der verteidigenden Seite steht, weil das gesamte angreifende Team vor dem verteidigenden Team handelt. Eine Nara auf der angreifenden Seite überspringt trotzdem einen Helden, dessen Schutz beginnt, bevor irgendeine Einheit handelt, wie Kazim, Zorya oder Damian.",
+    "es": "Un estado inmutable inicial hace que Nara omita a un enemigo solo cuando ella está en el equipo defensor, porque todo el equipo atacante actúa antes que el equipo defensor. Una Nara del equipo atacante también omite a un héroe cuya protección comienza antes de que actúe cualquier unidad, como Kazim, Zorya o Damian.",
+    "pt": "Uma condição incólume no início da batalha só faz com que ela ignore um inimigo quando Nara está no lado defensor, porque toda a equipe atacante age antes da equipe defensora. Uma Nara no lado atacante ainda ignora um herói cuja proteção começa antes que qualquer unidade aja, como Kazim, Zorya ou Damian.",
+    "it": "Uno stato di intoccabilità a inizio battaglia le fa saltare un nemico solo quando Nara è nella squadra in difesa, perché tutta la squadra in attacco agisce prima della squadra in difesa. Una Nara nella squadra in attacco salta comunque un eroe la cui protezione inizia prima che qualsiasi unità agisca, come Kazim, Zorya o Damian.",
+    "pl": "Brak wpływu z początku bitwy sprawia, że Nara pomija wroga, tylko wtedy, gdy to ona jest po stronie broniącej się, ponieważ cała drużyna atakująca działa przed drużyną broniącą się. Nara po stronie atakującej i tak pomija bohatera, którego ochrona zaczyna się, zanim jakakolwiek jednostka wykona działanie, takiego jak Kazim, Zorya lub Damian.",
+    "tr": "Savaş başlangıcındaki etkilenemez durumu, Nara'nın bir düşmanı atlamasına yalnızca Nara savunan taraftayken yol açar; çünkü saldıran takımın tamamı savunan takımdan önce eylemde bulunur. Saldıran taraftaki Nara ise koruması herhangi bir birim eylemde bulunmadan önce başlayan bir kahramanı yine de atlar; örneğin Kazim, Zorya veya Damian.",
+    "id": "Status unaffected di awal pertempuran membuat Nara melewati seorang musuh hanya jika Nara berada di tim bertahan, karena seluruh tim penyerang bertindak sebelum tim bertahan. Nara di tim penyerang tetap melewati hero yang perlindungannya dimulai sebelum unit mana pun bertindak, seperti Kazim, Zorya, atau Damian.",
+    "vi": "Trạng thái không bị ảnh hưởng ở đầu trận chỉ khiến cô bỏ qua một kẻ địch khi Nara ở phe phòng thủ, vì toàn bộ phe tấn công hành động trước phe phòng thủ. Nara ở phe tấn công vẫn bỏ qua tướng có sự bảo vệ bắt đầu trước khi bất kỳ đơn vị nào hành động, chẳng hạn như Kazim, Zorya hoặc Damian.",
+    "th": "สถานะไม่ได้รับผลตอนเริ่มต้นการต่อสู้จะทำให้เธอข้ามศัตรูเฉพาะเมื่อนาร่าอยู่ฝ่ายรับเท่านั้น เพราะทีมฝ่ายรุกทั้งทีมลงมือก่อนทีมฝ่ายรับ ส่วนนาร่าที่อยู่ฝ่ายรุกยังคงข้ามฮีโร่ที่การปกป้องเริ่มขึ้นก่อนที่ยูนิตใดๆ จะลงมือ เช่น คาซิม ซอร์ยา หรือเดเมียน"
   },
   "control": {
     "en": "Control on Nara cancels the pull, for example Perseus's ultimate or Silvina's First Strike. With Enhance Force Lv. 2 Nara is unaffected for 3 seconds when she casts Phantom Chains, so control no longer cancels the pull.",
     "ja": "ナーラが行動阻害効果を受けると、引き寄せは取り消されます。ペルセウスの必殺技やシルヴィナの「イニシアチブ」がその例です。覚醒の力Lv.2を解放していれば、「クルーエルチェイン」発動時にナーラが3秒間スーパーアーマー状態になるため、行動阻害効果で引き寄せが取り消されることはなくなります。",
     "ko": "나라가 제어 효과를 받으면 끌어당기기가 취소됩니다. 페르세우스의 궁극기나 실비나의 선제공격이 그 예입니다. 각성의 힘 Lv. 2부터는 망령의 사슬 시전 시 나라가 3초 동안 제어 면역 상태가 되므로, 제어 효과로 끌어당기기가 취소되지 않습니다.",
-    "zh": "奈拉受到控制时钩取会被取消，例如珀尔修斯的终极技能或西尔维娜的“先发制人”。拥有“觉醒之力”2级时，奈拉释放“铁索勾魂”会进入3秒霸体状态，控制效果无法再取消钩取。"
+    "zh": "奈拉受到控制时钩取会被取消，例如珀尔修斯的终极技能或西尔维娜的“先发制人”。拥有“觉醒之力”2级时，奈拉释放“铁索勾魂”会进入3秒霸体状态，控制效果无法再取消钩取。",
+    "zh-tw": "對奈拉的控制會取消鉤取，例如珀爾修斯的終極技能或西爾維娜的「先發制人」。「覺醒之力」2級時，奈拉施放「鐵索勾魂」會獲得3秒霸體，因此控制不再取消鉤取。",
+    "ru": "Эффект контроля на Наре отменяет притягивание, например абсолютное умение Персея или «Первый удар» Сильвины. С умением «Лучшая сила» ур. 2 Нара, применяя «Призрачные цепи», на 3 с. становится невосприимчивой, поэтому контроль больше не отменяет притягивание.",
+    "fr": "Un effet de contrôle sur Nara annule l'attraction, par exemple l'ultime de Persée ou « Première frappe » de Silvina. Avec « Force décuplée » au niveau 2, Nara a le statut résistance pendant 3 s quand elle lance « Chaînes fantomatiques », et les effets de contrôle n'annulent donc plus l'attraction.",
+    "de": "Kontrolleffekte auf Nara brechen das Heranziehen ab, zum Beispiel Perseus’ Ultimative Fertigkeit oder Silvinas „Erster Schlag“. Mit „Kraft verbessern“ Stufe 2 ist Nara 3 Sekunden lang hartnäckig, wenn sie „Gespensterketten“ wirkt, sodass Kontrolleffekte das Heranziehen nicht mehr abbrechen.",
+    "es": "El control sobre Nara cancela la atracción, por ejemplo, la habilidad definitiva de Perseus o «Primer golpe» de Silvina. Con el nivel 2 de «Potenciar fuerza», Nara es inmutable durante 3 segundos cuando lanza «Cadenas fantasmales», por lo que el control ya no cancela la atracción.",
+    "pt": "Um efeito de controle em Nara cancela o puxão, por exemplo a Habilidade Extrema de Perseus ou \"Primeiro Impacto\", de Silvina. Com \"Força Concentrada\" Nv. 2, Nara fica incólume por 3 segundos quando lança \"Grilhões Fantasma\", então efeitos de controle não cancelam mais o puxão.",
+    "it": "Un effetto di controllo su Nara annulla il trascinamento, ad esempio la Super di Perseus o Attacco iniziale di Silvina. Con Forza amplificata al livello 2, Nara è intoccabile per 3 secondi quando lancia Catene spettrali, quindi il controllo non annulla più il trascinamento.",
+    "pl": "Efekt kontroli nałożony na Narę anuluje przyciągnięcie, na przykład superzdolność Perseusa lub „Pierwszy cios” Silviny. Z umiejętnością „Przyrost siły” na poz. 2 Nara ma brak wpływu przez 3 sekundy, gdy używa umiejętności „Widmowe kajdany”, więc efekty kontroli nie anulują już przyciągnięcia.",
+    "tr": "Nara'nın üzerindeki kontrol etkileri çekmeyi iptal eder; örneğin Perseus'un Ultisi veya Silvina'nın \"İlk Saldırı\" yeteneği. 2. seviye \"Kuvvet Geliştirme\" ile Nara, \"Hayalet Zincirleri\" yeteneğini kullandığında 3 saniye boyunca etkilenemez olur; böylece kontrol etkileri artık çekmeyi iptal etmez.",
+    "id": "Efek kontrol pada Nara membatalkan tarikan, misalnya Ultimate Perseus atau First Strike milik Silvina. Dengan Enhance Force Lv. 2, Nara menjadi unaffected selama 3 detik saat melancarkan Phantom Chains, jadi efek kontrol tidak lagi membatalkan tarikan.",
+    "vi": "Hiệu ứng khống chế lên Nara sẽ hủy cú kéo, ví dụ như Đòn Tối Thượng của Perseus hoặc Phủ Đầu của Silvina. Với Cường Hóa Lực Lượng cấp 2, Nara không bị ảnh hưởng trong 3 giây khi thi triển Xích Sắt Câu Hồn, nên hiệu ứng khống chế không còn hủy được cú kéo.",
+    "th": "เอฟเฟกต์ควบคุมที่โดนนาร่าจะยกเลิกการดึง เช่น ไม้ตายของเพอร์เซอุส หรือ \"จู่โจมคนแรก\" ของซิลวีนา เมื่อมี \"พลังเพิ่มพูน\" เลเวล 2 นาร่าจะอยู่ในสถานะไม่ได้รับผลเป็นเวลา 3 วินาทีเมื่อเธอร่าย \"โซ่ภูตพราย\" เอฟเฟกต์ควบคุมจึงไม่ยกเลิกการดึงอีกต่อไป"
   },
   "pull-moved": {
     "en": "Other heroes can move the pulled enemy. An ally Kordan who casts Dominance Ring on the enemy's path knocks a ranged enemy back in the middle of the pull, which ends it. The enemy he challenged is not knocked back, so that pull goes through. An ally Lucca can bring the enemy to his own starting tile, and an ally Cyran's black hole can draw it in after the pull. An enemy who moves with a skill of their own, such as Hugin, Sinbad or Bonnie, is pulled first and moves away afterwards.",
     "ja": "引き寄せた敵は、ほかの英雄によって動かされることがあります。味方のゴーダンが敵の引き寄せ経路上で「巨剣の闘魂」を発動すると、引き寄せの途中にいる遠距離の敵が後退させられ、引き寄せはそこで終わります。ゴーダンの挑戦対象になった敵は後退しないため、その場合は最後まで引き寄せられます。味方のルカは敵を自身の初期位置まで運ぶことがあり、味方のディアグレスのブラックホールは、引き寄せの後で敵を吸い込むことがあります。フーキン、シンドバッド、ボニーのように自身のスキルで移動する敵は、先に引き寄せられ、その後で離れていきます。",
     "ko": "다른 영웅이 끌려오는 적의 위치를 바꿀 수 있습니다. 아군 고르단이 적이 끌려오는 경로에 투혼의 검을 시전하면 사냥 전장이 끌려오는 도중의 원거리 적을 넉백시켜 끌어당기기가 끊깁니다. 고르단이 선택한 상대는 넉백되지 않으므로 그대로 끌려옵니다. 아군 루카는 적을 자신의 시작 타일로 데려올 수 있으며, 아군 딜그레이의 블랙홀은 끌어당기기가 끝난 뒤 적을 빨아들일 수 있습니다. 후긴, 신밧드, 보니처럼 자신의 스킬로 이동하는 적은 먼저 끌려온 뒤에 이동합니다.",
-    "zh": "其他英雄可以改变被钩取敌人的位置。友方戈丹若在敌人被钩取的路径上释放“巨剑斗魂”，斗猎围场会在钩取途中击退远程敌人，钩取随之中断。被戈丹挑战的敌人不会被击退，因此仍会被钩取过来。友方卢卡可以把敌人带到自己的起始格，友方迪尔格雷的黑洞可以在钩取结束后将其吸入。靠自身技能移动的敌人，例如呼金、辛巴达或波妮，会先被钩取过来，之后才移开。"
+    "zh": "其他英雄可以改变被钩取敌人的位置。友方戈丹若在敌人被钩取的路径上释放“巨剑斗魂”，斗猎围场会在钩取途中击退远程敌人，钩取随之中断。被戈丹挑战的敌人不会被击退，因此仍会被钩取过来。友方卢卡可以把敌人带到自己的起始格，友方迪尔格雷的黑洞可以在钩取结束后将其吸入。靠自身技能移动的敌人，例如呼金、辛巴达或波妮，会先被钩取过来，之后才移开。",
+    "zh-tw": "其他英雄可以移動被鉤取的敵人。友方戈丹若在敵人的路徑上施放「巨劍鬥魂」，會在鉤取途中擊退遠程敵人，使鉤取中止。他所挑戰的敵人不會被擊退，因此對該敵人的鉤取會順利完成。友方盧卡可以把敵人帶到他自己的起始格，友方迪爾格雷的黑洞則可以在鉤取之後把敵人吸進去。會以自身技能移動的敵人，例如呼金、辛巴達或波妮，會先被鉤取，之後才移走。",
+    "ru": "Другие герои могут сместить притягиваемого врага. Союзный Кордан, применяющий «Кольцо превосходства» на пути врага, отбрасывает врага дальнего боя посреди притягивания, и оно прерывается. Враг, которому он бросил вызов, не отбрасывается, поэтому такое притягивание завершается. Союзный Люкка может принести врага на свою начальную клетку, а чёрная дыра союзного Сайрана может затянуть его после притягивания. Враг, который перемещается своим умением, например Хьюгин, Синбад или Бонни, сначала притягивается и лишь затем уходит.",
+    "fr": "D'autres héros peuvent déplacer l'ennemi attiré. Un Kordan allié qui lance « Anneau de domination » sur la trajectoire de l'ennemi repousse, au milieu de l'attraction, un ennemi qui combat à distance, ce qui met fin à l'attraction. L'ennemi que Kordan a défié n'est pas repoussé, et cette attraction va donc jusqu'au bout. Un Lucca allié peut amener l'ennemi jusqu'à la case de départ de Lucca, et le trou noir d'un Cyran allié peut l'aspirer après l'attraction. Un ennemi qui se déplace avec sa propre compétence, comme Hugin, Sinbad ou Bonnie, est d'abord attiré et s'éloigne ensuite.",
+    "de": "Andere Helden können den herangezogenen Gegner bewegen. Ein verbündeter Kordan, der „Dominanz-Ring“ auf dem Weg des Gegners wirkt, stößt einen Fernkampf-Gegner mitten im Heranziehen zurück und beendet es damit. Der Gegner, den er herausgefordert hat, wird nicht zurückgestoßen, sodass dieses Heranziehen gelingt. Ein verbündeter Lucca kann den Gegner auf Luccas eigenes Startfeld bringen, und das schwarze Loch eines verbündeten Cyran kann ihn nach dem Heranziehen einsaugen. Ein Gegner, der sich mit einer eigenen Fertigkeit bewegt, wie Hugin, Sinbad oder Bonnie, wird zuerst herangezogen und bewegt sich danach weg.",
+    "es": "Otros héroes pueden mover al enemigo atraído. Un Kordan aliado que lanza «Anillo de dominio» en el camino del enemigo empuja hacia atrás a un enemigo de ataque a distancia en mitad de la atracción, lo que le pone fin. El enemigo al que Kordan desafió no es empujado hacia atrás, por lo que esa atracción se completa. Un Lucca aliado puede llevar al enemigo a la casilla inicial del propio Lucca, y el agujero negro de un Cyran aliado puede absorberlo después de la atracción. Un enemigo que se mueve con una habilidad propia, como Hugin, Sinbad o Bonnie, primero es atraído y después se aleja.",
+    "pt": "Outros heróis podem mover o inimigo puxado. Um Kordan aliado que lança \"Anel de Domínio\" no caminho do inimigo empurra para trás um inimigo de longo alcance no meio do puxão, o que encerra o puxão. O inimigo que Kordan desafiou não é empurrado para trás, então esse puxão se completa. Um Lucca aliado pode levar o inimigo até o espaço inicial do próprio Lucca, e o buraco negro de um Cyran aliado pode atrair o inimigo depois do puxão. Um inimigo que se move com uma habilidade própria, como Hugin, Sinbad ou Bonnie, é puxado primeiro e se afasta depois.",
+    "it": "Altri eroi possono spostare il nemico trascinato. Un Kordan alleato che lancia Anello del predominio sul percorso del nemico respinge un nemico a distanza nel mezzo del trascinamento, e questo lo interrompe. Il nemico che Kordan ha sfidato non viene respinto, quindi quel trascinamento va a buon fine. Un Lucca alleato può portare il nemico sulla propria casella iniziale, e il buco nero di un Cyran alleato può risucchiarlo dopo il trascinamento. Un nemico che si sposta con un'abilità propria, come Hugin, Sinbad o Bonnie, viene prima trascinato e si allontana dopo.",
+    "pl": "Inni bohaterowie mogą przemieścić przyciąganego wroga. Sojuszniczy Kordan, który użyje umiejętności „Pierścień dominacji” na drodze tego wroga, odrzuca wroga dystansowego w trakcie przyciągania, co je kończy. Wróg, któremu Kordan rzucił wyzwanie, nie zostaje odrzucony, więc to przyciągnięcie dochodzi do skutku. Sojuszniczy Lucca może przenieść wroga na własne początkowe pole, a czarna dziura sojuszniczego Cyrana może go wciągnąć po przyciągnięciu. Wróg, który przemieszcza się własną umiejętnością, taki jak Hugin, Sinbad lub Bonnie, najpierw zostaje przyciągnięty, a potem się oddala.",
+    "tr": "Çekilen düşmanı başka kahramanlar hareket ettirebilir. Düşmanın yolu üzerinde \"Hâkimiyet Çemberi\" yeteneğini kullanan müttefik bir Kordan, menzilli bir düşmanı çekmenin ortasında geriye savurur ve bu, çekmeyi sona erdirir. Kordan'ın meydan okuduğu düşman geriye savrulmaz; bu yüzden o çekme tamamlanır. Müttefik bir Lucca düşmanı kendi başlangıç altıgenine getirebilir; müttefik bir Cyran'ın kara deliği ise çekmeden sonra düşmanı kendine çekebilir. Hugin, Sinbad veya Bonnie gibi kendi yeteneğiyle hareket eden bir düşman önce çekilir, sonra uzaklaşır.",
+    "id": "Hero lain dapat memindahkan musuh yang ditarik. Kordan sekutu yang melancarkan Dominance Ring di jalur musuh itu memukul mundur musuh jarak jauh di tengah tarikan, yang mengakhiri tarikan tersebut. Musuh yang ditantang Kordan tidak terpukul mundur, jadi tarikan terhadapnya tetap berjalan sampai selesai. Lucca sekutu dapat membawa musuh itu ke petak awal Lucca sendiri, dan lubang hitam Cyran sekutu dapat menyedotnya setelah tarikan. Musuh yang berpindah dengan skill-nya sendiri, seperti Hugin, Sinbad, atau Bonnie, ditarik lebih dulu lalu berpindah menjauh setelahnya.",
+    "vi": "Các tướng khác có thể di chuyển kẻ địch bị kéo. Kordan đồng minh thi triển Đại Kiếm Áp Chế trên đường đi của kẻ địch sẽ đẩy lùi kẻ địch tầm xa ngay giữa cú kéo, khiến cú kéo chấm dứt. Kẻ địch mà ông thách đấu không bị đẩy lùi, nên cú kéo đó vẫn hoàn tất. Lucca đồng minh có thể đưa kẻ địch đến ô ban đầu của chính Lucca, và hố đen của Cyran đồng minh có thể hút kẻ địch vào sau cú kéo. Kẻ địch di chuyển bằng kỹ năng của chính mình, chẳng hạn như Hugin, Sinbad hoặc Bonnie, sẽ bị kéo trước rồi sau đó mới rời đi.",
+    "th": "ฮีโร่คนอื่นสามารถเคลื่อนย้ายศัตรูที่ถูกดึงได้ หากกอร์แดนที่เป็นพันธมิตรร่าย \"แหวนครอบงำ\" บนเส้นทางของศัตรู เขาจะผลักศัตรูระยะไกลถอยหลังกลางการดึง ทำให้การดึงสิ้นสุดลง ศัตรูที่เขาท้าทายจะไม่ถูกผลักถอยหลัง การดึงนั้นจึงสำเร็จ ลุกกาที่เป็นพันธมิตรสามารถพาศัตรูมายังช่องเริ่มต้นของเขาเอง และหลุมดำของไซรันที่เป็นพันธมิตรสามารถดูดศัตรูเข้าไปหลังการดึง ศัตรูที่เคลื่อนที่ด้วยสกิลของตัวเอง เช่น ฮิวกิน ซินแบด หรือบอนนี จะถูกดึงก่อน แล้วจึงเคลื่อนที่ออกไปหลังจากนั้น"
   },
   "second-pull": {
     "en": "When walls or allies who cannot move block her way after a failed pull, Nara can try again once the 4-second cooldown is over. The boards show an example on each map.",
     "ja": "引き寄せに失敗した後、壁や動けない味方に進路をふさがれている場合、ナーラは4秒のCDが終わると再び引き寄せを試みることができます。下の盤面は、各マップでの例です。",
     "ko": "끌어당기기가 실패한 뒤 장애물이나 움직일 수 없는 아군이 길을 막고 있으면, 나라는 4초의 쿨타임이 끝난 뒤 다시 시도할 수 있습니다. 아래 그림은 각 맵의 예시입니다.",
-    "zh": "钩取失败后，若障碍或无法移动的友军挡住了她的去路，奈拉可以在4秒冷却结束后再次尝试钩取。下列各图为每张地图上的示例。"
-  },
-  "map-1": {
-    "en": "Map I",
-    "ja": "マップⅠ",
-    "ko": "맵 I",
-    "zh": "地图 I"
+    "zh": "钩取失败后，若障碍或无法移动的友军挡住了她的去路，奈拉可以在4秒冷却结束后再次尝试钩取。下列各图为每张地图上的示例。",
+    "zh-tw": "鉤取失敗後，若牆壁或無法移動的友軍擋住她的去路，奈拉可以在4秒冷卻結束後再嘗試一次。下方的棋盤為每張地圖各展示一個例子。",
+    "ru": "Если после неудачного притягивания путь ей преграждают стены или союзники, которые не могут двигаться, Нара может попробовать снова, когда закончится откат в 4 с. На схемах показан пример для каждой карты.",
+    "fr": "Quand des murs ou des alliés qui ne peuvent pas bouger lui bloquent le passage après une attraction ratée, Nara peut réessayer une fois le temps de recharge de 4 s écoulé. Les schémas montrent un exemple sur chaque carte.",
+    "de": "Versperren ihr nach einem gescheiterten Heranziehen Wände oder Verbündete, die sich nicht bewegen können, den Weg, kann Nara es erneut versuchen, sobald die 4-sekündige Abklingzeit vorbei ist. Die Abbildungen zeigen für jede Karte ein Beispiel.",
+    "es": "Cuando muros o aliados que no pueden moverse le bloquean el paso después de una atracción fallida, Nara puede volver a intentarlo una vez que termina el enfriamiento de 4 segundos. Los diagramas muestran un ejemplo en cada mapa.",
+    "pt": "Quando muros ou aliados que não podem se mover bloqueiam o caminho dela depois de um puxão que falhou, Nara pode tentar de novo assim que o tempo de recarga de 4 segundos termina. Os tabuleiros mostram um exemplo em cada mapa.",
+    "it": "Quando muri o alleati che non possono muoversi le bloccano la strada dopo un trascinamento fallito, Nara può riprovare una volta terminata la ricarica di 4 secondi. Gli schemi mostrano un esempio su ciascuna mappa.",
+    "pl": "Gdy po nieudanym przyciągnięciu drogę Narze zagradzają ściany lub sojusznicy, którzy nie mogą się ruszyć, Nara może spróbować ponownie, gdy minie 4-sekundowy czas odnowienia. Schematy pokazują przykład na każdej mapie.",
+    "tr": "Başarısız bir çekmeden sonra duvarlar veya hareket edemeyen müttefikler yolunu kapatıyorsa Nara, 4 saniyelik bekleme süresi dolunca yeniden deneyebilir. Şemalar her harita için bir örnek gösterir.",
+    "id": "Jika dinding atau sekutu yang tidak dapat bergerak menghalangi jalannya setelah tarikan yang gagal, Nara dapat mencoba lagi setelah cooldown 4 detik berakhir. Gambar-gambar menunjukkan contoh di setiap peta.",
+    "vi": "Khi tường hoặc các đồng minh không thể di chuyển chặn đường đi của Nara sau một cú kéo thất bại, cô có thể thử lại khi thời gian chờ 4 giây kết thúc. Các sơ đồ cho thấy một ví dụ trên mỗi bản đồ.",
+    "th": "เมื่อกำแพงหรือพันธมิตรที่เคลื่อนที่ไม่ได้ขวางทางเธอหลังจากการดึงล้มเหลว นาร่าสามารถลองอีกครั้งได้เมื่อคูลดาวน์ 4 วินาทีสิ้นสุดลง กระดานต่างๆ แสดงตัวอย่างในแต่ละแผนที่"
   },
   "map-2": {
     "en": "Map II",
     "ja": "マップⅡ",
     "ko": "맵 II",
-    "zh": "地图 II"
-  },
-  "map-3": {
-    "en": "Map III",
-    "ja": "マップⅢ",
-    "ko": "맵 III",
-    "zh": "地图 III"
-  },
-  "map-4": {
-    "en": "Map IV",
-    "ja": "マップⅣ",
-    "ko": "맵 IV",
-    "zh": "地图 IV"
-  },
-  "map-5": {
-    "en": "Map V",
-    "ja": "マップⅤ",
-    "ko": "맵 V",
-    "zh": "地图 V"
+    "zh": "地图 II",
+    "zh-tw": "地圖II",
+    "ru": "Карта II",
+    "fr": "Carte II",
+    "de": "Karte II",
+    "es": "Mapa II",
+    "pt": "Mapa II",
+    "it": "Mappa II",
+    "pl": "Mapa II",
+    "tr": "Harita II",
+    "id": "Peta II",
+    "vi": "Bản Đồ II",
+    "th": "แผนที่ II"
   }
 }

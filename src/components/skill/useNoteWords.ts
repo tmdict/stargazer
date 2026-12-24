@@ -1,8 +1,9 @@
 import shared from '@/content/rule/shared.json'
-import type { LocaleData } from '@/lib/types/i18n'
+import type { SkillLocale } from '@/lib/types/i18n'
 import { useNoteLang } from './snippetKeys'
 
-type NoteWords<K extends string> = Readonly<Record<K, LocaleData>>
+type NoteText = Record<SkillLocale, string>
+type NoteWords<K extends string> = Readonly<Record<K, NoteText>>
 type SharedKey = keyof typeof shared
 
 const SHARED: NoteWords<SharedKey> = shared
@@ -13,6 +14,6 @@ export function useNoteWords<K extends string = never>(
   words?: NoteWords<K>,
 ): (key: K | SharedKey) => string {
   const lang = useNoteLang()
-  const all: Record<string, LocaleData> = { ...SHARED, ...words }
+  const all: Record<string, NoteText> = { ...SHARED, ...words }
   return (key) => all[key]![lang.value]
 }

@@ -147,7 +147,7 @@ The drawer wraps the same hero list component in three elements that only take s
 
 ### Skill text
 
-Skill text comes from the data pack, one folder per language. `SKILL_LOCALES` is the one list of text languages, and the build stops while the pack lacks one's folder.
+Skill text comes from the data pack, one folder per language. `SKILL_LOCALES` is the one list of text languages, and the build stops while the pack lacks one's folder. The type check fails while a [skill note](#commentary-snippets) lacks its words in one of them.
 
 Each hero's file, named by its slug, stores the localized name in `_hero.name` and entries for the hero's slots in `SLOT_ORDER`. A slot has a name `n`, descriptions `d` where `d[i]` is level i+1, and optional EX refinement tiers `r`. `SLOT_ORDER` also defines render order and the slots commentary can fill.
 
@@ -256,7 +256,7 @@ Descriptions are extracted at build time from the first two paragraphs with the 
 
 ### Commentary snippets
 
-Optional commentary is a pair of files in `src/content/skill/<slug>/`: a layout, `<HeroNameCamelCase>.vue`, and its words, a `.json` of the same name. A words file holds each text once, under a short name for what it says, with every app locale side by side. The languages of a text change together, so an edit that leaves one behind is easy to see, and a missing language or a misspelled name fails the type check (`useNoteWords`). A pair of `**` round the opening words of a text makes them bold, drawn by `NoteText`; a text holds no other markup. A layout that shows only shared words has no words file. Notes show in the text locale when it is an app locale, else in the chrome's.
+Optional commentary is a pair of files in `src/content/skill/<slug>/`: a layout, `<HeroNameCamelCase>.vue`, and its words, a `.json` of the same name. A words file holds each text once, under a short name for what it says, with every text locale side by side. The languages of a text change together, so an edit that leaves one behind is easy to see, and a missing language or a misspelled name fails the type check (`useNoteWords`). The languages beyond the site's take their terms from [Note Terms](./skills/NOTE_TERMS.md), and `npm run notes` prints where a translation's numbers, names or bold opening words differ from the English. A pair of `**` round the opening words of a text makes them bold, drawn by `NoteText`; a text holds no other markup. A layout that shows only shared words has no words file. Notes show in the text locale, like the text beside them.
 
 A layout's root is `SkillSnippets` and its named slots are the hero's skill slots. `SkillSections` renders the layout under each skill section with that section's slot named in `only`, so a note sits in the pre-rendered page beside the skill it explains. A long note is a `collapsed` `SkillSnippet`: it shows as its title alone and opens in place, and its text is in the page while closed. The skill route's guard warms the notes with the text (`src/utils/skillNotes.ts`); the popup fetches them when it opens. The build writes a page's description from the skill text alone, so commentary stays out of it. A skill with Honor Duel content also shows a link to the hero's part of the interactions page, in a note of its own ([Honor Duel](./HONOR_DUEL.md#the-interactions-page)).
 
@@ -336,5 +336,6 @@ Skill text, search and the mechanic filter keep these `localStorage` keys:
 - [Grid](./GRID.md): boards, transactions and the synergy id band
 - [Companions](./skills/COMPANION.md): companion spawning, links and capacity
 - [Targeting](./skills/TARGETING.md): distance, ring and symmetry helpers
+- [Note Terms](./skills/NOTE_TERMS.md): the words the skill notes use in the languages that are not site languages
 - [Seasonal Content](./SEASONAL.md): phantimal skills and seasonal artifact rules
 - [Pre-Rendering](./PRE_RENDERING.md): the single render pass, language prefixes and the two locale axes

@@ -5,7 +5,8 @@
     "vitest.config.*",
     "scripts/check.ts",
     "scripts/data.ts",
-    "scripts/fits.ts"
+    "scripts/fits.ts",
+    "scripts/notes.ts"
   ],
   "compilerOptions": {
     "noEmit": true,

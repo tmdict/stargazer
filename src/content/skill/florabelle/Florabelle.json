@@ -3,6 +3,18 @@
     "en": "The units Florabelle summons are summons, not heroes. When a battle runs out of time in a mode that decides it by the heroes left standing, they are not counted.",
     "ja": "フラベルが召喚するユニットは、英雄ではなく召喚ユニットとして扱われます。時間切れになった戦闘の勝敗を生存している英雄の数で決めるモードでは、数に含まれません。",
     "ko": "프라벨이 소환한 유닛은 소환물이며 영웅이 아닙니다. 전투 시간이 끝났을 때 생존 영웅 수로 승패를 판정하는 모드에서는 수에 포함되지 않습니다.",
-    "zh": "芙拉贝尔召唤的单位属于召唤物，不算英雄。在战斗超时后按存活英雄数量判定胜负的模式中，它们不计入数量。"
+    "zh": "芙拉贝尔召唤的单位属于召唤物，不算英雄。在战斗超时后按存活英雄数量判定胜负的模式中，它们不计入数量。",
+    "zh-tw": "芙拉貝爾召喚的單位屬於召喚物，不是英雄。在以場上存活英雄判定勝負的模式中，戰鬥時間耗盡時不會計入它們。",
+    "ru": "Боевые единицы, которых призывает Флорабелла, — это призванные существа, а не герои. Если время битвы истекает в режиме, где исход решают оставшиеся в живых герои, они не учитываются.",
+    "fr": "Les unités que Florabelle invoque sont des invocations, pas des héros. Quand le temps du combat est écoulé dans un mode qui désigne le vainqueur selon les héros encore en vie, elles ne sont pas comptées.",
+    "de": "Die Einheiten, die Florabelle beschwört, sind Beschwörungen und keine Helden. Läuft in einem Modus, der den Kampf nach den noch stehenden Helden entscheidet, die Kampfzeit ab, werden sie nicht mitgezählt.",
+    "es": "Las unidades que invoca Florabelle son invocaciones, no héroes. Cuando se agota el tiempo de una batalla en un modo que la decide según los héroes que quedan en pie, estas unidades no se cuentan.",
+    "pt": "As unidades que Florabelle invoca são invocações, não heróis. Quando o tempo de uma batalha se esgota em um modo que a decide pelos heróis que continuam de pé, elas não são contadas.",
+    "it": "Le unità evocate da Florabelle sono evocazioni, non eroi. Quando il tempo di una battaglia scade in una modalità che decide l'esito in base agli eroi rimasti in piedi, non vengono contate.",
+    "pl": "Jednostki przywoływane przez Florabellę to przywołańcy, a nie bohaterowie. Gdy w bitwie skończy się czas w trybie, w którym o wyniku decydują bohaterowie pozostali przy życiu, przywołańcy ci nie są liczeni.",
+    "tr": "Florabelle'in çağırdığı birimler kahraman değil, çağrılmış birimdir. Sonucu ayakta kalan kahramanlara göre belirleyen bir modda savaşın süresi dolduğunda bunlar sayılmaz.",
+    "id": "Unit yang dipanggil Florabelle adalah unit panggilan, bukan hero. Jika waktu pertempuran habis dalam mode yang menentukan hasilnya berdasarkan hero yang masih bertahan, unit-unit itu tidak dihitung.",
+    "vi": "Các đơn vị do Florabelle triệu hồi là vật triệu hồi, không phải tướng. Khi một trận chiến hết thời gian trong chế độ phân định thắng thua theo số tướng còn đứng vững, chúng không được tính.",
+    "th": "ยูนิตที่ฟลอราเบลเรียกออกมาถือเป็นยูนิตที่ถูกเรียกออกมา ไม่ใช่ฮีโร่ เมื่อการต่อสู้หมดเวลาในโหมดที่ตัดสินผลจากจำนวนฮีโร่ที่ยังรอดชีวิต ยูนิตเหล่านี้จะไม่ถูกนับ"
   }
 }

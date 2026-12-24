@@ -1,44 +1,74 @@
 {
-  "grid-rows": {
-    "en": "The grid is organized into horizontal rows, with row 15 (hexes 44, 45) being the rearmost position for the enemy team, and row 1 (hexes 1, 2) being the rearmost for the ally team.",
-    "ja": "盤面は横列で構成されています。15番目の横列（44番マスと45番マス）が敵チームの最も後ろ、1番目の横列（1番マスと2番マス）が味方チームの最も後ろです。",
-    "ko": "맵은 가로 행으로 구성되어 있습니다. 15행(44, 45번 타일)이 적군 진영의 가장 뒤이고, 1행(1, 2번 타일)이 아군 진영의 가장 뒤입니다.",
-    "zh": "网格由多个横排组成，第15排（格子44、45）为敌方队伍的最后一排，第1排（格子1、2）为友方队伍的最后一排。"
-  },
-  "same-row": {
-    "en": "Within the same row, leftmost (higher hex IDs) tiles are considered \"further back\" on the enemy side, while rightmost (lower hex IDs) tiles are \"further back\" on the ally side.",
-    "ja": "同じ横列の中では、敵サイドでは左にあるマス（マス番号が大きい方）ほど「より後ろ」、味方サイドでは右にあるマス（マス番号が小さい方）ほど「より後ろ」として扱われます。",
-    "ko": "같은 행 안에서는 적군 진영의 경우 가장 왼쪽(타일 번호가 큰 쪽) 타일이 \"더 뒤\"이고, 아군 진영의 경우 가장 오른쪽(타일 번호가 작은 쪽) 타일이 \"더 뒤\"입니다.",
-    "zh": "同一排内，靠左侧（ID较大）的格子在友方一侧视为\"更靠前\"，靠右侧（ID较小）的格子在敌方一侧视为\"更靠前\"。"
-  },
-  "rearmost": {
-    "en": "The rearmost character is determined by their position on the hexagonal grid:",
-    "ja": "最も後ろにいるユニットは、六角形のマス目上の位置によって次のように決まります。",
-    "ko": "가장 뒤에 있는 영웅은 육각 맵에서의 위치로 결정됩니다:",
-    "zh": "最靠后的角色根据其在战场上的位置确定："
-  },
   "ally-team": {
     "en": "**Ally Team Ravion:** Scans ally positions starting from the rearmost row, from right to left (lowest tile ID to highest), targeting the first 2 teammates found.",
     "ja": "**味方チームのサリエ：**味方サイドを最も後ろの横列から順に、右から左へ（マス番号が小さい方から大きい方へ）調べ、最初に見つかった同じチームのユニット2体を対象にします。",
     "ko": "**아군 진영 사리에:** 아군의 위치를 가장 뒤 행부터 오른쪽에서 왼쪽으로(타일 번호가 작은 타일에서 큰 타일 순으로) 살펴보고, 처음 발견한 같은 팀 영웅 2명을 대상으로 삼습니다.",
-    "zh": "**友方沙利叶：**从最后排开始扫描友方位置，从右到左（最低格子ID到最高），瞄准找到的前两个队友。"
+    "zh": "**友方沙利叶：**从最后排开始扫描友方位置，从右到左（最低格子ID到最高），瞄准找到的前两个队友。",
+    "zh-tw": "**我方沙利葉：**從最後方的行開始掃描我方位置，由右至左（格子編號由最小到最大），選擇最先找到的2名隊友。",
+    "ru": "**Равион в вашей команде:** просматривает позиции вашей команды, начиная с самого заднего ряда, справа налево (от наименьшего номера клетки к наибольшему), и выбирает целями первых 2 найденных союзников.",
+    "fr": "**Ravian de l'équipe alliée :** parcourt les positions alliées à partir de la rangée la plus en arrière, de droite à gauche (du plus petit numéro de case au plus grand), et cible les 2 premiers coéquipiers trouvés.",
+    "de": "**Ravion im verbündeten Team:** Durchsucht die verbündeten Positionen ab der hintersten Reihe, von rechts nach links (von der niedrigsten Feldnummer zur höchsten), und visiert die ersten 2 Verbündeten an, die er findet.",
+    "es": "**Ravion del equipo aliado:** recorre las posiciones aliadas a partir de la fila de más atrás, de derecha a izquierda (del número de casilla menor al mayor), y elige como objetivo a los primeros 2 compañeros de equipo que encuentra.",
+    "pt": "**Ravion da equipe aliada:** examina as posições aliadas a partir da fileira mais ao fundo, da direita para a esquerda (do menor número de espaço ao maior), e escolhe como alvos os 2 primeiros companheiros de equipe que encontra.",
+    "it": "**Ravion nella squadra alleata:** esamina le posizioni alleate a partire dalla fila più arretrata, da destra a sinistra (dal numero di casella più basso al più alto), e sceglie come bersaglio i primi 2 compagni di squadra trovati.",
+    "pl": "**Ravion w sojuszniczej drużynie:** sprawdza pozycje po stronie sojuszniczej, zaczynając od rzędu najbardziej wysuniętego do tyłu, od prawej do lewej (od najniższego numeru pola do najwyższego), i obiera za cel pierwszych 2 znalezionych sojuszników.",
+    "tr": "**Müttefik takımdaki Ravion:** Müttefik konumlarını en arkadaki sıradan başlayarak sağdan sola (en küçük altıgen numarasından en büyüğüne) tarar ve bulduğu ilk 2 takım arkadaşını hedef alır.",
+    "id": "**Ravion Tim Sekutu:** Memindai posisi sekutu mulai dari baris paling belakang, dari kanan ke kiri (nomor petak terkecil ke terbesar), dan menargetkan 2 rekan setim pertama yang ditemukan.",
+    "vi": "**Ravion phe đồng minh:** Quét các vị trí của phe đồng minh bắt đầu từ hàng sau cùng, từ phải sang trái (từ số hiệu ô nhỏ nhất đến lớn nhất), và nhắm vào 2 đồng đội đầu tiên tìm thấy.",
+    "th": "**ราวิออนในทีมพันธมิตร:** ไล่ดูตำแหน่งของทีมพันธมิตรโดยเริ่มจากแถวหลังสุด จากขวาไปซ้าย (หมายเลขช่องน้อยที่สุดไปมากที่สุด) และเลือกเพื่อนร่วมทีม 2 คนแรกที่พบเป็นเป้าหมาย"
   },
   "enemy-team": {
     "en": "**Enemy Team Ravion:** Scans enemy positions in reverse order, from left to right (highest tile ID to lowest), targeting the first 2 teammates found.",
     "ja": "**敵チームのサリエ：**敵サイドを逆の順番で、左から右へ（マス番号が大きい方から小さい方へ）調べ、最初に見つかった同じチームのユニット2体を対象にします。",
     "ko": "**적군 진영 사리에:** 적군의 위치를 반대 순서로, 왼쪽에서 오른쪽으로(타일 번호가 큰 타일에서 작은 타일 순으로) 살펴보고, 처음 발견한 같은 팀 영웅 2명을 대상으로 삼습니다.",
-    "zh": "**敌方沙利叶：**以相反顺序扫描敌方位置，从左到右（最高格子ID到最低），瞄准找到的前两个队友。"
+    "zh": "**敌方沙利叶：**以相反顺序扫描敌方位置，从左到右（最高格子ID到最低），瞄准找到的前两个队友。",
+    "zh-tw": "**敵方沙利葉：**以相反的順序掃描敵方位置，由左至右（格子編號由最大到最小），選擇最先找到的2名隊友。",
+    "ru": "**Равион в команде врага:** просматривает позиции врага в обратном порядке, слева направо (от наибольшего номера клетки к наименьшему), и выбирает целями первых 2 найденных союзников.",
+    "fr": "**Ravian de l'équipe ennemie :** parcourt les positions ennemies dans l'ordre inverse, de gauche à droite (du plus grand numéro de case au plus petit), et cible les 2 premiers coéquipiers trouvés.",
+    "de": "**Ravion im gegnerischen Team:** Durchsucht die gegnerischen Positionen in umgekehrter Reihenfolge, von links nach rechts (von der höchsten Feldnummer zur niedrigsten), und visiert die ersten 2 Verbündeten an, die er findet.",
+    "es": "**Ravion del equipo enemigo:** recorre las posiciones enemigas en orden inverso, de izquierda a derecha (del número de casilla mayor al menor), y elige como objetivo a los primeros 2 compañeros de equipo que encuentra.",
+    "pt": "**Ravion da equipe inimiga:** examina as posições inimigas na ordem inversa, da esquerda para a direita (do maior número de espaço ao menor), e escolhe como alvos os 2 primeiros companheiros de equipe que encontra.",
+    "it": "**Ravion nella squadra nemica:** esamina le posizioni nemiche nell'ordine inverso, da sinistra a destra (dal numero di casella più alto al più basso), e sceglie come bersaglio i primi 2 compagni di squadra trovati.",
+    "pl": "**Ravion w drużynie wroga:** sprawdza pozycje po stronie wroga w odwrotnej kolejności, od lewej do prawej (od najwyższego numeru pola do najniższego), i obiera za cel pierwszych 2 znalezionych członków swojej drużyny.",
+    "tr": "**Düşman takımdaki Ravion:** Düşman konumlarını ters sıralamayla, soldan sağa (en büyük altıgen numarasından en küçüğüne) tarar ve bulduğu ilk 2 takım arkadaşını hedef alır.",
+    "id": "**Ravion Tim Musuh:** Memindai posisi musuh dalam urutan terbalik, dari kiri ke kanan (nomor petak terbesar ke terkecil), dan menargetkan 2 rekan setim pertama yang ditemukan.",
+    "vi": "**Ravion phe địch:** Quét các vị trí của phe địch theo thứ tự ngược lại, từ trái sang phải (từ số hiệu ô lớn nhất đến nhỏ nhất), và nhắm vào 2 đồng đội đầu tiên tìm thấy.",
+    "th": "**ราวิออนในทีมศัตรู:** ไล่ดูตำแหน่งของทีมศัตรูในลำดับย้อนกลับ จากซ้ายไปขวา (หมายเลขช่องมากที่สุดไปน้อยที่สุด) และเลือกเพื่อนร่วมทีม 2 คนแรกที่พบเป็นเป้าหมาย"
   },
   "opening-title": {
     "en": "Temp Buff (Opening)",
     "ja": "非永続バフ（開幕）",
     "ko": "비영구 버프 (전투 시작)",
-    "zh": "非永久增益 (开场)"
+    "zh": "非永久增益 (开场)",
+    "zh-tw": "非永久增益（開場）",
+    "ru": "Временное усиление (в начале битвы)",
+    "fr": "Buff temporaire (début de combat)",
+    "de": "Temporärer Buff (Kampfbeginn)",
+    "es": "Ventaja temporal (inicial)",
+    "pt": "Incremento temporário (início da batalha)",
+    "it": "Potenziamento temporaneo (inizio battaglia)",
+    "pl": "Tymczasowe wzmocnienie (początek bitwy)",
+    "tr": "Geçici Buff (Savaş Başlangıcı)",
+    "id": "Buff Sementara (Awal Pertempuran)",
+    "vi": "Hiệu ứng có lợi tạm thời (đầu trận)",
+    "th": "บัฟชั่วคราว (ตอนเริ่มต้นการต่อสู้)"
   },
   "opening-buff": {
     "en": "Objectives are assigned at battle start, which makes this an opening temporary buff.",
     "ja": "任務カードは戦闘開始時に配られるため、この効果は「非永続バフ（開幕）」にあたります。",
     "ko": "임무는 전투 시작 시 배정되므로, 이 효과는 전투 시작 비영구 버프에 해당합니다.",
-    "zh": "任务牌在战斗开始时发放，因此这是一个开场非永久增益。"
+    "zh": "任务牌在战斗开始时发放，因此这是一个开场非永久增益。",
+    "zh-tw": "任務牌在戰鬥開始時分派，因此屬於開場的非永久增益。",
+    "ru": "Задачи назначаются в начале битвы, поэтому это временное усиление начала битвы.",
+    "fr": "Les objectifs sont assignés au début du combat, ce qui en fait un buff temporaire de début de combat.",
+    "de": "Die „Ziele“ werden zu Kampfbeginn zugewiesen, damit ist dies ein temporärer Buff zu Kampfbeginn.",
+    "es": "Los objetivos de «Deber designado» se asignan al comienzo de la batalla, lo que hace de esta una ventaja temporal inicial.",
+    "pt": "Os Objetivos são atribuídos no início da batalha, o que faz deste um incremento temporário de início de batalha.",
+    "it": "Gli obiettivi vengono assegnati a inizio battaglia, quindi questo è un potenziamento temporaneo di inizio battaglia.",
+    "pl": "Zadania są przydzielane na początku bitwy, więc jest to tymczasowe wzmocnienie na początku bitwy.",
+    "tr": "Görevler savaş başladığında atanır; bu yüzden bu etki, savaş başlangıcında verilen geçici bir buff'tır.",
+    "id": "Tugas diberikan di awal pertempuran, sehingga ini merupakan buff sementara di awal pertempuran.",
+    "vi": "Các Mục Tiêu được giao khi trận chiến bắt đầu, nên đây là một hiệu ứng có lợi tạm thời ở đầu trận.",
+    "th": "\"ภารกิจ\" ถูกมอบหมายตอนเริ่มต้นการต่อสู้ จึงเป็นบัฟชั่วคราวตอนเริ่มต้นการต่อสู้"
   }
 }

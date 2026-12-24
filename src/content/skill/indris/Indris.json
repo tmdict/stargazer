@@ -3,18 +3,54 @@
     "en": "The three arrows of a normal attack are each a normal attack, but effects count them in different ways.",
     "ja": "通常攻撃で放つ3本の矢は、いずれも通常攻撃として扱われます。ただし、その数え方は効果によって異なります。",
     "ko": "일반 공격으로 발사하는 화살 3발은 모두 일반 공격이지만, 효과마다 세는 방식이 다릅니다.",
-    "zh": "普通攻击射出的三支箭都算普通攻击，但不同效果对它们的计数方式不同。"
+    "zh": "普通攻击射出的三支箭都算普通攻击，但不同效果对它们的计数方式不同。",
+    "zh-tw": "一次普通攻擊的三支箭各自都算一次普通攻擊，但不同效果的計算方式不同。",
+    "ru": "Каждая из трёх стрел обычной атаки сама считается обычной атакой, но разные эффекты считают их по-разному.",
+    "fr": "Les trois flèches d'une attaque normale sont chacune une attaque normale, mais les effets les comptent de différentes façons.",
+    "de": "Jeder der drei Pfeile eines normalen Angriffs ist für sich ein normaler Angriff, aber Effekte zählen die Pfeile auf unterschiedliche Weise.",
+    "es": "Cada una de las tres flechas de un ataque normal es un ataque normal, pero los efectos las cuentan de maneras distintas.",
+    "pt": "As três flechas de um ataque normal são, cada uma, um ataque normal, mas os efeitos as contam de maneiras diferentes.",
+    "it": "Le tre frecce di un attacco normale sono ciascuna un attacco normale, ma gli effetti le contano in modi diversi.",
+    "pl": "Każda z trzech strzał normalnego ataku jest normalnym atakiem, ale efekty liczą je na różne sposoby.",
+    "tr": "Bir normal saldırının üç okunun her biri bir normal saldırıdır, ancak etkiler bunları farklı şekillerde sayar.",
+    "id": "Ketiga anak panah dari satu serangan normal masing-masing merupakan serangan normal, tetapi tiap efek menghitungnya dengan cara yang berbeda.",
+    "vi": "Mỗi mũi tên trong ba mũi tên của một đòn đánh thường đều là một đòn đánh thường, nhưng các hiệu ứng đếm chúng theo những cách khác nhau.",
+    "th": "ลูกศร 3 ดอกของการโจมตีธรรมดา แต่ละดอกถือเป็นการโจมตีธรรมดา แต่เอฟเฟกต์ต่างๆ นับลูกศรเหล่านี้ไม่เหมือนกัน"
   },
   "energy": {
     "en": "For Energy one attack counts as 2, about twice what Nazrik recovers.",
     "ja": "SPについては、通常攻撃1回が2回分として数えられ、回復量はネフィルの約2倍になります。",
     "ko": "에너지는 공격 1회가 2회로 계산되어, 나페이의 약 2배를 회복합니다.",
-    "zh": "在能量方面，一次攻击按2次计算，回复量约为那非的两倍。"
+    "zh": "在能量方面，一次攻击按2次计算，回复量约为那非的两倍。",
+    "zh-tw": "就能量而言，一次攻擊算作2次，約為那非所恢復能量的兩倍。",
+    "ru": "Для энергии одна атака считается за 2, это примерно вдвое больше, чем восстанавливает Назрик.",
+    "fr": "Pour l'énergie, une attaque compte pour 2, soit environ le double de ce que récupère Nazrik.",
+    "de": "Bei der Energie zählt ein Angriff als 2, das ist etwa doppelt so viel, wie Nazrik wiederherstellt.",
+    "es": "Para la energía, un ataque cuenta como 2, alrededor del doble de lo que recupera Nazrik.",
+    "pt": "Para a Energia, um ataque conta como 2, cerca do dobro do que Nazrik recupera.",
+    "it": "Per l'Energia un attacco conta come 2, circa il doppio di quanto recupera Nazrik.",
+    "pl": "W przypadku energii jeden atak liczy się jako 2, czyli daje około dwa razy tyle, ile odzyskuje Nazrik.",
+    "tr": "Enerji açısından bir saldırı 2 saldırı sayılır; bu, Nazrik'in yenilediği miktarın yaklaşık iki katıdır.",
+    "id": "Untuk Energy, satu serangan dihitung sebagai 2, sekitar dua kali lipat dari yang dipulihkan Nazrik.",
+    "vi": "Đối với Năng Lượng, một lần tấn công được tính là 2, khoảng gấp đôi lượng mà Nazrik hồi phục.",
+    "th": "ในด้านพลังงาน การโจมตี 1 ครั้งนับเป็น 2 ครั้ง หรือประมาณสองเท่าของที่นาซริกฟื้นฟูได้"
   },
   "arrow-buffs": {
     "en": "The buff of Zandrok's Hunter's Fury strengthens every arrow. Cassadee's buff adds its damage on one target of a volley only.",
     "ja": "ザルドの「狩りの残響」によるバフは、3本の矢すべてを強化します。カスティーのバフによる追加ダメージは、一度に放つ3本の矢のうち、対象1体にしか発生しません。",
     "ko": "잔드록의 헌팅 에코 버프는 화살 하나하나를 강화합니다. 카세디아의 버프는 한 번의 사격에서 대상 1명에게만 대미지를 추가합니다.",
-    "zh": "赞东“猎敌回响”的增益会强化每一支箭。科丝蒂的增益在一次齐射中只对一个目标附加伤害。"
+    "zh": "赞东“猎敌回响”的增益会强化每一支箭。科丝蒂的增益在一次齐射中只对一个目标附加伤害。",
+    "zh-tw": "詹東「獵敵迴響」的增益會強化每一支箭。科絲蒂的增益只會在一輪齊射的其中一個目標上附加傷害。",
+    "ru": "Усиление от умения Зандрока «Ярость охотника» действует на каждую стрелу. Усиление Кассидии добавляет урон только по одной цели залпа.",
+    "fr": "Le buff de « Courroux du chasseur » de Zandrok renforce chaque flèche. Le buff de Cassadee n'ajoute ses dégâts que sur une seule cible par salve.",
+    "de": "Der Buff von Zandroks „Raserei des Jägers“ verstärkt jeden Pfeil. Cassadees Buff fügt seinen Schaden nur bei einem Ziel einer Salve hinzu.",
+    "es": "La ventaja de «Furia de cazador» de Zandrok potencia cada flecha. La ventaja de Cassadee añade su daño a un solo objetivo de cada descarga.",
+    "pt": "O incremento de \"Fúria do Caçador\", de Zandrok, fortalece cada flecha. O incremento de Cassadee adiciona o dano dele em apenas um alvo de uma rajada.",
+    "it": "Il potenziamento fornito da Furia del cacciatore di Zandrok rafforza ogni freccia. Il potenziamento fornito da Cassadee aggiunge i suoi danni su un solo bersaglio per raffica.",
+    "pl": "Wzmocnienie z umiejętności „Furia łowcy” Zandroka działa na każdą strzałę. Wzmocnienie Cassadee dodaje swoje obrażenia tylko na jednym celu salwy.",
+    "tr": "Zandrok'un \"Avcının Öfkesi\" yeteneğinin buff'ı her oku güçlendirir. Cassadee'nin buff'ı ise hasarını bir yaylımda yalnızca tek bir hedefe ekler.",
+    "id": "Buff dari Hunter's Fury milik Zandrok memperkuat setiap anak panah. Buff Cassadee menambahkan damage-nya hanya pada satu target dalam satu tembakan serentak.",
+    "vi": "Hiệu ứng có lợi từ Phẫn Nộ của Thợ Săn của Zandrok cường hóa mọi mũi tên. Hiệu ứng có lợi của Cassadee chỉ cộng thêm sát thương lên một mục tiêu trong mỗi loạt bắn.",
+    "th": "บัฟจาก \"โทสะของนักล่า\" ของแซนด์ร็อกเสริมพลังให้ลูกศรทุกดอก ส่วนแดเมจเพิ่มพิเศษจากบัฟของคาสซาดีเกิดกับเป้าหมายเพียง 1 ตัวต่อการยิงหนึ่งชุดเท่านั้น"
   }
 }

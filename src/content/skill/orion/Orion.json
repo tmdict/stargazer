@@ -3,6 +3,18 @@
     "en": "Each ally can become a Supporter only once. More buffs from the same ally do not extend the enchantment again.",
     "ja": "「配下」になれるのは、味方1体につき1回だけです。同じ味方からさらにバフを受けても、「エンチャント」の持続時間が再び延長されることはありません。",
     "ko": "각 아군은 한 번만 추종자가 될 수 있습니다. 같은 아군이 버프를 더 주어도 마법 부여는 다시 연장되지 않습니다.",
-    "zh": "每名友军只能成为一次“党羽”。同一名友军之后施加的增益不会再次延长“细剑附魔”。"
+    "zh": "每名友军只能成为一次“党羽”。同一名友军之后施加的增益不会再次延长“细剑附魔”。",
+    "zh-tw": "每名友軍只能成為「黨羽」一次。同一名友軍再給予更多增益，也不會再次延長「細劍附魔」。",
+    "ru": "Каждый союзник может стать последователем только один раз. Новые усиления от того же союзника не продлевают зачарование повторно.",
+    "fr": "Chaque allié ne peut devenir partisan qu'une seule fois. D'autres buffs du même allié ne prolongent pas de nouveau l'enchantement.",
+    "de": "Jeder Verbündete kann nur einmal zum Unterstützer werden. Weitere Buffs desselben Verbündeten verlängern die Verzauberung nicht erneut.",
+    "es": "Cada aliado puede convertirse en Partidario solo una vez. Más ventajas del mismo aliado no vuelven a extender el encantamiento.",
+    "pt": "Cada aliado só pode se tornar Apoiador uma vez. Outros incrementos do mesmo aliado não estendem o encantamento de novo.",
+    "it": "Ogni alleato può diventare un Sostenitore una sola volta. Altri potenziamenti forniti dallo stesso alleato non prolungano di nuovo l'incantesimo.",
+    "pl": "Każdy sojusznik może stać się Wsparciem tylko raz. Kolejne wzmocnienia od tego samego sojusznika nie przedłużają zaklęcia ponownie.",
+    "tr": "Her müttefik yalnızca bir kez Destekçi olabilir. Aynı müttefikten gelen başka buff'lar rapir büyüsünün süresini tekrar uzatmaz.",
+    "id": "Setiap sekutu hanya dapat menjadi Supporter satu kali. Buff tambahan dari sekutu yang sama tidak memperpanjang pesona lagi.",
+    "vi": "Mỗi đồng minh chỉ có thể trở thành Người Hỗ Trợ một lần. Các hiệu ứng có lợi khác từ cùng đồng minh đó không kéo dài phép phù thêm lần nữa.",
+    "th": "พันธมิตรแต่ละคนเป็น \"ผู้สนับสนุน\" ได้เพียงครั้งเดียวเท่านั้น บัฟเพิ่มเติมจากพันธมิตรคนเดิมจะไม่ยืดเวลาการร่ายมนตร์อีก"
   }
 }
