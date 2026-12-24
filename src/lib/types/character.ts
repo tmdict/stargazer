@@ -11,6 +11,8 @@ export interface CharacterType {
   damage: string
   energy: readonly number[]
   range: number
+  // Set only on a hero whose range says otherwise: 1 is melee, more is ranged.
+  melee?: boolean
   season: number
   tags: CharacterTags
   rules?: readonly Rule[]

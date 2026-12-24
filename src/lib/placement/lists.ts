@@ -1,11 +1,11 @@
 /* The lists rules name, read as the placement engine reads them, for the
  * engine's scorer and the Formation engine rules page alike. */
 
-import { isMelee } from '../characters/character'
+import { isMelee } from '../characters/melee'
 import type { HeroFilter, ListEntry, PlacementData, PlacementLookups } from './types'
 
 export const matchesFilter = (
-  hero: { name: string; class: string; range: number; damage: string },
+  hero: { class: string; range: number; melee?: boolean; damage: string },
   { class: classes, range, damage }: HeroFilter,
 ): boolean =>
   (!classes || classes.includes(hero.class)) &&

@@ -4,7 +4,8 @@ import { loadCharacters, loadCreatures, loadPhantimals } from '../dataLoader'
 import type { SkillLookups } from '../skills/skill'
 import type { CharacterType } from '../types/character'
 import type { PhantimalType } from '../types/phantimal'
-import { isMelee, toBaseHeroId } from './character'
+import { toBaseHeroId } from './character'
+import { isMelee } from './melee'
 import { inPhantimalBand, toLocalPhantimalId } from './phantimal'
 
 let files:
