@@ -1,10 +1,11 @@
-/* A unit's data file, and the traits skills read from it, by unit id. */
+/* A unit's data file, its range, and the traits skills read, by unit id. */
 
 import { loadCharacters, loadCreatures, loadPhantimals } from '../dataLoader'
-import type { SkillLookups } from '../skills/skill'
+import { getCharacterSkill, type SkillLookups } from '../skills/skill'
 import type { CharacterType } from '../types/character'
 import type { PhantimalType } from '../types/phantimal'
-import { toBaseHeroId } from './character'
+import { isCompanionId, toBaseHeroId } from './character'
+import { getMainCharacterId } from './companion'
 import { isMelee } from './melee'
 import { inPhantimalBand, toLocalPhantimalId } from './phantimal'
 
@@ -24,11 +25,20 @@ const phantimalData = (unitId: number) => data().phantimals.get(toLocalPhantimal
 export const unitData = (unitId: number): CharacterType | PhantimalType | undefined =>
   inPhantimalBand(unitId) ? phantimalData(unitId) : data().heroes.get(toBaseHeroId(unitId))
 
+// A companion's own range, where its owner's skill sets one (Lailah is melee
+// beside a ranged Elijah).
+const companionRange = (unitId: number): number | undefined =>
+  isCompanionId(unitId) ? getCharacterSkill(getMainCharacterId(unitId))?.companionRange : undefined
+
+export const unitRange = (unitId: number): number =>
+  companionRange(unitId) ?? unitData(unitId)?.range ?? 1
+
 export const UNIT_LOOKUPS: SkillLookups = {
   factionOf: (id) => unitData(id)?.faction,
   classOf: (id) => unitData(id)?.class,
   isMelee: (id) => {
-    const unit = unitData(id)
+    const range = companionRange(id)
+    const unit = range === undefined ? unitData(id) : { range }
     return !!unit && isMelee(unit)
   },
   seasonalTargeting: (id) => inPhantimalBand(id) && phantimalData(id)?.targeting === true,

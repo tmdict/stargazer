@@ -46,7 +46,7 @@ import {
 import { executeClearAllCharacters, executeRemoveCharacter } from '@/lib/characters/remove'
 import { executeSwapCharacters } from '@/lib/characters/swap'
 import { decomposeUnitId } from '@/lib/characters/unitBand'
-import { UNIT_LOOKUPS } from '@/lib/characters/unitData'
+import { UNIT_LOOKUPS, unitRange } from '@/lib/characters/unitData'
 import { artifactHostHex, Grid, type GridTile } from '@/lib/grid'
 import { DUEL_ATTR_EQUIPMENT, type DuelArtifactSlot } from '@/lib/hd/board'
 import { duelBuffs } from '@/lib/hd/maps'
@@ -295,7 +295,7 @@ export function createGridContext(
     const ranges = new Map(gameDataStore.characterRanges)
     for (const tile of tiles) {
       if (tile.characterId !== undefined && !isBaseHeroId(tile.characterId)) {
-        ranges.set(tile.characterId, gameDataStore.getCharacterRange(tile.characterId))
+        ranges.set(tile.characterId, unitRange(tile.characterId))
       }
     }
     return ranges

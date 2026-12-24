@@ -82,7 +82,7 @@ A Trial unit is an Honor Duel unit that may repeat on a team, a hero or a creatu
 
 `inPhantimalBand` covers a phantimal and its companions, while `isPhantimalId` matches only the phantimal. Every id-range predicate is bounded above, so a higher range never reads as a lower one. `getMainCharacterId` subtracts the companion index instead of taking a modulo, so a synergy or phantimal companion resolves to its own owner and never to a base hero. Phantimal details are in [Seasonal Content](./SEASONAL.md).
 
-Placeholder ids are written per faction and append-only, since links and saved teams carry them. A placeholder's real faction counts toward phantimal qualification. Its class and damage type are `none`, which no rule matches, so class-based skills ignore it without special cases.
+Placeholder ids are written per faction and append-only, since links and saved teams carry them. A placeholder's real faction counts toward phantimal qualification. Its class and damage type are `none`, which no rule matches, and it is marked as not melee, so skills that pick by class or by melee ignore it without special cases.
 
 ## Placement rules
 

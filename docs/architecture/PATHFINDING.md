@@ -13,7 +13,7 @@ Two details decide the results:
 - Walls and other units are walked around. A unit they box in still gets a target where it can.
 - Range is plain hex distance, with no line of sight, so a ranged unit can reach over a wall.
 
-A melee unit (range 1) therefore has to reach an adjacent tile, and a ranged unit stops at its maximum range. A few heroes choose their target in their own way.
+A unit with range 1 therefore has to reach an adjacent tile, and one with a longer range stops at that distance. A few heroes choose their target in their own way.
 
 ## Tie-breaking
 
@@ -23,7 +23,7 @@ The arrows show the start of a battle. They leave out protection, taunts, range 
 
 ## Ranges per unit
 
-`getClosestTargetMap` takes a range map keyed by unit id, and a unit missing from it counts as melee. The static range map from game data is keyed by base hero id, so `buildUnitRanges` (`src/stores/gridContext.ts`) adds an entry for every companion, phantimal and synergy copy on the board, taken from `gameData.getCharacterRange`. Without that, those units would silently fall back to range 1. Where a companion's or phantimal's range comes from is covered in [Companion Skills](./skills/COMPANION.md) and [Seasonal Content](./SEASONAL.md).
+`getClosestTargetMap` takes a range map keyed by unit id, and a unit missing from it counts as melee. The static range map from game data is keyed by base hero id, so `buildUnitRanges` (`src/stores/gridContext.ts`) adds an entry for every companion, phantimal and synergy copy on the board, taken from `unitRange` (`src/lib/characters/unitData.ts`). Without that, those units would silently fall back to range 1. Where a companion's or phantimal's range comes from is covered in [Companion Skills](./skills/COMPANION.md) and [Seasonal Content](./SEASONAL.md).
 
 ## Per-board maps
 

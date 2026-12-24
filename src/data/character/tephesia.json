@@ -15,7 +15,11 @@
       { "ultimate": 1, "mods": ["single"] },
       { "ex": 1, "mods": ["aoe"] }
     ],
-    "special-target": [{ "ultimate": 1 }]
+    "special-target": [{ "ultimate": 1 }],
+    "temp-buff": [
+      { "ultimate": 1, "mods": ["orion", "perseus", "single"] },
+      { "ex": 1, "mods": ["aoe", "orion", "perseus"] }
+    ]
   },
   "rules": [
     {

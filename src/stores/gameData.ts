@@ -81,24 +81,6 @@ export const useGameDataStore = defineStore('gameData', () => {
     }
   }
 
-  const getCharacterRange = (characterId: number): number => {
-    // Phantimals carry their own range in data (a companion falls back to its
-    // owner's); melee if missing.
-    if (inPhantimalBand(characterId)) {
-      const ownerId = phantimalOwnerId(characterId)
-      const companionRange = isPhantimalId(characterId)
-        ? undefined
-        : getCharacterSkill(ownerId)?.companionRange
-      return companionRange ?? getPhantimalById(ownerId)?.range ?? 1
-    }
-    const baseId = toBaseHeroId(characterId)
-    if (isCompanionId(characterId)) {
-      const companionRange = getCharacterSkill(baseId)?.companionRange
-      if (companionRange !== undefined) return companionRange
-    }
-    return characterRanges.value.get(baseId) ?? 1
-  }
-
   // An Honor Duel creature answers by its id as a hero does, though the hero
   // list leaves it out.
   const getCharacterById = (characterId: number): CharacterType | undefined =>
@@ -172,7 +154,6 @@ export const useGameDataStore = defineStore('gameData', () => {
     // Actions
     initializeData,
     initializeContentData,
-    getCharacterRange,
     getCharacterById,
     getCharacterNameById,
     getCharacterImageNameById,

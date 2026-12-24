@@ -11,5 +11,13 @@
   "tags": {
     "airborne": [{ "ultimate": 1, "mods": ["kazim"] }],
     "special-target": [{ "awakening": 2 }]
-  }
+  },
+  "rules": [
+    {
+      "team": "ally",
+      "goal": { "target": "save", "others": 0.9 },
+      "weight": "aim",
+      "note": "With his level 2 awakening, Ulmus's Verdant Barrier also shields the ally behind him: any hero gains from it, best the hero most worth saving."
+    }
+  ]
 }

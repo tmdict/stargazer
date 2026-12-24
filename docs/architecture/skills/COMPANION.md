@@ -38,7 +38,7 @@ Link restore and side-load call `repositionCompanions` for each owner right afte
 
 ## Presentation
 
-A companion's range is the skill's `companionRange`, falling back to its owner's range (`gameData.getCharacterRange`). Its portrait is the skill's `companionImageModifier`. A phantimal companion has no data file of its own, so both come from the owning phantimal's skill ([Seasonal Content](../SEASONAL.md)).
+A companion's range is the skill's `companionRange`, falling back to its owner's range (`unitRange` in `src/lib/characters/unitData.ts`), and it also decides whether the companion is melee. Its portrait is the skill's `companionImageModifier`. A phantimal companion has no data file of its own, so both come from the owning phantimal's skill ([Seasonal Content](../SEASONAL.md)).
 
 An owner the board draws apart from its companion takes the skill's `imageModifier` there in place of its portrait: Elijah stands alone, beside Lailah. It holds while the skill is active (`getImageModifiersByCharacterAndTeam`).
 

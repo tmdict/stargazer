@@ -11,8 +11,9 @@ import type { CharacterType } from '@/lib/types/character'
  *
  * The real `faction` makes them count toward faction tallies (phantimal
  * qualification); `class` and `damage` are PLACEHOLDER_NONE, which no game
- * rule matches, so class-based checks (Himmel's trio) ignore them without
- * special cases.
+ * rule matches, and `melee` is false, so checks on a unit's class (Himmel's
+ * trio) or on melee units (Grezhul's shield) ignore them without special
+ * cases.
  *
  * The band sits far above real hero ids and below the companion band
  * (N * 10000 + mainId, N >= 1), and fits the serializer's 16-bit character
@@ -54,6 +55,7 @@ export const PLACEHOLDERS: readonly CharacterType[] = Object.entries(FACTION_IDS
     level: 'rare',
     energy: [0],
     range: 1,
+    melee: false,
     season: 0,
     tags: {},
     placeholder: true,

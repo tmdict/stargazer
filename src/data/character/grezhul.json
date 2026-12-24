@@ -14,5 +14,13 @@
     "dot": [{ "ex": 1, "mods": ["shadewing"] }],
     "execute": [{ "ex": 1 }],
     "special-target": [{ "awakening": 1 }]
-  }
+  },
+  "rules": [
+    {
+      "team": "ally",
+      "goal": { "target": "melee", "others": 0.9 },
+      "weight": "aim",
+      "note": "Grezhul's Dread Shield goes to the frontmost melee ally next to him and cuts the damage they take: any melee hero gains from it, best the teammate his list ranks first."
+    }
+  ]
 }
