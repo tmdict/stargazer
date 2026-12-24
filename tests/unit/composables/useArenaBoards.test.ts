@@ -7,7 +7,7 @@ import { getTilesWithCharacters } from '@/lib/characters/character'
 import { Team } from '@/lib/types/team'
 import { useGameDataStore } from '@/stores/gameData'
 import { useGrids } from '@/stores/grids'
-import { DUEL_HEROES } from '../fixtures/characters'
+import { DUEL_HEROES } from '../fixtures/duelHeroes'
 import { stubLocalStorage } from '../fixtures/storage'
 
 // Both boards take the Honor Duel shop's heroes.

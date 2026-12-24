@@ -2,8 +2,8 @@
  * faction: any chip of a group matches, and every group with a chip on must
  * match. A chip's id is its group and value, `class:tank`. */
 
+import { isMelee } from '@/lib/characters/character'
 import { CLASS_ORDER, FACTION_ORDER } from '@/lib/filterOrder'
-import { isMelee } from '@/lib/placement/lists'
 import type { CharacterType } from '@/lib/types/character'
 
 export type ChipGroup = 'range' | 'damage' | 'class' | 'faction'

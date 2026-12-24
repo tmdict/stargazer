@@ -1,0 +1,18 @@
+{
+  "id": 136,
+  "name": "grezhul",
+  "level": "s",
+  "faction": "graveborn",
+  "class": "warrior",
+  "damage": "magic",
+  "energy": [0],
+  "range": 1,
+  "season": 8,
+  "tags": {
+    "airborne": [{ "skill3": 1, "mods": ["kazim"] }],
+    "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }],
+    "dot": [{ "ex": 1, "mods": ["shadewing"] }],
+    "execute": [{ "ex": 1 }],
+    "special-target": [{ "awakening": 1 }]
+  }
+}

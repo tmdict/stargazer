@@ -1,11 +1,8 @@
 /* The lists rules name, read as the placement engine reads them, for the
  * engine's scorer and the Formation engine rules page alike. */
 
+import { isMelee } from '../characters/character'
 import type { HeroFilter, ListEntry, PlacementData, PlacementLookups } from './types'
-
-// Korin fights in melee from 2 tiles away.
-export const isMelee = (hero: { name: string; range: number }): boolean =>
-  hero.range === 1 || hero.name === 'korin'
 
 export const matchesFilter = (
   hero: { name: string; class: string; range: number; damage: string },

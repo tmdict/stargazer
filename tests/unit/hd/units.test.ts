@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { trialPickOf } from '@/lib/characters/trial'
 import { loadCharacters, loadCreatures } from '@/lib/dataLoader'
 import { duelTrialGroups, duelTrialHeroes } from '@/lib/hd/heroes'
+import { DUEL_HEROES } from '../fixtures/duelHeroes'
 
 // A hero of the shop, a Supreme Trial Card's hero and a creature.
-const SHOP_HERO = 11
+const [SHOP_HERO] = DUEL_HEROES
 const SUPREME_HERO = 6
 const CREATURE = 7001
 

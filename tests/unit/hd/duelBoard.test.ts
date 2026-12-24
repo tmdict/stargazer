@@ -15,7 +15,8 @@ import { Team } from '@/lib/types/team'
 import { duelFactionBonus, setDuelEquipment, swapDuelCopy, useDuelBoard } from '@/stores/duelBoard'
 import { useGameDataStore } from '@/stores/gameData'
 import { useGrids } from '@/stores/grids'
-import { DUEL_HEROES, KULU } from '../fixtures/characters'
+import { KULU } from '../fixtures/characters'
+import { DUEL_HEROES } from '../fixtures/duelHeroes'
 
 /* The Honor Duel board built from its link text and read back, with the real
  * stores and game data. Map arena1 has ally tiles 1-10/12/13/16 and enemy tiles

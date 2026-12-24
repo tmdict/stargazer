@@ -14,7 +14,7 @@ Every sort key runs down to hex id, so a tie always has a written rule. The furt
 
 A team's candidates are every occupied tile of that team, companions, phantimals and placeholders included. A helper that targets the caster's own team drops the caster by id.
 
-Two adjacent-tile picks look easy to merge but differ on purpose. `findAdjacentPriorityTarget` (Daimon, phantimal Spirit Marks) tries up to three neighbours toward the team's back or front: straight behind or ahead, then the side neighbour in the caster's row, then the other diagonal. Neighbours off the board drop out of the chain. `findUnitBehind` (Gunnar, Hugin, Thador) checks only the tile straight behind and ignores the diagonals even when they exist, and `findUnitInFront` (Shadewing, Tephesia) does the same with the tile straight ahead.
+Two adjacent-tile picks look easy to merge but differ on purpose. `findAdjacentPriorityTarget` (Daimon, phantimal Spirit Marks) tries up to three neighbours toward the team's back or front: straight behind or ahead, then the side neighbour in the caster's row, then the other diagonal. Neighbours off the board drop out of the chain. `findUnitBehind` (Gunnar, Hugin, Thador, Ulmus) checks only the tile straight behind and ignores the diagonals even when they exist, and `findUnitInFront` (Shadewing, Tephesia) does the same with the tile straight ahead.
 
 ## Row scans
 
@@ -22,10 +22,10 @@ The only row that matters on this board is the diagonal row, `q - r` (`Hex.getDi
 
 `rowScanOrder` lists the candidates in the order a scan reaches them: by distance from the caster, then by diagonal row in `rowDirection`, then by hex id in `withinRowDirection`. `rowScan` takes the first, and a skill that picks several takes as many as it needs from the list (Saida's first two). The within-row direction defaults to the row direction. When the two agree, the order inside each distance ring is a plain id sort, because ids follow the rows. Only a mixed pair needs the explicit row tier. `maxDistance: 1` limits the scan to the six neighbours, and `filter` keeps candidates whose id passes a predicate.
 
-|                   | within: `REARMOST` (lower id) | within: `FRONTMOST` (higher id) |
-| ----------------- | ----------------------------- | ------------------------------- |
-| rows: `REARMOST`  | Faramor, Cassadee, Galahad    | Himmel, Niru                    |
-| rows: `FRONTMOST` | Saida                         | Aliceth fallback, Hepler        |
+|                   | within: `REARMOST` (lower id) | within: `FRONTMOST` (higher id)   |
+| ----------------- | ----------------------------- | --------------------------------- |
+| rows: `REARMOST`  | Faramor, Cassadee, Galahad    | Himmel, Niru                      |
+| rows: `FRONTMOST` | Saida                         | Aliceth fallback, Grezhul, Hepler |
 
 `searchByRow` (Aliceth, Alna) looks only at the caster's own diagonal row, closest first, with ties going to the searched team's frontmost unit. Aliceth falls back to `rowScan` with `FRONTMOST` rows. Her own row is always empty when the fallback runs, so the fallback needs no exclusion.
 

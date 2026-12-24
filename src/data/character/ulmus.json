@@ -9,6 +9,7 @@
   "range": 1,
   "season": 1,
   "tags": {
-    "airborne": [{ "ultimate": 1, "mods": ["kazim"] }]
+    "airborne": [{ "ultimate": 1, "mods": ["kazim"] }],
+    "special-target": [{ "awakening": 2 }]
   }
 }

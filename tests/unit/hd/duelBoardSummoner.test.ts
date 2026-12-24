@@ -11,7 +11,8 @@ import { unpackDisplayFlags } from '@/lib/teams/gridStateSerializer'
 import { Team } from '@/lib/types/team'
 import { useDuelBoard } from '@/stores/duelBoard'
 import { useGameDataStore } from '@/stores/gameData'
-import { DUEL_HEROES, PHRAESTO } from '../fixtures/characters'
+import { PHRAESTO } from '../fixtures/characters'
+import { DUEL_HEROES } from '../fixtures/duelHeroes'
 
 /* No unit of the mode summons a companion today. The Trial list is data, so
  * this file's list gains a card that brings a summoner, as a pack update

@@ -6,7 +6,7 @@
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
-import { isMelee } from '@/lib/placement/lists'
+import { isMelee } from '@/lib/characters/character'
 import { useGameDataStore } from '@/stores/gameData'
 import { heroOf, RULE_HEROES } from '../rules/useRules'
 import type { ListRow } from './listLayout'

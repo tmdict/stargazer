@@ -49,7 +49,7 @@ Place, move, swap and remove run their tile changes and skill hooks inside `exec
 
 ### Lookups
 
-A skill that needs data-store facts reads them from `ctx.lookups`, never from the store. `SkillLookups` (`factionOf`, `classOf`, `seasonalTargeting`) is injected into each `SkillManager` by its board (`UNIT_LOOKUPS` in `src/lib/characters/unitData.ts`), so a test can supply hero facts of its own.
+A skill that needs data-store facts reads them from `ctx.lookups`, never from the store. `SkillLookups` (`factionOf`, `classOf`, `isMelee`, `seasonalTargeting`) is injected into each `SkillManager` by its board (`UNIT_LOOKUPS` in `src/lib/characters/unitData.ts`), so a test can supply hero facts of its own.
 
 `seasonalTargeting` reports whether a phantimal's data file sets `"targeting": true`, which gates its Spirit Mark ([Seasonal Content](./SEASONAL.md#spirit-marks-and-the-targeting-switch)).
 

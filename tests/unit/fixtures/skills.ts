@@ -19,6 +19,7 @@ import { Team } from '@/lib/types/team'
 export const NO_LOOKUPS: SkillLookups = {
   factionOf: () => undefined,
   classOf: () => undefined,
+  isMelee: () => false,
   seasonalTargeting: () => false,
 }
 
@@ -26,6 +27,7 @@ export const ID_LOOKUPS: SkillLookups = {
   ...NO_LOOKUPS,
   factionOf: (id) => ['lightbearer', 'wilder', 'graveborn', 'mauler'][id % 4],
   classOf: (id) => ['tank', 'mage', 'warrior', 'support'][id % 4],
+  isMelee: (id) => id % 2 === 0,
 }
 
 // Units with no skill of their own, for a board that needs enemies on it.

@@ -4,7 +4,7 @@ import { loadCharacters, loadCreatures, loadPhantimals } from '../dataLoader'
 import type { SkillLookups } from '../skills/skill'
 import type { CharacterType } from '../types/character'
 import type { PhantimalType } from '../types/phantimal'
-import { toBaseHeroId } from './character'
+import { isMelee, toBaseHeroId } from './character'
 import { inPhantimalBand, toLocalPhantimalId } from './phantimal'
 
 let files:
@@ -26,5 +26,9 @@ export const unitData = (unitId: number): CharacterType | PhantimalType | undefi
 export const UNIT_LOOKUPS: SkillLookups = {
   factionOf: (id) => unitData(id)?.faction,
   classOf: (id) => unitData(id)?.class,
+  isMelee: (id) => {
+    const unit = unitData(id)
+    return !!unit && isMelee(unit)
+  },
   seasonalTargeting: (id) => inPhantimalBand(id) && phantimalData(id)?.targeting === true,
 }

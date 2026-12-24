@@ -251,3 +251,7 @@ export function clearCharacterFromTile(tile: GridTile): void {
     tile.state = currentState
   }
 }
+
+// Korin fights in melee from 2 tiles away.
+export const isMelee = (unit: { name: string; range: number }): boolean =>
+  unit.range === 1 || unit.name === 'korin'

@@ -21,6 +21,7 @@ export { hasCompanionSkill, hasSkill }
 export interface SkillLookups {
   factionOf: (characterId: number) => string | undefined
   classOf: (characterId: number) => string | undefined
+  isMelee: (characterId: number) => boolean
   // Whether a phantimal's skill targeting is switched on in its data file.
   seasonalTargeting: (characterId: number) => boolean
 }
