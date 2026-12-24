@@ -71,6 +71,7 @@ const EVEN = { pink: 0.06, lean: 6 } as const
 const PLAIN_STAR = 5
 // Among purple pixels a white row is surely R4 only by its rainbow: at least `warm` of
 // its coloured pixels are yellow and no star's are more than `blue` blue.
+// R1's stars are no bluer either.
 const RAINBOW = { warm: 0.2, blue: 0.5 } as const
 // Purple shares of a row's bright pixels. From `r1` the row is R1's purple: on
 // result screenshots R1 rows measure 0.584 or more, and R4 rows up to 0.22, the
@@ -616,10 +617,13 @@ export function readStars(shot: RgbaImage, box: Rect, row: StarRow): RefinementR
     family === 'white' &&
     count.bareEnds &&
     (level === 0 || (level === 4 && count.sure && count.stars === 4))
+  // The count takes white and blue pixels for stars, so the few in a purple row can
+  // pass for a short row, whose own stars are blue.
+  const purpleStars = level === 1 && refined && bluest <= RAINBOW.blue
   // Stars of another colour where the count finds none are a full row's, tinted. Any
   // other count in doubt says nothing against a full row: it comes out short on most
   // rows of six.
-  if (full && !four && (!count.notFull || count.tinted)) return asFull
+  if (full && !four && (!count.notFull || count.tinted || purpleStars)) return asFull
   const short = count.stars !== null && count.stars < 6
   const asShort = (stars: number, sure: boolean): RefinementReading => ({
     level: stars - 6,

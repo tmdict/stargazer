@@ -49,6 +49,21 @@ describe('readStars', () => {
     expect(readStars(...args(f))).toMatchObject({ family: 'white', level: 4, sure: true })
   })
 
+  // Guards the bug where a purple row under a bright frame, whose stars touch and hold
+  // white pixels in the two middle ones alone, read as a row of two.
+  it('reads a purple row with a little white in its middle stars as R1', () => {
+    const f = frameWithStars(6, [180, 140, 245])
+    const centre = f.box.x + f.box.w / 2 - ROW.left
+    const top = f.box.y + Math.round(f.box.h / 2) - ROW.above
+    for (const gap of [-2, -1, 0, 1, 2])
+      fillRect(f.shot, Math.round(centre + gap * ROW.pitch) - 1, top + 3, 3, 2, [150, 115, 205])
+    for (const star of [-0.5, 0.5])
+      fillRect(f.shot, Math.round(centre + star * ROW.pitch) - 1, top + 2, 3, 3, [250, 250, 255])
+    for (const y of [top - 4, top + 8]) fillRect(f.shot, f.box.x, y, f.box.w, 3, [250, 250, 250])
+    expect(countStars(...args(f))).toMatchObject({ stars: 2, notFull: true })
+    expect(readStars(...args(f))).toMatchObject({ family: 'purple', level: 1, sure: true })
+  })
+
   // A gold frame arc or pink headwear over a white row's outer stars makes the row
   // lean warm, but its inner stars stay blue, as no rainbow star is.
   it('reads a white row with warm outer stars as R0', () => {
