@@ -239,6 +239,7 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
   .tab-buttons {
     flex: 1 1 auto;
     gap: 0;
+    min-height: var(--tab-row-height);
     background: var(--color-bg-secondary);
     border: 2px solid var(--color-border-primary);
     border-inline-width: var(--tabview-side-border, 2px);
@@ -251,7 +252,7 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
     flex: 1 0 var(--tabview-tab-basis, auto);
     justify-content: center;
     margin: 0 -1px 0 0;
-    padding: var(--spacing-sm) 1px;
+    padding: 0 1px;
     line-height: 1.2;
     border-right: 1px solid var(--color-border-primary);
     border-bottom: 1px solid var(--color-border-primary);
@@ -262,9 +263,13 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
     border-top-left-radius: var(--tabview-radius, var(--radius-large));
   }
 
-  .tab-btn:hover:not(.active) {
-    background: var(--color-bg-tertiary);
-    color: var(--color-primary);
+  /* A tap leaves its hover behind, and the tap that opens a closed sheet picks
+     no tab: the one under it would look open. */
+  @media (hover: hover) {
+    .tab-btn:hover:not(.active) {
+      background: var(--color-bg-tertiary);
+      color: var(--color-primary);
+    }
   }
 
   .tab-btn.active {

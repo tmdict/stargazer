@@ -105,7 +105,6 @@ if (import.meta.env.DEV) {
       :tabs="secondary.tabs"
       :label="secondary.label"
       :panel-id="`${uid}-panel-${active}`"
-      :dock="fill"
       :model-value="secondary.open"
       @update:model-value="selectSecondary"
     />

@@ -84,6 +84,6 @@ const BELOW = {
 }
 
 .upgrade-icon.paragon.below.before-level {
-  margin-right: 0.04em;
+  margin-right: 0.1em;
 }
 </style>

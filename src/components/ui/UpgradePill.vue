@@ -7,8 +7,10 @@
 
 import { computed, ref } from 'vue'
 
+import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import UpgradeLevelLabel from '@/components/ui/UpgradeLevelLabel.vue'
 import UpgradeLevelPicker from '@/components/ui/UpgradeLevelPicker.vue'
+import { useHoverTooltip } from '@/composables/useHoverTooltip'
 import {
   hasWeapon,
   LEVEL_RANGE,
@@ -53,13 +55,13 @@ const live = computed(() => editable && !nested)
 const label = computed(() => (nested ? undefined : levelsName({ paragon, refinement }, i18n.t)))
 // A tier with no EX weapon shows a dash on the weapon's half.
 const weapon = computed(() => (hasWeapon(paragon) ? refinement : null))
-// A crystal or a hollow star tells a level only roughly, so hovering names it.
-const title = computed(() => (paragon < 0 || refinement < 0 ? label.value : undefined))
 
 const pickerToggle = ref<HTMLElement | null>(null)
 const togglePicker = (event: MouseEvent): void => {
   pickerToggle.value = pickerToggle.value ? null : (event.currentTarget as HTMLElement)
 }
+
+const { anchor: tipEl, onMouseEnter: showTip, onMouseLeave: hideTip } = useHoverTooltip()
 
 const pick = (kind: UpgradeKind, level: number): void => {
   const next = withPick({ paragon, refinement }, kind, level)
@@ -77,11 +79,12 @@ const pick = (kind: UpgradeKind, level: number): void => {
     :style="{ background }"
     :role="live || nested ? undefined : 'img'"
     :aria-label="label"
-    :title
     :aria-haspopup="live ? 'dialog' : undefined"
     :aria-expanded="live ? !!pickerToggle : undefined"
     :aria-hidden="reserved || undefined"
     @click="live && togglePicker($event)"
+    @mouseenter="showTip"
+    @mouseleave="hideTip"
   >
     <span class="useg" :class="{ max: paragon >= LEVEL_RANGE.paragon.max }">
       <UpgradeLevelLabel kind="paragon" :level="paragon" />
@@ -89,7 +92,7 @@ const pick = (kind: UpgradeKind, level: number): void => {
     <span class="useg" :class="{ max: refinement >= LEVEL_RANGE.refinement.max }">
       <UpgradeLevelLabel kind="refinement" :level="weapon" />
     </span>
-    <!-- Teleported to the page's end; inside the pill only so the pill stays
+    <!-- Both teleported to the page's end; inside the pill only so the pill stays
          one element for the class a host gives it. -->
     <UpgradeLevelPicker
       v-if="pickerToggle"
@@ -99,6 +102,9 @@ const pick = (kind: UpgradeKind, level: number): void => {
       @pick="pick"
       @close="pickerToggle = null"
     />
+    <TooltipPopup v-if="tipEl && label && !pickerToggle" :target-element="tipEl" variant="simple">
+      <template #content>{{ label }}</template>
+    </TooltipPopup>
   </component>
 </template>
 

@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, provide, useTemplateRef, watch } from 'vue'
 
 import {
+  PAGE_BAR_PX,
   SHEET_EXPANDED_FRACTION,
   SHEET_PEEK_PX,
   useBottomSheet,
-  useTapOutsideBottomSheet,
 } from '@/composables/useBottomSheet'
 import { closeDropdowns } from '@/composables/useDropdown'
+import { SHEET_BAR } from '@/composables/usePageControls'
 import { useScrollLock } from '@/composables/useScrollLock'
 import { useI18nStore } from '@/stores/i18n'
 import { focusedElement, isComposing, isKeyClick } from '@/utils/keyboard'
@@ -22,6 +23,7 @@ const {
   desktopRail = true,
   desktopDrawer = false,
   flush = false,
+  overBar = false,
 } = defineProps<{
   /** Start expanded (vs. peeked) on first mobile mount. */
   initialExpanded?: boolean
@@ -39,7 +41,14 @@ const {
   desktopDrawer?: boolean
   /** No padding of its own on wide screens, for content that pads itself (a TabView). */
   flush?: boolean
+  /**
+   * On a phone, the page has a bar (PageControls), which is fixed to the bottom
+   * edge: the sheet stands on it, open or closed.
+   */
+  overBar?: boolean
 }>()
+
+const standsOn = overBar ? PAGE_BAR_PX : 0
 
 // Two-way so the page can open/collapse it (e.g. on a grid-cell tap) while the
 // drag gesture writes back through the same model.
@@ -64,22 +73,22 @@ const {
   onContentTouchMove,
   onContentTouchEnd,
   onContentMouseDown,
-} = useBottomSheet({ initialExpanded })
+} = useBottomSheet({ initialExpanded, standsOn })
 
 // CSS vars so the pre-mount CSS fallback derives from the same sizes the
 // composable uses (SSR-safe). The composable overrides height/transform inline
 // once mounted.
 const sheetVars = {
   '--sheet-peek': `${SHEET_PEEK_PX}px`,
-  '--sheet-expanded': `${SHEET_EXPANDED_FRACTION * 100}vh`,
+  '--sheet-expanded': `calc(${SHEET_EXPANDED_FRACTION * 100}vh - ${standsOn}px)`,
 }
 
 watch(sheetExpanded, (v) => (expanded.value = v))
 watch(expanded, (v) => (sheetExpanded.value = !!v), { immediate: true })
 
 // A collapsing sheet carries its dropdowns' triggers off screen, and the tap
-// or drag that collapsed it is no click outside them. Only its own: the tap on
-// the site header that collapses it may be opening a header menu. Its content
+// or drag that collapsed it is no click outside them. Only its own: the press on
+// the page's bar that collapses it may be opening a name box there. Its content
 // goes back to the top, which is what the peek shows; the scrolling part is the
 // page's own, somewhere in the slot.
 //
@@ -117,7 +126,6 @@ const dismiss = () => {
   sheetExpanded.value = false
   emit('dismiss')
 }
-useTapOutsideBottomSheet(dismiss)
 
 // The release that expanded the sheet can land its synthesized click on the
 // backdrop before the glide reaches the finger, which would dismiss the sheet
@@ -126,6 +134,19 @@ const onBackdropClick = () => {
   if (justToggled()) return
   dismiss()
 }
+
+// The page's bar stays in reach under an open sheet, and its buttons act on what
+// the sheet covers. The click's path still holds the bar when the press took the
+// label under it off the page, as a two-step confirm does.
+const onWindowClick = (e: MouseEvent) => {
+  if (e.composedPath().some((el) => el instanceof Element && el.matches('[data-page-bar]')))
+    dismiss()
+}
+
+// The bar of controls written inside the sheet goes beside it: in it, the bar
+// would slide away with the sheet.
+const bar = useTemplateRef<HTMLElement>('bar')
+provide(SHEET_BAR, bar)
 
 // A press on the handle is the drag's to answer, and only a key press is left
 // to the click. The collapsed sheet opens on any click (onSheetClickCapture).
@@ -137,10 +158,16 @@ const onHandleClick = (e: MouseEvent) => {
 // roster's Select mode answers the key before the sheet does.
 const onKeyDown = (e: KeyboardEvent) => {
   if (e.key !== 'Escape' || e.defaultPrevented || isComposing(e)) return
-  if (sheet.value?.contains(document.activeElement)) dismiss()
+  if ([sheet.value, bar.value].some((el) => el?.contains(document.activeElement))) dismiss()
 }
-onMounted(() => window.addEventListener('keydown', onKeyDown))
-onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
+onMounted(() => {
+  window.addEventListener('keydown', onKeyDown)
+  window.addEventListener('click', onWindowClick)
+})
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeyDown)
+  window.removeEventListener('click', onWindowClick)
+})
 
 // The keyboard never works out of sight: a sheet opened with a key press on the
 // board takes the focus and gives it back as it closes, one that closes over
@@ -164,7 +191,7 @@ watch(sheetExpanded, (open) => {
 const onContentFocus = (e: FocusEvent) => {
   const target = e.target as HTMLElement
   if (!narrow.value || sheetExpanded.value || !target.matches(':focus-visible')) return
-  if (target.getBoundingClientRect().top >= viewportHeight()) sheetExpanded.value = true
+  if (target.getBoundingClientRect().top >= viewportHeight() - standsOn) sheetExpanded.value = true
 }
 
 // Imperative open for "tap the empty content to reveal the panel": a no-op on
@@ -195,6 +222,12 @@ const onSheetClickCapture = (e: MouseEvent) => {
   e.preventDefault()
   sheetExpanded.value = true
 }
+
+// The mouse press synthesized ahead of that click would focus a field it lands
+// on, which opens the phone's keyboard.
+const onSheetMouseDownCapture = (e: MouseEvent) => {
+  if (narrow.value && justToggled()) e.preventDefault()
+}
 </script>
 
 <template>
@@ -204,6 +237,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
     class="bottom-sheet page-panel page-panel-primary"
     :class="{
       flush,
+      'over-bar': overBar,
       'is-dragging': dragging,
       'is-snapping': snapping,
       'is-collapsed': !expanded,
@@ -211,6 +245,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
       'desktop-drawer': desktopDrawer,
     }"
     :style="[sheetVars, sheetStyle]"
+    @mousedown.capture="onSheetMouseDownCapture"
     @click.capture="onSheetClickCapture"
   >
     <button
@@ -241,6 +276,7 @@ const onSheetClickCapture = (e: MouseEvent) => {
       <slot />
     </div>
   </div>
+  <div v-if="narrow" ref="bar" class="bar-holder" />
 </template>
 
 <style scoped>
@@ -259,7 +295,8 @@ const onSheetClickCapture = (e: MouseEvent) => {
   display: none;
 }
 
-.sheet-content {
+.sheet-content,
+.bar-holder {
   display: contents;
 }
 
@@ -286,7 +323,15 @@ const onSheetClickCapture = (e: MouseEvent) => {
 .sheet-backdrop {
   position: fixed;
   inset: 0;
-  z-index: calc(var(--z-site-header) - 1);
+  z-index: calc(var(--z-sheet) - 1);
+  background: rgba(0, 0, 0, 0.2);
+  animation: sheet-backdrop-in 0.2s ease;
+}
+
+@keyframes sheet-backdrop-in {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (max-width: 768px) {
@@ -297,7 +342,6 @@ const onSheetClickCapture = (e: MouseEvent) => {
     bottom: 0;
     height: var(--sheet-expanded);
     padding: 0;
-    --bar-offset: 0px;
     --tabview-side-border: 0;
     --tabview-radius: 0;
     border-radius: var(--radius-large) var(--radius-large) 0 0;
@@ -307,15 +351,15 @@ const onSheetClickCapture = (e: MouseEvent) => {
     transform: translateY(calc(var(--sheet-expanded) - var(--sheet-peek)));
     transition: transform 0.5s var(--ease-sheet);
   }
+  .bottom-sheet.over-bar {
+    bottom: var(--page-bar-height);
+  }
   .bottom-sheet.is-dragging,
   .bottom-sheet.is-snapping {
     transition: none;
   }
   .bottom-sheet.is-collapsed {
     touch-action: none;
-  }
-  .bottom-sheet.is-collapsed:not(.is-dragging) {
-    z-index: calc(var(--z-site-header) - 1);
   }
 
   .sheet-handle-area {

@@ -81,8 +81,6 @@ usePasteImages(
 
 @media (max-width: 768px) {
   .stitcher {
-    /* The page's bottom sheet is away while this tab shows. */
-    --bar-offset: 0px;
     --controls-inset: var(--phone-control-edge);
     gap: var(--spacing-md);
     padding: 0 var(--controls-inset);

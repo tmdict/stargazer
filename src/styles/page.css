@@ -35,12 +35,12 @@ main {
     --page-pad-bottom: 40px;
   }
 
-  .sheet-page {
-    --bar-offset: var(--sheet-peek);
+  .sheet-page + .site-footer {
+    --footer-sheet-clearance: calc(var(--sheet-peek) + var(--spacing-sm));
   }
 
-  .sheet-page + .site-footer {
-    --footer-sheet-clearance: var(--bottom-sheet-clearance);
+  .sheet-page:has(.over-bar) + .site-footer {
+    --footer-sheet-clearance: calc(var(--page-bar-height) + var(--sheet-peek) + var(--spacing-sm));
   }
 
   .page-panel {

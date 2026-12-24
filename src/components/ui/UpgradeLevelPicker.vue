@@ -13,6 +13,7 @@ import { computed } from 'vue'
 import SelectionPopup from '@/components/ui/SelectionPopup.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import UpgradeLevelLabel from '@/components/ui/UpgradeLevelLabel.vue'
+import UpgradeLevelMark from '@/components/ui/UpgradeLevelMark.vue'
 import { useInfoTip } from '@/composables/useInfoTip'
 import {
   allowsLevel,
@@ -132,19 +133,7 @@ const hover = (event: MouseEvent, kind: UpgradeKind, choice: Choice): void => {
             >
               <template v-if="choice.art">
                 <img class="level-art" :src="choice.art" alt="" draggable="false" />
-                <svg
-                  v-if="choice.mark"
-                  class="level-mark"
-                  viewBox="0 0 8 8"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    v-if="choice.mark === 'plus'"
-                    d="M3.25 0h1.5v3.25H8v1.5H4.75V8h-1.5V4.75H0v-1.5h3.25z"
-                  />
-                  <circle v-else cx="4" cy="4" r="1.6" />
-                </svg>
+                <UpgradeLevelMark v-if="choice.mark" class="level-mark" :mark="choice.mark" />
                 <UpgradeLevelLabel v-else :kind="row.kind" :level="choice.level" />
               </template>
               <span
@@ -231,7 +220,6 @@ const hover = (event: MouseEvent, kind: UpgradeKind, choice: Choice): void => {
   width: auto;
 }
 
-/* In one box, so the + and the dot line up whatever the font. */
 .level-mark {
   height: 7px;
   width: auto;

@@ -35,6 +35,9 @@ interface PageControls {
 const CONTROLS: InjectionKey<PageControls> = Symbol('page controls')
 const PLACE: InjectionKey<ComputedRef<ControlPlace | null>> = Symbol('control place')
 
+/* Where a bottom sheet keeps the bar of the controls written in it. */
+export const SHEET_BAR: InjectionKey<PlaceElement> = Symbol('sheet bar')
+
 const NO_PLACE = computed(() => null)
 
 export const isMenuPlace = (place: ControlPlace | null): place is MenuPlace =>

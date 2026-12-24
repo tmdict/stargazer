@@ -390,7 +390,7 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
         </div>
 
         <!-- Side panel (a pull-up bottom sheet over the grid on mobile). -->
-        <BottomSheet v-model:expanded="sheetExpanded" flush @dismiss="clearTargets">
+        <BottomSheet v-model:expanded="sheetExpanded" flush over-bar @dismiss="clearTargets">
           <TabView
             v-model:secondary="openLists"
             :tabs

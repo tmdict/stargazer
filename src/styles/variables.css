@@ -349,8 +349,8 @@
   --panel-inset: var(--spacing-lg);
 
   --board-gutter: var(--spacing-md);
-  --bottom-sheet-clearance: 64px;
-  --sheet-peek: 56px;
+  --sheet-peek: 73px;
+  --page-bar-height: 61px;
 
   --tile-highlight-fill: rgba(255, 255, 255, 0.3);
   --tile-highlight-stroke: var(--color-primary);
@@ -369,8 +369,7 @@
 
   --z-arrows: 15;
   --z-board-controls: calc(var(--z-arrows) + 1);
-  --z-site-header: 799;
-  --z-sheet: calc(var(--z-site-header) + 1);
+  --z-sheet: 800;
   --z-dropdown: 9999;
 }
 

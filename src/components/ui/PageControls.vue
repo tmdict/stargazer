@@ -4,22 +4,23 @@
    layout it draws nothing. On a phone it puts rows of one look and height above
    that content: what the page works on, with the "more" menu at the end, then
    the settings, then a hero list's icons; and a bar for the main action, pinned
-   to the bottom. Each PageControlsItem inside moves its control to the row it
-   names, and a row with nothing in it takes no room. A box that only arranges
-   controls in the wide layout takes the `wide-controls` class, which hides it
-   here.
+   to the bottom, where on a page with a bottom sheet it stays in one place under
+   the sheet, open or closed. Each PageControlsItem inside moves its control to
+   the row it names, and a row with nothing in it takes no room. A box that only
+   arranges controls in the wide layout takes the `wide-controls` class, which
+   hides it here.
 
    A host with side padding names it in `--controls-inset`, as the page itself
    does (page.css), so the rows can reach the screen edges and scroll under
    them. `dark` is for a page that is dark in both looks and does not say so on
    an element around this one. */
 
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import DropdownSelect from './DropdownSelect.vue'
 import IconMore from './IconMore.vue'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
-import { providePageControls } from '@/composables/usePageControls'
+import { providePageControls, SHEET_BAR } from '@/composables/usePageControls'
 import { useI18nStore } from '@/stores/i18n'
 
 const { dark = false } = defineProps<{ dark?: boolean }>()
@@ -32,6 +33,7 @@ const phone = useNarrowViewport()
 const waiting = ref(true)
 onMounted(() => (waiting.value = false))
 const menuDots = ref(0)
+const sheetBar = inject(SHEET_BAR, null)
 
 providePageControls({
   places: {
@@ -112,7 +114,12 @@ const onMenuClick = async (event: MouseEvent, close: () => void): Promise<void> 
     <div ref="filters" class="place filters" data-sheet-no-drag />
   </div>
   <slot />
-  <div v-if="phone" ref="bar" class="place bar" data-sheet-no-drag v-bind="region" />
+  <Teleport :to="sheetBar ?? 'body'" :disabled="!sheetBar">
+    <!-- A press anywhere on it closes the page's bottom sheet (BottomSheet). The
+         empty handler is for iOS, which sends no click for a spot where nothing
+         below the document listens for one. -->
+    <div v-if="phone" ref="bar" class="place bar" data-page-bar v-bind="region" @click="() => {}" />
+  </Teleport>
 </template>
 
 <style scoped>
@@ -221,13 +228,28 @@ const onMenuClick = async (event: MouseEvent, close: () => void): Promise<void> 
 
 .bar {
   position: sticky;
-  bottom: var(--bar-offset, 0px);
+  bottom: 0;
   z-index: calc(var(--z-board-controls) + 1);
+  justify-content: flex-end;
   margin-block: 0;
   padding-block: var(--spacing-md);
   overflow: visible;
   background: var(--color-bg-primary);
   border-top: 1px solid var(--color-border-primary);
+}
+
+.sheet-page .bar {
+  position: fixed;
+  right: 0;
+  left: 0;
+  z-index: calc(var(--z-sheet) + 1);
+  height: var(--page-bar-height);
+  margin: 0;
+}
+
+/* A disabled button would keep the press that closes the sheet to itself. */
+.sheet-page .bar :deep(:disabled) {
+  pointer-events: none;
 }
 
 .bar > :deep(.page-control > *) {

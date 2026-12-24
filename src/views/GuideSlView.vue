@@ -366,10 +366,9 @@ watch([ready, drawOnArrival], ([isReady, draw]) => {
   void generate()
 })
 
-// On phones Generate's label is in the sheet, which is closed during a run and
-// while a set drawn on arrival loads, so the empty page says what the label
-// would. `waiting` leaves out the page's own read of the data file, which a
-// set drawn on arrival also waits for.
+// During a run, and while a set drawn on arrival loads, the empty page says so
+// where the teams will be. `waiting` leaves out the page's own read of the data
+// file, which a set drawn on arrival also waits for.
 const emptyTip = computed(() =>
   i18n.t(
     busy.value
@@ -448,6 +447,7 @@ const emptyTip = computed(() =>
       :initial-expanded="!drawOnArrival"
       :desktop-rail="false"
       flush
+      over-bar
     >
       <div v-scroll-chain class="sl-picker">
         <PageControls>

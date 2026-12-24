@@ -7,27 +7,19 @@ export interface SecondaryTab {
 </script>
 
 <script setup lang="ts">
-/* The secondary tabs of the open tab: a row straight under the main tabs, or, in
-   a view that fills a phone's bottom sheet, a dock along the sheet's bottom edge.
-   Either way it sits outside the part that scrolls. On the row, the first
-   label starts a small step after the first main tab's label, whose start
-   TabList keeps the same at every width. */
+/* The secondary tabs of the open tab: a row straight under the main tabs, as tall
+   as theirs and outside the part that scrolls. In a wide layout the first label
+   starts a small step after the first main tab's label, whose start TabList keeps
+   the same at every width. On a phone the tabs share the row evenly. */
 
 import { openTabOnKey } from '@/utils/keyboard'
 
-const {
-  tabs,
-  label,
-  panelId,
-  dock = false,
-} = defineProps<{
+const { tabs, label, panelId } = defineProps<{
   tabs: SecondaryTab[]
   // The open tab's label, which names this list for assistive tech.
   label: string
   // The pane the tabs switch (aria-controls).
   panelId?: string
-  // On a narrow screen, sit at the host's bottom edge instead of under the main tabs.
-  dock?: boolean
 }>()
 
 const active = defineModel<string>({ required: true })
@@ -41,15 +33,7 @@ const onKeydown = (event: KeyboardEvent): void =>
 </script>
 
 <template>
-  <!-- A press on the dock must not drag the sheet it sits in (useBottomSheet). -->
-  <div
-    class="tab-secondary"
-    :class="{ dock }"
-    role="tablist"
-    :aria-label="label"
-    :data-sheet-no-drag="dock ? '' : undefined"
-    @keydown="onKeydown"
-  >
+  <div class="tab-secondary" role="tablist" :aria-label="label" @keydown="onKeydown">
     <button
       v-for="tab in tabs"
       :key="tab.key"
@@ -140,24 +124,14 @@ const onKeydown = (event: KeyboardEvent): void =>
 }
 
 @media (max-width: 768px) {
-  .tab-secondary.dock {
-    order: 1;
+  .tab-secondary {
     gap: 0;
-    height: 50px;
     padding: 0;
-    border-top: 1px solid var(--color-border-primary);
-    border-bottom: none;
-    background: var(--color-bg-raised);
   }
 
-  .dock .tab-secondary-btn {
+  .tab-secondary-btn {
     flex: 1 1 0;
     min-width: 0;
-  }
-
-  .dock .tab-secondary-label {
-    height: auto;
-    padding: 9px var(--spacing-lg);
   }
 }
 </style>

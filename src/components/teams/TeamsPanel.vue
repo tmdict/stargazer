@@ -105,7 +105,13 @@ const handleArenaSelected = (mapKey: string) => {
 </script>
 
 <template>
-  <BottomSheet v-model:expanded="sheetExpanded" :desktop-rail="false" flush @dismiss="clearTargets">
+  <BottomSheet
+    v-model:expanded="sheetExpanded"
+    :desktop-rail="false"
+    flush
+    over-bar
+    @dismiss="clearTargets"
+  >
     <TabView v-model="activeTab" v-model:secondary="openLists" :tabs fill eager>
       <template #arena>
         <ArenaLists

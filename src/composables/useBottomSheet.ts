@@ -3,28 +3,20 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
 import { dynamicViewportHeight } from '@/utils/viewport'
 
-/** Collapsed (peek) visible height, in px: `--sheet-peek` in variables.css. */
-export const SHEET_PEEK_PX = 56
-/** Expanded visible height, as a fraction of the viewport. */
+/** Collapsed (peek) visible height, in px: `--sheet-peek` in variables.css, the
+ * handle and one row of tabs. */
+export const SHEET_PEEK_PX = 73
+/** Height of the page's bar, in px: `--page-bar-height` in variables.css. */
+export const PAGE_BAR_PX = 61
+/** Where an expanded sheet reaches, as a fraction of the viewport up from its
+ * bottom edge, the bar under the sheet included. */
 export const SHEET_EXPANDED_FRACTION = 0.8
-
-// A sheet's backdrop catches the taps outside it, except on the site header,
-// which sits above the backdrop so that its controls answer the first tap.
-// The header passes its taps on here instead.
-const outsideTapHandlers = new Set<() => void>()
-
-export function tapOutsideBottomSheets(): void {
-  for (const handler of outsideTapHandlers) handler()
-}
-
-export function useTapOutsideBottomSheet(handler: () => void): void {
-  onMounted(() => outsideTapHandlers.add(handler))
-  onBeforeUnmount(() => outsideTapHandlers.delete(handler))
-}
 
 interface Options {
   /** Start expanded (vs. peek) when first mounted on a narrow viewport. */
-  initialExpanded?: boolean
+  initialExpanded: boolean
+  /** Height of what the sheet stands on, in px. */
+  standsOn: number
 }
 
 /**
@@ -36,7 +28,7 @@ interface Options {
  * mounted on a touch viewport. `sheetStyle` is `undefined` on desktop so the CSS
  * column layout wins.
  */
-export function useBottomSheet(opts: Options) {
+export function useBottomSheet({ initialExpanded, standsOn }: Options) {
   // Called before this composable's own onMounted, so `narrow` is read there
   // already synced.
   const narrow = useNarrowViewport()
@@ -48,7 +40,7 @@ export function useBottomSheet(opts: Options) {
   const dragDelta = ref(0) // px, positive = dragged down
   const viewportH = ref(800)
 
-  const expandedPx = computed(() => SHEET_EXPANDED_FRACTION * viewportH.value)
+  const expandedPx = computed(() => SHEET_EXPANDED_FRACTION * viewportH.value - standsOn)
 
   // Live visible height (clamped between peek and expanded), then the translateY
   // that hides everything below it on the expanded-height-tall element.
@@ -181,12 +173,9 @@ export function useBottomSheet(opts: Options) {
   let startedAtTop = true
   let noDragPress = false
 
-  // A bar fixed inside the sheet (a dock of tabs) marks itself with
-  // `data-sheet-no-drag`. It sits outside the scrolling content, so a press
-  // there would otherwise count as an at-top pull and drag the sheet shut.
-  // So does a row that scrolls sideways: a swipe along it that drifts down
-  // would drag the sheet instead. A collapsed sheet has neither to protect, and
-  // a swipe up from any part of its peek opens it.
+  // A row that scrolls sideways marks itself with `data-sheet-no-drag`: a swipe
+  // along it that drifts down would drag the sheet instead. A collapsed sheet
+  // has none to protect, and a swipe up from any part of its peek opens it.
   const startsOnNoDrag = (target: EventTarget | null): boolean =>
     expanded.value && target instanceof Element && target.closest('[data-sheet-no-drag]') !== null
 
@@ -246,7 +235,7 @@ export function useBottomSheet(opts: Options) {
   function onContentTouchStart(e: TouchEvent) {
     if (!narrow.value) return
     // Judged by the first finger, which every position is read from: a second
-    // finger landing elsewhere must not free a press held on the bar.
+    // finger landing elsewhere must not free a press held on the row.
     noDragPress = startsOnNoDrag(e.touches[0]!.target)
     if (noDragPress) return
     scrollEl = findScrollable(e.target)
@@ -327,7 +316,7 @@ export function useBottomSheet(opts: Options) {
     settle()
     remeasure()
     // Reveal opens it (animating up from the CSS peek) only when asked.
-    if (narrow.value && opts.initialExpanded) expanded.value = true
+    if (narrow.value && initialExpanded) expanded.value = true
     window.addEventListener('resize', onResize)
   })
   onBeforeUnmount(() => {
