@@ -37,12 +37,8 @@ export const useGameDataStore = defineStore('gameData', () => {
     [...artifacts.value].sort((a, b) => a.season - b.season || a.id - b.id),
   )
 
-  // Character ranges - internal state
-  const characterRanges = ref(new Map<number, number>())
-
   const loadIntoState = () => {
-    const heroes = loadCharacters()
-    characters.value = heroes
+    characters.value = loadCharacters()
     creatures.value = loadCreatures()
     artifacts.value = loadArtifacts()
     phantimals.value = loadPhantimals()
@@ -50,7 +46,6 @@ export const useGameDataStore = defineStore('gameData', () => {
     outfitImages.value = loadOutfitImages()
     artifactImages.value = loadArtifactImages()
     icons.value = loadIcons()
-    characterRanges.value = new Map(heroes.map(({ id, range }) => [id, range]))
     dataLoaded.value = true
   }
 
@@ -165,8 +160,5 @@ export const useGameDataStore = defineStore('gameData', () => {
     getOutfitImage,
     getArtifactImage,
     getIcon,
-
-    // Expose for other stores
-    characterRanges: readonly(characterRanges),
   }
 })

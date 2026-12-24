@@ -39,7 +39,7 @@ This repo holds what the code needs to list an entry, and the data pack holds th
 | Content                                      | Files                                                                |
 | -------------------------------------------- | -------------------------------------------------------------------- |
 | Equipment and artifacts: id, tier, names     | `equipment/` and `artifact/` in `src/data/hd/` and `src/locales/hd/` |
-| Creatures: id, faction, names                | `src/data/hd/creature/`, `src/locales/hd/creature/`                  |
+| Creatures: id, faction, range, names         | `src/data/hd/creature/`, `src/locales/hd/creature/`                  |
 | Trial Cards' units                           | `src/data/hd/trial.json`                                             |
 | Maps and their buffs                         | `src/data/hd/maps.json`                                              |
 | Shop prices, products and heroes             | `src/data/hd/shop/shop.json`                                         |

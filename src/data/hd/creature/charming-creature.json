@@ -1,5 +1,6 @@
 {
   "id": 7003,
   "name": "charming-creature",
-  "faction": "other"
+  "faction": "other",
+  "range": 6
 }

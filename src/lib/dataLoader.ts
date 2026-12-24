@@ -43,7 +43,7 @@ export function loadCreatures(): CharacterType[] {
     }),
   )
     .sort((a, b) => a.id - b.id)
-    .map(({ id, name, faction }) => ({
+    .map(({ id, name, faction, range }) => ({
       id,
       name,
       faction,
@@ -51,7 +51,7 @@ export function loadCreatures(): CharacterType[] {
       damage: PLACEHOLDER_NONE,
       level: 'rare',
       energy: [0],
-      range: 1,
+      range,
       season: 0,
       tags: {},
       creature: true,

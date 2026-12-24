@@ -1,5 +1,6 @@
 {
   "id": 7000,
   "name": "sandbeast-king",
-  "faction": "other"
+  "faction": "other",
+  "range": 1
 }

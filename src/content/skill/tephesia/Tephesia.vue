@@ -14,5 +14,10 @@ const t = useNoteWords(words)
         <p>{{ t('bloodlust') }}</p>
       </SkillSnippet>
     </template>
+    <template #ex>
+      <SkillSnippet :title="t('temp-buff')">
+        <p>{{ t('bloodlust-aura') }}</p>
+      </SkillSnippet>
+    </template>
   </SkillSnippets>
 </template>

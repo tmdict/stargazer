@@ -20,6 +20,7 @@ export interface DuelCreature {
   id: number
   name: string
   faction: string
+  range: number
 }
 
 export type HonorDuelItem =

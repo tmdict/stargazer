@@ -27,7 +27,6 @@ import {
   getTilesWithCharacters,
   getTilesWithCharactersByTeam,
   hasCharacter,
-  isBaseHeroId,
   isHeroUnit,
   toBaseHeroId,
 } from '@/lib/characters/character'
@@ -288,18 +287,13 @@ export function createGridContext(
 
   const scope = effectScope(true)
 
-  // The static range map is base-id keyed; seed an entry per on-grid namespaced
-  // unit (phantimal, companion, synergy, Trial) so any of them can act as a targeting
-  // source instead of falling back to melee.
-  const buildUnitRanges = (tiles: GridTile[]): Map<number, number> => {
-    const ranges = new Map(gameDataStore.characterRanges)
-    for (const tile of tiles) {
-      if (tile.characterId !== undefined && !isBaseHeroId(tile.characterId)) {
-        ranges.set(tile.characterId, unitRange(tile.characterId))
-      }
-    }
-    return ranges
-  }
+  // A unit missing from the map would target as melee.
+  const buildUnitRanges = (tiles: GridTile[]): Map<number, number> =>
+    new Map(
+      tiles.flatMap(({ characterId }) =>
+        characterId === undefined ? [] : [[characterId, unitRange(characterId)]],
+      ),
+    )
 
   const phantimalCanJoinTeam = (phantimalId: number, team: Team, leavingId?: number): boolean =>
     kind === 'arena' &&

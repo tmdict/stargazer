@@ -10,7 +10,7 @@ const MELEE = 1
 const RANGED = 2
 const lookups = { ...NO_LOOKUPS, isMelee: (id: number) => id === MELEE }
 
-// Tile 9's neighbours from front to back are 16, 13, 12, 6, 5 and 4.
+// Tile 9's neighbours from front to back are 16, 13, 12, 7, 6 and 4.
 describe('grezhul dread shield', () => {
   it.each<[string, Record<number, number>, number | undefined]>([
     ['the frontmost melee ally', { 4: MELEE, 12: MELEE }, 12],

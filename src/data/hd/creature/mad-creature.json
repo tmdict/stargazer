@@ -1,5 +1,6 @@
 {
   "id": 7002,
   "name": "mad-creature",
-  "faction": "other"
+  "faction": "other",
+  "range": 1
 }

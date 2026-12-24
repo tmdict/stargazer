@@ -101,9 +101,10 @@ const COUNT_ROWS = 9
 // `beside` star pixels are there, blurred: a lone star's neighbours hold none. A
 // count is sure only when its stars stand out by `clear` and the pairs that settle
 // it are on the right side of their bounds. On roster, result, team and knockout
-// cards every sure count is right; a 5-star row on a blurred capture, whose stars
-// stand out by 4 and 6, reads as 3 below a `clear` of 6. No card without a row is
-// counted sure, and no full row is counted surely short.
+// cards every sure count of a short row is right; a 5-star row on a blurred
+// capture, whose stars stand out by 4 and 6, reads as 3 below a `clear` of 6. No
+// card without a row is counted sure, and the only full rows counted surely short
+// are purple ones whose middle stars alone hold white (`purpleStars` in readStars).
 // A refined row's outer stars under a gold frame arc are bright but not white, so the
 // count misses them. A star there still stands out from the places beside it in
 // bright pixels of any colour, by about 15 where an arc covers it whole; the places
