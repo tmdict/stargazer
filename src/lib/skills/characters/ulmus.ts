@@ -1,16 +1,16 @@
 import { registerSkill } from '../registry'
-import { createTargetingSkill } from '../utils/builders'
+import { createTileHighlightSkill } from '../utils/builders'
 import { SKILL_COLORS } from '../utils/colors'
 import { findUnitBehind } from '../utils/targeting'
 
-// Ulmus's level 2 awakening shares his shield with the same-team unit directly
-// behind him, the tile Thador and Gunnar look at.
+// Highlights the same-team unit directly behind Ulmus (the ally his level 2
+// awakening shares his shield with): the adjacent back tile, lowest hex ID for
+// allies and highest for enemies.
 registerSkill(
-  createTargetingSkill({
+  createTileHighlightSkill({
     id: 'ulmus',
     characterId: 51,
-    color: SKILL_COLORS.green,
-    arrowType: 'ally',
+    tileColor: SKILL_COLORS.green,
     calculateTarget: findUnitBehind,
   }),
 )
