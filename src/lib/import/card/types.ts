@@ -41,6 +41,8 @@ export interface FrameFamilyReading {
 export interface TierReading {
   level: number
   sure: boolean
+  // The card's star row, where the tier was read with the row's own place.
+  stars?: RefinementReading
 }
 
 export interface ParagonReading {

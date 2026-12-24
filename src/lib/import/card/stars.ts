@@ -59,6 +59,13 @@ const PINK = 0.01
 // in R0 rows and -1 or more in R4 rows. Heavy compression spreads a card's warm colours
 // into its R0 stars, up to 7 at 720 pixels wide, mostly without R4's pink.
 const WARMTH = { r4: -4, r0Sure: -7, r4Sure: 0, r4Faint: 4 } as const
+// Heavy compression at 600 pixels wide can warm an R0 row past those bounds, but not
+// evenly: a card's warm colours reach some of its stars and turn them yellow, while an
+// R4 row's rainbow warms every star and leans pink. So a row with a smaller share of
+// pink than `pink` is surely R4 only from a lean (starTints) of `lean`. Such R4 rows
+// measure 8 or more, and on the poorest copies one in 20 falls short; most R0 rows warm
+// enough to pass for R4 measure 5 or less.
+const EVEN = { pink: 0.06, lean: 6 } as const
 // The warmest a single star of a plain short row may be. They measure -9 or less, and
 // up to 12 on the poorest copies; shimmering art drawn behind the stars, warmer.
 const PLAIN_STAR = 5
@@ -96,7 +103,7 @@ const COUNT_ROWS = 9
 // cards every sure count is right; a 5-star row on a blurred capture, whose stars
 // stand out by 4 and 6, reads as 3 below a `clear` of 6. No card without a row is
 // counted sure, and no full row is counted surely short.
-// A full row's outer stars under a gold frame arc are bright but not white, so the
+// A refined row's outer stars under a gold frame arc are bright but not white, so the
 // count misses them. A star there still stands out from the places beside it in
 // bright pixels of any colour, by about 15 where an arc covers it whole; the places
 // a full row would add to a short row stand out by 7 at most.
@@ -109,7 +116,11 @@ const COUNT_ROWS = 9
 // Such art can also end where a star does and stand out as far, yet hold fewer star
 // pixels than a star. On result cards the outer stars of a row of four hold 15 to 20
 // each, and pale art beside a row of two has held 13, so a count of four is sure only
-// when both of its outer stars hold `whole`.
+// when both of its outer stars hold `whole`, and a count of two only when the places a
+// row of four adds do not.
+// An R0 row's end stars hold 8 star pixels or more. A row of four under a frame's gold
+// arcs, which are as bright as stars at the ends of a row of six, holds none there, so a
+// white row with less than `end` at either end is not R0's.
 const TINTED = 10
 const COUNT = {
   parity: 8,
@@ -124,6 +135,7 @@ const COUNT = {
   notSix: 0,
   spread: 2,
   whole: 15,
+  end: 4,
 } as const
 // The rows looked at above and below the rows counted.
 const SPILL_ROWS = [-2, -1, COUNT_ROWS, COUNT_ROWS + 1, COUNT_ROWS + 2] as const
@@ -215,18 +227,21 @@ const fullNearby = (shot: RgbaImage, band: Rect, { places, gaps }: StarPlaces): 
 /* The warmth of the row's middle star (how much redder than blue its bright pixels
  * are on average) and of its warmest, and the largest share of blue and the smallest
  * share of yellow among any one star's coloured pixels (a star with none holds no
- * yellow). */
+ * yellow). The lean is the warmth of its second coolest star and how much redder than
+ * green its middle star is, together. */
 const starTints = (
   shot: RgbaImage,
   band: Rect,
   places: readonly number[],
-): { warmth: number; warmest: number; bluest: number; leastWarm: number } => {
+): { warmth: number; warmest: number; bluest: number; leastWarm: number; lean: number } => {
   const warmths: number[] = []
+  const pinks: number[] = []
   let bluest = 0
   let leastWarm = 1
   for (const p of places) {
     let n = 0
     let redder = 0
+    let pinker = 0
     let coloured = 0
     let blue = 0
     let yellow = 0
@@ -238,17 +253,36 @@ const starTints = (
         const i = (y * shot.width + x) * 4
         n++
         redder += shot.data[i]! - shot.data[i + 2]!
+        pinker += shot.data[i]! - shot.data[i + 1]!
         if (s <= COLOURED) continue
         coloured++
         if (h >= 180 && h < 240) blue++
         else if (h >= 30 && h < 90) yellow++
       }
     }
-    if (n) warmths.push(redder / n)
+    if (n) {
+      warmths.push(redder / n)
+      pinks.push(pinker / n)
+    }
     if (coloured) bluest = Math.max(bluest, blue / coloured)
     leastWarm = Math.min(leastWarm, coloured ? yellow / coloured : 0)
   }
-  return { warmth: median(warmths), warmest: Math.max(...warmths), bluest, leastWarm }
+  const secondCoolest = [...warmths].sort((a, b) => a - b)[1] ?? 0
+  return {
+    warmth: median(warmths),
+    warmest: Math.max(...warmths),
+    bluest,
+    leastWarm,
+    lean: secondCoolest + median(pinks),
+  }
+}
+
+/* Whether a row of `stars` is plain, so blue. A refined family's colour over the six
+ * places can still be the art of a card whose own stars are. */
+const arePlain = (shot: RgbaImage, box: Rect, row: StarRow, stars: number): boolean => {
+  const band = { ...box, y: starRowTop(box, row), h: BAND_ROWS }
+  const { warmth, warmest } = starTints(shot, band, rowPlaces(box, row, stars))
+  return warmth <= WARMTH.r0Sure && warmest <= PLAIN_STAR
 }
 
 const isStarPixel = ([h, s, v]: [number, number, number]): boolean =>
@@ -262,12 +296,20 @@ const isStarPixel = ([h, s, v]: [number, number, number]): boolean =>
  * on the right side of their bounds, or neither outermost place holds a star.
  * `tinted` is whether the places a full row adds to an even count hold stars of
  * another colour, and `pale` whether the places a row of four adds to a row of two
- * hold less than a star beside two whole ones, as pale art there does. */
+ * hold less than a star beside two whole ones, as pale art there does. `bareEnds` is
+ * whether an end place of a row of six holds too little white for an R0 star. */
 export function countStars(
   shot: RgbaImage,
   box: Rect,
   row: StarRow,
-): { stars: number | null; sure: boolean; notFull: boolean; tinted: boolean; pale: boolean } {
+): {
+  stars: number | null
+  sure: boolean
+  notFull: boolean
+  tinted: boolean
+  pale: boolean
+  bareEnds: boolean
+} {
   const centre = box.x + box.w / 2 - row.left
   const top = starRowTop(box, row) - 1
   const lit = new Map<number, number>()
@@ -324,12 +366,14 @@ export function countStars(
   }
   const whole = (k: number): boolean => Math.min(lit.get(k)!, lit.get(-k)!) >= COUNT.whole
   const pale = whole(1) && !whole(3)
+  const bareEnds = Math.min(lit.get(5)!, lit.get(-5)!) < COUNT.end
   const result = (stars: number | null, sure: boolean, tinted = false, notFull = sure) => ({
     stars,
     sure: sure && (stars === null || stars < 3 || contained(stars)),
     notFull: notFull && stars !== null && stars < 6,
     tinted,
     pale,
+    bareEnds,
   })
   const parity = c[0]! - c[1]!
   if (parity >= COUNT.parity) {
@@ -354,7 +398,9 @@ export function countStars(
     const settled = four ? c[3]! >= COUNT.clear && c[5]! <= COUNT.notSix : c[3]! <= COUNT.two
     const noSixth = neither(5, COUNT.six, COUNT.notSix)
     const sure =
-      clear && settled && (four ? noSixth && whole(3) : neither(3, COUNT.four, COUNT.two))
+      clear &&
+      settled &&
+      (four ? noSixth && whole(3) : !whole(3) && neither(3, COUNT.four, COUNT.two))
     return result(
       four ? 4 : 2,
       sure,
@@ -390,11 +436,16 @@ const PICTURE_AT = { x: 4, y: 2 } as const
 const MATCH = { star: 0.5, fade: 0.25, parity: 0.1, none: 0.35, edge: 0.15 } as const
 
 /* The number of stars in a row by their picture, or null where it does not settle
- * one. It looks for the drawn star at each place a row can put one, so pale art,
- * which misleads a count of bright pixels, does not match. The whole row is held to
- * one offset of up to a pixel, the one that fits its stars best. A lone star could be
- * a speck of art and settles nothing. */
-function matchStars(shot: RgbaImage, box: Rect, row: StarRow): number | null {
+ * one, and the row's offset. It looks for the drawn star at each place a row can put
+ * one, so pale art, which misleads a count of bright pixels, does not match. The whole
+ * row is held to one offset of up to `reach` pixels, the one that fits its stars best.
+ * A lone star could be a speck of art and settles nothing. */
+function matchStars(
+  shot: RgbaImage,
+  box: Rect,
+  row: StarRow,
+  reach = 1,
+): { stars: number | null; dx: number; dy: number } {
   const centre = box.x + box.w / 2 - row.left
   const top = starRowTop(box, row)
   const size = row.pitch / PICTURE_PITCH
@@ -419,8 +470,9 @@ function matchStars(shot: RgbaImage, box: Rect, row: StarRow): number | null {
   let worst: number[] = []
   let outer: number[] = []
   let bestFit = -Infinity
-  for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
+  let offset = { dx: 0, dy: 0 }
+  for (let dy = -reach; dy <= reach; dy++) {
+    for (let dx = -reach; dx <= reach; dx++) {
       const at = new Map<number, number>()
       for (let k = -5; k <= 5; k++) at.set(k, fitAt(k, dx, dy))
       const counts = [1]
@@ -437,25 +489,51 @@ function matchStars(shot: RgbaImage, box: Rect, row: StarRow): number | null {
       )
       if (fit > bestFit) {
         bestFit = fit
+        offset = { dx, dy }
         worst = counts
         outer = ends
       }
     }
   }
-  if (Math.abs(worst[1]! - worst[2]!) < MATCH.parity) return null
+  const settled = (stars: number | null) => ({ stars, ...offset })
+  if (Math.abs(worst[1]! - worst[2]!) < MATCH.parity) return settled(null)
   let stars = 0
   for (let n = worst[1]! > worst[2]! ? 1 : 2; n <= 6; n += 2) {
     if (worst[n]! < MATCH.star || (n > 2 && worst[n - 2]! - worst[n]! > MATCH.fade)) break
     stars = n
   }
-  if (stars < 2) return null
-  if (stars > 4) return stars
+  if (stars < 2) return settled(null)
+  if (stars > 4) return settled(stars)
   const next = stars + 2
   const ended =
     outer[next]! < MATCH.star &&
     worst[next]! <= MATCH.none &&
     worst[stars]! - worst[next]! >= MATCH.edge
-  return ended ? stars : null
+  return settled(ended ? stars : null)
+}
+
+/* The stars of a card with no frame to place its row exactly: the count, and whether the
+ * star's picture gives it, a count of bright pixels surely does, which pale art can
+ * mislead, or neither. Either stands only for stars that are blue. The row is looked for
+ * up to `reach` pixels from its place, far enough for a row of two beside pale art to
+ * match one of three, so the picture stands only when the count at the row's own place
+ * sees no odd number for its even one, or the other way round. */
+export function findStars(
+  shot: RgbaImage,
+  box: Rect,
+  row: StarRow,
+  reach: number,
+): { stars: number | null; by: 'picture' | 'count' | null } {
+  const { stars, dx, dy } = matchStars(shot, box, row, reach)
+  const found = { ...box, x: box.x + dx, y: box.y + dy }
+  if (stars !== null && arePlain(shot, found, row, stars)) {
+    const placed = countStars(shot, box, row).stars
+    const agrees = placed === null || placed % 2 === stars % 2
+    return { stars, by: agrees ? 'picture' : null }
+  }
+  const count = countStars(shot, found, row)
+  const sure = count.sure && count.stars !== null && arePlain(shot, found, row, count.stars)
+  return { stars: count.stars, by: sure ? 'count' : null }
 }
 
 export function readStars(shot: RgbaImage, box: Rect, row: StarRow): RefinementReading {
@@ -497,7 +575,7 @@ export function readStars(shot: RgbaImage, box: Rect, row: StarRow): RefinementR
   const magenta = share[10]! + share[11]!
   const coloured = hist.reduce((sum, c) => sum + c, 0)
   const warm = coloured ? (hist[1]! + hist[2]!) / coloured : 0
-  const { warmth, bluest, leastWarm } = starTints(shot, band, places)
+  const { warmth, bluest, leastWarm, lean } = starTints(shot, band, places)
 
   let family: StarFamily = 'white'
   let level = warmth >= WARMTH.r4 ? 4 : 0
@@ -523,7 +601,8 @@ export function readStars(shot: RgbaImage, box: Rect, row: StarRow): RefinementR
             (mixed
               ? warm >= RAINBOW.warm && bluest <= RAINBOW.blue && leastWarm >= PURPLE.starWarm
               : Math.min(warmth, redder / (n || 1)) >=
-                (magenta >= PINK ? WARMTH.r4Sure : WARMTH.r4Faint))
+                  (magenta >= PINK ? WARMTH.r4Sure : WARMTH.r4Faint) &&
+                (magenta >= EVEN.pink || lean >= EVEN.lean))
   const asFull: RefinementReading = {
     level,
     full: true,
@@ -531,10 +610,16 @@ export function readStars(shot: RgbaImage, box: Rect, row: StarRow): RefinementR
     sure: level === 0 ? !mixed && warmth <= WARMTH.r0Sure : refined,
   }
   const count = countStars(shot, box, row)
+  // An R0 row ends in white. An R4 row's ends can be all colour, but its places never
+  // count as four sure stars, which are a short row's, warmed by the capture.
+  const four =
+    family === 'white' &&
+    count.bareEnds &&
+    (level === 0 || (level === 4 && count.sure && count.stars === 4))
   // Stars of another colour where the count finds none are a full row's, tinted. Any
   // other count in doubt says nothing against a full row: it comes out short on most
   // rows of six.
-  if (full && (!count.notFull || count.tinted)) return asFull
+  if (full && !four && (!count.notFull || count.tinted)) return asFull
   const short = count.stars !== null && count.stars < 6
   const asShort = (stars: number, sure: boolean): RefinementReading => ({
     level: stars - 6,
@@ -542,22 +627,22 @@ export function readStars(shot: RgbaImage, box: Rect, row: StarRow): RefinementR
     family,
     sure,
   })
-  // A short row's stars are plain, so blue; a refined family's colour over the six
-  // places can still be its art.
-  const plain = (stars: number): boolean => {
-    const { warmth, warmest } = starTints(shot, band, rowPlaces(box, row, stars))
-    return warmth <= WARMTH.r0Sure && warmest <= PLAIN_STAR
-  }
   const fadedR4 = !full && magenta >= PINK && fullNearby(shot, band, stars)
-  if (!full && short && count.sure && !fadedR4 && (!refined || plain(count.stars!)))
+  if (
+    !full &&
+    short &&
+    count.sure &&
+    !fadedR4 &&
+    (!refined || arePlain(shot, box, row, count.stars!))
+  )
     return asShort(count.stars!, true)
   // The full test and the count disagree or are in doubt: the stars' picture settles
   // the row, or leaves the count's number for review, an uncounted row offering five
   // stars, the nearest to a full row. The picture says nothing of how much of a star a
   // place holds, and a full row a pixel or two off its places matches one of five.
-  const matched = matchStars(shot, box, row)
-  if (matched === 6) return asFull
-  if (matched !== null && plain(matched))
+  const matched = matchStars(shot, box, row).stars
+  if (matched === 6 && !four) return asFull
+  if (matched !== null && matched < 6 && arePlain(shot, box, row, matched))
     return asShort(matched, !(matched === 4 && count.pale) && !fullNearby(shot, band, stars))
-  return asShort(short ? count.stars! : 5, false)
+  return asShort(short ? count.stars! : four ? 4 : 5, false)
 }

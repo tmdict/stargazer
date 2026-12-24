@@ -157,8 +157,8 @@ export const frameFamily = ({ level, score, runnerUp }: ParagonReading): FrameFa
   }
 }
 
-/* Whether a roster or matchup card's frame places it well enough to cut the
- * face from: a card below S+ has its face cut from a guessed box. */
+/* Whether a roster or matchup card's frame places it well enough to learn its face
+ * from: a card below S+ has no frame to match, so its box is less exact. */
 export const familyTrusted = ({ family, sure }: FrameFamilyReading): boolean =>
   family === 'paragon' && sure
 

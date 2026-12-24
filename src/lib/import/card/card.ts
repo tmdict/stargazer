@@ -10,6 +10,7 @@ import {
   bestFrameAt,
   CARD_ASPECT,
   FRAME_SCALES,
+  frameFamily,
   matchCard,
   paragonFromMatch,
   READ_WIDTH,
@@ -58,6 +59,9 @@ export const artBoxOf = (box: Rect): Rect => {
   }
 }
 
+// Reads a card's tier, were it below S+, from the box its screen places it in.
+export type TierReader = (shot: RgbaImage, placed: Rect) => TierReading
+
 // A card read on its own, before the cards beside it settle who is who.
 export interface CardRead {
   cell: Omit<HeroReading, keyof HeroIdentity>
@@ -73,37 +77,44 @@ export interface CardRead {
 /* One card from where it is expected (its frame's top-left): its frame pins
  * its box, and the face, the star row and a crop for the review come from
  * there. Without a trusted placement the box is a guess, and the face is not
- * ranked. */
+ * ranked. A screen that gives `readPlate` places its cards to within a pixel or two, so
+ * the tier is read from there, and so is the rest of a card below S+, which has no
+ * frame to match. */
 export const readCard = (
   shot: RgbaImage,
   refs: CardReferences,
   seed: { x: number; y: number },
   trusted: boolean,
   stars: StarRow,
+  readPlate?: TierReader,
 ): CardRead => {
   const match = matchCard(shot, refs.frames, seed)
-  const art = artBoxOf(match.box)
+  const paragon = paragonFromMatch(match)
+  // Sized as cards are read and not as the matched frame, since a card below S+ has none.
+  const placed = {
+    x: Math.round(seed.x),
+    y: Math.round(seed.y),
+    w: Math.round(READ_WIDTH),
+    h: Math.round(READ_WIDTH * CARD_ASPECT),
+  }
+  const box = readPlate && frameFamily(paragon).family === 'below' ? placed : match.box
+  const art = artBoxOf(box)
   const alignments = ALIGNMENTS.map(([dx, dy]) =>
     heroDescriptor(shot, { ...art, x: art.x + dx, y: art.y + dy }),
   )
-  const cardRect = {
-    x: match.box.x - 3,
-    y: match.box.y - 3,
-    w: match.box.w + 6,
-    h: match.box.h + 6,
-  }
+  const cardRect = { x: box.x - 3, y: box.y - 3, w: box.w + 6, h: box.h + 6 }
   return {
     cell: {
-      box: match.box,
+      box,
       card: cropResize(shot, cardRect, cardRect.w, cardRect.h),
       descriptor: alignments[0]!,
-      paragon: paragonFromMatch(match),
-      refinement: readStars(shot, match.box, stars),
+      paragon,
+      refinement: readStars(shot, box, stars),
     },
     ranking: trusted ? rankHeroes(refs.heroes, alignments) : [],
     levels: match.perLevel,
     crest: readCrest(shot, refs.frames, match.box),
-    tier: readTier(shot, match.box, stars),
+    tier: readPlate ? readPlate(shot, placed) : readTier(shot, box, stars),
   }
 }
 
@@ -157,7 +168,7 @@ export function readCardBoxes(
   boxes: readonly Rect[],
   refs: CardReferences,
   stars: StarRow,
-  top = 0,
+  { top = 0, readPlate }: { top?: number; readPlate?: TierReader } = {},
 ): CardRead[] {
   if (boxes.length === 0) return []
   const margin = 0.3 * boxes[0]!.w
@@ -219,8 +230,8 @@ export function readCardBoxes(
   return seeds.map((seed) => {
     const covered = seed.y < cut
     const read = covered
-      ? readCard(below, refs, { x: seed.x, y: seed.y - cut }, true, stars)
-      : readCard(scaled, refs, seed, true, stars)
+      ? readCard(below, refs, { x: seed.x, y: seed.y - cut }, true, stars, readPlate)
+      : readCard(scaled, refs, seed, true, stars, readPlate)
     const { x, w, h } = read.cell.box
     const y = read.cell.box.y + (covered ? cut : 0)
     const box = {

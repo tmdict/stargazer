@@ -38,15 +38,14 @@ export const withFamily = (
   if (frame.family === 'below') {
     const top = weaponTop(tier.level)
     const { refinement } = cell
+    const stars = tier.stars ?? refinement
     const borneOut =
-      top === null
-        ? !(refinement.full && refinement.sure)
-        : refinement.sure && refinement.level <= top
+      top === null ? !(refinement.full && refinement.sure) : stars.sure && stars.level <= top
     const sure = frame.sure && tier.sure && borneOut
     return {
       ...cell,
       paragon: { ...cell.paragon, level: tier.level, sure },
-      refinement: tierStars(cell.refinement, tier.level, sure),
+      refinement: tierStars(stars, tier.level, sure),
     }
   }
   return {

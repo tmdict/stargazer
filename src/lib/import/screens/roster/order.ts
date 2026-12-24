@@ -77,7 +77,7 @@ const settle = (cell: HeroReading, seen: CardEvidence, lo: number, hi: number) =
     const sure = lo === hi && !(tier.sure && tier.level !== lo)
     const level = Math.min(hi, Math.max(lo, tier.level))
     const paragon = { ...cell.paragon, level, sure }
-    return { ...cell, paragon, refinement: tierStars(stars, level, sure) }
+    return { ...cell, paragon, refinement: tierStars(tier.stars ?? stars, level, sure) }
   }
   if (lo < 0) return null
   // Without the crest the frame match cannot tell P0 from P2, so the card takes a

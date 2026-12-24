@@ -65,6 +65,7 @@ export function fitComb(
   // The gutter's width: around each inner gutter, the run of the profile above half
   // way between the gutter's peak and the cards' middles.
   const widths: number[] = []
+  const offsets: number[] = []
   for (let k = 1; k < n; k++) {
     const g = best.phase + k * best.pitch
     const peak = gutterAt(g)
@@ -78,6 +79,10 @@ export function fitComb(
     while (a > 0 && profile[a - 1]! >= half && g - a < best.pitch / 2) a--
     while (b < W - 1 && profile[b + 1]! >= half && b - g < best.pitch / 2) b++
     widths.push(b - a + 1)
+    offsets.push((a + b) / 2 - g)
   }
-  return { ...best, card: best.pitch - median(widths) }
+  // A wide gutter fits the same over several pixels, so the comb is moved to the
+  // gutters' middles.
+  const phase = best.phase + median(offsets)
+  return { ...best, phase, card: best.pitch - median(widths) }
 }

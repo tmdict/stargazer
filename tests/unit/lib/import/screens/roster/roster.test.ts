@@ -4,7 +4,7 @@ import { FRAME_NAMES, prepareFrameRefs } from '@/lib/import/card/frames'
 import { buildHeroTable } from '@/lib/import/card/heroes'
 import type { RgbaImage } from '@/lib/import/core/types'
 import { fitComb } from '@/lib/import/screens/roster/comb'
-import { readRoster } from '@/lib/import/screens/roster/roster'
+import { isRosterScreen, readRoster } from '@/lib/import/screens/roster/roster'
 import { createImage, fillRect } from '../../../../fixtures/image'
 
 const CREAM = [235, 230, 220] as const
@@ -16,19 +16,34 @@ const ASPECT = 404 / 280
 // empty and whose fourth row runs off the bottom of the shot (its cards' tops at 330
 // and their frame boxes' at about 325). `header` draws the grid's title ending at that
 // height, `cover` the header's ground over the first row's cards down to that height,
-// and `pill` the filter button over the second row's fifth card.
+// `pill` the filter button over the second row's fifth card, `joined` closer rows, that
+// many of them with nothing below, and `down` everything that much lower.
 function drawRoster({
   header,
   cover,
   pill = false,
-}: { header?: number; cover?: number; pill?: boolean } = {}): RgbaImage {
-  const img = createImage(640, 830)
-  fillRect(img, 0, 0, 640, 830, CREAM)
-  for (let k = 0; k < 5; k++) fillRect(img, 25 + 120 * k, 120, 110, Math.round(110 * ASPECT), CARD)
+  joined = 0,
+  down = 0,
+  ground = CREAM,
+}: {
+  header?: number
+  cover?: number
+  pill?: boolean
+  joined?: number
+  down?: number
+  ground?: readonly [number, number, number]
+} = {}): RgbaImage {
+  const img = createImage(640, 830 + down)
+  fillRect(img, 0, 0, 640, 830 + down, ground)
+  for (let k = 0; k < 5; k++)
+    fillRect(img, 25 + 120 * k, 120 + down, 110, Math.round(110 * ASPECT), CARD)
+  const height = Math.round(92 * ASPECT)
+  const pitch = joined ? 136 : 145
   for (let row = 0; row < 4; row++) {
     for (let col = 0; col < 6; col++) {
       if (row === 1 && col === 5) continue
-      fillRect(img, 24 + 100 * col, 330 + 145 * row, 92, Math.round(92 * ASPECT), CARD)
+      const h = row < joined ? pitch : height
+      fillRect(img, 24 + 100 * col, 330 + down + pitch * row, 92, h, CARD)
     }
   }
   if (cover !== undefined) fillRect(img, 0, 330, 640, cover - 330, CREAM)
@@ -49,12 +64,22 @@ describe('fitComb', () => {
     const profile = Float32Array.from({ length: 236 }, (_, x) => ((x + 23) % 40 < 6 ? 1 : 0))
     const comb = fitComb(profile, 6, [30, 50])!
     // A flat gutter fits any comb that keeps every gutter on it, so the centres hold
-    // to within a gutter.
+    // to within a gutter, and the comb is moved to the middles of its gutters.
     for (let k = 0; k < 6; k++) {
       expect(Math.abs(comb.phase + (k + 0.5) * comb.pitch - (40 * k - 0.5))).toBeLessThanOrEqual(6)
     }
+    expect(Math.abs(comb.phase + 3 * comb.pitch - (40 * 3 - 20.5))).toBeLessThanOrEqual(1)
     expect(comb.card).toBeGreaterThan(30)
     expect(comb.card).toBeLessThan(38)
+  })
+})
+
+describe('isRosterScreen', () => {
+  // Found on small, compressed copies: the frames' colours bleed into the gutters, which
+  // were then no longer cream, and no card was found.
+  it('knows the ground by its brightness when compression tints it', () => {
+    expect(isRosterScreen(drawRoster({ ground: [240, 225, 245] }))).toBe(true)
+    expect(isRosterScreen(drawRoster({ ground: [170, 160, 175] }))).toBe(false)
   })
 })
 
@@ -94,6 +119,22 @@ describe('readRoster', () => {
     expect(card.frame).toEqual({ family: 'below', sure: true })
     expect(card.cell!.paragon.level).toBeLessThan(0)
     expect(card.cell!.paragon.sure).toBe(false)
+  })
+
+  // Found on small, compressed copies: with one row standing clear, the rows run together
+  // above it were cut apart at a guessed pitch, and the first was dropped as a cut row.
+  it('cuts rows that run together at the pitch the row below shows', () => {
+    const { slots } = readRoster(drawRoster({ joined: 1 }), refs)
+    const first = slots.filter((s) => !s.hands && s.row === 0)
+    expect(first.map((s) => s.kind)).toEqual(Array(6).fill('card'))
+    expect(Math.abs(first[0]!.box.y + first[0]!.box.h / 2 - (330 + 133 / 2))).toBeLessThan(5)
+  })
+
+  // Found in review: with no grid row standing clear, the search for the Hands' height
+  // started between two pixel rows and saw cards everywhere.
+  it('finds the Hands of Resonance above rows that all run together', () => {
+    const { slots } = readRoster(drawRoster({ joined: 4, down: 200 }), refs)
+    expect(slots.filter((s) => s.hands)).toHaveLength(5)
   })
 
   // Four screenshots read take about 3 s alone.

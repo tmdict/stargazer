@@ -33,27 +33,36 @@ import {
   CREAM,
   EDGE,
   GRID,
+  GROUND_LIGHT,
   GUTTER_OPEN,
   HANDS,
   HANDS_GAP,
+  HANDS_PITCH,
+  HANDS_ROW,
   HEADER,
   MARGIN_OPEN,
   OPAQUE_SHARE,
   PITCH_SHARE,
+  ROW_PITCH,
+  ROW_START,
   SLABS,
   STAR_ROW,
   WHOLE_ROW,
   WORK_MAX,
 } from './layout'
 import { settleByOrder, type CardEvidence } from './order'
+import { readPlate } from './plate'
 import type { Grid, RosterReading, RosterSlot, Slot } from './types'
 
 const isWhite = (r: number, g: number, b: number): boolean =>
   Math.min(r, g, b) >= 243 && Math.max(r, g, b) - Math.min(r, g, b) <= 10
 
-const isCream = (r: number, g: number, b: number): boolean => {
+const isGround = (r: number, g: number, b: number): boolean => {
   const max = Math.max(r, g, b)
   const min = Math.min(r, g, b)
+  const luma = 0.299 * r + 0.587 * g + 0.114 * b
+  const [darkest, lightest] = GROUND_LIGHT.luma
+  if (luma >= darkest && luma <= lightest && max - min <= GROUND_LIGHT.s * max) return true
   const v = max / 255
   if (v < CREAM.vMin || v > CREAM.vMax) return false
   const s = max === 0 ? 0 : (max - min) / max
@@ -75,7 +84,7 @@ function groundMask(img: RgbaImage): Uint8Array {
   const raw = new Uint8Array(w * h)
   for (let p = 0; p < raw.length; p++) {
     const i = p * 4
-    raw[p] = isCream(img.data[i]!, img.data[i + 1]!, img.data[i + 2]!) ? 1 : 0
+    raw[p] = isGround(img.data[i]!, img.data[i + 1]!, img.data[i + 2]!) ? 1 : 0
   }
   const voted = new Uint8Array(w * h)
   for (let y = 0; y < h; y++) {
@@ -172,6 +181,15 @@ function bandsOf(
     }
     return false
   }
+  // Looked for from a gutter's width left of the comb's first gutter: a pitch a little
+  // too short puts that gutter on the first column's edge.
+  const marginGround = (y: number): boolean => {
+    const g = Math.round(phase)
+    for (let x = Math.max(0, Math.round(g - (pitch - card))); x <= g + 2; x++) {
+      if (x < m.w && m.ground[y * m.w + x]) return true
+    }
+    return false
+  }
   const closed: boolean[] = []
   const filled: boolean[][] = []
   const openAt = new Float32Array(m.h)
@@ -182,7 +200,7 @@ function bandsOf(
     let open = 0
     for (let k = 1; k < n; k++) if (gutterGround(y, k)) open++
     openAt[y] = open / (n - 1)
-    marginAt[y] = phase >= 2 ? (gutterGround(y, 0) ? 1 : 0) : 1
+    marginAt[y] = phase >= 2 ? (marginGround(y) ? 1 : 0) : 1
     closed.push(open <= CLOSED_OPEN)
     filled.push(strips.map((pair) => shows(y, pair[0]!) || shows(y, pair[1]!)))
   }
@@ -335,12 +353,16 @@ function locate(img: RgbaImage): { grid: Grid | null; slots: Slot[]; top: number
       wholeLength(lengthOf(b), expected),
   )
   const h = seeds.length ? median(seeds.map(lengthOf)) : expected
-  // The row pitch: the closest two whole rows, a row's height and its gap apart.
+  // The row pitch: from a whole row to the closest top of a row below it, a row's height
+  // and its gap apart. The row below may be cut or run into the next one, but not be
+  // the crest tips that stand clear above a row.
+  const starts = bands.filter(
+    (b) => !b.closed && !b.cutAbove && b.open >= GUTTER_OPEN && lengthOf(b) >= ROW_START * h,
+  )
   const gaps = seeds
-    .slice(1)
-    .map((b, i) => b.top - seeds[i]!.top)
-    .filter((g) => g >= h && g <= 1.4 * h)
-  const rowPitch = gaps.length ? Math.min(...gaps) : h * 1.08
+    .flatMap((seed) => starts.map((b) => b.top - seed.top))
+    .filter((g) => g >= h && g <= ROW_PITCH.most * h)
+  const rowPitch = gaps.length ? Math.min(...gaps) : h * ROW_PITCH.usual
   const share = (top: number, bottom: number, at: (y: number) => number): number => {
     let sum = 0
     for (let y = Math.max(0, Math.round(top)); y < Math.min(m.h, Math.round(bottom)); y++)
@@ -552,11 +574,18 @@ function locate(img: RgbaImage): { grid: Grid | null; slots: Slot[]; top: number
 }
 
 /* The Hands of Resonance above the grid's first row: five cards fitted as a comb of
- * their own, at a pitch up to half again the grid's, then the run of pixel rows
+ * their own, at a wider pitch than the grid's, then the run of pixel rows
  * where their side edges show, about a card or a little more tall. */
 function handsOf(m: Mask, grid: Comb, h: number, yMax: number): Rect[] | null {
-  const comb = slabComb(m, HANDS, [grid.pitch * 0.95, grid.pitch * 1.5], 0, yMax)
+  const comb = slabComb(
+    m,
+    HANDS,
+    [grid.pitch * HANDS_PITCH[0], grid.pitch * HANDS_PITCH[1]],
+    0,
+    yMax,
+  )
   if (!comb || !comb.rows) return null
+  if (comb.card < HANDS_ROW.card * comb.pitch || comb.score < HANDS_ROW.score) return null
   const card = comb.card
   const edges = (y: number): boolean => {
     let shown = 0
@@ -586,7 +615,7 @@ function handsOf(m: Mask, grid: Comb, h: number, yMax: number): Rect[] | null {
   const gap = HANDS_GAP * h
   let best = { top: 0, bottom: 0 }
   const end = Math.min(yMax, comb.rows[1] + h)
-  for (let y = Math.max(0, comb.rows[0] - h); y < end;) {
+  for (let y = Math.max(0, Math.round(comb.rows[0] - h)); y < end;) {
     if (!edges(y)) {
       y++
       continue
@@ -601,13 +630,14 @@ function handsOf(m: Mask, grid: Comb, h: number, yMax: number): Rect[] | null {
     y = last + 1
   }
   const len = best.bottom - best.top
-  if (len < 0.95 * h || len > 1.6 * h) return null
   const w = card / OPAQUE_SHARE
+  const whole = w * CARD_ASPECT
+  if (len < HANDS_ROW.height[0] * whole || len > HANDS_ROW.height[1] * whole) return null
   return Array.from({ length: HANDS }, (_, k) => ({
     x: comb.phase + (k + 0.5) * comb.pitch - w / 2,
-    y: (best.top + best.bottom) / 2 - (w * CARD_ASPECT) / 2,
+    y: (best.top + best.bottom) / 2 - whole / 2,
     w,
-    h: w * CARD_ASPECT,
+    h: whole,
   }))
 }
 
@@ -632,13 +662,14 @@ export function readRoster(img: RgbaImage, refs: CardReferences): RosterReading 
       read.map((i) => slots[i]!.box),
       refs,
       CARD_STARS,
-      top,
+      { top, readPlate },
     ),
     ...readCardBoxes(
       img,
       hands.map((i) => slots[i]!.box),
       refs,
       CARD_STARS,
+      { readPlate },
     ),
   ]
   const settled = settleCards(reads, 'all')

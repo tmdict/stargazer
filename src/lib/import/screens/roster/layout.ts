@@ -7,28 +7,46 @@ import { starRowTop, type StarRow } from '../../card/stars'
 // value 0.91 to 0.93. Grey (the empty slot's placeholder) counts as ground too;
 // pure white (the filter button) does not.
 export const CREAM = { vMin: 0.8, vMax: 0.985, greyS: 0.04, s: 0.13, h: [20, 65] } as const
+// Compression bleeds the frames' colours into the gutters and leaves their brightness, so
+// a pixel of this brightness, of 255, is ground too with no more than a pale colour. Ground
+// stays near 231 at every size and JPEG quality; the menu's near-white buttons, which are
+// not ground, are brighter.
+export const GROUND_LIGHT = { luma: [220, 246], s: 0.25 } as const
 // The grid is found on a copy at most this wide.
 export const WORK_MAX = 1000
 // A roster shot is read at its own size up to this width: the grid is found on a
 // copy WORK_MAX wide and each card is read rescaled, so a wider capture only costs
 // decoding.
 export const ROSTER_MAX_WIDTH = 2560
-// The star row of a card read at READ_WIDTH, larger than a result card's: a
-// refined row's stars are 9.8 to 10 px apart, centred from 0.1 px right to 0.6
-// px left of the box's middle, and a seven-row band centred on them starts 34.9
-// to 38.3 px above the box's centre.
-export const CARD_STARS: StarRow = { above: 37, pitch: 9.85, left: 0.25 }
+// The star row of a card read at READ_WIDTH, larger than a result card's: its stars are
+// 10 px apart, centred about 1 px left of the box's middle, and a seven-row band centred
+// on them starts 34.9 to 38.3 px above the box's centre.
+export const CARD_STARS: StarRow = { above: 37, pitch: 10, left: 1 }
 // The star row's top as a share of a template box's height: the highest pixel row the
 // star reader looks at on the copy the cards are read from.
 export const STAR_ROW =
   starRowTop({ x: 0, y: 0, w: READ_WIDTH, h: READ_WIDTH * CARD_ASPECT }, CARD_STARS) /
   (READ_WIDTH * CARD_ASPECT)
 export const COLUMNS = 6
-// The Hands of Resonance row holds five cards.
+// The Hands of Resonance row holds five cards, spaced 1.21 to 1.27 times as far apart as
+// the grid's; other combs that fit the row come out near 1 and 1.33.
 export const HANDS = 5
+export const HANDS_PITCH = [1.15, 1.3] as const
+// What tells the row from other art above the grid: its cards fill 0.85 to 0.92 of their
+// pitch, its comb scores 0.38 or more, and its height is 0.88 to 1.03 of its own cards'.
+// Art there has filled 0.62, scored 0.13 and stood 1.78 cards high, and a row the shot's
+// top cuts 0.74.
+export const HANDS_ROW = { card: 0.75, score: 0.3, height: [0.82, 1.2] } as const
 export const HANDS_GAP = 0.1
-// A row of cards is this share of the expected card height; less, and it is cut.
-export const WHOLE_ROW = [0.85, 1.18] as const
+// A row of cards is this share of the expected card height; less, and it is cut. Whole
+// rows show 0.93 or more of it and cut ones 0.88 or less.
+export const WHOLE_ROW = [0.9, 1.18] as const
+// A run of a card's edges at least this share of a row tall starts a row. The tips of
+// crests above a row have stood 0.05 of one tall.
+export const ROW_START = 0.25
+// The distance between rows' tops, in row heights: 1 to 1.1 on hero lists. A top further
+// down belongs to a row that pale art splits.
+export const ROW_PITCH = { usual: 1.08, most: 1.15 } as const
 // A card's side edges, as shares of its width from each side: the frame's border,
 // or a borderless card's plate, is never ground there.
 export const EDGE = [0.03, 0.11] as const

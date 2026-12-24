@@ -7,10 +7,10 @@
  * where the hero's art covers least of it.
  *
  * A reading is sure only for a plain Epic plate, orange down both sides and in its
- * corner, and for a counted row read with its corner. Every other reading is a
- * guess for review: on roster cards below S+, hair, hats and the hero's colours
- * often cover a side, art over the corner hides a "+", and the star row of a
- * Mythic+ card is seldom found where an S+ card's would be. */
+ * corner, and for a counted row read with its corner. Every other reading is a guess
+ * for review: hair, hats and the hero's colours often cover a side, art over the
+ * corner hides a "+", and the star row of a Mythic+ card is seldom found where an S+
+ * card's would be. */
 
 import { hsvAt } from '../core/image'
 import type { Rect, RgbaImage } from '../core/types'
@@ -27,7 +27,7 @@ const RARE = -11
 
 type Paint = 'orange' | 'gold' | 'red' | 'purple' | 'lilac' | 'blue' | 'pale' | 'other'
 
-// The roster's cream ground, which shows round a plate's corners.
+// The lists' cream ground, which shows round a plate's corners.
 const GROUND = [236, 231, 220] as const
 const isGround = (shot: RgbaImage, x: number, y: number): boolean => {
   const i = (y * shot.width + x) * 4
@@ -94,7 +94,7 @@ const PLAIN_EPIC = { sides: 0.55, corner: 0.75, red: 0.03 } as const
 // is counted, 0.07 or less on Mythic+.
 const GOLD = { supreme: 0.25, mythic: 0.08 } as const
 
-const readPlate = (shot: RgbaImage, box: Rect, corner: ReadonlyMap<Paint, number>): TierReading => {
+const plateTier = (shot: RgbaImage, box: Rect, corner: ReadonlyMap<Paint, number>): TierReading => {
   const left = paints(shot, box, [0.07, 0.2], SIDE_ROWS)
   const right = paints(shot, box, [0.8, 0.93], SIDE_ROWS)
   const side = (paint: Paint): number => ((left.get(paint) ?? 0) + (right.get(paint) ?? 0)) / 2
@@ -114,11 +114,11 @@ const readPlate = (shot: RgbaImage, box: Rect, corner: ReadonlyMap<Paint, number
 export function readTier(shot: RgbaImage, box: Rect, row: StarRow): TierReading {
   const corner = paints(shot, box, CORNER.x, CORNER.y)
   const { stars, sure } = countStars(shot, box, row)
-  if (stars === null) return readPlate(shot, box, corner)
+  if (stars === null) return plateTier(shot, box, corner)
   // Pale art where the stars would be can count as a star or two, in doubt, on a card
   // that has none, so a plate sure of its tier stands over such a count.
   if (!sure) {
-    const plate = readPlate(shot, box, corner)
+    const plate = plateTier(shot, box, corner)
     if (plate.sure) return plate
   }
   if (stars > 4) return { level: SUPREME, sure: false }
