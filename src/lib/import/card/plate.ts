@@ -1,16 +1,16 @@
-/* The tier of a roster card below S+, read twice: from the colours at the plate's
- * edges and from its star row. The grid places the card, since a card with no frame
- * leaves the frame match up to fifteen pixels off. Each tier paints the parts of the
- * plate the hero's art seldom reaches in its own colours, and art covers some of them
- * on most cards, so a tier is scored by how many parts show its colour rather than by
- * how near they all are. Only Supreme and Mythic+ cards have stars. A tier is sure when
- * its colours lead the next tier's and the stars bear it out. */
+/* The tier of a card below S+ on a screen whose layout places its cards, read twice:
+ * from the colours at the plate's edges and from its star row. The layout's place
+ * serves, since a card with no frame leaves the frame match up to fifteen pixels off.
+ * Each tier paints the parts of the plate the hero's art seldom reaches in its own
+ * colours, and art covers some of them on most cards, so a tier is scored by how many
+ * parts show its colour rather than by how near they all are. Only Supreme and Mythic+
+ * cards have stars. A tier is sure when its colours lead the next tier's and the stars
+ * bear it out. */
 
-import { findStars } from '../../card/stars'
-import type { TierReading } from '../../card/types'
-import { median } from '../../core/image'
-import type { Rect, RgbaImage } from '../../core/types'
-import { CARD_STARS } from './layout'
+import { median } from '../core/image'
+import type { Rect, RgbaImage } from '../core/types'
+import { findStars, type StarRow } from './stars'
+import type { TierReading } from './types'
 
 const SUPREME = -1
 const MYTHIC_PLUS = -2
@@ -97,7 +97,8 @@ const TIERS: readonly { level: number; settles?: true; colours: readonly Colour[
 // A spot shows a tier's colour when no channel is further from it than this. A JPEG at
 // quality 60 moves a plate's own colour by less.
 const SAME = 30
-// The grid places a card within this many pixels.
+// The roster's grid places every card within this many pixels, and the matchup's bar
+// most of them.
 const REACH = 2
 // The spots a tier needs, on its own and with a star row that already tells it from
 // every tier without one, and its lead over the next tier.
@@ -133,17 +134,17 @@ const spotsShown = (shot: RgbaImage, placed: Rect): Map<number, number> => {
   return shown
 }
 
-/* A card's tier, were it below S+, and its star row, from the box the grid gives it on
- * the copy cards are read from. */
-export function readPlate(shot: RgbaImage, placed: Rect): TierReading {
+/* A card's tier, were it below S+, and its star row, from the box its screen's layout
+ * gives it on the copy cards are read from. */
+export function readPlate(shot: RgbaImage, placed: Rect, row: StarRow): TierReading {
   const shown = spotsShown(shot, placed)
   const [best, next] = [...TIERS].sort((a, b) => shown.get(b.level)! - shown.get(a.level)!) as [
     (typeof TIERS)[number],
     (typeof TIERS)[number],
   ]
-  const { stars, by } = findStars(shot, placed, CARD_STARS, REACH)
+  const { stars, by } = findStars(shot, placed, row, REACH)
   const mayStar = best.level === SUPREME || best.level === MYTHIC_PLUS
-  const row = (count: number, sure: boolean) => ({
+  const counted = (count: number, sure: boolean) => ({
     level: count - 6,
     full: false,
     family: 'white' as const,
@@ -156,10 +157,10 @@ export function readPlate(shot: RgbaImage, placed: Rect): TierReading {
     const level = stars > 3 || lead >= 0 ? SUPREME : MYTHIC_PLUS
     const told = stars > 3 || Math.abs(lead) >= SHOWN.lead
     const sure = told && shown.get(level)! >= SHOWN.starred
-    return { level, sure, stars: row(stars, true) }
+    return { level, sure, stars: counted(stars, true) }
   }
   const lead = shown.get(best.level)! - shown.get(next.level)!
   const sure =
     !mayStar && best.settles === true && shown.get(best.level)! >= SHOWN.bare && lead >= SHOWN.lead
-  return { level: best.level, sure, ...(mayStar && { stars: row(stars ?? 2, false) }) }
+  return { level: best.level, sure, ...(mayStar && { stars: counted(stars ?? 2, false) }) }
 }

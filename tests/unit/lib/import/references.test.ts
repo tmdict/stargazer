@@ -8,7 +8,7 @@ import { buildBoardTable, buildImportHeroTable } from '@/lib/import/references'
 import shipped from '@/pack/screenshot-import/hero-icons.json'
 import { createImage } from '../../fixtures/image'
 
-const face = new Float32Array(DESCRIPTOR_LENGTH).fill(0.02)
+const face = new Float32Array(DESCRIPTOR_LENGTH).map((_, i) => 0.02 * Math.sin(i))
 const icon: LearnedIcon = { characterId: 7, descriptor: encodeLearned(face), learnedAt: 1 }
 const curated = [icon]
 const portraits = [7, 9].map((characterId) => ({ characterId, image: createImage(180, 248) }))
@@ -18,7 +18,7 @@ describe('curated hero references', () => {
     const other = {
       ...icon,
       characterId: 9,
-      descriptor: encodeLearned(new Float32Array(DESCRIPTOR_LENGTH).fill(-0.02)),
+      descriptor: encodeLearned(face.map((v) => -v)),
     }
     const local = [icon, other]
     const table = buildImportHeroTable(portraits, curated, local)

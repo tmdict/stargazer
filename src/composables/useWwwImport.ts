@@ -127,9 +127,9 @@ export function useWwwImport(): ImportShotList<WwwImportShot> & {
 
   /* Take the cards for a hero, or for none. The cards given are one card seen
    * again, and the correction teaches from those a paragon frame placed
-   * surely, whatever its level (a card below S+ never teaches, its face cut
-   * from a guessed box; the reader keeps a paragon card's level, so its frame
-   * reads again from it). */
+   * surely, whatever its level (a card below S+ never teaches, its box
+   * less exact without a frame; a paragon card whose top edge settled its level
+   * still reads as one here). */
   const setHero = (cards: readonly ReviewedCard[], characterId: number | null): void => {
     const found = cards.filter(({ shotId }) => findShot(shotId))
     for (const { shotId, key } of found) {

@@ -27,18 +27,6 @@ const RARE = -11
 
 type Paint = 'orange' | 'gold' | 'red' | 'purple' | 'lilac' | 'blue' | 'pale' | 'other'
 
-// The lists' cream ground, which shows round a plate's corners.
-const GROUND = [236, 231, 220] as const
-const isGround = (shot: RgbaImage, x: number, y: number): boolean => {
-  const i = (y * shot.width + x) * 4
-  const d = shot.data
-  return (
-    Math.abs(d[i]! - GROUND[0]) < 18 &&
-    Math.abs(d[i + 1]! - GROUND[1]) < 18 &&
-    Math.abs(d[i + 2]! - GROUND[2]) < 22
-  )
-}
-
 const paintOf = ([h, s, v]: [number, number, number]): Paint => {
   if (v < 0.25) return 'other'
   if (s < 0.12) return v > 0.75 ? 'pale' : 'other'
@@ -50,7 +38,7 @@ const paintOf = ([h, s, v]: [number, number, number]): Paint => {
 }
 
 // Each paint's share of the pixels in a part of the box, given as fractions of its
-// width and height, the ground left out.
+// width and height.
 const paints = (
   shot: RgbaImage,
   box: Rect,
@@ -61,7 +49,7 @@ const paints = (
   let n = 0
   for (let y = Math.round(box.y + y0 * box.h); y <= Math.round(box.y + y1 * box.h); y++) {
     for (let x = Math.round(box.x + x0 * box.w); x <= Math.round(box.x + x1 * box.w); x++) {
-      if (x < 0 || y < 0 || x >= shot.width || y >= shot.height || isGround(shot, x, y)) continue
+      if (x < 0 || y < 0 || x >= shot.width || y >= shot.height) continue
       const paint = paintOf(hsvAt(shot, x, y))
       seen.set(paint, (seen.get(paint) ?? 0) + 1)
       n++

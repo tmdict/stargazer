@@ -13,7 +13,7 @@ import { ALIGNMENTS, artBoxOf, readCards } from '../../card/card'
 import { bestFrameAt } from '../../card/frames'
 import { FACE_ASPECT, heroDescriptor, rankHeroes } from '../../card/heroes'
 import type { HeroReading } from '../../card/types'
-import { cropResize, pixelDistance } from '../../core/image'
+import { cropResize, pixelDistance, resample } from '../../core/image'
 import type { Rect, RgbaImage } from '../../core/types'
 import { GREEN_RING_FLOOR, isGreen, ringGreen } from '../match/ring'
 import type { ImportWarning, ReferenceSet } from '../match/types'
@@ -333,7 +333,7 @@ function readCardRow(
     Math.abs(k - 1) < 0.02
       ? { shot, fit }
       : {
-          shot: cropResize(
+          shot: resample(
             shot,
             { x: 0, y: 0, w: shot.width, h: shot.height },
             Math.round(shot.width * k),

@@ -111,8 +111,8 @@ export function useRosterImport(): ImportShotList<RosterImportShot> & {
 
   /* Take the cards for a hero, or for none. The cards given are one card seen
    * again, and the correction teaches from those a paragon frame placed
-   * surely, whatever its level (a card below S+ never teaches, its face cut
-   * from a guessed box). */
+   * surely, whatever its level (a card below S+ never teaches, its box
+   * less exact without a frame). */
   const setHero = (cards: readonly ShotRef[], characterId: number | null): void => {
     const found = cards.flatMap((card) => {
       const at = cellOf(card)

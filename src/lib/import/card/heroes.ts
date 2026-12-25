@@ -7,11 +7,15 @@
  * the leading portraits, which keeps a screenshot to about a second. A hero
  * may bring several portraits (its bundled art plus costume references), each
  * with its own window grid, and its best window from any of them counts.
- * Descriptors learned from corrections join the table as extra rows. */
+ * Descriptors learned from corrections join the table as extra rows. A descriptor is
+ * always of the whole face, and a screen that draws over part of it ranks on the rest
+ * (withClearFace), so learned faces keep one format for every screen. */
 
 import { cropResize, dot, flatten, normalizedVector, PORTRAIT_BACKGROUND } from '../core/image'
 import type { Rect, RgbaImage } from '../core/types'
 import type {
+  ClearFace,
+  CoveredFace,
   CropWindow,
   HeroCandidate,
   HeroIdentity,
@@ -28,7 +32,8 @@ import type {
 const PORTRAIT_SIZE = { width: 90, height: 124 } as const
 const COSTUME_SCALE = 2
 export const DESCRIPTOR_SIZE = { width: 32, height: 24 } as const
-export const DESCRIPTOR_LENGTH = DESCRIPTOR_SIZE.width * DESCRIPTOR_SIZE.height * 3
+const CHANNELS = 3
+export const DESCRIPTOR_LENGTH = DESCRIPTOR_SIZE.width * DESCRIPTOR_SIZE.height * CHANNELS
 // A face crop's height over its width, the descriptor's shape.
 export const FACE_ASPECT = DESCRIPTOR_SIZE.height / DESCRIPTOR_SIZE.width
 
@@ -128,7 +133,50 @@ export function buildHeroTable(
     sources[i] = row.source
     vectors.set(row.v, i * DESCRIPTOR_LENGTH)
   })
-  return { ids, learnedRows, sources, vectors, portraits: stored }
+  return { ids, learnedRows, sources, vectors, portraits: stored, clear: null }
+}
+
+// The mean and the factor that bring `n` entries to zero mean and one channel's share
+// of a unit norm, as normalizedVector does over a whole face.
+const normalOf = (at: (i: number) => number, n: number): { mean: number; scale: number } => {
+  let mean = 0
+  for (let i = 0; i < n; i++) mean += at(i)
+  mean /= n
+  let norm = 0
+  for (let i = 0; i < n; i++) norm += (at(i) - mean) ** 2
+  return { mean, scale: norm === 0 ? 0 : Math.sqrt(1 / CHANNELS / norm) }
+}
+
+/* The table for a screen that covers part of the face, sharing the given table's rows. */
+export function withClearFace(table: HeroTable, covered: CoveredFace): HeroTable {
+  const { width, height } = DESCRIPTOR_SIZE
+  const entries: number[] = []
+  for (let c = 0; c < CHANNELS; c++) {
+    for (let y = covered.top; y < height; y++) {
+      for (let x = 0; x < width - covered.right; x++) entries.push((c * height + y) * width + x)
+    }
+  }
+  const n = entries.length / CHANNELS
+  const scales = new Float32Array(table.ids.length * CHANNELS)
+  for (let row = 0; row < table.ids.length; row++) {
+    const base = row * DESCRIPTOR_LENGTH
+    for (let c = 0; c < CHANNELS; c++) {
+      const at = (i: number): number => table.vectors[base + entries[c * n + i]!]!
+      scales[row * CHANNELS + c] = normalOf(at, n).scale
+    }
+  }
+  return { ...table, clear: { entries: Int32Array.from(entries), scales } }
+}
+
+// A descriptor's clear part, normalised as a face of its own.
+const clearPart = (v: Float32Array, { entries }: ClearFace): Float32Array => {
+  const out = new Float32Array(entries.length)
+  const n = entries.length / CHANNELS
+  for (let from = 0; from < entries.length; from += n) {
+    const { mean, scale } = normalOf((i) => v[entries[from + i]!]!, n)
+    for (let i = from; i < from + n; i++) out[i] = (v[entries[i]!]! - mean) * scale
+  }
+  return out
 }
 
 export const encodeLearned = (v: Float32Array): string => {
@@ -159,9 +207,21 @@ const portraitOfRow = (table: HeroTable, row: number): HeroTable['portraits'][nu
 
 const rowDot = (table: HeroTable, row: number, v: Float32Array): number => {
   const base = row * DESCRIPTOR_LENGTH
+  const { vectors, clear } = table
   let s = 0
-  for (let i = 0; i < DESCRIPTOR_LENGTH; i++) s += table.vectors[base + i]! * v[i]!
-  return s / QUANT_SCALE
+  if (!clear) {
+    for (let i = 0; i < DESCRIPTOR_LENGTH; i++) s += vectors[base + i]! * v[i]!
+    return s / QUANT_SCALE
+  }
+  // `v` has zero mean over the clear part, so the row's own mean there cancels out.
+  const { entries, scales } = clear
+  const n = entries.length / CHANNELS
+  for (let c = 0; c < CHANNELS; c++) {
+    let d = 0
+    for (let i = c * n; i < (c + 1) * n; i++) d += vectors[base + entries[i]!]! * v[i]!
+    s += d * scales[row * CHANNELS + c]!
+  }
+  return s
 }
 
 interface Lead {
@@ -172,16 +232,18 @@ interface Lead {
   row: number
 }
 
-/* Rank the table against a face. `alignments` are descriptors of the same
+/* Rank the table against a face. `faces` are whole descriptors of the same
  * cell at small offsets, centre first: the centre picks each hero's best
  * row, the others re-score it, and the finer window grid re-scores the top
  * few portraits against the stored portrait. Up to `limit` candidates come
  * back. */
 export function rankHeroes(
   table: HeroTable,
-  alignments: readonly Float32Array[],
+  faces: readonly Float32Array[],
   limit = CANDIDATES,
 ): HeroCandidate[] {
+  const { clear } = table
+  const alignments = clear ? faces.map((face) => clearPart(face, clear)) : faces
   const centre = alignments[0]
   if (!centre) return []
   const best = new Map<number, Lead>()
@@ -228,7 +290,8 @@ export function rankHeroes(
             portrait.image,
           )
           if (!rect) continue
-          const v = windowVector(portrait.image, rect)
+          const face = windowVector(portrait.image, rect)
+          const v = clear ? clearPart(face, clear) : face
           for (const a of alignments) {
             const s = dot(v, a)
             if (s > lead.score) lead.score = s
@@ -253,6 +316,10 @@ function coarseWindowOfRow(row: number, table: HeroTable): CropWindow | null {
 
 const HERO_SCORE_FLOOR = 0.35
 const HERO_SURE_MARGIN = 0.1
+// A hero with no picture in the references reads as whoever is most alike, at times
+// well ahead of the rest: with a card's own hero left out, such a pick scored up to
+// 0.69. A pick has to match well itself, not only lead.
+const HERO_SURE_SCORE = 0.7
 // A costume reference's looser framing and wider window search let it fit a
 // stranger's face more closely than the art grid can, so its lead must be larger.
 const COSTUME_SURE_MARGIN = 0.15
@@ -261,16 +328,16 @@ const COSTUME_SURE_MARGIN = 0.15
 // every one it was ranked against.
 export type Rivals = 'untaken' | 'all'
 
-/* Cards shown together field different heroes (a side's five), so the same
- * hero read twice goes to the surer cell and the other takes its next
- * candidate. Returns each cell's candidates reordered so the pick comes first,
- * with its margin over the best candidate of another hero, learned or bundled,
- * and whether that margin clears the bar. Learned rows rank as their own
- * candidates, so two faces taught as different heroes contest each other here
- * instead of one of them passing as sure. With `rivals` 'untaken' the margin is
- * over the candidates left once other cells took theirs; with 'all' over every
- * other hero, so a cell is never sure only because stronger cells took its
- * rivals, which on a screen of thirty cards would pass weak ones as sure. */
+/* Cards shown together field different heroes (a side's five), so the same hero
+ * read twice goes to the surer cell and the other takes its next candidate. Returns
+ * each cell's candidates reordered so the pick comes first, with its margin over
+ * the best candidate of another hero, learned or bundled, and whether it is sure: a
+ * good match by itself, with a margin that clears the bar. Learned rows rank as
+ * their own candidates, so two faces taught as different heroes contest each other
+ * here instead of one of them passing as sure. With `rivals` 'untaken' the margin
+ * is over the candidates left once other cells took theirs; with 'all' over every
+ * other hero, so a cell is never sure only because stronger cells took its rivals,
+ * which on a screen of thirty cards would pass weak ones as sure. */
 export function assignUnique(
   rankings: readonly HeroCandidate[][],
   rivals: Rivals = 'untaken',
@@ -312,7 +379,9 @@ export function assignUnique(
       candidates: [pick, ...rest],
       recognised: true,
       margin,
-      sure: margin >= (pick.costume ? COSTUME_SURE_MARGIN : HERO_SURE_MARGIN),
+      sure:
+        pick.score >= HERO_SURE_SCORE &&
+        margin >= (pick.costume ? COSTUME_SURE_MARGIN : HERO_SURE_MARGIN),
     }
   }
   return out

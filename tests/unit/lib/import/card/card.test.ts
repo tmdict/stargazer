@@ -4,7 +4,6 @@ import { readCard } from '@/lib/import/card/card'
 import { FRAME_NAMES, prepareFrameRefs } from '@/lib/import/card/frames'
 import { buildHeroTable } from '@/lib/import/card/heroes'
 import { CARD_STARS } from '@/lib/import/screens/roster/layout'
-import { readPlate } from '@/lib/import/screens/roster/plate'
 import { createImage, fillRect } from '../../../fixtures/image'
 
 describe('readCard', () => {
@@ -17,7 +16,9 @@ describe('readCard', () => {
     }
     const shot = createImage(130, 170)
     fillRect(shot, 27, 30, 74, 107, [90, 60, 40])
-    const { cell } = readCard(shot, refs, { x: 27, y: 30 }, true, CARD_STARS, readPlate)
+    const { cell } = readCard(shot, refs, { x: 27, y: 30 }, true, CARD_STARS, {
+      exact: true,
+    })
     expect(cell.box).toEqual({ x: 27, y: 30, w: 74, h: 107 })
   })
 })

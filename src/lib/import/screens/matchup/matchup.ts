@@ -12,13 +12,14 @@
 import { readArtifact } from '../../artifact/artifacts'
 import { readCardBoxes, settleCards, type CardRead } from '../../card/card'
 import { CARD_ASPECT, frameFamily } from '../../card/frames'
-import { withFamily } from '../../card/levels'
+import { withClearFace } from '../../card/heroes'
+import { withFamily, withTopEdge } from '../../card/levels'
 import type { HeroReading } from '../../card/types'
 import { hsvAt } from '../../core/image'
 import type { Rect, RgbaImage } from '../../core/types'
 import type { ReferenceSet } from '../match/types'
 import { findPanels } from './bars'
-import { CARD_STARS, CARDS, DISC, EMPTY, FOOT } from './layout'
+import { CARD_STARS, CARDS, COVERED_FACE, DISC, EMPTY, FOOT } from './layout'
 import type { BarColour, MatchupReading, MatchupTeam } from './types'
 
 type MatchupReferences = Pick<ReferenceSet, 'frames' | 'heroes' | 'artifacts'>
@@ -80,9 +81,13 @@ const readSlots = (img: RgbaImage, bar: Rect, refs: MatchupReferences): (CardRea
   })
 }
 
-// A card below S+ reads its tier from its plate (frameFamily).
-const withOwnFamily = (cell: HeroReading, read: CardRead): HeroReading =>
-  withFamily(cell, frameFamily(cell.paragon), read.tier)
+// A card below S+ reads its tier from its plate (frameFamily). A paragon frame's top
+// edge settles a close level, as on a result card.
+const withLevels = (cell: HeroReading, read: CardRead): HeroReading => {
+  const frame = frameFamily(cell.paragon)
+  const own = withFamily(cell, frame, read.tier)
+  return frame.family === 'paragon' && frame.sure ? withTopEdge(own, read.edge, read.levels) : own
+}
 
 const readTeam = (
   img: RgbaImage,
@@ -104,7 +109,8 @@ const readTeam = (
   }
 }
 
-export function readMatchup(img: RgbaImage, refs: MatchupReferences): MatchupReading {
+export function readMatchup(img: RgbaImage, references: MatchupReferences): MatchupReading {
+  const refs = { ...references, heroes: withClearFace(references.heroes, COVERED_FACE) }
   const panels = findPanels(img)
   const side = (colour: BarColour): MatchupTeam[] => {
     const teams = panels.map((panel) => readTeam(img, panel[colour], colour, refs))
@@ -115,7 +121,7 @@ export function readMatchup(img: RgbaImage, refs: MatchupReferences): MatchupRea
     let at = 0
     return teams.map(({ reads, ...team }) => ({
       ...team,
-      cards: reads && reads.map((read) => (read ? withOwnFamily(cells[at++]!, read) : null)),
+      cards: reads && reads.map((read) => (read ? withLevels(cells[at++]!, read) : null)),
     }))
   }
   const blue = side('blue')

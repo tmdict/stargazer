@@ -119,6 +119,22 @@ export interface PortraitRef {
   costume?: boolean
 }
 
+// What a screen draws over a card's face, in descriptor rows from its top and columns
+// from its right.
+export interface CoveredFace {
+  top: number
+  right: number
+}
+
+/* The part of a face its screen leaves clear, which alone ranks. */
+export interface ClearFace {
+  // Its entries in a descriptor, channel by channel.
+  entries: Int32Array
+  // Per row and channel of the table, what brings the row's clear part to the norm of
+  // a whole descriptor.
+  scales: Float32Array
+}
+
 export interface HeroTable {
   // Row i describes descriptor i: the hero, whether it was learned, and the
   // portrait it was cut from (-1 for a learned row).
@@ -136,6 +152,8 @@ export interface HeroTable {
     scale: number
     costume: boolean
   }[]
+  // Null where nothing covers the faces, which rank whole.
+  clear: ClearFace | null
 }
 
 export interface LearnedIcon {

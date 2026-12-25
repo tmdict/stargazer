@@ -51,7 +51,6 @@ import {
   WORK_MAX,
 } from './layout'
 import { settleByOrder, type CardEvidence } from './order'
-import { readPlate } from './plate'
 import type { Grid, RosterReading, RosterSlot, Slot } from './types'
 
 const isWhite = (r: number, g: number, b: number): boolean =>
@@ -662,14 +661,13 @@ export function readRoster(img: RgbaImage, refs: CardReferences): RosterReading 
       read.map((i) => slots[i]!.box),
       refs,
       CARD_STARS,
-      { top, readPlate },
+      top,
     ),
     ...readCardBoxes(
       img,
       hands.map((i) => slots[i]!.box),
       refs,
       CARD_STARS,
-      { readPlate },
     ),
   ]
   const settled = settleCards(reads, 'all')

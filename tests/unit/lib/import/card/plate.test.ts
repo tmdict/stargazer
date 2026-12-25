@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
+import { readPlate } from '@/lib/import/card/plate'
 import type { RgbaImage } from '@/lib/import/core/types'
 import { CARD_STARS as ROW } from '@/lib/import/screens/roster/layout'
-import { readPlate } from '@/lib/import/screens/roster/plate'
-import { createImage, fillRect } from '../../../../fixtures/image'
+import { createImage, fillRect } from '../../../fixtures/image'
 
 type Rgb = [number, number, number]
 
@@ -45,7 +45,7 @@ describe('readPlate', () => {
     fillRect(shot, BOX.x + 46, BOX.y + 10, 12, 8, ART)
     fillRect(shot, BOX.x + 28, BOX.y + 90, 24, 7, ART)
     for (const d of [-2, 0, 2])
-      expect(readPlate(shot, { ...BOX, x: BOX.x + d, y: BOX.y + d })).toEqual({
+      expect(readPlate(shot, { ...BOX, x: BOX.x + d, y: BOX.y + d }, ROW)).toEqual({
         level: -7,
         sure: true,
       })
@@ -54,23 +54,23 @@ describe('readPlate', () => {
   it('leaves a tier in doubt when art hides most of its spots', () => {
     const shot = epic()
     fillRect(shot, BOX.x + 7, BOX.y + 53, 61, 44, ART)
-    expect(readPlate(shot, BOX)).toEqual({ level: -7, sure: false })
+    expect(readPlate(shot, BOX, ROW)).toEqual({ level: -7, sure: false })
   })
 
   it('offers a tier few cards of have been seen, without settling it', () => {
     const shot = plate([178, 60, 60], [196, 101, 91], [200, 150, 145])
-    expect(readPlate(shot, BOX)).toEqual({ level: -5, sure: false })
+    expect(readPlate(shot, BOX, ROW)).toEqual({ level: -5, sure: false })
   })
 
   it('settles Mythic+ and Supreme only with their star row', () => {
-    expect(readPlate(mythicPlus(2), BOX)).toMatchObject({
+    expect(readPlate(mythicPlus(2), BOX, ROW)).toMatchObject({
       level: -2,
       sure: true,
       stars: { level: -4, sure: true },
     })
     // Mythic+ holds three stars at most.
-    expect(readPlate(mythicPlus(4), BOX).sure).toBe(false)
-    expect(readPlate(mythicPlus(0), BOX)).toMatchObject({ level: -2, sure: false })
+    expect(readPlate(mythicPlus(4), BOX, ROW).sure).toBe(false)
+    expect(readPlate(mythicPlus(0), BOX, ROW)).toMatchObject({ level: -2, sure: false })
   })
 
   // Found on a small, compressed hero list: pale art beside a row surely counted as more
@@ -80,6 +80,8 @@ describe('readPlate', () => {
     const x = Math.round(BOX.x + BOX.w / 2 - ROW.left + ROW.pitch * 1.5)
     const top = BOX.y + Math.round(BOX.h / 2) - ROW.above
     fillRect(shot, x - 3, top + 1, 7, 5, [250, 240, 225])
-    expect(readPlate(shot, { ...BOX, x: BOX.x + ROW.pitch / 2 })).toMatchObject({ sure: false })
+    expect(readPlate(shot, { ...BOX, x: BOX.x + ROW.pitch / 2 }, ROW)).toMatchObject({
+      sure: false,
+    })
   })
 })

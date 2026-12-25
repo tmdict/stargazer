@@ -2,6 +2,7 @@
  * team box has one shape, so its bar (bars.ts) places everything else in it. */
 
 import type { StarRow } from '../../card/stars'
+import type { CoveredFace } from '../../card/types'
 
 // A matchup shot is read at its own size up to this width: each card is read
 // rescaled, so a wider capture only costs decoding.
@@ -26,6 +27,10 @@ export const DISC = { dx: 0.122, dy: 0.06, diameter: 0.077 } as const
 // clear rows the band starts 35 to 38 px above the box's centre and the
 // stars are 10 to 10.5 px apart.
 export const CARD_STARS: StarRow = { above: 36, pitch: 10.25, left: 0.5 }
+
+// What covers a card's face here: the glow of a P4 frame with four red stars reaches
+// lower than on the other screens (card.ts).
+export const COVERED_FACE: CoveredFace = { top: 6, right: 2 }
 
 // The white strip along a box's foot, under its cards: 0.047 to
 // 0.062 tall, starting 0.42 to 0.44 below the bar's top, and missing wherever the

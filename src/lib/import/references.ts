@@ -1,7 +1,8 @@
 /* Runtime reference assembly shared by the worker and the tests.
  * Curated examples stay separate from the browser's disposable learning. */
 
-import { buildHeroTable } from './card/heroes'
+import { COVERED_FACE } from './card/card'
+import { buildHeroTable, withClearFace } from './card/heroes'
 import type { HeroTable, LearnedIcon, PortraitRef } from './card/types'
 import { BOARD_BACKDROP } from './core/image'
 
@@ -16,7 +17,7 @@ export function buildImportHeroTable(
   for (const icon of [...curated, ...learned]) {
     if (knownHeroes.has(icon.characterId)) icons.set(icon.descriptor, icon)
   }
-  return buildHeroTable(portraits, [...icons.values()])
+  return withClearFace(buildHeroTable(portraits, [...icons.values()]), COVERED_FACE)
 }
 
 /* The heroes as a formation board draws them, over its backdrop: a hero a
