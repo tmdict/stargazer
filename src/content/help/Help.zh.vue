@@ -760,6 +760,8 @@ const SKILL = {
       <li>
         <IconImage :size="18" /><span
           ><RouterLink to="/teams">阵容页面</RouterLink
+          ><span class="help-phone"
+            >的 <span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里</span
           >有<b>图片拼接</b>工具，可以把多张截图拼成一张。</span
         >
       </li>

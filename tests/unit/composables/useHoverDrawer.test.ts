@@ -65,30 +65,19 @@ afterEach(() => {
 })
 
 describe('useHoverDrawer', () => {
-  it('stays open after a pick made under the mouse', async () => {
+  // Bug: a tap on a hero left the drawer open when a mouse had last been seen
+  // on it, since a touch sends no mouse event to end that hover.
+  it('closes after a pick although a mouse was last seen on the drawer', async () => {
     const { drawer, over, enterTab } = mount()
 
     enterTab()
     await nextTick()
     over('pick')
-    drawer.settle()
-    expect(drawer.open.value).toBe(true)
-  })
-
-  // Bug: a tap on a hero left the drawer open when a mouse had last been seen
-  // on it, since a touch sends no mouse event to end that hover.
-  it('closes after a touch pick although a mouse was last seen on the drawer', async () => {
-    const { drawer, over, press, enterTab } = mount()
-
-    enterTab()
-    await nextTick()
-    over('pick')
-    press('pick', 'touch')
-    drawer.settle()
+    drawer.close()
     expect(drawer.open.value).toBe(false)
   })
 
-  it('ignores every close while held, and closes without hover when the hold ends', async () => {
+  it('ignores every close while held, and closes when the hold ends', async () => {
     const held = ref(true)
     const { drawer, over, press } = mount(held)
     await nextTick()
@@ -106,15 +95,19 @@ describe('useHoverDrawer', () => {
 
   // Bug: a pin made before a hold outlived it, so a drawer left open under the
   // mouse when the hold ended never closed when the mouse left.
-  it('drops a pin when a hold starts', async () => {
+  it('drops a pin made before a hold', async () => {
     const held = ref(false)
-    const { drawer, over, el } = mount(held)
+    const { drawer, over, el, enterTab } = mount(held)
 
     el('tab').click()
     held.value = true
     await nextTick()
     over('pick')
     held.value = false
+    await nextTick()
+
+    document.dispatchEvent(new MouseEvent('mousemove', { clientX: 5, clientY: 5 }))
+    enterTab()
     await nextTick()
     expect(drawer.open.value).toBe(true)
 

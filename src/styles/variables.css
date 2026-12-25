@@ -351,6 +351,7 @@
   --board-gutter: var(--spacing-md);
   --sheet-peek: 73px;
   --page-bar-height: 61px;
+  --page-bar-pad-bottom: var(--spacing-md);
 
   --tile-highlight-fill: rgba(255, 255, 255, 0.3);
   --tile-highlight-stroke: var(--color-primary);
@@ -524,6 +525,12 @@
 
 [data-theme='dark'].dark-content {
   --secondary-hover-text: var(--color-text-primary);
+}
+
+/* Safari's floating address bar brings 16px of room of its own (index.html). */
+:root[data-floating-toolbar] {
+  --page-bar-height: 53px;
+  --page-bar-pad-bottom: var(--spacing-xs);
 }
 
 @media (max-width: 1280px) {

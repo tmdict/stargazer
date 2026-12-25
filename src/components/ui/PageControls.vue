@@ -232,7 +232,7 @@ const onMenuClick = async (event: MouseEvent, close: () => void): Promise<void> 
   z-index: calc(var(--z-board-controls) + 1);
   justify-content: flex-end;
   margin-block: 0;
-  padding-block: var(--spacing-md);
+  padding-block: var(--spacing-md) var(--page-bar-pad-bottom);
   overflow: visible;
   background: var(--color-bg-primary);
   border-top: 1px solid var(--color-border-primary);

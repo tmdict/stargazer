@@ -5,8 +5,10 @@
    changes (per-mode persistence slots, the pause/flush/rebuild/restore/resume
    switch sequence, and ?g= ingress routing all live there). onScopeDispose resets
    to the Arena's one board on leave (synchronously, so an HMR reload can't clobber
-   it). Renders one TabView (Teams / Image Stitcher) inside a card, plus the side
-   panel as a separate sibling card shown for the grid tab. */
+   it). Renders one TabView (Teams / Image Stitcher, with a link to the team
+   generator between them) inside a card, plus the side panel as a separate
+   sibling card shown for the grid tab. A phone shows no tabs: its Image Stitcher
+   is a window opened from the "more" menu (ImageStitcherButton). */
 
 import { computed, nextTick, onScopeDispose, ref, watch } from 'vue'
 
@@ -27,6 +29,7 @@ import { useShareLink } from '@/composables/useShareLink'
 import { useTeamLibraryFeedback } from '@/composables/useTeamLibraryFeedback'
 import { useTeamsRestore } from '@/composables/useTeamsRestore'
 import { useToast } from '@/composables/useToast'
+import { SL_GENERATOR_PATH } from '@/lib/guide'
 import { nextAutoName, suffixedName, uniqueName } from '@/lib/names'
 import { CURRENT_SEASON } from '@/lib/seasonal'
 import { OTHER_VERSION } from '@/lib/sync/merge'
@@ -73,6 +76,7 @@ setupTeamsContentMeta(computed(() => i18n.currentLocale))
 const activeTab = ref('teams')
 const tabs = computed(() => [
   { key: 'teams', label: i18n.t('app.teams') },
+  { key: 'generator', label: i18n.t('app.sl-title-short'), to: SL_GENERATOR_PATH },
   { key: 'imageStitcher', label: i18n.t('app.image-stitcher') },
 ])
 const isGridTab = computed(() => activeTab.value === 'teams')
@@ -89,6 +93,8 @@ const info = computed(() => deriveGridInfoView(gridInfoPrefs))
 // At sheet widths boards place through the cell-tap flow; wider, cells use the
 // on-grid popup.
 const isSheet = computed(() => isNarrowBreakpoint(currentBreakpoint.value))
+// A window narrowed with the Image Stitcher's tab open has no tabs to leave it by.
+watch(isSheet, (sheet) => sheet && (activeTab.value = 'teams'))
 
 // Display globals on the grids store are page state; start clean so a first
 // visit with no stored prefs doesn't inherit them from another page.
@@ -368,16 +374,16 @@ const handleCopyLink = () => {
 }
 
 .teams-main {
-  --tabview-tab-basis: 0;
   display: flex;
   flex-direction: column;
   width: 100%;
 }
 
-@media (max-width: 480px) {
-  .teams-main {
-    --tabview-side-border: 0;
-    --tabview-radius: 0;
+/* By style, not by script: a pre-rendered page doesn't know the window, and the
+   tabs would show until it starts. */
+@media (max-width: 768px) {
+  .teams-main :deep(.tab-bar) {
+    display: none;
   }
 }
 </style>

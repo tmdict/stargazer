@@ -129,7 +129,7 @@ The `/skills` browser, skill modal and pre-rendered `/<code>/skill/<slug>` pages
 
 ### Page layout
 
-Above the phone layout (769px and wider), the hero list is a drawer at the right edge of the window. A hero's page gives the reader the whole width and opens the drawer from a tab. The `/skills` index, and an address that names no hero, hold the drawer open, and the empty reader takes the width beside it. At 768px and under the list is the phone's pull-up sheet.
+Above the phone layout (769px and wider), the hero list is a drawer at the right edge of the window. A hero's page gives the reader the whole width and opens the drawer from a tab. The `/skills` index, and an address that names no hero, hold the drawer open, and the empty reader takes the width beside it. At 768px and under the list is the phone's pull-up sheet. A pick closes either one, the hero already shown included; a pick that opens in another browser tab leaves it open.
 
 On a window 1220px wide or more, a hero's page sets the skills in two columns, three from 1900px.
 
@@ -141,9 +141,9 @@ The drawer wraps the same hero list component in three elements that only take s
 
 `useHoverDrawer` holds the drawer's open state. Three of its rules exist for reasons the code does not show:
 
-- Closing slides the tab back, which the browser reports as the pointer entering it when the pointer has not moved, so hover stays off until the pointer moves.
+- Closing slides the tab back, which the browser reports as the pointer entering it when the pointer has not moved, so hover stays off until the pointer moves. The tab also takes no pointer while it slides, since a mouse still moving after a pick would catch it on its way.
 - A dropdown opened from the drawer counts as part of it even when its panel floats outside, and closing the drawer closes those dropdowns only. The pointer may have left for another menu, which has to stay open.
-- The index's held drawer is the same drawer with nothing able to close it. Hover is still followed while it is held, so a hero picked there with the mouse leaves the drawer open under the pointer.
+- The index's held drawer is the same drawer with nothing able to close it until a hero is picked. Hover is still followed while it is held, because the pick puts the tab on the page, possibly under the pointer.
 
 ### Skill text
 

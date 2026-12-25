@@ -368,7 +368,8 @@ function teamOf(
 export const filledSlots = (team: WwwTeamPlan): WwwSlot[] =>
   team.slots.filter((slot) => slot !== null)
 
-const toCheckSlot = (slot: WwwSlot): boolean => slot.state !== 'sure' || slot.issues.length > 0
+export const toCheckSlot = (slot: WwwSlot): boolean =>
+  slot.state !== 'sure' || slot.issues.length > 0
 
 // What the review asks about one screenshot: its cards left to check and the
 // artifacts it shows that the screenshots read differently.

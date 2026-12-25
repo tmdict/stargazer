@@ -54,6 +54,9 @@ watch(
   { immediate: true },
 )
 
+// A tab that links to another page has no pane.
+const paneTabs = computed(() => tabs.filter((tab) => !tab.to))
+
 // Links each pane to its TabList button (aria-controls / aria-labelledby).
 const uid = useId()
 
@@ -86,7 +89,7 @@ watch(
 const slots = useSlots()
 if (import.meta.env.DEV) {
   watchEffect(() => {
-    for (const tab of tabs) {
+    for (const tab of paneTabs.value) {
       if (!slots[tab.key] && (eager || !slots.default)) {
         console.warn(`[TabView] no content slot for tab "${tab.key}"`)
       }
@@ -111,7 +114,7 @@ if (import.meta.env.DEV) {
     <div ref="content" class="tab-content" :class="{ fill }">
       <template v-if="eager">
         <div
-          v-for="tab in tabs"
+          v-for="tab in paneTabs"
           v-show="active === tab.key"
           :id="`${uid}-panel-${tab.key}`"
           :key="tab.key"

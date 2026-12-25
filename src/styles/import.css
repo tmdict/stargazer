@@ -60,6 +60,14 @@
   color: var(--import-label);
 }
 
+.import .group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
 .import .field-input {
   font: inherit;
   font-size: max(0.85rem, var(--field-min-font-size));

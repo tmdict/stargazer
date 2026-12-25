@@ -21,6 +21,8 @@ export interface ShotRef {
   key: string
 }
 
+export const shotRefKey = ({ shotId, key }: ShotRef): string => `${shotId}:${key}`
+
 export interface ListShot extends EngineShot {
   // Object URLs: the file, for the card thumbnail, and the screenshot with
   // its outlines, once read.

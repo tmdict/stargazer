@@ -16,13 +16,10 @@ import { closeDropdowns, isInDropdownOf } from './useDropdown'
  * - Closing slides the tab back, possibly under a pointer that has not moved,
  *   which the browser reports as the pointer entering the tab. Hover stays off
  *   until the pointer really moves, or the drawer would reopen at once.
- * - `settle` is for the page to call after a pick in the drawer: the drawer
- *   stays under a mouse that is still on it, so several picks can follow, and
- *   closes otherwise. A touch or pen press ends any hover a mouse left behind,
- *   since those pointers send no mouse events to end it.
+ * - `close` is for the page to call after a pick in the drawer.
  * - While `held` is on, the drawer is a fixed part of the page: open, with
- *   nothing able to close it and any earlier pin dropped. Hover is still
- *   followed, so the drawer settles when the hold ends. */
+ *   nothing able to close it. It closes when the hold ends, and hover is still
+ *   followed until then, for the tab that appears under the pointer. */
 
 const LEAVE_GRACE_MS = 250
 
@@ -48,7 +45,7 @@ export function useHoverDrawer({
     return !!panelRef.value && isInDropdownOf(panelRef.value, target)
   }
 
-  const hide = (): void => {
+  const close = (): void => {
     clearTimeout(leaveTimer)
     leaveTimer = undefined
     if (held?.value || !open.value) return
@@ -66,7 +63,7 @@ export function useHoverDrawer({
   const leave = (): void => {
     hovering = false
     if (pinned || leaveTimer !== undefined) return
-    leaveTimer = setTimeout(hide, LEAVE_GRACE_MS)
+    leaveTimer = setTimeout(close, LEAVE_GRACE_MS)
   }
 
   const stay = (): void => {
@@ -84,13 +81,9 @@ export function useHoverDrawer({
   }
 
   const onTabPress = (): void => {
-    if (open.value) return hide()
+    if (open.value) return close()
     pinned = true
     open.value = true
-  }
-
-  const settle = (): void => {
-    if (!hovering) hide()
   }
 
   const onMouseOver = (e: MouseEvent): void => {
@@ -104,13 +97,12 @@ export function useHoverDrawer({
     if (moved) hoverPaused = false
   }
   const onPointerDown = (e: PointerEvent): void => {
-    if (e.pointerType && e.pointerType !== 'mouse') hovering = false
-    if (!isInside(e.target)) hide()
+    if (!isInside(e.target)) close()
   }
   // Bubble phase on the window: a dropdown or popup open inside the drawer
   // stops the key on its way, so Escape closes that first.
   const onKeyDown = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape') hide()
+    if (e.key === 'Escape') close()
   }
 
   const listen = (on: boolean): void => {
@@ -125,10 +117,8 @@ export function useHoverDrawer({
     watch(
       held,
       (on) => {
-        if (on) {
-          pinned = false
-          open.value = true
-        } else settle()
+        if (on) open.value = true
+        else close()
       },
       { immediate: true },
     )
@@ -140,5 +130,5 @@ export function useHoverDrawer({
     document.removeEventListener('mousemove', onMouseMove)
   })
 
-  return { open: readonly(open), onTabEnter, onTabPress, settle }
+  return { open: readonly(open), onTabEnter, onTabPress, close }
 }

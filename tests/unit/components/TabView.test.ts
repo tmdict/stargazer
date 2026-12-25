@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { h, nextTick, ref } from 'vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, expect, it } from 'vitest'
 
+import type { TabItem } from '@/components/ui/TabList.vue'
 import TabView from '@/components/ui/TabView.vue'
 import { mountInPage, unmountAll } from '../fixtures/mount'
 
@@ -26,15 +28,15 @@ const TABS = [
   },
 ]
 
-const mount = (open: Record<string, string>) => {
+const mount = (open: Record<string, string>, tabs: TabItem[] = TABS) => {
   const active = ref('duel')
   const secondary = ref(open)
-  mountInPage({
+  const page = {
     render: () =>
       h(
         TabView,
         {
-          tabs: TABS,
+          tabs,
           modelValue: active.value,
           'onUpdate:modelValue': (key: string) => (active.value = key),
           secondary: secondary.value,
@@ -42,7 +44,9 @@ const mount = (open: Record<string, string>) => {
         },
         { default: () => null },
       ),
-  })
+  }
+  const routes = [{ path: '/:any(.*)*', component: page }]
+  mountInPage(page, createRouter({ history: createMemoryHistory(), routes }))
   return { active, secondary }
 }
 
@@ -121,4 +125,16 @@ it('goes along the tabs with the arrow keys, opening each, and round from the fi
   tab.focus()
   expect(await press('ArrowLeft')).toEqual(['arena', 'Arena'])
   expect(await press('ArrowRight')).toEqual(['duel', 'Duel'])
+})
+
+it('passes over a tab that links to another page with the arrow keys', async () => {
+  const link = { key: 'elsewhere', label: 'Elsewhere', to: '/elsewhere' }
+  const { active } = mount({}, [TABS[0]!, link, TABS[1]!])
+
+  document.querySelector<HTMLElement>('[role="tab"]')!.focus()
+  document.activeElement!.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
+  )
+  await nextTick()
+  expect(active.value).toBe('arena')
 })

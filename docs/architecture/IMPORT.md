@@ -152,6 +152,8 @@ Players take the knockout list in one or two screenshots. Each game's panel is f
 
 The plan puts the panels together into games. A screenshot's panels are consecutive games, and two panels of different screenshots are one game when a side's settled heroes overlap, since a player fields each hero once in a match. For each part of a card the sure readings stand over the unsure ones, and a tier with no EX weapon is asked as in a roster when another reading surely shows a full row of stars. An artifact not read surely is left empty, so another season's artifact, whose icon the app does not have, never goes in as a wrong one.
 
+The review lists the cards and artifacts to check first, each named by its game and team, and then the games. A card to check stands in its game too, so that a team always shows its five heroes.
+
 A card or artifact its screenshots read differently, or that its side fields in two games, holds back Save. Save replaces the page's games with five, and a game the screenshots do not show becomes an empty one. A hero read below S+ or with fewer than three stars goes in at S+ with six stars, as one from a roster does, and Save says how many.
 
 ## Limits

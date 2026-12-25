@@ -23,8 +23,9 @@ import ImportHeroCell from '@/components/import/ImportHeroCell.vue'
 import ImportHeroPicker from '@/components/import/ImportHeroPicker.vue'
 import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
-import type { ShotRef } from '@/composables/useImportShotList'
+import { shotRefKey, type ShotRef } from '@/composables/useImportShotList'
 import type { RosterImportShot } from '@/composables/useRosterImport'
+import { useStayedCards } from '@/composables/useStayedCards'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import { UPGRADE_KINDS, type UpgradeKind, type UpgradeLevels } from '@/lib/characters/upgradeLevels'
 import { compareCharacters } from '@/lib/filterOrder'
@@ -92,8 +93,6 @@ const doubtfulLevels = (cell: CellView) =>
 const refs = (cards: readonly ReviewedCard[]): ShotRef[] =>
   cards.map(({ shotId, key }) => ({ shotId, key }))
 
-const cardKey = ({ shotId, key }: ShotRef): string => `${shotId}:${key}`
-
 const cardImage = (card: ReviewedCard): string =>
   shots.find((s) => s.id === card.shotId)?.cards[card.key] ?? ''
 
@@ -102,7 +101,7 @@ const shotName = (shotId: string): string => shots.find((s) => s.id === shotId)?
 // A cell per card, named by its screenshot and slot, for cards to be told apart.
 const cardCells = (cards: readonly ReviewedCard[]): CellView[] =>
   cards.map((card) => ({
-    key: cardKey(card),
+    key: shotRefKey(card),
     cards: [card],
     characterId: card.characterId,
     paragon: card.paragon,
@@ -119,7 +118,7 @@ const cardCells = (cards: readonly ReviewedCard[]): CellView[] =>
 const heroCell = (cards: ReviewedCard[]): CellView => {
   const first = cards[0]!
   return {
-    key: cardKey(first),
+    key: shotRefKey(first),
     cards,
     characterId: first.characterId,
     paragon: first.paragon,
@@ -152,13 +151,8 @@ const groups = computed(() =>
   })),
 )
 
-/* The cards whose level the pill changed while their hero was to check. The
-   pill's picker stays open for a second pick, and the first settles the level's
-   doubt, so a hero filed under the ones read surely at once would leave with
-   its picker, which closes when the card moves. */
-const stayed = ref(new Set<string>())
-const listedFirst = (e: RosterEntry): boolean =>
-  e.check || e.cards.some((c) => stayed.value.has(cardKey(c)))
+const { stay, hasStayed } = useStayedCards()
+const listedFirst = (e: RosterEntry): boolean => e.check || hasStayed(e.cards)
 
 const checked = computed(() =>
   byHeroOrder(plan.entries.filter((e) => listedFirst(e) && !e.issues.length)),
@@ -275,9 +269,7 @@ const confirmHeld = (cell: CellView, kind: UpgradeKind): void => {
 // A confirm button gives the level the cell shows, the pill another one.
 const setLevel = (cell: CellView, field: UpgradeKind, level: number): void => {
   const checked = toCheck.value.some((c) => c.key === cell.key)
-  if (checked && level !== cell[field]) {
-    for (const card of cell.cards) stayed.value.add(cardKey(card))
-  }
+  if (checked && level !== cell[field]) stay(cell.cards)
   emit('setLevel', refs(cell.cards), field, level)
 }
 
@@ -433,14 +425,6 @@ const cellOn = (cell: CellView) => ({
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
-}
-
-.group-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-sm);
 }
 
 .hero-group {

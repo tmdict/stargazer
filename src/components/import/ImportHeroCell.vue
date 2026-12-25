@@ -27,6 +27,8 @@ const props = defineProps<{
   edited: boolean
   // The review's hero picker is open on this card.
   open: boolean
+  // The review has the card's confirm buttons in another cell.
+  confirmElsewhere?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -73,7 +75,7 @@ const confirmHeld = (kind: UpgradeKind): void => {
       <UpgradePill :paragon :refinement editable @levels="setLevels" @held="confirmHeld" />
       <ImportCellState v-if="state === 'none' || state === 'duplicate'" :state />
       <ImportCellState v-else-if="edited && !doubtful.length" state="edited" />
-      <div v-if="doubtful.length" class="cell-confirm">
+      <div v-if="doubtful.length && !confirmElsewhere" class="cell-confirm">
         <ImportCellState
           v-if="asked.length < 2"
           state="review"

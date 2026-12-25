@@ -11,6 +11,7 @@ import { computed } from 'vue'
 import GridBoard from '@/components/grid/GridBoard.vue'
 import GridControls from '@/components/grid/GridControls.vue'
 import BoardsRow from '@/components/teams/BoardsRow.vue'
+import ImageStitcherButton from '@/components/teams/ImageStitcherButton.vue'
 import TeamImportButton from '@/components/teams/TeamImportButton.vue'
 import TeamLoadMenu from '@/components/teams/TeamLoadMenu.vue'
 import TeamModePicker from '@/components/teams/TeamModePicker.vue'
@@ -207,6 +208,7 @@ const {
               @import-match="(plan, name) => emit('importMatch', plan, name)"
             />
           </PageControlsItem>
+          <PageControlsItem place="more"><ImageStitcherButton /></PageControlsItem>
         </template>
       </GridControls>
 

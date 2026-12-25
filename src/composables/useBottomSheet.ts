@@ -6,8 +6,10 @@ import { dynamicViewportHeight } from '@/utils/viewport'
 /** Collapsed (peek) visible height, in px: `--sheet-peek` in variables.css, the
  * handle and one row of tabs. */
 export const SHEET_PEEK_PX = 73
-/** Height of the page's bar, in px: `--page-bar-height` in variables.css. */
-export const PAGE_BAR_PX = 61
+/** Height of the page's bar, in px: `--page-bar-height` in variables.css, with
+ * its value over a floating toolbar (index.html). */
+export const PAGE_BAR_PX =
+  !import.meta.env.SSR && document.documentElement.hasAttribute('data-floating-toolbar') ? 53 : 61
 /** Where an expanded sheet reaches, as a fraction of the viewport up from its
  * bottom edge, the bar under the sheet included. */
 export const SHEET_EXPANDED_FRACTION = 0.8

@@ -19,6 +19,18 @@
         document.documentElement.setAttribute('data-theme', theme)
       })()
     </script>
+    <!-- Marks Safari 26 and later on an iPhone, which ends the page 16px above its
+         floating address bar, so that a bar fixed to the bottom keeps less room of its
+         own there (variables.css). Most other iPhone browsers add their own name. -->
+    <script>
+      ;(function () {
+        var safari = /iPhone.* Version\/(\d+)\S* Mobile\/\w+ Safari\/[\d.]+$/.exec(
+          navigator.userAgent,
+        )
+        if (safari && safari[1] >= 26)
+          document.documentElement.setAttribute('data-floating-toolbar', '')
+      })()
+    </script>
 
     <title>%SITE_TITLE%</title>
     <meta

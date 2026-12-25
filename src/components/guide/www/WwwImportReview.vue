@@ -1,13 +1,15 @@
 <script setup lang="ts">
-/* Who Would Win?'s import review: the match's games in the screen's order,
-   each with Team A's artifact and five cards above Team B's, an empty slot
-   shown as one. A card is one
-   cell however many screenshots show it, its edits applying to each reading;
-   one the screenshots read differently is tagged, and so is a hero or an
-   artifact its side fields twice. An artifact not recognised stays empty
-   until one is picked. The name opens the hero picker with the reader's
-   candidates pinned, the artifact the artifact palette. Every edit is emitted
-   for the import's plan to apply. */
+/* Who Would Win?'s import review: what there is to check, each card and
+   artifact named by its game and team, then the match's games in the screen's
+   order, each with Team A's artifact and five cards above Team B's, an empty
+   slot shown as one. A card to check stands in its game too, so that a team
+   shows whole, and has its confirm buttons only among the ones to check, where
+   it stays for the rest of the review once the pill changes its level. A card's
+   edits apply to every screenshot that shows it; one the screenshots read
+   differently is tagged, and so is a hero or an artifact its side fields twice.
+   An artifact not recognised stays empty until one is picked. The name opens the
+   hero picker with the reader's candidates pinned, the artifact the artifact
+   palette. Every edit is emitted for the import's plan to apply. */
 
 import { computed, ref } from 'vue'
 
@@ -20,12 +22,15 @@ import ImportCellState from '@/components/import/ImportCellState.vue'
 import ImportHeroCell from '@/components/import/ImportHeroCell.vue'
 import ImportHeroPicker from '@/components/import/ImportHeroPicker.vue'
 import ImportSideHead from '@/components/import/ImportSideHead.vue'
-import type { ShotRef } from '@/composables/useImportShotList'
+import { shotRefKey, type ShotRef } from '@/composables/useImportShotList'
+import { useStayedCards } from '@/composables/useStayedCards'
 import type { WwwImportShot } from '@/composables/useWwwImport'
+import type { UpgradeKind } from '@/lib/characters/upgradeLevels'
 import type { ReviewedCard } from '@/lib/import/review'
 import { SIDES, type TeamSide } from '@/lib/pvp/www/panel'
 import {
   filledSlots,
+  toCheckSlot,
   type WwwImportPlan,
   type WwwIssue,
   type WwwSlot,
@@ -77,6 +82,33 @@ const legend = computed(() =>
 
 const image = (ref: ShotRef, of: 'cards' | 'badges'): string =>
   shots.find((s) => s.id === ref.shotId)?.[of][ref.key] ?? ''
+
+const { stay, hasStayed } = useStayedCards()
+const listedFirst = (slot: WwwSlot): boolean => toCheckSlot(slot) || hasStayed(slot.cards)
+
+const teamsByPlace = computed(() =>
+  plan.games.flatMap((game, g) =>
+    game
+      ? SIDES.map((side) => ({
+          side,
+          team: game[side],
+          where: `${i18n.t('app.www-game', { n: g + 1 })} · ${i18n.t(SIDE_LABEL[side])}`,
+        }))
+      : [],
+  ),
+)
+const artifactsToCheck = computed(() =>
+  teamsByPlace.value
+    .filter(({ team }) => team.artifactIssues.length)
+    .map((place) => ({ ...place, artifact: artifactView(place.team) })),
+)
+const cardsToCheck = computed(() =>
+  teamsByPlace.value.flatMap(({ side, team, where }) =>
+    filledSlots(team)
+      .filter(listedFirst)
+      .map((slot) => ({ slot, side, where, key: shotRefKey(slot.cards[0]!) })),
+  ),
+)
 
 // A hero twice on a side shows as picked twice on the cell itself.
 const slotTags = (slot: WwwSlot): WwwIssue[] => slot.issues.filter((issue) => issue !== 'twice')
@@ -131,6 +163,31 @@ const togglePicker = (slot: WwwSlot, event: MouseEvent): void => {
   picker.value = pickerSlot.value === slot ? null : { card: { shotId, key }, toggle }
 }
 
+// What a hero cell is given and what its edits emit, wherever it stands.
+const cellProps = (slot: WwwSlot) => ({
+  card: image(slot.cards[0]!, 'cards'),
+  characterId: slot.characterId,
+  paragon: slot.paragon,
+  refinement: slot.refinement,
+  state: slot.state,
+  doubtful: slot.doubtful,
+  asked: slot.asked,
+  edited: slot.edited,
+  open: pickerSlot.value === slot,
+})
+
+const setLevel = (slot: WwwSlot, field: UpgradeKind, level: number): void => {
+  if (toCheckSlot(slot) && level !== slot[field]) stay(slot.cards)
+  emit('setLevel', slot.cards, field, level)
+}
+
+const cellOn = (slot: WwwSlot) => ({
+  pick: (event: MouseEvent) => togglePicker(slot, event),
+  hero: (characterId: number) => emit('setHero', slot.cards, characterId),
+  paragon: (level: number) => setLevel(slot, 'paragon', level),
+  refinement: (level: number) => setLevel(slot, 'refinement', level),
+})
+
 const setPicked = (characterId: number | null): void => {
   const slot = pickerSlot.value
   picker.value = null
@@ -153,8 +210,9 @@ const setArtifactPicked = (artifactId: number | null): void => {
 <template>
   <div class="www-review">
     <p v-if="plan.otherMatch" class="note error">{{ i18n.t('app.www-import-other-match') }}</p>
-    <div v-if="plan.confirmable.length" class="group-head">
-      <ImportCellState state="review" @confirm="emit('confirmAll')">
+    <div v-if="artifactsToCheck.length || cardsToCheck.length" class="group-head">
+      <span class="group-label">{{ i18n.t('app.roster-import-check-first') }}</span>
+      <ImportCellState v-if="plan.confirmable.length" state="review" @confirm="emit('confirmAll')">
         {{ i18n.t('app.roster-import-confirm-all', { count: plan.confirmable.length }) }}
       </ImportCellState>
     </div>
@@ -164,6 +222,37 @@ const setArtifactPicked = (artifactId: number | null): void => {
         {{ i18n.t(ISSUE_TEXT[issue]) }}
       </li>
     </ul>
+    <div v-for="{ side, team, artifact, where } in artifactsToCheck" :key="where" class="to-check">
+      <span class="where" :class="side">{{ where }}</span>
+      <ImportArtifactButton
+        compact
+        :card="team.badges[0] && image(team.badges[0], 'badges')"
+        :artifact="artifact.artifact"
+        :name="artifact.name"
+        :unrecognised="artifact.unrecognised"
+        :open="artifactTeam === team"
+        @pick="toggleArtifactPicker(team, $event)"
+      >
+        <span v-for="issue in team.artifactIssues" :key="issue" class="tag">
+          {{ i18n.t(ISSUE_TAG[issue]) }}
+        </span>
+      </ImportArtifactButton>
+    </div>
+    <ImportCellGrid v-if="cardsToCheck.length" notes>
+      <ImportCellPlaced v-for="{ slot, side, where, key } in cardsToCheck" :key>
+        <template #default>
+          <ImportHeroCell v-bind="cellProps(slot)" v-on="cellOn(slot)" />
+        </template>
+        <template #notes>
+          <span class="where" :class="side">{{ where }}</span>
+          <span v-if="slotTags(slot).length" class="tags">
+            <span v-for="issue in slotTags(slot)" :key="issue" class="tag">
+              {{ i18n.t(ISSUE_TAG[issue]) }}
+            </span>
+          </span>
+        </template>
+      </ImportCellPlaced>
+    </ImportCellGrid>
 
     <section v-for="(game, g) in plan.games" :key="g" class="game">
       <div class="group-label">{{ i18n.t('app.www-game', { n: g + 1 }) }}</div>
@@ -199,19 +288,9 @@ const setArtifactPicked = (artifactId: number | null): void => {
                 </ImportCell>
                 <ImportHeroCell
                   v-else
-                  :card="image(slot.cards[0]!, 'cards')"
-                  :character-id="slot.characterId"
-                  :paragon="slot.paragon"
-                  :refinement="slot.refinement"
-                  :state="slot.state"
-                  :doubtful="slot.doubtful"
-                  :asked="slot.asked"
-                  :edited="slot.edited"
-                  :open="pickerSlot === slot"
-                  @pick="togglePicker(slot, $event)"
-                  @hero="emit('setHero', slot.cards, $event)"
-                  @paragon="emit('setLevel', slot.cards, 'paragon', $event)"
-                  @refinement="emit('setLevel', slot.cards, 'refinement', $event)"
+                  v-bind="cellProps(slot)"
+                  confirm-elsewhere
+                  v-on="cellOn(slot)"
                 />
               </template>
               <template #notes>
@@ -252,11 +331,6 @@ const setArtifactPicked = (artifactId: number | null): void => {
   gap: var(--spacing-md);
 }
 
-.group-head {
-  display: flex;
-  justify-content: flex-end;
-}
-
 .legend {
   margin: 0;
   padding: 0;
@@ -285,6 +359,21 @@ const setArtifactPicked = (artifactId: number | null): void => {
   color: var(--import-text-dim);
 }
 
+.to-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.to-check > .artifact {
+  margin-left: 0;
+}
+
+.where {
+  font-size: 0.72rem;
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -297,10 +386,12 @@ const setArtifactPicked = (artifactId: number | null): void => {
   color: var(--import-bad);
 }
 
+.where.a,
 .side.a :deep(.side-label) {
   color: var(--unit-frame-ally);
 }
 
+.where.b,
 .side.b :deep(.side-label) {
   color: var(--unit-frame-enemy);
 }

@@ -892,8 +892,11 @@ const SKILL = {
       <li>
         <IconImage :size="18" />
         <span
-          >The <RouterLink to="/teams">Teams page</RouterLink> has an <b>Image Stitcher</b> for
-          joining screenshots into one picture.</span
+          >The <RouterLink to="/teams">Teams page</RouterLink> has an <b>Image Stitcher</b
+          ><span class="help-phone"
+            >, under <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+          >
+          for joining screenshots into one picture.</span
         >
       </li>
       <li>

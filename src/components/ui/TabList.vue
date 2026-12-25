@@ -9,6 +9,8 @@ export interface TabItem {
   // fit the sheet's width, and in a wide-screen strip too narrow for the labels.
   shortLabel?: string
   badge?: number | string
+  // The address of another page: the tab is a link to it and has no content here.
+  to?: string
   // The lists inside this tab, which TabView offers while the tab is open.
   secondary?: SecondaryTab[]
 }
@@ -16,6 +18,7 @@ export interface TabItem {
 
 <script setup lang="ts" generic="T extends string">
 import { computed, onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import { openTabOnKey } from '@/utils/keyboard'
 
@@ -36,7 +39,7 @@ const select = (key: string) => {
 const onKeydown = (event: KeyboardEvent): void =>
   openTabOnKey(
     event,
-    tabs.map((tab) => tab.key),
+    tabs.filter((tab) => !tab.to).map((tab) => tab.key),
     select,
   )
 
@@ -69,7 +72,11 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
     <div ref="strip" class="tab-buttons" role="tablist" @keydown="onKeydown">
       <template v-for="(tab, index) in tabs" :key="tab.key">
         <span v-if="index" class="tab-gap" role="presentation" />
+        <RouterLink v-if="tab.to" :to="tab.to" class="tab-btn">
+          <span>{{ tab.label }}</span>
+        </RouterLink>
         <button
+          v-else
           :id="ariaId ? `${ariaId}-tab-${tab.key}` : undefined"
           type="button"
           role="tab"
@@ -111,6 +118,7 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
   border: none;
   cursor: pointer;
   font-weight: 700;
+  line-height: normal;
   white-space: nowrap;
   text-transform: uppercase;
   letter-spacing: var(--tab-letter-spacing);
@@ -249,7 +257,7 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
   }
 
   .tab-btn {
-    flex: 1 0 var(--tabview-tab-basis, auto);
+    flex: 1 0 auto;
     justify-content: center;
     margin: 0 -1px 0 0;
     padding: 0 1px;

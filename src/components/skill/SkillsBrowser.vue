@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
 import SkillReader from '@/components/skill/SkillReader.vue'
 import SkillsSelection from '@/components/SkillsSelection.vue'
@@ -9,7 +10,6 @@ import type { SkillLocale } from '@/lib/types/i18n'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { TABLET_MAX_WIDTH } from '@/utils/breakpoints'
-import { opensElsewhere } from '@/utils/linkClicks'
 import { hasSkillLocale } from '@/utils/skillLocale'
 import { viewportHeight } from '@/utils/viewport'
 
@@ -47,7 +47,7 @@ const {
   open: drawerOpen,
   onTabEnter,
   onTabPress,
-  settle: settleDrawer,
+  close: closeDrawer,
 } = useHoverDrawer({ tabRef: drawerTab, panelRef: drawerPanel, held: drawerHeld })
 
 // A drawer opened from the tab hangs from a point that stays near the top of
@@ -80,17 +80,20 @@ onMounted(() => {
 })
 onUnmounted(() => followPage(false))
 
-// A pick of the hero already shown changes no address, so the watch on the
-// address below never hears of it.
-const onDrawerClick = (e: MouseEvent): void => {
-  if (!opensElsewhere(e) && (e.target as Element).closest('a')) settleDrawer()
-}
-
 // Mobile: the hero list is a pull-up sheet. It opens on the empty /skills index,
 // stays peeked on a hero page (so it doesn't cover the reader), and collapses
 // when navigating to a hero. Tapping the empty reader re-reveals it.
 const expanded = ref(false)
 const sheet = ref<InstanceType<typeof BottomSheet> | null>(null)
+// A pick of the hero already shown, in the list or through its search, goes to
+// the same hero, so the watch below never hears of it.
+onUnmounted(
+  useRouter().afterEach(() => {
+    if (!reading.value) return
+    closeDrawer()
+    expanded.value = false
+  }),
+)
 // Keyed on slug AND lang: a search result can land on the same hero in
 // another language, which should collapse the sheet like any navigation.
 watch(
@@ -98,7 +101,7 @@ watch(
   ([slug], [previousSlug]) => {
     if (slug === null && previousSlug !== null) sheet.value?.expand()
     else expanded.value = false
-    settleDrawer()
+    closeDrawer()
     // The drawer follows the page down, so a hero can be picked from far down
     // the page: jump back to the top of the new one. A change of language
     // alone keeps the place. The mobile sheet (<= TABLET_MAX_WIDTH) collapses
@@ -134,7 +137,7 @@ watch(
           {{ i18n.t('app.heroes') }}
         </button>
         <div class="skills-drawer-clip">
-          <div ref="drawerPanel" class="skills-drawer-slide" @click="onDrawerClick">
+          <div ref="drawerPanel" class="skills-drawer-slide">
             <BottomSheet
               ref="sheet"
               v-model:expanded="expanded"
@@ -232,6 +235,19 @@ watch(
     writing-mode: vertical-rl;
     cursor: pointer;
     transition: transform var(--skills-drawer-close-time) var(--ease-sheet);
+  }
+
+  /* Closing slides the tab back, possibly under a mouse still moving after a
+     pick, and the drawer would open again. */
+  .skills-layout .skills-drawer:not(.open) > .skills-drawer-tab {
+    animation: skills-drawer-tab-passes var(--skills-drawer-close-time);
+  }
+
+  @keyframes skills-drawer-tab-passes {
+    from,
+    to {
+      pointer-events: none;
+    }
   }
 
   .skills-layout .open > .skills-drawer-tab {

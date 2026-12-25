@@ -876,8 +876,10 @@ const SKILL = {
       <li>
         <IconImage :size="18" />
         <span
-          ><RouterLink to="/teams">진형 페이지</RouterLink>에는 스크린샷 여러 장을 한 장으로 합치는
-          <b>이미지 이어 붙이기</b>가 있습니다.</span
+          ><RouterLink to="/teams">진형 페이지</RouterLink
+          ><span class="help-phone"
+            >의 <span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴</span
+          >에는 스크린샷 여러 장을 한 장으로 합치는 <b>이미지 이어 붙이기</b>가 있습니다.</span
         >
       </li>
       <li>

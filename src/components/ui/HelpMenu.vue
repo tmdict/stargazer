@@ -12,8 +12,8 @@ const i18n = useI18nStore()
 
 const items = computed<DropdownItem[]>(() => [
   { key: 'about', label: i18n.t('app.about'), selected: false },
-  { key: 'help', label: i18n.t('app.help'), selected: false, to: helpPath(i18n.currentLocale) },
   { key: 'whats-new', label: i18n.t('app.whats-new'), selected: false },
+  { key: 'help', label: i18n.t('app.help'), selected: false, to: helpPath(i18n.currentLocale) },
   { key: 'data', label: i18n.t('app.data'), selected: false },
   {
     key: 'github',

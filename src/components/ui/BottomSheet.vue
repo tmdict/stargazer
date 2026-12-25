@@ -77,10 +77,11 @@ const {
 
 // CSS vars so the pre-mount CSS fallback derives from the same sizes the
 // composable uses (SSR-safe). The composable overrides height/transform inline
-// once mounted.
+// once mounted. The bar's height is its token here, since a pre-rendered page
+// doesn't know the browser.
 const sheetVars = {
   '--sheet-peek': `${SHEET_PEEK_PX}px`,
-  '--sheet-expanded': `calc(${SHEET_EXPANDED_FRACTION * 100}vh - ${standsOn}px)`,
+  '--sheet-expanded': `calc(${SHEET_EXPANDED_FRACTION * 100}vh - ${overBar ? 'var(--page-bar-height)' : '0px'})`,
 }
 
 watch(sheetExpanded, (v) => (expanded.value = v))

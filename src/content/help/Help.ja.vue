@@ -860,8 +860,9 @@ const SKILL = {
       <li>
         <IconImage :size="18" />
         <span
-          >「<RouterLink to="/teams">編成</RouterLink
-          >」ページには、複数のスクリーンショットを1枚の画像にまとめる「<b>画像結合</b>」があります。</span
+          >「<RouterLink to="/teams">編成</RouterLink>」ページ<span class="help-phone"
+            >の<span class="help-inline-btn"><IconMore :size="13" /></span>メニュー</span
+          >には、複数のスクリーンショットを1枚の画像にまとめる「<b>画像結合</b>」があります。</span
         >
       </li>
       <li>
