@@ -4,10 +4,11 @@
  * construction, and a snapshot of everything a manager holds.
  */
 
-import { getAllAvailableTilesForTeam } from '@/lib/characters/character'
+import { getAllAvailableTilesForTeam, setMaxTeamSize } from '@/lib/characters/character'
 import { executePlaceCharacter } from '@/lib/characters/place'
-import type { Grid } from '@/lib/grid'
+import { Grid } from '@/lib/grid'
 import {
+  getCharacterSkill,
   SkillManager,
   type SkillBadge,
   type SkillContext,
@@ -41,6 +42,37 @@ export function seedEnemies(grid: Grid, sm: SkillManager): boolean {
     const tile = tiles[Math.floor((i * (tiles.length - 1)) / (ENEMY_SEEDS.length - 1))]!
     return executePlaceCharacter(grid, sm, tile.hex.getId(), id, Team.ENEMY)
   }).every(Boolean)
+}
+
+const HERO_TILE = 9
+const ALLY_TILES = Array.from({ length: 17 }, (_, i) => i + 4).filter((id) => id !== HERO_TILE)
+const ENEMY_TILES = Array.from({ length: 20 }, (_, i) => i + 26)
+
+// A hero with a drawn skill, active among allies and enemies who fill both
+// sides. Tiles 1 to 3 stay free for the heroes who bring a companion, on a
+// team with room for one.
+export function activeOnFullBoard(heroId: number): { grid: Grid; skillManager: SkillManager } {
+  const grid = new Grid()
+  const skillManager = new SkillManager(ID_LOOKUPS)
+  // The hero's neighbours take the first ids, so every class stands next to it.
+  const near = grid
+    .getHexById(HERO_TILE)
+    .getNeighbors()
+    .flatMap((hex) => grid.getTileOrUndefined(hex)?.hex.getId() ?? [])
+  const allies = [...near, ...ALLY_TILES.filter((hexId) => !near.includes(hexId))]
+  allies.forEach((hexId, i) => placeOnTile(grid, hexId, 200 + i, Team.ALLY))
+  ENEMY_TILES.forEach((hexId, i) => placeOnTile(grid, hexId, 300 + i, Team.ENEMY))
+  placeOnTile(grid, HERO_TILE, heroId, Team.ALLY)
+  setMaxTeamSize(grid, Team.ALLY, allies.length + 1)
+  getCharacterSkill(heroId)!.onActivate?.({
+    grid,
+    hexId: HERO_TILE,
+    team: Team.ALLY,
+    characterId: heroId,
+    skillManager,
+    lookups: ID_LOOKUPS,
+  })
+  return { grid, skillManager }
 }
 
 export interface ManagerSnapshot {

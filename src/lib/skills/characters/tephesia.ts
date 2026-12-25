@@ -10,7 +10,7 @@ registerSkill(
   createTileHighlightSkill({
     id: 'tephesia',
     characterId: 135,
-    tileColor: SKILL_COLORS.teal,
+    tileColor: SKILL_COLORS.crimson,
     calculateTarget: findUnitInFront,
   }),
 )

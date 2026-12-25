@@ -32,7 +32,7 @@ A list names heroes best first and can bring in another list's heroes at that po
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `target`                 | The effect lands on the team's first hero on the list. A team with none of the list's heroes falls back on the `damage` list, unless the goal is `listed`. |
 | `include`                | A share for each of the team's listed heroes the effect reaches, with the same fallback.                                                                   |
-| `avoid`                  | The effect misses the team's first hero on the list.                                                                                                       |
+| `avoid`                  | The effect misses the team's first hero on the list. A skill that picks units hits only those, whatever else it marks.                                     |
 | `atMost`, `exactly`      | The count of units on the marked tiles, with `sameFaction` one faction among them.                                                                         |
 | `most`, `{most:'walls'}` | The enemy tiles, or the walls on the enemy's side, among the marked tiles, as a share of the most the holder can mark from any of its tiles on that map.   |
 | `{most:'allies'}`        | The team's units on the marked tiles, as a share of the most ally tiles the holder can mark from any of its tiles.                                         |

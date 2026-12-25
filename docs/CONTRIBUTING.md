@@ -51,7 +51,7 @@ Add `src/data/arena/<key>.json` with a `name`, the tile lists and an `id` no oth
 
 ### Adding a skill
 
-Add `src/lib/skills/characters/<slug>.ts`, or `seasonal/` for a unit that rotates. The block comment above `registerSkill` describing the in-game behavior is the skill's only documentation. Start from a builder ([Skills](/docs/architecture/SKILLS.md#builders-and-composition)). If none fits, register a plain object and pair every paint, line or badge it adds with a removal (`clearPaintedTiles` takes off what `paintTiles` painted). Useful references are `himmel.ts` for a tile paint using `classOf` and `elijah-lailah.ts` for a companion with decorators. A skill whose effect acts when the battle starts also takes a placement rule in its unit's data file ([Changing a unit's placement rule](#changing-a-units-placement-rule)).
+Add `src/lib/skills/characters/<slug>.ts`, or `seasonal/` for a unit that rotates. The block comment above `registerSkill` describing the in-game behavior is the skill's only documentation. Start from a builder ([Skills](/docs/architecture/SKILLS.md#builders-and-composition)). If none fits, register a plain object and pair every paint, line or badge it adds with a removal (`clearPaintedTiles` takes off what `paintTiles` painted). Useful references are `himmel.ts` for badges using `classOf` and `elijah-lailah.ts` for a companion with decorators. A skill whose effect acts when the battle starts also takes a placement rule in its unit's data file ([Changing a unit's placement rule](#changing-a-units-placement-rule)), and a test fails for a hero whose skill reaches an enemy and who has none, or whose skill picks an enemy and who has none for the enemy team.
 
 ### Adding a skill note
 

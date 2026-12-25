@@ -10,13 +10,14 @@ import { loadArtifacts, loadCharacters, loadPhantimals } from '@/lib/dataLoader'
 import { Grid } from '@/lib/grid'
 import { ruleCards } from '@/lib/placement/formationRules'
 import { effectName, effectVerb, goalWord } from '@/lib/placement/goals'
+import { skillReach } from '@/lib/placement/reach'
 import { artifactTargetArrows } from '@/lib/skills/artifact'
 import { hasSkill } from '@/lib/skills/skill'
 import type { Rule } from '@/lib/types/rule'
 import type { CharmFile } from '@/lib/types/skill'
 import { Team } from '@/lib/types/team'
 import { loadAppLocales } from '@/utils/localeLoader'
-import { placeOnTile } from './fixtures/skills'
+import { activeOnFullBoard, placeOnTile } from './fixtures/skills'
 
 const FIELDS = new Set(['team', 'goal', 'tile', 'distance', 'from', 'weight', 'hard', 'note'])
 const LIST_GOALS = new Set(['target', 'avoid', 'include', 'strike'])
@@ -143,6 +144,15 @@ const charmFiles = Object.values(
   import.meta.glob<CharmFile>('@/data/seasonal/charm/*.json', { eager: true, import: 'default' }),
 )
 
+// Whether a hero's skill picks an enemy, and whether it reaches one at all.
+function onEnemies(heroId: number): { picks: boolean; reaches: boolean } {
+  const { grid, skillManager } = activeOnFullBoard(heroId)
+  const { landed, marked } = skillReach(skillManager, heroId, Team.ALLY)
+  const onEnemy = (hexId: number) => grid.getTileById(hexId).team === Team.ENEMY
+  const picks = landed.some(onEnemy)
+  return { picks, reaches: picks || marked.some(onEnemy) }
+}
+
 // Every file with rules, by the name the words of its rules go by.
 const owners = [...units, ...charmFiles.map((charm) => ({ name: charm.id, rules: charm.rules }))]
 const words = loadAppLocales()
@@ -153,6 +163,20 @@ describe('placement rules', () => {
       expect(shapeProblems(unit.rules!, unit.tile), `${unit.name}'s rules`).toEqual([])
       expect(unit.lands, `${unit.name} has rules but no skill that says where it lands`).toBe(true)
     }
+  })
+
+  // The engine places teams as if a skill without a rule did nothing, and as if
+  // an enemy hero without an enemy rule picked none of ours.
+  it('are on every hero whose skill reaches an enemy, with an enemy rule where it picks one', () => {
+    const without = loadCharacters().filter(({ id, rules }) => {
+      if (!hasSkill(id)) return false
+      const { picks, reaches } = onEnemies(id)
+      return picks ? !rules?.some((rule) => rule.team === 'enemy') : reaches && !rules?.length
+    })
+    expect(
+      without.map((hero) => hero.name),
+      "heroes who need a rule in src/data/character/<hero>.json (docs/CONTRIBUTING.md, Changing a unit's placement rule)",
+    ).toEqual([])
   })
 
   it('keep the contract on every charm, each naming its tile', () => {

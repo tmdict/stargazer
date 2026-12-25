@@ -1,0 +1,6 @@
+{
+  "en": "An enemy Nerion drowns our rearmost unit when the battle starts, which can defeat it before the battle properly begins, so our most valuable hero should not be the one standing there.",
+  "ja": "敵のネルヴァは、戦闘開始時に最も後ろにいる味方ユニットに「水難」マークを付与します。そのユニットは戦闘が本格的に始まる前に倒されることもあるため、特に守りたい英雄が狙われないように配置します。",
+  "ko": "적군 네리온은 전투 시작 시 가장 뒤의 아군 유닛에 익사 표식을 부여하며, 그 유닛은 전투가 본격적으로 시작되기 전에 쓰러질 수도 있습니다. 그러니 우리 팀에서 가장 가치 있는 영웅이 그 자리에 서면 안 됩니다.",
+  "zh": "敌方涅尔瓦会在战斗开始时对最靠后的我方单位施加“溺水”，可能在战斗正式开始前就将其击败，所以我方最有价值的英雄不应站在那里。"
+}

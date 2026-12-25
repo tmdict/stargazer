@@ -34,6 +34,7 @@ const FRIEREN = 111
 const HIMMEL = 112
 const ISABELLA = 93
 const ANEVA = 133
+const THANE = 132
 const KORIN = 21
 const ZORYA = 107
 const TEPHESIA = 135
@@ -175,6 +176,16 @@ describe('placement scoring', () => {
     // With nobody above the list's line on the team, nobody is worth guarding.
     const unranked = { ...data, lists: { ...data.lists, save: [{ line: true as const }, ORION] } }
     expect(metOf(scoredAt(back, unranked), ALICETH)).toBeNull()
+  })
+
+  // An enemy Thane duels only the rearmost hero of a column, though he marks all
+  // of its tiles. Tiles 2, 7 and 13 are one column.
+  it('counts an avoided hero as hit only where the skill picks it, not on every tile it marks', () => {
+    const data = { ...DATA, pickRates: { [MAP.key]: { [THANE]: 1 } } }
+    const safeWith = (sylphira: number) =>
+      metOf(scoredAt({ [ORION]: 13, [SYLPHIRA]: sylphira, [ALNA]: 1 }, data), THANE)
+    expect(safeWith(2)).toBe(1)
+    expect(safeWith(4)).toBeLessThan(1)
   })
 
   // An enemy Reinier takes the unit on the tile mirroring one of his

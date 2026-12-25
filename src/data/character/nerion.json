@@ -11,6 +11,15 @@
   "tags": {
     "airborne": [{ "skill3": 1, "mods": ["kazim"] }],
     "debuff": [{ "ex": 1, "mods": ["eryndor", "single"] }],
-    "dot": [{ "ex": 1, "mods": ["shadewing"] }]
-  }
+    "dot": [{ "ex": 1, "mods": ["shadewing"] }],
+    "special-target": [{ "ex": 1 }]
+  },
+  "rules": [
+    {
+      "team": "enemy",
+      "goal": { "avoid": "save" },
+      "weight": "threat",
+      "note": "An enemy Nerion drowns our rearmost unit when the battle starts, which can defeat it before the battle properly begins, so our most valuable hero should not be the one standing there."
+    }
+  ]
 }

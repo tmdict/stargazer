@@ -644,9 +644,15 @@ export class PlacementScorer {
     // none of its list.
     const mark = settled && holder !== undefined && inPhantimalBand(holder) && 'target' in goal
     if (!order.length && !mark) return null
+    if ('avoid' in goal) {
+      // With nobody above the line on the team, nobody is worth guarding.
+      if (!above) return null
+      // The tiles a skill marks beside its picks are where it looks for them,
+      // as Thane's columns are, so a unit it passes over there is safe.
+      const struck = this.hit(effect, { landed, marked: landed.length ? [] : marked }, settled)
+      return struck.has(order[0]!) ? 0 : 1
+    }
     const hit = this.hit(effect, { landed, marked }, settled)
-    // With nobody above the line on the team, nobody is worth guarding.
-    if ('avoid' in goal) return above ? (hit.has(order[0]!) ? 0 : 1) : null
     if ('target' in goal) {
       // An effect that lands on two wants the list's first two, half each. A
       // place the heroes above the line leave open goes to any hero below it.

@@ -5,8 +5,8 @@
    changes (per-mode persistence slots, the pause/flush/rebuild/restore/resume
    switch sequence, and ?g= ingress routing all live there). onScopeDispose resets
    to the Arena's one board on leave (synchronously, so an HMR reload can't clobber
-   it). Renders one TabView (Teams / Image Stitcher, with a link to the team
-   generator between them) inside a card, plus the side panel as a separate
+   it). Renders one TabView (Teams / Image Stitcher, then a link to the team
+   generator) inside a card, plus the side panel as a separate
    sibling card shown for the grid tab. A phone shows no tabs: its Image Stitcher
    is a window opened from the "more" menu (ImageStitcherButton). */
 
@@ -76,8 +76,8 @@ setupTeamsContentMeta(computed(() => i18n.currentLocale))
 const activeTab = ref('teams')
 const tabs = computed(() => [
   { key: 'teams', label: i18n.t('app.teams') },
-  { key: 'generator', label: i18n.t('app.sl-title-short'), to: SL_GENERATOR_PATH },
   { key: 'imageStitcher', label: i18n.t('app.image-stitcher') },
+  { key: 'generator', label: i18n.t('app.sl-title-short'), to: SL_GENERATOR_PATH },
 ])
 const isGridTab = computed(() => activeTab.value === 'teams')
 

@@ -51,6 +51,8 @@ The shared helpers cover orderings that run one way along a team's axis. A rule 
 
 ## Drawing the result
 
+A pick that can only be a unit next to the hero highlights that unit's tile, since an arrow between neighbours is too short to read and another arrow can hide it. A pick that can be further away draws an arrow. Two kinds of pick are drawn otherwise: Reinier highlights both tiles of the pair he swaps, and a pick that says what each unit is for puts a badge on it (Himmel's three classes, a Spirit Mark).
+
 `createTargetingSkill` runs the pick on activate and on every update, stores a hit with `setSkillTarget`, and clears a miss. With `arrowType` set, the factory draws one arrow from caster to target, and a hit needs a concrete `targetHexId`. With it omitted, the skill fills `metadata.arrows` itself (Ravion's two rearmost allies, Saida's two nearest, Aliceth's ally and enemy, Thane's three duels). `createTileHighlightSkill` paints the target tile instead and unpaints the previous target before repainting.
 
 ## Related documentation

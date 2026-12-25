@@ -16,5 +16,13 @@
     ],
     "dot": [{ "skill2": 1, "mods": ["shadewing"] }],
     "special-target": [{ "skill2": 1 }]
-  }
+  },
+  "rules": [
+    {
+      "team": "enemy",
+      "goal": { "avoid": "save" },
+      "weight": "threat",
+      "note": "An enemy Bonnie casts Aging on our rearmost unit when the battle starts and attacks that unit first, so our most valuable hero should not be the one standing there."
+    }
+  ]
 }

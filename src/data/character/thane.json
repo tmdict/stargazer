@@ -19,6 +19,12 @@
       "goal": "most",
       "weight": "aim",
       "note": "Thane duels the rearmost enemy hero in his column, then in the column to his left and the column to his right, so the three columns cover as many of the enemy's tiles as can be."
+    },
+    {
+      "team": "enemy",
+      "goal": { "avoid": "damage" },
+      "weight": "threat",
+      "note": "An enemy Thane duels our rearmost hero in his column, then in the columns on either side of it. A hero in a duel can only use normal attacks, so that hero is best not our top damage dealer."
     }
   ]
 }
