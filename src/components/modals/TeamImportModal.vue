@@ -487,7 +487,8 @@ const handleForgetLearned = (): void => {
         />
         <template v-if="selected.reading">
           <!-- Keyed per shot: a picker opened on one screenshot must not
-               survive into another and land its pick there. -->
+               survive into another and land its pick there. A replay frame's
+               placing starts over with its picks when the sides swap. -->
           <TeamImportReview
             v-if="selected.kind === 'result'"
             :key="selected.id"
@@ -500,7 +501,7 @@ const handleForgetLearned = (): void => {
           />
           <TeamImportReplay
             v-else-if="selected.kind === 'replay'"
-            :key="`${selected.id}-replay`"
+            :key="`${selected.id}-replay-${swapSides}`"
             :shot="selected"
             :map-key="boardMap(selected)"
             :sides="replaySides(selected)"

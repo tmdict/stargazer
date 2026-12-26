@@ -249,7 +249,25 @@ describe('replay tile picks', () => {
     })
   })
 
-  it("starts a frame's picks over when it moves to another board", () => {
+  it("starts a frame's picks over on a swap, and brings them back once swapped back", async () => {
+    const api = hold()
+    api.shots.value = [{ ...shot(), kind: 'replay' }]
+    const picks = () => api.shots.value[0]!.tilePicks
+    const swap = async (on: boolean): Promise<void> => {
+      api.swapSides.value = on
+      await nextTick()
+    }
+    api.setTilePick('sample', 1, 1, 7)
+    await swap(true)
+    expect(picks()).toEqual({})
+    api.setTilePick('sample', 2, 40, 7)
+    await swap(false)
+    expect(picks()).toEqual({ 1: { 1: 7 } })
+    await swap(true)
+    expect(picks()).toEqual({ 2: { 40: 7 } })
+  })
+
+  it("starts a frame's picks over when it moves to another board", async () => {
     const api = hold()
     const reading: ReplayReading = {
       ...shot().reading!,
@@ -260,7 +278,13 @@ describe('replay tile picks', () => {
     api.setTilePick('sample', 1, 1, 7)
     api.setMap('sample', 3)
     expect(api.shots.value[0]!.tilePicks).toEqual({ 1: { 1: 7 } })
+    api.swapSides.value = true
+    await nextTick()
+    api.setTilePick('sample', 1, 1, 9)
     api.setMap('sample', 2)
+    expect(api.shots.value[0]!.tilePicks).toEqual({})
+    api.swapSides.value = false
+    await nextTick()
     expect(api.shots.value[0]!.tilePicks).toEqual({})
   })
 

@@ -37,6 +37,7 @@ export const readyShot = (
   unitOverrides: {},
   unitCards: [],
   tilePicks: {},
+  swappedPicks: {},
   overrides: {},
   artifactOverrides: {},
   resultOverrides: {},

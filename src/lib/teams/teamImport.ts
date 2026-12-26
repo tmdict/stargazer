@@ -444,8 +444,8 @@ export function buildTeamImportPlan(
       const holds = tileTest(boardMaps[mapIndex], side)
       const held = (seen: readonly PlacedUnit[]): PlacedUnit[] => seen.filter((u) => holds(u.hexId))
       if (!formation && replay) {
-        // A pick of a unit the lineup does not field, left from before a swap,
-        // places nothing.
+        // A pick of a unit the lineup does not field, left from before a lineup
+        // edit, places nothing.
         const seen: PlacedUnit[] = Object.entries(replay.picks[side] ?? {}).map(
           ([hexId, unitId]) => ({ unitId, hexId: Number(hexId) }),
         )

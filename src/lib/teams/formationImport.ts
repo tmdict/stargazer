@@ -312,8 +312,8 @@ function placingOrder(
 
 /* A replay frame side's picks that count, those of units the side fields,
  * and its placing order from them. A pick of a unit the side no longer
- * fields, after a swap or a lineup edit, is hidden and counts again once the
- * side fields its unit. A phantimal left unpicked comes from the lineup, so it
+ * fields, after a lineup edit, is hidden and counts again once the side
+ * fields its unit. A phantimal left unpicked comes from the lineup, so it
  * is in the order from the start. Shared by the replay review and its card's
  * count. */
 export function replayPlacing(

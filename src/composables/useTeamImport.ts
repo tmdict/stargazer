@@ -95,6 +95,8 @@ export interface ImportShot {
   // frame the unit that started there, on a formation shot one its
   // screenshot does not show.
   tilePicks: Partial<Record<Team, Record<number, number>>>
+  // A replay frame's tile picks for the sides the other way round.
+  swappedPicks: ImportShot['tilePicks']
 }
 
 /* The board a shot fills among `boardCount`: the reviewer's choice, else the
@@ -378,6 +380,7 @@ export function useTeamImport(
           unitOverrides: {},
           unitCards: [],
           tilePicks: {},
+          swappedPicks: {},
         }) as ImportShot
         shots.value = [...shots.value, shot]
         onAdd?.(shot.id)
@@ -484,12 +487,19 @@ export function useTeamImport(
   watch(formationSwap, (said) => {
     if (said !== null) swapSides.value = said
   })
-  // A swap gives every formation shot the other column's lineup, so the
-  // portrait corrections made against the old one start over. Tile picks
-  // stay, as tiles of the screenshot, and count again for the lineup they
-  // were made for once swapped back.
+  // A swap gives every formation shot and replay frame the other column's
+  // lineup, so the portrait corrections made against the old one start over.
+  // A frame's tile picks do too, or a hero both teams field would keep the
+  // other team's tile, and they come back once swapped back. A formation
+  // shot's picks stay: they only fill in for the units its screenshot misses,
+  // and count again for the lineup they were made for once swapped back.
   watch(swapSides, () => {
-    for (const shot of shots.value) shot.unitOverrides = {}
+    for (const shot of shots.value) {
+      shot.unitOverrides = {}
+      if (shot.kind === 'replay') {
+        ;[shot.tilePicks, shot.swappedPicks] = [shot.swappedPicks, shot.tilePicks]
+      }
+    }
   })
 
   const gameData = useGameDataStore()
@@ -553,7 +563,9 @@ export function useTeamImport(
     const before = frames.map(boardMap)
     choose()
     frames.forEach((frame, i) => {
-      if (boardMap(frame) !== before[i]) frame.tilePicks = {}
+      if (boardMap(frame) === before[i]) return
+      frame.tilePicks = {}
+      frame.swappedPicks = {}
     })
   }
 
