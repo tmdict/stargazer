@@ -8,5 +8,24 @@
   "energy": [0],
   "range": 4,
   "season": 2,
-  "tags": {}
+  "tags": {
+    "charge-at-enemy": [{ "skill2": 1 }],
+    "def-penetration-up": [{ "ex": 3, "mods": ["self"] }],
+    "defeat-synergy": [{ "awakening": 1 }],
+    "dmg-reduction": [{ "ex": 1, "mods": ["self"] }],
+    "haste": [{ "ex": 1, "mods": ["self"] }],
+    "heal": [{ "skill3": 1, "mods": ["atk-based", "self"] }],
+    "hp-loss": [{ "skill2": 1, "mods": ["self"] }],
+    "hypnotize": [{ "ultimate": 1 }],
+    "invincibility": [{ "skill3": 1, "mods": ["self"] }],
+    "own-hp-damage": [
+      { "skill2": 1, "mods": ["current-hp"] },
+      { "ex": 1, "mods": ["current-hp"] }
+    ],
+    "stun": [{ "skill2": 1 }],
+    "target-all": [{ "ultimate": 1 }],
+    "target-count-damage": [{ "skill2": 1 }],
+    "target-farthest": [{ "skill2": 1 }, { "ex": 1 }],
+    "temp-buff": [{ "ex": 1, "mods": ["self"] }]
+  }
 }

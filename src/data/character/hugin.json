@@ -9,13 +9,24 @@
   "range": 20,
   "season": 2,
   "tags": {
+    "atk-up": [
+      { "ultimate": 1, "mods": ["ally"] },
+      { "skill3": 1, "mods": ["ally"] }
+    ],
+    "dmg-reduction": [{ "awakening": 1, "mods": ["ally"] }],
     "energy-battery": [{ "skill3": 1 }],
-    "haste": [{ "ultimate": 1, "mods": ["single"] }],
+    "haste": [{ "ultimate": 1, "mods": ["ally", "single"] }],
+    "shield": [
+      { "skill2": 1, "mods": ["ally", "atk-based"] },
+      { "ex": 1, "mods": ["ally", "atk-based"] }
+    ],
+    "shield-synergy": [{ "awakening": 1 }],
     "special-target": [{ "skill3": 1 }],
     "temp-buff": [
-      { "ultimate": 1, "mods": ["orion", "perseus", "single"] },
-      { "skill3": 1, "mods": ["opening", "orion", "perseus", "single"] }
-    ]
+      { "ultimate": 1, "mods": ["ally", "orion", "perseus", "single"] },
+      { "skill3": 1, "mods": ["ally", "opening", "orion", "perseus", "single"] }
+    ],
+    "unaffected": [{ "ex": 3, "mods": ["ally"] }]
   },
   "rules": [
     {

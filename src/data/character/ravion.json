@@ -9,15 +9,37 @@
   "range": 4,
   "season": 4,
   "tags": {
+    "atk-down": [{ "skill2": 1 }],
+    "atk-up": [
+      { "skill2": 1, "mods": ["ally"] },
+      { "ex": 1, "mods": ["ally", "self"] },
+      { "awakening": 1, "mods": ["ally"] }
+    ],
+    "charge-at-enemy": [{ "skill2": 1 }],
     "cheat-death": [{ "ex": 3, "mods": ["ally", "self"] }],
     "debuff": [{ "skill2": 1, "mods": ["eryndor", "single"] }],
+    "defeat-synergy": [{ "skill2": 1 }],
     "energy-battery": [{ "skill2": 1 }],
-    "haste": [{ "ex": 1, "mods": ["single"] }],
+    "haste": [{ "ex": 1, "mods": ["ally", "self", "single"] }],
+    "hp-damage": [{ "ultimate": 1, "mods": ["lost-hp"] }],
+    "knockdown": [{ "skill2": 1 }],
+    "life-drain-up": [{ "ex": 3, "mods": ["ally", "self"] }],
+    "phys-def-down": [{ "skill2": 1 }],
+    "reposition": [{ "skill3": 1 }, { "ex": 3 }],
+    "shield": [{ "ex": 3, "mods": ["ally", "atk-based", "self"] }],
     "special-target": [{ "skill2": 1 }],
+    "target-most": [{ "skill3": 1 }],
+    "target-top-dmg": [{ "skill2": 1 }],
     "temp-buff": [
-      { "skill2": 1, "mods": ["orion", "perseus", "single"] },
-      { "ex": 3, "mods": ["orion", "perseus", "single"] },
-      { "awakening": 1, "mods": ["opening", "orion", "perseus", "single"] }
+      { "skill2": 1, "mods": ["ally", "orion", "perseus", "single"] },
+      { "ex": 3, "mods": ["ally", "orion", "perseus", "self", "single"] },
+      { "awakening": 1, "mods": ["ally", "opening", "orion", "perseus", "single"] }
+    ],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["self"] },
+      { "awakening": 1, "mods": ["ally", "opening"] }
     ]
   },
   "rules": [

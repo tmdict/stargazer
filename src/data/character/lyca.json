@@ -9,11 +9,21 @@
   "range": 5,
   "season": 0,
   "tags": {
+    "atk-spd-up": [{ "skill2": 1, "mods": ["ally", "self"] }],
     "debuff": [
       { "skill3": 1, "mods": ["eryndor", "global"] },
       { "awakening": 1, "mods": ["aoe", "eryndor"] }
     ],
     "energy-battery": [{ "skill2": 1 }],
-    "temp-buff": [{ "skill2": 1, "mods": ["global", "opening", "orion", "perseus"] }]
+    "enhanced-normal-attack": [{ "ex": 1 }],
+    "normal-attack-up": [{ "ultimate": 1 }],
+    "phys-def-down": [{ "skill3": 1 }, { "awakening": 1 }],
+    "shield-breaker": [{ "ex": 3 }],
+    "stun": [{ "ex": 3 }],
+    "target-all": [{ "skill3": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "temp-buff": [
+      { "skill2": 1, "mods": ["ally", "global", "opening", "orion", "perseus", "self"] }
+    ]
   }
 }

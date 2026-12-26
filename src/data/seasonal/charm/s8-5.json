@@ -1,9 +1,16 @@
 {
   "id": "s8-5",
   "tags": {
+    "atk-down": {
+      "tiers": [3, 4]
+    },
     "debuff": {
       "tiers": [3, 4],
       "mods": ["aoe", "eryndor"]
+    },
+    "dmg-reduction": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
     }
   }
 }

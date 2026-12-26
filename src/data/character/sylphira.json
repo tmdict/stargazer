@@ -9,8 +9,34 @@
   "range": 1,
   "season": 7,
   "tags": {
+    "atk-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "cleanse": [{ "ex": 1, "mods": ["debuff", "dispellable", "self"] }],
+    "control-synergy": [{ "ultimate": 1, "mods": ["interruption"] }],
     "debuff": [{ "ultimate": 1, "mods": ["aoe"] }],
+    "defeat-synergy": [{ "ultimate": 1 }],
     "energy-denial": [{ "skill2": 1 }],
-    "ult-denial": [{ "ultimate": 1 }]
+    "enhanced-normal-attack": [{ "awakening": 1 }],
+    "haste": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "ex": 1, "mods": ["self"] }
+    ],
+    "heal": [{ "ex": 1, "mods": ["hp-based", "self"] }],
+    "hp-damage": [
+      { "ex": 4, "mods": ["max-hp"] },
+      { "awakening": 1, "mods": ["max-hp"] }
+    ],
+    "knockdown": [{ "skill3": 1 }],
+    "life-drain-up": [{ "awakening": 1, "mods": ["self"] }],
+    "max-hp-down": [{ "ultimate": 1 }],
+    "reposition": [{ "ultimate": 1 }],
+    "silence": [{ "ultimate": 1 }],
+    "stun": [{ "skill3": 1 }],
+    "target-most": [{ "ultimate": 1 }],
+    "true-damage": [{ "ex": 4 }, { "awakening": 1 }],
+    "ult-denial": [{ "ultimate": 1 }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["self"] }
+    ]
   }
 }

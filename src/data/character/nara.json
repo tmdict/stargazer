@@ -11,8 +11,19 @@
   "tags": {
     "airborne": [{ "skill3": 1, "mods": ["kazim"] }],
     "debuff": [{ "awakening": 2, "mods": ["eryndor", "single"] }],
+    "defeat-synergy": [{ "ex": 1 }, { "awakening": 1 }],
+    "displacement": [{ "skill2": 1 }],
     "dot": [{ "skill2": 1, "mods": ["shadewing"] }],
-    "special-target": [{ "skill2": 1 }]
+    "heal": [{ "ex": 1, "mods": ["ally", "hp-based", "self"] }],
+    "healing-received-down": [{ "awakening": 2 }],
+    "hp-damage": [{ "ex": 1, "mods": ["max-hp"] }],
+    "hp-loss": [{ "skill2": 1 }],
+    "knockdown": [{ "skill3": 1 }],
+    "max-hp-down": [{ "awakening": 2 }],
+    "special-target": [{ "skill2": 1 }],
+    "target-symmetrical": [{ "skill2": 1 }],
+    "true-damage": [{ "ultimate": 1 }],
+    "unaffected": [{ "awakening": 2, "mods": ["opening", "self"] }]
   },
   "rules": [
     {

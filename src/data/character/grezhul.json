@@ -10,10 +10,29 @@
   "season": 8,
   "tags": {
     "airborne": [{ "skill3": 1, "mods": ["kazim"] }],
+    "charge-at-enemy": [{ "skill3": 1 }],
     "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }],
+    "defeat-synergy": [{ "skill3": 1 }, { "ex": 1 }],
+    "dmg-reduction": [{ "awakening": 1, "mods": ["ally", "self"] }],
     "dot": [{ "ex": 1, "mods": ["shadewing"] }],
+    "enhanced-normal-attack": [{ "ultimate": 1 }],
     "execute": [{ "ex": 1 }],
-    "special-target": [{ "awakening": 1 }]
+    "haste-down": [{ "ex": 1 }],
+    "heal-synergy": [{ "ultimate": 1 }],
+    "hp-damage": [{ "skill2": 1, "mods": ["lost-hp"] }],
+    "hp-loss": [{ "ex": 1 }],
+    "knockdown": [{ "skill3": 1 }],
+    "magic-def-down": [{ "ex": 3 }],
+    "magic-def-up": [{ "ex": 3, "mods": ["self"] }],
+    "move-spd-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "phys-def-down": [{ "ex": 3 }],
+    "phys-def-up": [{ "ex": 3, "mods": ["self"] }],
+    "shield": [
+      { "ultimate": 1, "mods": ["hp-based", "self"] },
+      { "awakening": 1, "mods": ["ally", "hp-based"] }
+    ],
+    "special-target": [{ "awakening": 1 }],
+    "unaffected": [{ "skill3": 1, "mods": ["self"] }]
   },
   "rules": [
     {

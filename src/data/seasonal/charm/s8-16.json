@@ -1,0 +1,17 @@
+{
+  "id": "s8-16",
+  "tags": {
+    "atk-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "shield": {
+      "tiers": [3, 4],
+      "mods": ["atk-based", "self"]
+    },
+    "temp-buff": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    }
+  }
+}

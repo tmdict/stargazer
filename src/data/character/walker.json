@@ -9,6 +9,30 @@
   "range": 2,
   "season": 0,
   "tags": {
-    "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }]
+    "buff-synergy": [
+      { "skill2": 2, "mods": ["crit-up"] },
+      { "awakening": 2, "mods": ["crit-up"] }
+    ],
+    "crit-resist-down": [{ "ex": 2 }],
+    "crit-up": [
+      { "skill3": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["self"] }
+    ],
+    "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }],
+    "defeat-synergy": [{ "skill3": 1 }],
+    "dmg-boost": [{ "skill3": 1, "mods": ["self"] }],
+    "dmg-reduction": [{ "skill3": 1, "mods": ["self"] }],
+    "enhanced-normal-attack": [{ "skill2": 2 }, { "awakening": 2 }],
+    "hp-damage": [
+      { "ultimate": 1, "mods": ["max-hp"] },
+      { "skill3": 2, "mods": ["lost-hp"] }
+    ],
+    "life-drain-up": [{ "awakening": 2, "mods": ["self"] }],
+    "normal-attack-replaced": [{ "skill2": 1 }],
+    "phys-def-down": [{ "ex": 1 }],
+    "shield": [{ "awakening": 1, "mods": ["hp-based", "self"] }],
+    "stun": [{ "ultimate": 1 }, { "skill2": 2 }, { "ex": 1 }],
+    "target-count-damage": [{ "ultimate": 1 }],
+    "target-top-dmg": [{ "skill3": 1 }]
   }
 }

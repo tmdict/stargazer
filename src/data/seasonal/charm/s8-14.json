@@ -1,0 +1,15 @@
+{
+  "id": "s8-14",
+  "tags": {
+    "atk-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "target-all": {
+      "tiers": [3, 4]
+    },
+    "true-damage": {
+      "tiers": [3, 4]
+    }
+  }
+}

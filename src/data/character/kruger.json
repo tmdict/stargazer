@@ -9,10 +9,20 @@
   "range": 1,
   "season": 0,
   "tags": {
+    "atk-up": [{ "awakening": 1, "mods": ["self"] }],
+    "charge-at-enemy": [{ "ex": 3 }],
     "debuff": [
       { "ultimate": 1, "mods": ["eryndor", "single"] },
       { "skill2": 1, "mods": ["eryndor", "single"] },
       { "skill3": 1, "mods": ["single"] }
-    ]
+    ],
+    "defeat-synergy": [{ "awakening": 1 }],
+    "dmg-taken-up": [{ "skill3": 1 }],
+    "heal": [{ "skill3": 1, "mods": ["self"] }],
+    "knockdown": [{ "ultimate": 1 }],
+    "life-drain-up": [{ "ex": 1, "mods": ["self"] }],
+    "phys-def-down": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "shield": [{ "ex": 1, "mods": ["hp-based", "self"] }],
+    "unaffected": [{ "ex": 1, "mods": ["opening", "self"] }]
   }
 }

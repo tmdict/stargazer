@@ -5,7 +5,7 @@ import { tagVocabulary } from '@/lib/tags'
 
 const vocabulary = tagVocabulary(
   [{ tags: { dot: [{ ex: 1 }], summon: [{ ultimate: 1 }], 'heal-denial': [{ skill2: 1 }] } }],
-  () => false,
+  () => 'word',
 )
 
 describe('mechanic links', () => {

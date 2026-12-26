@@ -1,5 +1,6 @@
 import { computed, ref } from 'vue'
 
+import { inMenus } from '@/lib/mechanics'
 import { useI18nStore } from '@/stores/i18n'
 import { tagLabel } from '@/utils/skillLabels'
 
@@ -22,7 +23,7 @@ export function useTagFilter(items: () => readonly Tagged[]) {
 
   const chips = computed(() => {
     const all = items()
-    const tags = [...new Set(all.flatMap((item) => item.tags ?? []))].sort()
+    const tags = [...new Set(all.flatMap((item) => item.tags ?? []))].filter(inMenus).sort()
     return tags.map((tag) => ({
       tag,
       label: tagLabel(tag, i18n.currentLocale),

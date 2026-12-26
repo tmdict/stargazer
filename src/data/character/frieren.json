@@ -10,8 +10,26 @@
   "season": 6,
   "tags": {
     "airborne": [{ "awakening": 1, "mods": ["kazim"] }],
+    "atk-up": [{ "skill2": 1, "mods": ["self"] }],
     "debuff": [{ "skill3": 1, "mods": ["aoe", "eryndor"] }],
-    "special-target": [{ "ex": 1 }]
+    "displacement": [{ "awakening": 1 }],
+    "dmg-boost": [{ "skill2": 1, "mods": ["self"] }],
+    "dmg-reduction": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "haste": [{ "ex": 3, "mods": ["opening", "self"] }],
+    "healing-received-down": [{ "skill3": 1 }],
+    "hero-synergy": [{ "skill2": 1, "mods": ["himmel"] }],
+    "hp-loss": [{ "skill3": 1 }],
+    "knockdown": [{ "awakening": 1 }],
+    "low-priority": [{ "skill2": 1 }],
+    "normal-attack-replaced": [{ "skill2": 1 }],
+    "reposition": [{ "ultimate": 1 }],
+    "special-target": [{ "ex": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "target-count-damage": [{ "ultimate": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "target-most": [{ "ultimate": 1 }],
+    "target-top-dmg": [{ "awakening": 1 }],
+    "true-damage": [{ "ultimate": 1 }]
   },
   "rules": [
     {

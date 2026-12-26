@@ -9,10 +9,25 @@
   "range": 10,
   "season": 7,
   "tags": {
+    "atk-down": [{ "ex": 1 }],
+    "atk-up": [{ "ex": 1, "mods": ["self"] }],
     "debuff": [
       { "ex": 1, "mods": ["eryndor", "single"] },
       { "awakening": 1, "mods": ["aoe"] }
     ],
-    "energy-denial": [{ "ex": 1 }]
+    "def-penetration-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "displacement": [{ "ultimate": 1 }],
+    "energy-denial": [{ "ex": 1 }],
+    "heal": [{ "ultimate": 1, "mods": ["self"] }],
+    "knockdown": [{ "ultimate": 1 }],
+    "magic-def-down": [{ "ex": 1 }],
+    "magic-def-up": [{ "ex": 1, "mods": ["self"] }],
+    "max-hp-down": [{ "ex": 1 }, { "awakening": 1 }],
+    "max-hp-up": [{ "ex": 1, "mods": ["self"] }],
+    "phys-def-down": [{ "ex": 1 }],
+    "phys-def-up": [{ "ex": 1, "mods": ["self"] }],
+    "target-most": [{ "ultimate": 1 }, { "skill2": 1 }, { "skill3": 1 }],
+    "target-top-dmg": [{ "ex": 1 }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
   }
 }

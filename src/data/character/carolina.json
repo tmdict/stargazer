@@ -9,11 +9,16 @@
   "range": 4,
   "season": 0,
   "tags": {
+    "control-synergy": [{ "skill3": 1 }, { "ex": 2 }],
     "debuff": [
       { "ultimate": 1, "mods": ["aoe", "eryndor"] },
       { "skill2": 1, "mods": ["aoe", "eryndor"] },
       { "ex": 1, "mods": ["aoe", "eryndor"] },
       { "awakening": 1, "mods": ["aoe", "eryndor"] }
-    ]
+    ],
+    "freeze": [{ "ultimate": 1 }],
+    "haste-down": [{ "ultimate": 1 }, { "skill2": 1 }, { "awakening": 1 }],
+    "magic-def-down": [{ "ex": 1 }],
+    "target-most": [{ "ultimate": 1 }]
   }
 }

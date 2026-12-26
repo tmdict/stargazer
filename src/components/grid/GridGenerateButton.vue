@@ -2,7 +2,8 @@
 /* Generate on the Arena and Teams: fills the ally side of every board on the
    page with the set the PvP team generator draws for those boards and the
    active roster, and links to the generator page on the same boards. On a
-   phone (PageControls) the link is a row of the "more" menu. */
+   phone (PageControls) the link is a row of the "more" menu, and `inMenu` puts
+   Generate there too, where the page has another main action. */
 
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -29,7 +30,7 @@ import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
 
-const { from } = defineProps<{ from: GeneratorFrom }>()
+const { from, inMenu = false } = defineProps<{ from: GeneratorFrom; inMenu?: boolean }>()
 
 const generatorLink = computed(() => ({ path: SL_GENERATOR_PATH, state: { generatorFrom: from } }))
 
@@ -125,7 +126,11 @@ const generate = async (): Promise<void> => {
 <template>
   <span v-if="gameData.dataLoaded" class="generate">
     <!-- The button mounts after the controls beside it, and stands before them. -->
-    <PageControlsItem place="bar" :order="-1" v-slot="{ placed }">
+    <PageControlsItem
+      :place="inMenu ? 'more' : 'bar'"
+      :order="inMenu ? -2 : -1"
+      v-slot="{ placed }"
+    >
       <ControlButton
         class="generate-btn"
         :class="{ 'generate-main': !placed }"

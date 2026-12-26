@@ -13,6 +13,16 @@
       { "skill2": 1, "mods": ["aoe", "eryndor"] },
       { "awakening": 1, "mods": ["aoe", "eryndor"] }
     ],
+    "displacement": [{ "ultimate": 1 }],
+    "dodge": [{ "skill3": 1, "mods": ["self"] }],
+    "haste-down": [{ "skill2": 1 }],
+    "immobilize": [{ "ultimate": 1 }],
+    "magic-def-down": [{ "skill2": 1 }, { "awakening": 1 }],
+    "shield": [{ "skill3": 1, "mods": ["atk-based", "self"] }],
+    "shield-synergy": [{ "skill3": 1 }],
+    "target-line": [{ "skill2": 1 }],
+    "target-most": [{ "ultimate": 1 }],
+    "temp-buff": [{ "skill3": 1, "mods": ["self"] }],
     "ult": [{ "ex": 1, "mods": ["opening"] }]
   }
 }

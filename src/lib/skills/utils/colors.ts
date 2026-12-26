@@ -14,7 +14,7 @@ export const SKILL_COLORS = {
   green: 'var(--skill-green)', // bonnie, callan, daimon, isabella, nara, nerion, niru, shadewing, silvina, ulmus
   teal: 'var(--skill-teal)', // faramor, grezhul, ravion, thador
   blue: 'var(--skill-blue)', // cassadee, evie, himmel, hugin, thane
-  sky: 'var(--skill-sky)', // elijah-lailah, estrilda
+  sky: 'var(--skill-sky)', // elijah-lailah, estrilda, lorsan
   steel: 'var(--skill-steel)', // alna
   lavender: 'var(--skill-lavender)', // frieren
   purple: 'var(--skill-purple)', // aneva, gunnar, pandora, reinier, saida, vala

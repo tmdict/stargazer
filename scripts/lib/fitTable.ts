@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { join, relative, sep } from 'node:path'
+import { basename, join, relative, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { build } from 'vite'
@@ -37,6 +37,12 @@ const PACK_GAME_DATA = [`${PACK_COPY}text/skill/hero-charms.json`]
 // `rowInputs`.
 const UNIT_FOLDERS = ['src/data/character/', 'src/data/seasonal/phantimal/']
 
+// A hero's skill file counts for the rows its hero is in, as long as only the
+// module that registers every skill imports it. A file another module takes
+// something from counts for every row.
+const SKILL_FOLDER = 'src/lib/skills/characters/'
+const SKILL_REGISTRAR = 'src/lib/skills/skill.ts'
+
 interface SlFile {
   everyMap: { heroes: number[] }[]
 }
@@ -49,6 +55,7 @@ export interface FitCode {
   encodeSlFits(table: unknown): Promise<Uint8Array>
   fitRow(data: SlFile, heroes: number[], plain: boolean): { row: unknown; reads: unknown }
   rowInputs(data: SlFile, team: SlFile['everyMap'][number], plain: boolean, reads: unknown): unknown
+  rowUnits(data: SlFile, team: SlFile['everyMap'][number], plain: boolean): string[]
   fitTable(stamp: string, seasonal: unknown[], plain: unknown[]): unknown
 }
 
@@ -63,14 +70,24 @@ export const cacheFolder = (root: string): string => join(root, CACHE)
 export const loadFitCode = async (file: string): Promise<FitCode> =>
   (await import(pathToFileURL(file).href)) as FitCode
 
+export interface BuiltFitCode {
+  file: string
+  // The files of this repo it is made of, and the skill files among them that
+  // count for their own hero's rows alone.
+  files: string[]
+  heroFiles: string[]
+  drop: () => void
+}
+
 /** Builds the app's code for the fit table into a folder of its own, which
- * `drop` removes: the built file, and the files of this repo it is made of. */
-export async function buildFitCode(
-  root: string,
-): Promise<{ file: string; files: string[]; drop: () => void }> {
+ * `drop` removes. */
+export async function buildFitCode(root: string): Promise<BuiltFitCode> {
   mkdirSync(cacheFolder(root), { recursive: true })
   const outDir = mkdtempSync(join(cacheFolder(root), 'code-'))
   const drop = (): void => rmSync(outDir, { recursive: true, force: true })
+  const fileOf = (id: string): string =>
+    relative(root, id.replace(/\?.*$/, '')).split(sep).join('/')
+  const heroFiles: string[] = []
   try {
     const built = await build({
       configFile: false,
@@ -78,6 +95,21 @@ export async function buildFitCode(
       resolve: { alias: { '@': join(root, 'src') } },
       logLevel: 'error',
       build: { ssr: ENTRY, outDir, minify: false, copyPublicDir: false },
+      plugins: [
+        {
+          name: 'hero-files',
+          buildEnd() {
+            for (const id of this.getModuleIds()) {
+              const importers = this.getModuleInfo(id)?.importers ?? []
+              if (
+                fileOf(id).startsWith(SKILL_FOLDER) &&
+                importers.every((importer) => fileOf(importer) === SKILL_REGISTRAR)
+              )
+                heroFiles.push(fileOf(id))
+            }
+          },
+        },
+      ],
     })
     const chunks = [built]
       .flat()
@@ -85,9 +117,7 @@ export async function buildFitCode(
       .filter((part) => part.type === 'chunk')
     const [code] = chunks
     if (chunks.length !== 1 || !code) throw new Error('The fit code did not build as one file')
-    const ids = code.moduleIds.map((id) =>
-      relative(root, id.replace(/\?.*$/, '')).split(sep).join('/'),
-    )
+    const ids = code.moduleIds.map(fileOf)
     const other = ids.find(
       (file) =>
         file.startsWith(PACK_COPY) && !PACK_FILES.includes(file) && !PACK_GAME_DATA.includes(file),
@@ -97,7 +127,12 @@ export async function buildFitCode(
       (file) =>
         file.startsWith('src/') && (!file.startsWith(PACK_COPY) || PACK_GAME_DATA.includes(file)),
     )
-    return { file: join(outDir, code.fileName), files: [...new Set(files)].sort(), drop }
+    return {
+      file: join(outDir, code.fileName),
+      files: [...new Set(files)].sort(),
+      heroFiles: heroFiles.sort(),
+      drop,
+    }
   } catch (error) {
     drop()
     throw error
@@ -133,13 +168,23 @@ const digestFiles = (root: string, files: readonly string[]): string =>
 export const fitStamp = (root: string, files: readonly string[], dataFile: Uint8Array): string =>
   digest(digest(dataFile), digestFiles(root, files)).slice(0, 12)
 
-/** What every row is made from: the files the fit code is built of, the unit
- * data files left out. */
-export const rowCode = (root: string, files: readonly string[]): string =>
+/** What every row is made from: the files the fit code is built of, without
+ * those that count for some rows alone. */
+export const rowCode = (
+  root: string,
+  { files, heroFiles }: Pick<BuiltFitCode, 'files' | 'heroFiles'>,
+): string =>
   digestFiles(
     root,
-    files.filter((file) => !UNIT_FOLDERS.some((folder) => file.startsWith(folder))),
+    files.filter(
+      (file) =>
+        !UNIT_FOLDERS.some((folder) => file.startsWith(folder)) && !heroFiles.includes(file),
+    ),
   )
+
+/** The digest of each hero's own skill file, by the hero's name. */
+export const heroCode = (root: string, heroFiles: readonly string[]): Map<string, string> =>
+  new Map(heroFiles.map((file) => [basename(file, '.ts'), digestFiles(root, [file])]))
 
 export const readDataFile = (pack: string): Buffer => readFileSync(join(pack, DATA_FILE))
 

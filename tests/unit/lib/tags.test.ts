@@ -1,22 +1,25 @@
 import { describe, expect, it } from 'vitest'
 
-import { loadCharacters } from '@/lib/dataLoader'
+import { loadArtifacts, loadCharacters, loadPhantimals } from '@/lib/dataLoader'
+import { MECHANIC_TAGS } from '@/lib/mechanicTags'
 import {
   addModifier,
   chipActive,
+  effectTags,
   fromTagQuery,
   headingTags,
   heroChips,
   matchesPick,
-  openingPicks,
   pinnedLevels,
   tagVocabulary,
   toggleChip,
   toTagQuery,
+  usablePicks,
 } from '@/lib/tags'
 import { SLOT_ORDER, type CharacterTags, type TagPick } from '@/lib/types/skill'
 import { loadAppLocales } from '@/utils/localeLoader'
-import { isHeroModifier } from '@/utils/tagData'
+import { mechanicMeaning } from '@/utils/mechanicMeaning'
+import { modifierKind } from '@/utils/tagData'
 
 const pick = (tag: string, ...mods: string[]): TagPick => ({ tag, mods })
 
@@ -52,12 +55,9 @@ describe('skill text', () => {
     ])
   })
 
-  it('opens a hero on the picks it has text for, else on the tag it was clicked under', () => {
+  it('opens a hero on the picks it has text for', () => {
     const picks = [pick('temp-buff', 'opening'), pick('temp-buff', 'global'), pick('summon')]
-    expect(openingPicks(tags, picks, 'dot')).toEqual([pick('temp-buff', 'opening')])
-    expect(openingPicks(tags, [pick('temp-buff', 'global'), pick('summon')], 'temp-buff')).toEqual([
-      pick('temp-buff'),
-    ])
+    expect(usablePicks(tags, picks)).toEqual([pick('temp-buff', 'opening')])
   })
 })
 
@@ -66,7 +66,7 @@ describe('chips', () => {
   const chipsOf = (tags: CharacterTags) =>
     heroChips(
       tags,
-      tagVocabulary([{ tags }], () => false),
+      tagVocabulary([{ tags }], () => 'word'),
     )
 
   // The first effect is the hero's only opening and only single-target one.
@@ -126,39 +126,39 @@ describe('skill headings', () => {
       ],
       dot: [{ skill2: 1 }],
     }
-    const vocabulary = tagVocabulary([{ tags }], (mod) => mod === 'eryndor')
+    const vocabulary = tagVocabulary([{ tags }], (mod) => (mod === 'eryndor' ? 'hero' : 'word'))
     expect(headingTags(tags, vocabulary, 'skill2')).toEqual([
       pick('debuff', 'single', 'global'),
       pick('dot'),
     ])
   })
-})
 
-describe('vocabulary', () => {
-  const solo = (heroes: CharacterTags[]) =>
-    tagVocabulary(
-      heroes.map((tags) => ({ tags })),
-      () => false,
-    ).get('ult')
+  it('keeps two effects of one tag apart where effects are listed', () => {
+    const tags: CharacterTags = {
+      heal: [
+        { ex: 1, mods: ['self'] },
+        { ex: 2, mods: ['ally'] },
+        { ex: 4, mods: ['self'] },
+      ],
+    }
+    const vocabulary = tagVocabulary([{ tags }], () => 'word')
+    expect(effectTags(tags, vocabulary, 'ex')).toEqual([pick('heal', 'self'), pick('heal', 'ally')])
+  })
 
-  it('calls a tag solo only while every attachment carries its one modifier, never a synergy', () => {
-    const opening = { ult: [{ ultimate: 1, mods: ['opening'] }] }
-    expect(solo([opening, opening])!.solo).toBe('opening')
-    expect(solo([opening, { ult: [{ ex: 1 }] }])!.solo).toBeNull()
-    expect(solo([opening, { ult: [{ charm: 1 }, { ex: 1, mods: ['opening'] }] }])!.solo).toBeNull()
-    expect(solo([opening, { ult: [{ ex: 1, mods: ['global'] }] }])!.solo).toBeNull()
-
-    const heroes = [{ tags: { dot: [{ ex: 1, mods: ['shadewing'] }] } }]
-    const isSynergy = (mod: string) => mod === 'shadewing'
-    expect(tagVocabulary(heroes, () => false).get('dot')!.solo).toBe('shadewing')
-    expect(tagVocabulary(heroes, isSynergy).get('dot')!.solo).toBeNull()
+  it('names the heroes of a tag that is about them', () => {
+    const tags: CharacterTags = { 'hero-synergy': [{ awakening: 1, mods: ['isabella'] }] }
+    const vocabulary = tagVocabulary([{ tags }], () => 'hero')
+    expect(headingTags(tags, vocabulary, 'awakening')).toEqual([pick('hero-synergy', 'isabella')])
+    expect(heroChips(tags, vocabulary)).toEqual([
+      { tag: 'hero-synergy', mods: ['isabella'], whole: true },
+    ])
   })
 })
 
 describe('tag links', () => {
   const vocabulary = tagVocabulary(
     [{ tags: { ...apart, ult: [{ ultimate: 1, mods: ['opening'] }], dot: [{ ex: 1 }] } }],
-    () => false,
+    () => 'word',
   )
 
   it('round-trips a pick, modifiers sorted', () => {
@@ -182,21 +182,61 @@ describe('tag links', () => {
   })
 })
 
-// A typo in a hero file would otherwise ship as a new tag or modifier, or pin
+// A typo in a data file would otherwise ship as a new tag or modifier, or pin
 // a slot that does not exist. A tag without an attachment would match no pick.
-describe('hero tag data', () => {
+describe('tag data', () => {
   const heroes = loadCharacters()
   const labels = loadAppLocales()
 
-  it('labels every tag and modifier', () => {
+  it('uses only tags and modifiers of the list', () => {
+    const check = (file: string, tag: string, mods: readonly string[] = []) => {
+      const info = MECHANIC_TAGS.get(tag)
+      expect(info, `${file}: "${tag}" is no tag`).toBeDefined()
+      expect(info!.reserved, `${file}: "${tag}" is still marked reserved`).toBeUndefined()
+      const allowed = info!.mods ?? []
+      expect(
+        mods.filter((mod) => !allowed.includes(mod)),
+        `${file}: modifiers of "${tag}"`,
+      ).toEqual([])
+      expect(mods, `${file}: "${tag}"`).toEqual(info!.fixed ? [info!.fixed] : mods)
+    }
     for (const { name, tags } of heroes) {
       for (const [tag, entries] of Object.entries(tags)) {
-        expect(labels[tag], `${name}: tag "${tag}" has no label`).toBeDefined()
-        for (const mod of entries.flatMap((entry) => entry.mods ?? [])) {
-          expect(isHeroModifier(mod) || mod in labels, `${name}: modifier "${mod}"`).toBe(true)
-        }
+        for (const entry of entries) check(name, tag, entry.mods)
       }
     }
+    for (const { name, tags = [] } of [...loadArtifacts(), ...loadPhantimals()]) {
+      for (const tag of tags) check(name, tag)
+    }
+  })
+
+  it('gives a hero Debuff on every skill that has a stat debuff', () => {
+    const slotsOf = (entries: CharacterTags[string] = []) =>
+      entries.map((entry) => Object.keys(entry).find((key) => key !== 'mods'))
+    for (const { name, tags } of heroes) {
+      const debuffed = slotsOf(tags['debuff'])
+      for (const [tag, entries] of Object.entries(tags)) {
+        if (MECHANIC_TAGS.get(tag)?.group !== 'debuffs') continue
+        expect(
+          slotsOf(entries).filter((slot) => !debuffed.includes(slot)),
+          `${name}: "${tag}" without Debuff`,
+        ).toEqual([])
+      }
+    }
+  })
+
+  // The key alone tells what a modifier names.
+  it('gives no tag the key of a hero', () => {
+    expect(heroes.filter((hero) => MECHANIC_TAGS.has(hero.name))).toEqual([])
+  })
+
+  it('names every tag and modifier of the list and says what each tag means', () => {
+    const words = [...MECHANIC_TAGS].flatMap(([tag, { mods = [] }]) => [
+      tag,
+      ...mods.filter((mod) => modifierKind(mod) !== 'hero'),
+    ])
+    expect(words.filter((key) => !(key in labels))).toEqual([])
+    expect([...MECHANIC_TAGS.keys()].filter((tag) => !mechanicMeaning(tag, 'en'))).toEqual([])
   })
 
   it('pins one slot per attachment', () => {

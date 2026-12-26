@@ -9,7 +9,17 @@
   "range": 5,
   "season": 3,
   "tags": {
+    "atk-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "dmg-reduction": [{ "awakening": 2, "mods": ["self"] }],
     "execute": [{ "awakening": 1 }],
-    "ult-denial": [{ "ex": 1 }]
+    "haste": [{ "ultimate": 1, "mods": ["self"] }],
+    "hp-damage": [{ "awakening": 2, "mods": ["current-hp"] }],
+    "shield": [{ "ultimate": 1, "mods": ["atk-based", "self"] }],
+    "shield-synergy": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "target-line": [{ "skill2": 1 }],
+    "target-top-dmg": [{ "ultimate": 1 }],
+    "temp-buff": [{ "ultimate": 1, "mods": ["self"] }],
+    "ult-denial": [{ "ex": 1 }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
   }
 }

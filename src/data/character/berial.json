@@ -9,12 +9,25 @@
   "range": 1,
   "season": 0,
   "tags": {
+    "charge-at-enemy": [{ "ultimate": 1 }, { "skill2": 1 }],
     "cheat-death": [{ "skill3": 1, "mods": ["self"] }],
     "debuff": [
       { "ultimate": 1, "mods": ["aoe", "eryndor"] },
       { "mastery": 1, "mods": ["single"] }
     ],
+    "dmg-dealt-down": [{ "mastery": 1 }],
+    "dmg-taken-up": [{ "mastery": 1 }],
     "energy-denial": [{ "ultimate": 1 }, { "ex": 1 }],
-    "summon": [{ "ex": 1 }]
+    "fright": [{ "ultimate": 1 }],
+    "heal": [
+      { "skill2": 1, "mods": ["atk-based", "self"] },
+      { "skill3": 1, "mods": ["hp-based", "self"] }
+    ],
+    "invincibility": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["self"] }
+    ],
+    "summon": [{ "ex": 1 }],
+    "summon-buff": [{ "awakening": 2 }]
   }
 }

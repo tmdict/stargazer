@@ -10,6 +10,30 @@
   "season": 4,
   "tags": {
     "airborne": [{ "skill3": 1, "mods": ["kazim"] }],
-    "debuff": [{ "awakening": 1, "mods": ["single"] }]
+    "atk-up": [{ "ex": 4, "mods": ["self"] }],
+    "cleanse": [{ "ex": 4, "mods": ["debuff", "self"] }],
+    "debuff": [{ "awakening": 1, "mods": ["single"] }],
+    "heal": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["hp-based", "self"] }
+    ],
+    "heal-synergy": [{ "ultimate": 1 }, { "ex": 1 }],
+    "hp-loss": [{ "awakening": 1 }],
+    "knockdown": [{ "skill3": 1 }],
+    "max-hp-down": [{ "awakening": 1 }],
+    "max-hp-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "move-spd-up": [{ "skill2": 1, "mods": ["self"] }],
+    "normal-attack-replaced": [{ "ultimate": 1 }],
+    "own-hp-damage": [
+      { "ultimate": 1, "mods": ["max-hp"] },
+      { "skill2": 1, "mods": ["max-hp"] },
+      { "ex": 1, "mods": ["max-hp"] }
+    ],
+    "shield": [{ "ultimate": 1, "mods": ["hp-based", "self"] }],
+    "true-damage": [{ "ultimate": 1 }, { "skill2": 1 }, { "ex": 1 }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["opening", "self"] },
+      { "ex": 1, "mods": ["self"] }
+    ]
   }
 }

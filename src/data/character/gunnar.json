@@ -9,15 +9,29 @@
   "range": 20,
   "season": 6,
   "tags": {
+    "atk-spd-up": [{ "skill3": 1, "mods": ["ally"] }],
+    "atk-up": [
+      { "ultimate": 1, "mods": ["ally"] },
+      { "ex": 4, "mods": ["ally"] }
+    ],
     "debuff": [{ "ultimate": 1, "mods": ["aoe", "eryndor"] }],
     "dot": [
       { "ultimate": 1, "mods": ["shadewing"] },
       { "awakening": 1, "mods": ["shadewing"] }
     ],
+    "heal": [{ "ex": 1, "mods": ["self"] }],
     "heal-denial": [{ "awakening": 1 }],
-    "invincibility": [{ "ex": 4 }],
+    "healing-received-down": [{ "ultimate": 1 }],
+    "hp-damage": [{ "skill2": 1, "mods": ["max-hp"] }],
+    "invincibility": [{ "ex": 4, "mods": ["ally"] }],
+    "range-up": [{ "ultimate": 1, "mods": ["ally"] }],
+    "shield": [{ "skill3": 1, "mods": ["ally", "atk-based", "self"] }],
+    "shield-breaker": [{ "awakening": 1 }],
     "special-target": [{ "ultimate": 1 }],
-    "temp-buff": [{ "skill3": 1, "mods": ["opening", "orion", "perseus", "single"] }]
+    "steadfast": [{ "ultimate": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "target-most": [{ "ultimate": 1 }],
+    "temp-buff": [{ "skill3": 1, "mods": ["ally", "opening", "orion", "perseus", "single"] }]
   },
   "rules": [
     {

@@ -9,14 +9,36 @@
   "range": 5,
   "season": 0,
   "tags": {
+    "atk-down": [{ "awakening": 2 }],
+    "atk-spd-up": [{ "skill2": 1, "mods": ["self"] }],
+    "atk-up": [{ "awakening": 2, "mods": ["self"] }],
     "debuff": [
       { "ex": 1, "mods": ["eryndor", "single"] },
       { "awakening": 2, "mods": ["aoe", "eryndor"] }
     ],
+    "def-penetration-up": [{ "skill3": 1, "mods": ["self"] }],
     "dot": [
       { "ultimate": 1, "mods": ["shadewing"] },
       { "ex": 1, "mods": ["shadewing"] }
     ],
-    "summon": [{ "ultimate": 1 }]
+    "enhanced-normal-attack": [{ "skill3": 1 }],
+    "entangle": [{ "ultimate": 1 }, { "ex": 1 }],
+    "healing-received-down": [{ "ex": 2 }],
+    "magic-def-down": [{ "ex": 1 }, { "awakening": 2 }],
+    "magic-def-up": [
+      { "ex": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["self"] }
+    ],
+    "max-hp-down": [{ "awakening": 2 }],
+    "max-hp-up": [{ "awakening": 2, "mods": ["self"] }],
+    "phys-def-down": [{ "ex": 1 }, { "awakening": 2 }],
+    "phys-def-up": [
+      { "ex": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["self"] }
+    ],
+    "summon": [{ "ultimate": 1 }],
+    "summon-buff": [{ "skill2": 1 }, { "skill2": 3 }, { "skill3": 1 }],
+    "temp-buff": [{ "skill2": 1, "mods": ["self"] }],
+    "vitality-up": [{ "ex": 2, "mods": ["self"] }]
   }
 }

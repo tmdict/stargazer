@@ -146,6 +146,9 @@ export const useGrids = defineStore('grids', () => {
   const getHexScale = (): number => hexSize.value.x / BASE_HEX_RADIUS
 
   const teamView = ref(false)
+  // Shows the enemy half whatever Team view says, which stays as it was set.
+  const wholeBoard = ref(false)
+  const cropsToTeam = computed(() => teamView.value && !wholeBoard.value)
   // Renders every board rotated 180 degrees (the Invert toggle): a pure view
   // transform applied at the layout level, content stays canonical.
   const inverted = ref(false)
@@ -266,7 +269,7 @@ export const useGrids = defineStore('grids', () => {
     minY: number
     maxY: number
   } | null>(() => {
-    if (!teamView.value || contexts.value.length <= 1) return null
+    if (!cropsToTeam.value || contexts.value.length <= 1) return null
     let minX = Infinity
     let maxX = -Infinity
     let minY = Infinity
@@ -303,7 +306,7 @@ export const useGrids = defineStore('grids', () => {
         maps?.[i] ?? DEFAULT_MAP_KEY,
         {
           hexSize,
-          teamView,
+          teamView: cropsToTeam,
           inverted,
           perspective,
           synergy,
@@ -1126,6 +1129,7 @@ export const useGrids = defineStore('grids', () => {
     fitMobileBoard,
     getHexScale,
     teamView,
+    wholeBoard,
     inverted,
     perspective,
     synergy,

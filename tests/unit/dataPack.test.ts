@@ -62,6 +62,7 @@ describe('mirror', () => {
 })
 
 describe('build checks', () => {
+  const APP = { boardPictures: [], unreadOpenings: [] }
   const TERMS = Object.values(GLOSSARY).flat()
   const glossary = (keywords: object[]): string => JSON.stringify({ stats: [], keywords })
 
@@ -113,7 +114,7 @@ describe('build checks', () => {
       '{ "name": { "en": "Stun" }, "description": { "en": "text", "ko": "text" } }',
     )
     put('pack/images/keyword/blind.png', 'png')
-    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), [])).toEqual({
+    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), APP)).toEqual({
       problems: [
         'the en glossary has no description or picture for freeze',
         'the ko glossary has no name for stun',
@@ -138,7 +139,7 @@ describe('build checks', () => {
     ]
     put('repo/src/data/hd/shop/shop.json', JSON.stringify({ reroll: 3, sell: 2, goods }))
     put('repo/src/data/hd/shop/odds.json', JSON.stringify(table('hero')))
-    const problems = () => packProblems(join(dir, 'pack'), join(dir, 'repo'), []).problems
+    const problems = () => packProblems(join(dir, 'pack'), join(dir, 'repo'), APP).problems
 
     put('pack/hd/shop/odds.json', JSON.stringify(table('hero')))
     expect(problems()).toEqual([])
@@ -158,7 +159,7 @@ describe('build checks', () => {
 
   it('stop on a missing paragon frame', () => {
     rmSync(join(dir, 'pack/screenshot-import/frame-p4-crown.png'))
-    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), []).problems).toEqual([
+    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), APP).problems).toEqual([
       'the pack has no screenshot-import/frame-p4-crown.png',
     ])
   })

@@ -1,14 +1,15 @@
 <script setup lang="ts">
-/* A toggle chip with a count. `large` is the size of the dropdown pills
-   it sits beside; `dark` is for the guide's panels. With `join` it is one part
-   of a pill made of several chips, square on the sides where the pill goes
-   on. */
+/* A toggle chip with a count, or with a `note` in its place. `large` is the size
+   of the dropdown pills it sits beside; `dark` is for the guide's panels. With
+   `join` it is one part of a pill made of several chips, square on the sides
+   where the pill goes on. */
 
 import type { PillJoin } from '@/composables/usePillJoins'
 
 defineProps<{
   label: string
-  count: number
+  count?: number
+  note?: string
   active?: boolean
   large?: boolean
   dark?: boolean
@@ -31,7 +32,7 @@ defineProps<{
     :aria-pressed="active"
   >
     <span>{{ label }}</span>
-    <span class="count">{{ count }}</span>
+    <span v-if="note || count !== undefined" class="count">{{ note || count }}</span>
   </button>
 </template>
 

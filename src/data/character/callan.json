@@ -8,7 +8,20 @@
   "energy": [0],
   "range": 1,
   "season": 3,
-  "tags": {},
+  "tags": {
+    "dmg-redirect": [{ "ultimate": 1 }],
+    "heal": [{ "awakening": 1, "mods": ["self"] }],
+    "knockdown": [{ "skill2": 1 }],
+    "shield": [{ "ultimate": 1, "mods": ["hp-based", "self"] }],
+    "shield-synergy": [{ "awakening": 1 }],
+    "stun": [{ "ex": 1 }],
+    "target-all": [{ "ex": 1 }],
+    "target-count-damage": [{ "ex": 1 }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["opening", "self"] },
+      { "ex": 1, "mods": ["self"] }
+    ]
+  },
   "rules": [
     {
       "team": "ally",

@@ -9,10 +9,22 @@
   "range": 8,
   "season": 5,
   "tags": {
+    "atk-up": [{ "mastery": 1, "mods": ["ally", "self"] }],
+    "blind": [{ "ex": 4 }],
     "cheat-death": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "def-penetration-up": [{ "skill3": 1, "mods": ["ally", "self"] }],
     "dot": [{ "ex": 4, "mods": ["shadewing"] }],
     "execute": [{ "skill3": 1 }],
-    "special-target": [{ "skill2": 1 }]
+    "heal": [{ "ex": 1, "mods": ["ally", "hp-based", "self"] }],
+    "hp-damage": [{ "ultimate": 1, "mods": ["lost-hp"] }],
+    "hp-loss": [{ "ex": 4 }],
+    "invincibility": [{ "ultimate": 1, "mods": ["self"] }],
+    "knockback": [{ "skill2": 1 }],
+    "range-up": [{ "skill2": 1, "mods": ["ally"] }],
+    "reposition": [{ "ex": 1 }],
+    "special-target": [{ "skill2": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "target-farthest": [{ "skill3": 1 }]
   },
   "rules": [
     {

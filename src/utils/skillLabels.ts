@@ -1,11 +1,19 @@
 import { ENERGY_KEY, energyAboveLabel, isEnergyPick, type MechanicPick } from '@/lib/mechanics'
+import { MECHANIC_TAGS } from '@/lib/mechanicTags'
 import { tagPick } from '@/lib/tags'
 import type { AppLocale, SkillLocale } from '@/lib/types/i18n'
 import type { PvpTeam } from '@/lib/types/pvp'
-import type { SkillTerms, SlotKey, SlotNumbers, SlotValues, TagPick } from '@/lib/types/skill'
+import type {
+  SkillTerms,
+  SlotKey,
+  SlotNumbers,
+  SlotValues,
+  TagPick,
+  TagPin,
+} from '@/lib/types/skill'
 import { loadAppLocales, loadCharacterLocales, loadGameLocales } from '@/utils/localeLoader'
 import { getSkillFile } from '@/utils/skillLocale'
-import { isHeroModifier, loadTagVocabulary } from '@/utils/tagData'
+import { loadTagVocabulary, modifierKind } from '@/utils/tagData'
 
 /** App-locale label for a key (tag name, slot prefix, etc.); falls back to the key. */
 export function appLabel(key: string, lang: AppLocale): string {
@@ -21,15 +29,23 @@ export const appKeyLabel = (key: string, lang: AppLocale): string =>
 // between them.
 export const textGap = (lang: AppLocale): string => (lang === 'zh' || lang === 'ja' ? '' : ' ')
 
-/** A tag modifier's label in two parts, for a list that sets a hero's name
- * apart: "<Hero> Synergy" is `hero` plus `rest`, any other modifier all `rest`. */
-export function modifierLabelParts(mod: string, lang: AppLocale): { hero?: string; rest: string } {
-  if (!isHeroModifier(mod)) return { rest: appLabel(mod, lang) }
-  return { hero: curatedHeroName(mod, lang), rest: `${textGap(lang)}${appLabel('synergy', lang)}` }
+/** A modifier's label under a tag in two parts, for a list that sets a hero's
+ * name apart: "<Hero> Synergy" is `hero` plus `rest`, or `hero` alone where the
+ * tag is about the hero. Any other modifier is all `rest`, and one that is a tag
+ * itself reads as that tag. */
+export function modifierLabelParts(
+  mod: string,
+  tag: string,
+  lang: AppLocale,
+): { hero?: string; rest: string } {
+  if (modifierKind(mod) !== 'hero') return { rest: appLabel(mod, lang) }
+  const hero = curatedHeroName(mod, lang)
+  if (MECHANIC_TAGS.get(tag)?.namesHeroes) return { hero, rest: '' }
+  return { hero, rest: `${textGap(lang)}${appLabel('synergy', lang)}` }
 }
 
-export function modifierLabel(mod: string, lang: AppLocale): string {
-  const { hero = '', rest } = modifierLabelParts(mod, lang)
+export function modifierLabel(mod: string, tag: string, lang: AppLocale): string {
+  const { hero = '', rest } = modifierLabelParts(mod, tag, lang)
   return hero + rest
 }
 
@@ -40,7 +56,7 @@ export function tagPickLabel(pick: TagPick, lang: AppLocale): string {
   if (pick.mods.length === 0) return tag
   const order = loadTagVocabulary().get(pick.tag)?.mods ?? []
   const mods = [...pick.mods].sort((a, b) => order.indexOf(a) - order.indexOf(b))
-  return `${tag} (${mods.map((mod) => modifierLabel(mod, lang)).join(', ')})`
+  return `${tag} (${mods.map((mod) => modifierLabel(mod, pick.tag, lang)).join(', ')})`
 }
 
 /** A tag named by itself. One that shows as one entry includes its modifier
@@ -79,6 +95,10 @@ const SLOT_LABEL_KEY: Record<SlotKey, string> = {
 export function slotLabel(slot: SlotKey, lang: AppLocale): string {
   return appLabel(SLOT_LABEL_KEY[slot], lang)
 }
+
+/** Where a tag comes from: a skill, or the season charm. */
+export const pinLabel = (pin: TagPin, lang: AppLocale): string =>
+  pin === 'charm' ? appLabel(pin, lang) : slotLabel(pin, lang)
 
 /** Hero display name in a skill-text language: the data pack's `_hero.name` in
  * every language (falling back to the curated en name, then the slug). The

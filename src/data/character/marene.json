@@ -13,10 +13,26 @@
       { "ultimate": 1, "mods": ["kazim"] },
       { "ex": 1, "mods": ["kazim"] }
     ],
+    "buff-synergy": [
+      { "ultimate": 1, "mods": ["haste"] },
+      { "skill2": 1, "mods": ["haste"] },
+      { "ex": 1, "mods": ["haste"] }
+    ],
     "debuff": [
       { "ultimate": 1, "mods": ["eryndor", "global"] },
       { "awakening": 1, "mods": ["aoe", "eryndor"] }
     ],
-    "execute": [{ "ex": 4 }]
+    "dmg-reduction": [{ "ex": 1, "mods": ["self"] }],
+    "execute": [{ "ex": 4 }],
+    "haste": [{ "skill2": 1, "mods": ["self"] }],
+    "healing-received-down": [{ "awakening": 1 }],
+    "hp-damage": [{ "ultimate": 1, "mods": ["max-hp"] }],
+    "invincibility": [{ "ultimate": 1, "mods": ["self"] }],
+    "ranged-def-down": [{ "ultimate": 1 }],
+    "steadfast": [{ "ex": 1 }],
+    "stun": [{ "awakening": 1 }],
+    "target-all": [{ "ultimate": 1 }, { "ex": 1 }],
+    "target-farthest": [{ "skill3": 1 }],
+    "true-damage": [{ "ultimate": 1 }, { "ex": 1 }, { "awakening": 1 }]
   }
 }

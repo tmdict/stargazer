@@ -14,6 +14,27 @@
       { "ultimate": 1, "mods": ["eryndor", "single"] },
       { "awakening": 2, "mods": ["eryndor", "single"] }
     ],
-    "energy-denial": [{ "ultimate": 1 }, { "skill3": 1 }]
+    "defeat-synergy": [{ "awakening": 1 }],
+    "energy-denial": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "heal": [
+      { "ultimate": 1, "mods": ["hp-based", "self"] },
+      { "skill2": 1, "mods": ["self"] },
+      { "awakening": 1, "mods": ["hp-based", "self"] }
+    ],
+    "hp-loss": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["self"] },
+      { "ex": 1, "mods": ["self"] }
+    ],
+    "life-drain-up": [{ "awakening": 2, "mods": ["self"] }],
+    "summon-buff": [{ "awakening": 2 }],
+    "target-all": [{ "ultimate": 1 }, { "ex": 1 }],
+    "target-healthiest": [{ "skill2": 1 }],
+    "target-marked": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "target-top-dmg": [{ "awakening": 2 }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["opening", "self"] },
+      { "ex": 1, "mods": ["self"] }
+    ]
   }
 }

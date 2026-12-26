@@ -9,6 +9,24 @@
   "range": 1,
   "season": 3,
   "tags": {
-    "cheat-death": [{ "ultimate": 1, "mods": ["self"] }]
+    "after-defeat": [{ "ultimate": 1 }],
+    "charge-at-enemy": [{ "skill2": 1 }],
+    "cheat-death": [{ "ultimate": 1, "mods": ["self"] }],
+    "defeat-synergy": [{ "ex": 4 }],
+    "dmg-reduction": [{ "skill3": 1, "mods": ["self"] }],
+    "execution-up": [{ "ex": 4, "mods": ["self"] }],
+    "heal": [{ "skill3": 1, "mods": ["atk-based", "self"] }],
+    "hp-damage": [{ "ultimate": 1, "mods": ["lost-hp"] }],
+    "invincibility": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["self"] }
+    ],
+    "knockdown": [{ "ultimate": 1 }],
+    "shield-breaker": [{ "awakening": 1 }],
+    "target-line": [{ "skill2": 1 }, { "ex": 1 }],
+    "target-most": [{ "ex": 1 }],
+    "target-top-dmg": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "temp-buff": [{ "ex": 4, "mods": ["self"] }],
+    "true-damage": [{ "ultimate": 1 }]
   }
 }

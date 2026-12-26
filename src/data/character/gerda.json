@@ -8,7 +8,25 @@
   "energy": [0],
   "range": 1,
   "season": 3,
-  "tags": {},
+  "tags": {
+    "heal": [
+      { "ultimate": 1, "mods": ["ally", "atk-based", "self"] },
+      { "skill2": 1, "mods": ["ally", "atk-based", "self"] }
+    ],
+    "heal-synergy": [{ "ex": 1 }, { "awakening": 2 }],
+    "hypnotize": [{ "ultimate": 1 }],
+    "interruption": [{ "skill2": 1 }],
+    "reposition": [{ "skill2": 1 }],
+    "shield": [
+      { "skill3": 1, "mods": ["atk-based", "self"] },
+      { "awakening": 2, "mods": ["ally", "atk-based", "self"] }
+    ],
+    "stun": [{ "skill3": 1 }, { "awakening": 1 }],
+    "unaffected": [
+      { "skill2": 1, "mods": ["opening", "self"] },
+      { "ex": 3, "mods": ["ally", "self"] }
+    ]
+  },
   "rules": [
     {
       "team": "ally",

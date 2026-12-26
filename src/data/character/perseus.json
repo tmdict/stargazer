@@ -9,7 +9,30 @@
   "range": 1,
   "season": 5,
   "tags": {
-    "temp-buff": [{ "skill3": 1, "mods": ["aoe", "opening", "orion"] }]
+    "atk-spd-up": [{ "skill2": 1, "mods": ["self"] }],
+    "atk-up": [{ "skill3": 1, "mods": ["ally", "self"] }],
+    "buff-synergy": [{ "ex": 1, "mods": ["temp-buff"] }],
+    "dmg-boost": [{ "ex": 1, "mods": ["self"] }],
+    "dmg-reduction": [{ "ex": 1, "mods": ["self"] }],
+    "heal": [{ "skill3": 1, "mods": ["hp-based", "self"] }],
+    "knockback": [{ "ultimate": 1 }],
+    "magic-def-up": [{ "skill3": 1, "mods": ["ally", "self"] }],
+    "max-hp-up": [{ "skill3": 1, "mods": ["self"] }],
+    "phys-def-up": [{ "skill3": 1, "mods": ["ally", "self"] }],
+    "reposition": [{ "ultimate": 1 }],
+    "shield": [{ "skill2": 1, "mods": ["atk-based", "self"] }],
+    "shield-synergy": [{ "skill2": 1 }],
+    "stun": [{ "ultimate": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "temp-buff": [
+      { "skill2": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["ally", "aoe", "opening", "orion", "self"] }
+    ],
+    "true-damage": [{ "ex": 3 }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "ex": 3, "mods": ["self"] }
+    ]
   },
   "rules": [
     {

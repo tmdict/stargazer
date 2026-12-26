@@ -8,5 +8,22 @@
   "energy": [500],
   "range": 1,
   "season": 7,
-  "tags": {}
+  "tags": {
+    "defeat-synergy": [{ "ultimate": 1 }],
+    "dmg-reduction": [{ "awakening": 1, "mods": ["self"] }],
+    "heal": [
+      { "ultimate": 1, "mods": ["hp-based", "self"] },
+      { "skill2": 1, "mods": ["atk-based", "self"] },
+      { "skill3": 1, "mods": ["hp-based", "self"] }
+    ],
+    "heal-synergy": [{ "ultimate": 1 }, { "ex": 1 }],
+    "knockdown": [{ "skill3": 1 }],
+    "magic-def-up": [{ "ex": 1, "mods": ["self"] }],
+    "max-hp-up": [{ "ex": 1, "mods": ["self"] }],
+    "own-hp-damage": [{ "ex": 3, "mods": ["max-hp"] }],
+    "phys-def-up": [{ "ex": 1, "mods": ["self"] }],
+    "resilience-up": [{ "ex": 1, "mods": ["self"] }],
+    "steadfast": [{ "ex": 3 }],
+    "stun": [{ "ultimate": 1 }]
+  }
 }

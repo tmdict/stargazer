@@ -1,0 +1,6 @@
+{
+  "en": "makes {targets} {state}",
+  "ja": "{targets}を{state}状態にする",
+  "ko": "{targets}에게 {state} 부여",
+  "zh": "使{targets}进入{state}状态"
+}

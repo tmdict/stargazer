@@ -2,12 +2,12 @@
  * The tag rules live in tags.ts; this holds the energy rule, the pick that is
  * either, and its link. Pure and free of the data loader, like tags.ts. */
 
+import { MECHANIC_TAGS } from '@/lib/mechanicTags'
 import { fromTagQuery, matchesPick, toTagQuery, type TagVocabulary } from '@/lib/tags'
 import type { CharacterType } from '@/lib/types/character'
 import type { TagPick } from '@/lib/types/skill'
 
-/** The energy filter's label key, its place among the tag keys and its card's
- * id on the Mechanics guide. */
+/** The energy filter's label key and its place among the tag keys. */
 export const ENERGY_KEY = 'init-energy'
 
 export const ENERGY_MIN = 0
@@ -56,6 +56,10 @@ export function matchesMechanic(
  * list them: the tags with the energy filter among them. */
 export const mechanicKeys = (vocabulary: TagVocabulary): string[] =>
   [...vocabulary.keys(), ENERGY_KEY].sort()
+
+/** Whether a filter menu offers the mechanic without a link that picks it. */
+export const inMenus = (key: string): boolean =>
+  key === ENERGY_KEY || MECHANIC_TAGS.get(key)?.menu === true
 
 /** Query of a mechanic link: a tag link, or `?energy=500`. */
 export function toMechanicQuery(

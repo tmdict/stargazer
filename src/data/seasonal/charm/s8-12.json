@@ -1,5 +1,19 @@
 {
   "id": "s8-12",
+  "tags": {
+    "dmg-boost": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally"]
+    },
+    "dmg-reduction": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally"]
+    },
+    "energy-recovery-up": {
+      "tiers": [3, 4],
+      "mods": ["ally"]
+    }
+  },
   "rules": [
     {
       "team": "ally",

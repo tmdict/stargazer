@@ -295,18 +295,52 @@ Mechanic tags say which skill level or charm tier carries which effect. A hero's
 ```jsonc
 "tags": {
   "special-target": [{ "skill2": 1 }],
-  "temp-buff": [{ "ultimate": 1 }, { "skill3": 1, "mods": ["opening"] }],
+  "temp-buff": [{ "ultimate": 1, "mods": ["ally", "self"] }, { "skill3": 1, "mods": ["ally", "opening"] }],
   "debuff": [{ "ex": 1, "mods": ["eryndor", "global"] }]
 }
 ```
 
 `special-target` marks a skill that goes to a particular unit chosen by where units stand, which a board draws as an arrow, a highlighted unit or a badge on a unit. A test holds every hero with a drawn skill to it, both ways.
 
-Each attachment describes one effect and pins exactly one `{ slot: level }` or `{ "charm": tier }`. Charm pins are not written in the hero file: they are joined at load time from the charm's own tags ([Seasonal Content](./SEASONAL.md#charms)). Separate effects on the same level need separate attachments. Optional `mods` are label keys or hero slugs denoting synergies. A `TagPick` matches only when one attachment carries every requested modifier, so modifiers on unrelated effects cannot combine into a match.
+Each attachment describes one effect and pins exactly one `{ slot: level }` or `{ "charm": tier }`. Charm pins are not written in the hero file: they are joined at load time from the charm's own tags ([Seasonal Content](./SEASONAL.md#charms)). Separate effects on the same level need separate attachments. Optional `mods` are modifiers. A `TagPick` matches only when one attachment carries every requested modifier, so modifiers on unrelated effects cannot combine into a match.
 
-`tagVocabulary` derives tags and modifiers from hero data; labels live in `src/locales/app/<key>.json`. A tag whose attachments all carry the same single modifier becomes one combined entry. Synergies are excluded from that rule because they describe a partner rather than the effect. Shared rules live in `src/lib/tags.ts`, independent of the data loader, for hero lists, skill chips and the Mechanics guide.
+A buff or a protection says who gets it: `self`, `ally`, or both on one attachment when the hero and an ally get the same effect. The modifiers for its reach (`single`, `aoe`, `global`) and for the heroes who share it describe what allies get, so a buff on the hero alone carries none of them. A stat debuff (`atk-down`) always comes with `debuff` on the same skill, which a test holds, so the small set of the menus finds it too.
+
+`src/lib/mechanicTags.ts` lists every tag a data file may use, with its group on the Mechanics guide and the modifiers it may carry. A test holds the hero, charm, artifact and phantimal files to it. A tag's label is in `src/locales/app/<key>.json`, and one line on what it means, which the guide shows under a pick, in `src/locales/mechanic/<key>.json`. The list also says:
+
+- `menu`: the tag is one of the small set that the filter menus, the Charms and Seasonal lists and the Guide page's tiles show. The Mechanics guide shows every tag, and a link can pick any. A menu lists a picked tag outside the set for as long as it is picked, so a list never looks filtered by nothing.
+- `fixed`: the one modifier that every attachment of the tag carries. Its name includes it, "Ult (Opening)", and it has no second layer to choose from.
+- `namesHeroes`: the tag is about the heroes among its modifiers, as `hero-synergy` is. They show on chips and skill headings, by name alone: "Hero Synergy (Silvina)".
+- `reserved`: no hero has the tag yet, so it shows nowhere.
+- `aliases`: other names the guide's search finds the tag by, besides its label in every site language.
+- `gainsFromTags`: a synergy whose modifiers are the tags it gains from, as Haste under `buff-synergy`. Picked with one of them, it offers the heroes who give it.
+
+A modifier is a key of one of three kinds, and `modifierKind` tells them apart by looking the key up. No file or link says which it is, so no two kinds may share a key:
+
+| Kind | Reads as                 | Example                                    |
+| ---- | ------------------------ | ------------------------------------------ |
+| word | its label                | `opening` under `temp-buff`: "Opening"     |
+| tag  | that tag's name          | `debuff` under `cleanse`: "Debuff"         |
+| hero | a synergy with that hero | `orion` under `temp-buff`: "Orion Synergy" |
+
+A hero modifier stays off the chips and skill headings, except under a tag with `namesHeroes`.
+
+`tagVocabulary` collects the tags and modifiers in use from the hero data. Shared rules live in `src/lib/tags.ts`, independent of the data loader, for hero lists, skill chips and the Mechanics guide.
+
+A hero's skill page and modal show the chips of the small set, above and beside each skill, and a last chip counts the hero's other mechanics and links to the Mechanics guide. A tag the page was opened on shows as well.
 
 Active chips combine as any-of and show matching slots or charms in full. A tagged upgrade cannot stand alone because its text depends on earlier levels.
+
+### The Mechanics guide
+
+`GuideMechanicsView` shows two sides that answer each other. The list on the left has every mechanic by group, with the number of heroes on the right who have it. Its order is by how many heroes have a mechanic at all, so a row keeps its place whatever is picked, and the energy filter is the last row under Energy & Ultimate. The right side holds every hero, then with a selection the ones who have every pick, each with the skills that carry it, and below them the ones who have only some.
+
+| Pressed or pointed at | The other side                                                |
+| --------------------- | ------------------------------------------------------------- |
+| a mechanic            | keeps the heroes who have it; pointing at it only lights them |
+| a hero                | lights that hero's mechanics; the hero's skills list them     |
+
+`useMechanicPicks` holds the selection, in the order it was made. A search finds mechanics and heroes: the mechanics it names narrow the list, and one that names only heroes leaves the list whole and shows those heroes. A mechanic found by another name shows that name beside its own. On a phone one side shows at a time, with a button for each in the page's bar.
 
 ### Initial energy filter
 
@@ -320,18 +354,32 @@ The `/skills` index replaces its query when the mechanic filter changes, making 
 
 | Parameter | Example          | Holds                                                                    |
 | --------- | ---------------- | ------------------------------------------------------------------------ |
-| `tag`     | `debuff`         | A tag in use in the hero data.                                           |
+| `tag`     | `debuff`         | A tag in use in the hero data, in the menus or not.                      |
 | `mods`    | `eryndor,global` | Optional modifiers, comma-separated and sorted, each in use under `tag`. |
 | `energy`  | `500`            | A whole hundred from 0 to 900, written as the plain number.              |
 
 ```
 /skills?tag=debuff&mods=eryndor,global
-/guide/mechanics?tag=temp-buff&mods=opening#temp-buff
+/guide/mechanics?tag=temp-buff&mods=opening
 /skills?energy=500
-/guide/mechanics?energy=500#init-energy
+/guide/mechanics?energy=500
 ```
 
-The guide index adds the card id as a fragment: the tag or `init-energy`. Unknown tags or modifiers, invalid energy values or spellings (`0500`), repeated parameters, or energy combined with tag parameters apply no filter. Silently narrowing or widening a malformed pick would misrepresent its author's selection. A combined entry writes its modifier (`?tag=ult&mods=opening`), and `?tag=ult` reads identically. Queries apply after mount because pre-rendered HTML has no query state.
+A link to the Mechanics guide that names its tag in the fragment alone (`/guide/mechanics#haste`) picks it too.
+
+The guide also takes a link to one hero, which the "+N" chip on a hero's skills uses:
+
+| Parameter | Example | Holds                                           |
+| --------- | ------- | ----------------------------------------------- |
+| `hero`    | `nara`  | A hero, by the name in their skill page's link. |
+
+```
+/guide/mechanics?hero=nara
+```
+
+It opens with that hero shown, their mechanics lit and nothing picked. A link that names nothing the guide knows opens it with nothing picked, and `hero` is ignored in a link that also names a tag, a modifier or an energy value.
+
+Unknown tags or modifiers, invalid energy values or spellings (`0500`), repeated parameters, or energy combined with tag parameters apply no filter. Silently narrowing or widening a malformed pick would misrepresent its author's selection. A combined entry writes its modifier (`?tag=ult&mods=opening`), and `?tag=ult` reads identically. Queries apply after mount because pre-rendered HTML has no query state.
 
 ## Stored preferences
 

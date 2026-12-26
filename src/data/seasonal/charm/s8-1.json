@@ -1,0 +1,20 @@
+{
+  "id": "s8-1",
+  "tags": {
+    "atk-spd-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "def-penetration-up": {
+      "tiers": [3, 4],
+      "mods": ["self"]
+    },
+    "enhanced-normal-attack": {
+      "tiers": [1, 2, 3, 4]
+    },
+    "heal": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    }
+  }
+}

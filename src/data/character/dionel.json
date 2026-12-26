@@ -10,6 +10,22 @@
   "season": 0,
   "tags": {
     "airborne": [{ "ultimate": 1, "mods": ["kazim"] }],
-    "debuff": [{ "ex": 3, "mods": ["eryndor", "global"] }]
+    "atk-spd-up": [{ "skill3": 1, "mods": ["self"] }],
+    "atk-up": [{ "skill3": 1, "mods": ["self"] }],
+    "buff-synergy": [{ "skill3": 1, "mods": ["temp-buff"] }],
+    "debuff": [{ "ex": 3, "mods": ["eryndor", "global"] }],
+    "defeat-synergy": [{ "ultimate": 4 }],
+    "execution-up": [{ "awakening": 1, "mods": ["self"] }],
+    "healing-received-down": [{ "ex": 3 }],
+    "hp-damage": [{ "ex": 3, "mods": ["current-hp"] }],
+    "invincibility": [{ "ultimate": 1, "mods": ["self"] }],
+    "normal-attack-replaced": [{ "skill2": 1 }],
+    "reposition": [{ "skill2": 3 }],
+    "shield": [{ "awakening": 2, "mods": ["hp-based", "self"] }],
+    "target-all": [{ "ex": 1 }],
+    "target-line": [{ "skill2": 1 }],
+    "target-most": [{ "ultimate": 1 }],
+    "temp-buff": [{ "skill3": 1, "mods": ["self"] }],
+    "true-damage": [{ "ex": 1 }]
   }
 }

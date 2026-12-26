@@ -13,12 +13,31 @@
       { "skill3": 1, "mods": ["kazim"] },
       { "ex": 1, "mods": ["kazim"] }
     ],
+    "atk-down": [{ "mastery": 1 }],
+    "atk-up": [
+      { "mastery": 1, "mods": ["ally"] },
+      { "awakening": 1, "mods": ["ally"] }
+    ],
     "debuff": [
       { "mastery": 1, "mods": ["eryndor", "single"] },
       { "ex": 1, "mods": ["single"] }
     ],
+    "displacement": [{ "skill2": 1 }],
+    "dmg-reduction": [{ "ex": 3, "mods": ["ally"] }],
+    "dmg-taken-up": [{ "ex": 1 }],
     "energy-battery": [{ "skill3": 4 }],
-    "special-target": [{ "skill2": 1 }]
+    "heal": [
+      { "skill2": 1, "mods": ["ally"] },
+      { "skill3": 2, "mods": ["atk-based", "self"] },
+      { "skill3": 4, "mods": ["ally", "atk-based", "self"] }
+    ],
+    "hp-damage": [{ "skill3": 1, "mods": ["current-hp"] }],
+    "imprison": [{ "ultimate": 1 }],
+    "interruption": [{ "skill3": 1 }],
+    "knockdown": [{ "ex": 1 }],
+    "special-target": [{ "skill2": 1 }],
+    "target-healthiest": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "target-symmetrical": [{ "skill2": 1 }]
   },
   "rules": [
     {

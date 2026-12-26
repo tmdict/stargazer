@@ -31,7 +31,7 @@ import { formatToCamelCase } from '@/utils/nameFormatting'
  */
 
 const LOCALES_DIR = 'src/locales'
-const T_CATEGORIES = ['app', 'character', 'artifact', 'game'] as const
+const CATEGORIES = ['app', 'character', 'artifact', 'game', 'mechanic', 'opening'] as const
 
 function walkJsonFiles(dir: string): string[] {
   const out: string[] = []
@@ -79,7 +79,7 @@ function loadCategoryKeys(category: string): Map<string, Record<string, unknown>
 }
 
 describe('locale files', () => {
-  const dicts = new Map(T_CATEGORIES.map((c) => [c as string, loadCategoryKeys(c)]))
+  const dicts = new Map(CATEGORIES.map((c) => [c as string, loadCategoryKeys(c)]))
 
   it('every entry has exactly one string per app locale', () => {
     const locales = [...APP_LOCALES].sort()

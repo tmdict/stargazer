@@ -1,0 +1,6 @@
+{
+  "en": "{action} for {seconds} s",
+  "ja": "{action}（{seconds}秒間）",
+  "ko": "{action} ({seconds}초)",
+  "zh": "{action}，持续{seconds}秒"
+}

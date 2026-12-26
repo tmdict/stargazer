@@ -10,9 +10,25 @@
   "season": 0,
   "tags": {
     "cheat-death": [{ "ultimate": 1, "mods": ["ally"] }],
+    "defeat-synergy": [{ "ultimate": 2 }],
+    "heal": [
+      { "ultimate": 1, "mods": ["ally", "hp-based"] },
+      { "skill3": 1, "mods": ["ally"] }
+    ],
     "heal-denial": [{ "awakening": 1 }],
+    "hero-synergy": [{ "awakening": 2, "mods": ["daimon", "shemira"] }],
+    "hp-damage": [
+      { "skill2": 1, "mods": ["lost-hp"] },
+      { "skill3": 1, "mods": ["max-hp"] }
+    ],
+    "hp-loss": [{ "ultimate": 1 }],
+    "magic-def-up": [{ "awakening": 2, "mods": ["ally"] }],
+    "normal-attack-replaced": [{ "awakening": 2 }],
+    "phys-def-up": [{ "awakening": 2, "mods": ["ally"] }],
     "special-target": [{ "ex": 1 }],
-    "temp-buff": [{ "awakening": 2, "mods": ["single"] }],
+    "target-all": [{ "skill3": 1 }],
+    "target-weakest": [{ "skill2": 1 }],
+    "temp-buff": [{ "awakening": 2, "mods": ["ally", "single"] }],
     "ult": [{ "ex": 1, "mods": ["opening"] }]
   },
   "rules": [

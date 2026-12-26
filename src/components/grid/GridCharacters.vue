@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue'
 
 import CharacterTooltip from '../CharacterTooltip.vue'
 import PhantimalTooltip from '../PhantimalTooltip.vue'
-import PortraitImage from '../PortraitImage.vue'
 import HoldRing from '../ui/HoldRing.vue'
 import IconInfo from '../ui/IconInfo.vue'
 import TooltipPopup from '../ui/TooltipPopup.vue'
@@ -11,6 +10,7 @@ import BuffTileText from './BuffTileText.vue'
 import BuffTileTooltip from './BuffTileTooltip.vue'
 import GridPointer from './GridPointer.vue'
 import UnitBadge from './UnitBadge.vue'
+import UnitPortrait from './UnitPortrait.vue'
 import DuelPiecePicker, { type DuelPiecePick } from '@/components/hd/DuelPiecePicker.vue'
 import DuelPieceSlot from '@/components/hd/DuelPieceSlot.vue'
 import DuelTierChips from '@/components/hd/DuelTierChips.vue'
@@ -26,6 +26,7 @@ import { heroInspectTarget, unitInspectTarget, useInspect } from '@/composables/
 import { useLongPress } from '@/composables/useLongPress'
 import { useSelectionState } from '@/composables/useSelectionState'
 import { useUnitLabels } from '@/composables/useUnitLabels'
+import { useUnitSprite } from '@/composables/useUnitSprite'
 import { ATTR_SKILL_MODE } from '@/lib/characters/attributes'
 import {
   getCharacter,
@@ -34,12 +35,12 @@ import {
   isHeroUnit,
   toBaseHeroId,
 } from '@/lib/characters/character'
-import { inPhantimalBand, isPhantimalId, phantimalOwnerId } from '@/lib/characters/phantimal'
+import { inPhantimalBand, isPhantimalId } from '@/lib/characters/phantimal'
 import { isTrialHeroId } from '@/lib/characters/trial'
 import { decomposeUnitId } from '@/lib/characters/unitBand'
 import { DUEL_ATTR_EQUIPMENT, DUEL_ATTR_TIER, DUEL_TIERS, type DuelTier } from '@/lib/hd/board'
 import { hasDuelTierChoice } from '@/lib/hd/units'
-import { PORTRAIT_RADIUS, STANDING_POINTER_HEIGHT, type Point } from '@/lib/layout'
+import { STANDING_POINTER_HEIGHT, type Point, type UnitStand } from '@/lib/layout'
 import { buffAt } from '@/lib/mapModeLists'
 import { SKILL_MODES, type SkillMode } from '@/lib/skills/skillModes'
 import type { CharacterType } from '@/lib/types/character'
@@ -62,6 +63,10 @@ interface Props {
   showRules: boolean
   // The ally units Placement tips fades while its card shows, by tile.
   faded?: ReadonlySet<number> | null
+  // A step of the Opening list: where each unit stands then and the units its
+  // skill passes over, by the tile they were placed on.
+  stands?: ReadonlyMap<number, UnitStand> | null
+  passedOver?: ReadonlySet<number> | null
   showSkin: boolean
   showSkills: boolean
   showBuffTiles?: boolean
@@ -85,6 +90,9 @@ const { unitName, placeLabel } = useUnitLabels()
 const grids = useGrids()
 
 const { startDrag, endDrag } = useDragDrop()
+const { dimensions: characterDimensions, spriteStyle, spriteImage } = useUnitSprite()
+
+const standOf = (hexId: number): UnitStand => props.stands?.get(hexId) ?? { tile: hexId, shift: 0 }
 const { liftedHexId, liftedGridId, setLiftedHex, clearLiftedHex } = useSelectionState()
 
 // Hover tooltip: the same hero or phantimal card as the pickers. Dismissed on
@@ -187,56 +195,8 @@ const liftPill = computed(() => {
   }
 })
 
-const getCharacterName = (characterId: number, hexId: number): string => {
-  const team = getCharacterTeam(ctx.grid, hexId)
-  if (team) {
-    const customImageName = ctx.getImageModifierForCharacter(characterId, team)
-    if (customImageName) {
-      return customImageName
-    }
-  }
-
-  return gameDataStore.getCharacterNameById(characterId) || 'Unknown'
-}
-
-// Looked up by the drawn picture, because a skill's picture has skins of its own.
-const getUnitImage = (characterId: number, hexId: number): string => {
-  const name = getCharacterName(characterId, hexId)
-  return (
-    (props.showSkin && gameDataStore.getOutfitImage(name)) || gameDataStore.getCharacterImage(name)
-  )
-}
-
-// Phantimals reuse the character wrapper's positioning, drag, lift and
-// perspective; only image and colour differ.
-
-// A companion a phantimal spawned renders through the same branch, under its
-// owner skill's companion portrait.
-const phantimalUrl = (characterId: number) =>
-  gameDataStore.getCharacterImage(gameDataStore.getPhantimalUnitSlug(characterId) ?? '')
-
-// A phantimal id with no data is retired seasonal content: the id stays in the
-// team (removable/replaceable like any unit) and renders as a placeholder.
-const isRetiredPhantimal = (characterId: number): boolean =>
-  inPhantimalBand(characterId) && !gameDataStore.getPhantimalById(phantimalOwnerId(characterId))
-
-// Base character size (at 40px hex radius)
-const BASE_CHARACTER_SIZE = 2 * PORTRAIT_RADIUS
-const BASE_CHARACTER_OFFSET = PORTRAIT_RADIUS
 const BASE_BADGE_SIZE = 22
 const BASE_PIECE_SIZE = 32
-
-const characterDimensions = computed(() => {
-  const scale = ctx.hexScale
-  return {
-    size: BASE_CHARACTER_SIZE * scale,
-    offset: BASE_CHARACTER_OFFSET * scale,
-    borderWidth: Math.max(2, 3 * scale),
-  }
-})
-
-// For a unit drawn as its name, which has no picture to show.
-const nameSize = computed(() => ({ fontSize: `${characterDimensions.value.size * 0.2}px` }))
 
 // The mode button reaches past its drawn badge, so a near miss lands on the
 // button rather than on the portrait, where a click removes the hero.
@@ -251,26 +211,7 @@ const badgeDimensions = computed(() => {
   }
 })
 
-const getCharacterStyle = (hexId: number) => {
-  const position = ctx.layout.hexToPixel(ctx.grid.getHexById(hexId))
-  const { size, offset, borderWidth } = characterDimensions.value
-
-  const baseStyle: Record<string, string> = {
-    position: 'absolute',
-    left: `${position.x - offset}px`,
-    top: `${position.y - offset}px`,
-    width: `${size}px`,
-    height: `${size}px`,
-    '--character-border-width': `${borderWidth}px`,
-  }
-
-  if (ctx.perspective) {
-    baseStyle.transform = ctx.layout.standingTransform(offset)
-    baseStyle.transformOrigin = 'center'
-  }
-
-  return baseStyle
-}
+const getCharacterStyle = (hexId: number) => spriteStyle(standOf(hexId))
 
 const handleDragStart = (event: DragEvent, hexId: number, characterId: number) => {
   if (props.isMapEditorMode) return
@@ -294,7 +235,7 @@ const handleDragStart = (event: DragEvent, hexId: number, characterId: number) =
   startDrag(
     event,
     { ...from, hero },
-    getUnitImage(characterId, hexId),
+    spriteImage(characterId, getCharacterTeam(ctx.grid, hexId), props.showSkin),
     duelBackdrops.value.get(hexId),
   )
 }
@@ -355,7 +296,7 @@ const spoken = (hexId: number, characterId: number) => {
 // tips', which already names the tile.
 const hoverCardAt = (hexId: number, characterId: number): HoverCard | undefined => {
   const enemy = getCharacterTeam(ctx.grid, hexId) === Team.ENEMY
-  const buff = props.showBuffTiles ? buffAt(ctx.buffs, hexId) : undefined
+  const buff = props.showBuffTiles ? buffAt(ctx.buffs, standOf(hexId).tile) : undefined
   const card = props.showHover || (props.showRules && enemy) ? cardAt(characterId) : undefined
   const duel = duelMarkAt(hexId)
   const own = card?.kind === 'hero' && duel ? { ...card, duel } : card
@@ -365,12 +306,12 @@ const hoverCardAt = (hexId: number, characterId: number): HoverCard | undefined 
 }
 
 const handleMouseEnter = (event: MouseEvent, hexId: number, characterId: number) => {
-  emit('unitEnter', hexId)
+  emit('unitEnter', standOf(hexId).tile)
   show(event, hoverCardAt(hexId, characterId))
 }
 
 const handleMouseLeave = (hexId: number) => {
-  emit('unitLeave', hexId)
+  emit('unitLeave', standOf(hexId).tile)
   hideTooltip()
 }
 
@@ -383,11 +324,8 @@ const visiblePlacements = computed(() => {
   const filtered = ctx.teamView
     ? all.filter(([hexId]) => getCharacterTeam(ctx.grid, hexId) === Team.ALLY)
     : all
-  return filtered.sort(
-    ([a], [b]) =>
-      ctx.layout.hexToPixel(ctx.grid.getHexById(a)).y -
-      ctx.layout.hexToPixel(ctx.grid.getHexById(b)).y,
-  )
+  const y = (hexId: number) => ctx.layout.hexToPixel(ctx.grid.getHexById(standOf(hexId).tile)).y
+  return filtered.sort(([a], [b]) => y(a) - y(b) || standOf(a).shift - standOf(b).shift)
 })
 
 interface ModeButton {
@@ -621,6 +559,7 @@ const liftedMode = computed(() =>
         readonly: readonly,
         lifted: liftedHexId === hexId && liftedGridId === ctx.id,
         'rules-faded': faded?.has(hexId),
+        'passed-over': passedOver?.has(hexId),
         'piece-target': pieceOverHexId === hexId,
       }"
       :style="getCharacterStyle(hexId)"
@@ -639,34 +578,11 @@ const liftedMode = computed(() =>
       @mouseleave="handleMouseLeave(hexId)"
     >
       <div class="character-content">
-        <!-- draggable=false keeps the wrapper div as the drag source. Images are
-             draggable by default, and a swap can replace this node mid-drag
-             (character↔phantimal flips the v-if branch). Dragend fired on a
-             detached source never reaches the wrapper or document listeners,
-             leaving the drag ghost stuck. -->
-        <span
-          v-if="isRetiredPhantimal(characterId)"
-          class="character-image phantimal retired-unit"
-          :style="{ fontSize: `${characterDimensions.size * 0.4}px` }"
-          :title="i18n.t('app.retired')"
-        >
-          ?
-        </span>
-        <PortraitImage
-          v-else-if="inPhantimalBand(characterId)"
-          :src="phantimalUrl(characterId)"
-          :name="unitName(characterId)"
-          class="character-image phantimal"
-          :style="nameSize"
-          draggable="false"
-        />
-        <PortraitImage
-          v-else
-          :src="getUnitImage(characterId, hexId)"
-          :name="unitName(characterId)"
-          class="character-image"
-          :style="[nameSize, { backgroundImage: duelBackdrops.get(hexId) }]"
-          draggable="false"
+        <UnitPortrait
+          :unit-id="characterId"
+          :team="getCharacterTeam(ctx.grid, hexId)"
+          :show-skin
+          :backdrop="duelBackdrops.get(hexId)"
         />
         <GridPointer v-if="ctx.perspective" />
         <HoldRing v-if="holdingHexId === hexId" />
@@ -869,7 +785,8 @@ const liftedMode = computed(() =>
   cursor: default;
 }
 
-.character.rules-faded {
+.character.rules-faded,
+.character.passed-over {
   opacity: 0.35;
 }
 
@@ -1063,34 +980,5 @@ const liftedMode = computed(() =>
   border: 5px solid transparent;
   border-top: 0;
   border-bottom-color: var(--color-primary);
-}
-
-.retired-unit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-weight: 700;
-  user-select: none;
-}
-
-/* The disc is a shadow on this box because image export rounds separate boxes to whole
-   pixels independently, which pushes stacked circles off-centre. */
-.character-image {
-  --disc: var(--unit-disc);
-  position: absolute;
-  top: var(--character-border-width, 3px);
-  left: var(--character-border-width, 3px);
-  width: calc(100% - 2 * var(--character-border-width, 3px));
-  height: calc(100% - 2 * var(--character-border-width, 3px));
-  border-radius: 50%;
-  object-fit: cover;
-  border: var(--character-border-width, 3px) solid var(--unit-ring);
-  background-color: var(--disc);
-  box-shadow: 0 0 0 var(--character-border-width, 3px) var(--disc);
-}
-
-.character-image.phantimal {
-  --disc: var(--unit-disc-phantimal);
 }
 </style>

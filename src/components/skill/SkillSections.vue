@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, provide, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import SkillCharmSection from './SkillCharmSection.vue'
 import SkillDuelLink from './SkillDuelLink.vue'
@@ -7,8 +8,9 @@ import SkillKeywordTooltip from './SkillKeywordTooltip.vue'
 import SkillSection from './SkillSection.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { getCharmForHero, loadCharacters } from '@/lib/dataLoader'
+import { guidePath } from '@/lib/guide'
 import { hasDuelPart } from '@/lib/hd/interactions'
-import { ownEnergy } from '@/lib/mechanics'
+import { inMenus, ownEnergy } from '@/lib/mechanics'
 import { skillPath } from '@/lib/skillPath'
 import {
   chipActive,
@@ -25,6 +27,7 @@ import { SLOT_ORDER, type TagPick, type TagPin } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { isChunkLoadError, reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
 import { ContentInModalKey, setupSkillContentMeta } from '@/utils/contentMeta'
+import { interpolate } from '@/utils/interpolate'
 import {
   appLabel,
   curatedHeroName,
@@ -72,13 +75,25 @@ const initial = (props.initialChips ?? []).map((pick) => chipPick(pick, vocabula
 // A pick this hero does not satisfy would hide every slot, so those are left off.
 const picks = ref<readonly TagPick[]>(usablePicks(tags, initial))
 
+// A hero can have too many mechanics for one glance, so the page shows those the
+// filter menus offer, and the Mechanics guide holds the rest. A tag the page was
+// opened on shows as well.
+const linked = new Set(initial.map(({ tag }) => tag))
+const shows = (tag: string): boolean => inMenus(tag) || linked.has(tag)
+const shownChips = chips.filter(({ tag }) => shows(tag))
+// Counted as the guide lists them, whatever chips a mechanic's modifiers make.
+const extra = new Set(chips.filter(({ tag }) => !shows(tag)).map(({ tag }) => tag)).size
+
 const chipKey = (chip: TagChip): string => `${chip.tag}:${chip.mods.join(',')}`
 
 function toggle(chip: TagChip) {
   picks.value = toggleChip(picks.value, chip)
 }
 
-function clearChips() {
+// A click on the header around the chips. One on a link follows it, and goes on
+// to the popup, which closes.
+function clearChips(event: MouseEvent) {
+  if (event.target instanceof Element && event.target.closest('a')) return
   if (picks.value.length > 0) picks.value = []
 }
 
@@ -86,7 +101,9 @@ function clearChips() {
 // levels before it, so a tagged row is never shown alone.
 function applyChips(pin: TagPin) {
   const filter = usablePicks(tags, picks.value)
-  const slotTags = headingTags(tags, vocabulary, pin).map((tag) => tagPickLabel(tag, appLang.value))
+  const slotTags = headingTags(tags, vocabulary, pin)
+    .filter(({ tag }) => shows(tag))
+    .map((tag) => tagPickLabel(tag, appLang.value))
   const highlight = pinnedLevels(tags, filter, pin)
   return { slotTags, highlight, visible: filter.length === 0 || highlight.length > 0 }
 }
@@ -209,7 +226,7 @@ provide(
 
       <div v-if="chips.length > 0" class="skill-chips" :lang="appLang">
         <button
-          v-for="chip in chips"
+          v-for="chip in shownChips"
           :key="chipKey(chip)"
           type="button"
           class="skill-chip"
@@ -218,6 +235,14 @@ provide(
         >
           {{ tagPickLabel(chip, appLang) }}
         </button>
+        <RouterLink
+          v-if="extra > 0"
+          class="skill-chip more"
+          :to="{ path: guidePath('mechanics'), query: { hero: slug } }"
+          :aria-label="interpolate(appLabel('mechanics-more', appLang), { n: extra })"
+        >
+          +{{ extra }}
+        </RouterLink>
       </div>
     </div>
 
@@ -317,6 +342,11 @@ provide(
   transition:
     background-color 0.15s,
     color 0.15s;
+}
+
+.skill-chip.more {
+  border-style: dashed;
+  text-decoration: none;
 }
 
 .skill-chip:hover {

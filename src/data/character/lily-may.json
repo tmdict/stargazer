@@ -9,7 +9,17 @@
   "range": 3,
   "season": 1,
   "tags": {
+    "atk-up": [{ "skill3": 1, "mods": ["self"] }],
+    "buff-synergy": [{ "ex": 1, "mods": ["temp-buff"] }],
+    "charge-at-enemy": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "defeat-synergy": [{ "skill3": 1 }],
     "energy-denial": [{ "ultimate": 1 }],
-    "ult-denial": [{ "ultimate": 1 }]
+    "enhanced-normal-attack": [{ "skill3": 1 }],
+    "hp-damage": [{ "skill3": 1, "mods": ["max-hp"] }],
+    "interruption": [{ "ultimate": 1 }],
+    "invincibility": [{ "skill2": 1, "mods": ["self"] }],
+    "true-damage": [{ "skill3": 1 }],
+    "ult-denial": [{ "ultimate": 1 }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
   }
 }

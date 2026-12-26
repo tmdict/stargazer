@@ -9,10 +9,25 @@
   "range": 1,
   "season": 3,
   "tags": {
+    "atk-up": [
+      { "skill3": 1, "mods": ["ally", "self"] },
+      { "ex": 3, "mods": ["self"] }
+    ],
+    "buff-synergy": [{ "skill2": 1, "mods": ["temp-buff"] }],
     "debuff": [{ "awakening": 1, "mods": ["aoe", "eryndor"] }],
+    "defeat-synergy": [{ "ex": 3 }],
+    "energy-only-ult": [{ "ultimate": 1 }],
     "heal-denial": [{ "ultimate": 1 }],
+    "healing-received-down": [{ "awakening": 1 }],
+    "hp-damage": [{ "ultimate": 1, "mods": ["lost-hp"] }],
+    "normal-attack-replaced": [{ "ex": 1 }],
+    "shield": [{ "skill2": 1, "mods": ["atk-based", "self"] }],
     "special-target": [{ "skill3": 1 }],
-    "temp-buff": [{ "skill3": 1, "mods": ["opening", "orion", "perseus", "single"] }]
+    "stun": [{ "skill3": 1 }],
+    "temp-buff": [
+      { "skill3": 1, "mods": ["ally", "opening", "orion", "perseus", "self", "single"] }
+    ],
+    "true-damage": [{ "ultimate": 1 }, { "skill2": 1 }, { "ex": 1 }]
   },
   "rules": [
     {

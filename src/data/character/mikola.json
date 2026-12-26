@@ -9,13 +9,26 @@
   "range": 1,
   "season": 1,
   "tags": {
+    "atk-up": [{ "skill2": 1, "mods": ["ally", "self"] }],
     "debuff": [{ "awakening": 2, "mods": ["aoe", "eryndor"] }],
-    "haste": [{ "ultimate": 1, "mods": ["aoe"] }],
+    "haste": [{ "ultimate": 1, "mods": ["ally", "aoe", "self"] }],
+    "heal": [
+      { "ultimate": 1, "mods": ["ally", "atk-based", "self"] },
+      { "skill2": 1, "mods": ["ally", "atk-based", "self"] },
+      { "skill3": 1, "mods": ["ally", "atk-based", "self"] }
+    ],
+    "knockback": [{ "awakening": 2 }],
+    "magic-def-down": [{ "awakening": 2 }],
+    "magic-def-up": [{ "skill3": 1, "mods": ["ally", "self"] }],
+    "phys-def-down": [{ "awakening": 2 }],
+    "phys-def-up": [{ "skill3": 1, "mods": ["ally", "self"] }],
+    "ranged-def-up": [{ "ultimate": 1, "mods": ["ally", "self"] }],
     "temp-buff": [
-      { "ultimate": 1, "mods": ["aoe", "orion", "perseus"] },
-      { "skill2": 1, "mods": ["global", "orion", "perseus"] },
-      { "skill3": 1, "mods": ["orion", "perseus", "single"] },
-      { "ex": 3, "mods": ["aoe", "orion", "perseus"] }
-    ]
+      { "ultimate": 1, "mods": ["ally", "aoe", "orion", "perseus", "self"] },
+      { "skill2": 1, "mods": ["ally", "global", "orion", "perseus", "self"] },
+      { "skill3": 1, "mods": ["ally", "orion", "perseus", "self", "single"] },
+      { "ex": 3, "mods": ["ally", "aoe", "orion", "perseus"] }
+    ],
+    "vitality-up": [{ "ex": 3, "mods": ["ally"] }]
   }
 }

@@ -1,9 +1,21 @@
 {
   "id": "s8-13",
   "tags": {
+    "atk-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally", "self"]
+    },
+    "life-drain-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally", "self"]
+    },
+    "shield": {
+      "tiers": [3, 4],
+      "mods": ["atk-based", "self"]
+    },
     "temp-buff": {
       "tiers": [1, 2, 3, 4],
-      "mods": ["aoe", "orion", "perseus"]
+      "mods": ["ally", "aoe", "orion", "perseus", "self"]
     }
   }
 }

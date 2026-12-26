@@ -1,0 +1,6 @@
+{
+  "en": "does not hurt {targets} ({state})",
+  "ja": "{targets}にダメージを与えられない（{state}）",
+  "ko": "{targets}에게 대미지를 주지 못함 ({state})",
+  "zh": "无法伤害{targets}（{state}）"
+}

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { toPhantimalId } from '@/lib/characters/phantimal'
 import { Grid } from '@/lib/grid'
 import { getCharacterSkill, SkillManager, type SkillContext } from '@/lib/skills/skill'
 import { Team } from '@/lib/types/team'
@@ -9,7 +10,7 @@ const GALAHAD = 99
 const GALAHAD_HEX = 12 // neighbors: {6, 8, 9, 15, 16, 19}
 
 // Pins the deliberate contrasts with niru: within a row galahad takes the
-// LOWER hex id, and companions are not valid targets.
+// LOWER hex id, and companions and phantimals are not valid targets.
 describe('galahad rear-row ally targeting', () => {
   let grid: Grid
   let skillManager: SkillManager
@@ -41,8 +42,11 @@ describe('galahad rear-row ally targeting', () => {
     expect(target()?.targetHexId).toBe(8)
   })
 
-  it('skips companions', () => {
-    placeOnTile(grid, 8, 10005, Team.ALLY) // would win by id if targetable
+  it.each([
+    ['companions', 10005],
+    ['phantimals', toPhantimalId(1)],
+  ])('skips %s', (_kind, id) => {
+    placeOnTile(grid, 8, id, Team.ALLY) // would win by id if targetable
     placeOnTile(grid, 9, 1, Team.ALLY)
 
     galahad().onActivate(ctx())

@@ -9,11 +9,21 @@
   "range": 8,
   "season": 7,
   "tags": {
+    "buff-synergy": [{ "ultimate": 1, "mods": ["atk-spd-up", "haste"] }],
     "debuff": [
       { "skill3": 1, "mods": ["eryndor", "single"] },
       { "ex": 1, "mods": ["aoe", "eryndor"] }
     ],
     "dot": [{ "skill3": 1, "mods": ["shadewing"] }],
+    "enhanced-normal-attack": [{ "skill2": 1 }, { "skill3": 1 }, { "ex": 1 }],
+    "healing-received-down": [{ "skill3": 1 }],
+    "hp-damage": [{ "ex": 3, "mods": ["max-hp"] }],
+    "immobilize": [{ "ultimate": 1 }],
+    "normal-attack-up": [{ "ultimate": 1 }, { "ex": 1 }],
+    "silence": [{ "skill2": 1 }, { "ex": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "target-count-damage": [{ "ultimate": 1 }],
+    "target-most": [{ "ultimate": 1 }],
     "ult-denial": [{ "skill2": 1 }, { "ex": 1 }]
   }
 }

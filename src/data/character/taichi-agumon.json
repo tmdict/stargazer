@@ -9,9 +9,32 @@
   "range": 7,
   "season": 7,
   "tags": {
+    "atk-up": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "awakening": 1, "mods": ["ally", "self"] }
+    ],
+    "charge-at-enemy": [{ "skill2": 1 }],
+    "def-penetration-up": [{ "skill2": 1, "mods": ["self"] }],
     "energy-battery": [{ "awakening": 1 }],
+    "enhanced-normal-attack": [{ "ex": 3 }],
     "execute": [{ "ex": 1 }],
-    "temp-buff": [{ "awakening": 1, "mods": ["aoe", "opening", "orion", "perseus"] }]
+    "heal": [{ "skill3": 1, "mods": ["self"] }],
+    "hero-synergy": [{ "awakening": 1, "mods": ["yamato-gabumon"] }],
+    "hp-damage": [{ "ex": 3, "mods": ["lost-hp"] }],
+    "hp-loss": [{ "ex": 1 }],
+    "invincibility": [{ "skill2": 1, "mods": ["self"] }],
+    "max-hp-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "shield": [{ "skill3": 1, "mods": ["atk-based", "self"] }],
+    "shield-synergy": [{ "skill3": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "target-all": [{ "skill2": 1 }],
+    "temp-buff": [
+      { "awakening": 1, "mods": ["ally", "aoe", "opening", "orion", "perseus", "self"] }
+    ],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["self"] }
+    ]
   },
   "rules": [
     {

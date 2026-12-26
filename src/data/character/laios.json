@@ -9,10 +9,28 @@
   "range": 1,
   "season": 5,
   "tags": {
+    "atk-up": [{ "skill3": 1, "mods": ["ally", "self"] }],
+    "confuse": [{ "skill2": 1 }],
     "debuff": [{ "skill2": 1, "mods": ["aoe", "eryndor"] }],
+    "defeat-synergy": [{ "skill3": 1 }],
+    "dmg-boost": [{ "ex": 2, "mods": ["self"] }],
     "energy-battery": [{ "skill3": 1 }],
-    "haste": [{ "skill3": 1, "mods": ["aoe"] }],
+    "haste": [{ "skill3": 1, "mods": ["ally", "aoe", "self"] }],
+    "heal": [{ "skill3": 1, "mods": ["ally", "atk-based", "self"] }],
+    "hero-synergy": [{ "skill3": 1, "mods": ["marcille"] }],
+    "magic-def-down": [{ "skill2": 1 }],
+    "magic-def-up": [
+      { "skill3": 1, "mods": ["ally", "self"] },
+      { "ex": 3, "mods": ["self"] }
+    ],
+    "max-hp-up": [{ "awakening": 1, "mods": ["self"] }],
+    "phys-def-down": [{ "skill2": 1 }],
+    "phys-def-up": [
+      { "skill3": 1, "mods": ["ally", "self"] },
+      { "ex": 3, "mods": ["self"] }
+    ],
     "summon": [{ "ultimate": 1 }],
-    "temp-buff": [{ "skill3": 1, "mods": ["aoe", "orion", "perseus"] }]
+    "summon-buff": [{ "ultimate": 1 }],
+    "temp-buff": [{ "skill3": 1, "mods": ["ally", "aoe", "orion", "perseus", "self"] }]
   }
 }

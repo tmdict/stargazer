@@ -8,5 +8,16 @@
   "energy": [0],
   "range": 1,
   "season": 1,
-  "tags": {}
+  "tags": {
+    "cleanse": [{ "ex": 2, "mods": ["control-effects", "self"] }],
+    "dmg-reduction": [{ "skill3": 1, "mods": ["self"] }],
+    "haste": [{ "ex": 1, "mods": ["self"] }],
+    "heal": [{ "ex": 1, "mods": ["hp-based", "self"] }],
+    "knockback": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "reposition": [{ "ultimate": 1 }],
+    "shield": [{ "awakening": 2, "mods": ["atk-based", "self"] }],
+    "stun": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "target-most": [{ "ultimate": 1 }],
+    "temp-buff": [{ "ex": 1, "mods": ["self"] }]
+  }
 }

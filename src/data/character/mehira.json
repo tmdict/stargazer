@@ -9,14 +9,22 @@
   "range": 3,
   "season": 5,
   "tags": {
+    "bewitch": [{ "skill3": 1 }],
+    "charmed": [{ "ultimate": 1 }],
     "cheat-death": [{ "ex": 1, "mods": ["self"] }],
     "debuff": [
       { "skill3": 1, "mods": ["eryndor", "global"] },
       { "awakening": 1, "mods": ["global"] },
       { "awakening": 1, "mods": ["aoe"] }
     ],
-    "haste": [{ "skill2": 1, "mods": ["aoe"] }],
-    "temp-buff": [{ "skill2": 1, "mods": ["aoe", "orion", "perseus"] }]
+    "dmg-taken-up": [{ "awakening": 1 }],
+    "haste": [{ "skill2": 1, "mods": ["ally", "aoe"] }],
+    "heal": [{ "ex": 1, "mods": ["hp-based", "self"] }],
+    "heal-synergy": [{ "ex": 4 }],
+    "hp-loss": [{ "skill2": 1 }],
+    "target-all": [{ "skill3": 1 }],
+    "target-most": [{ "skill2": 1 }],
+    "temp-buff": [{ "skill2": 1, "mods": ["ally", "aoe", "orion", "perseus"] }]
   },
   "rules": [
     {

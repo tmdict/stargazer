@@ -10,6 +10,13 @@
   "season": 0,
   "tags": {
     "cheat-death": [{ "skill3": 1, "mods": ["self"] }],
-    "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }]
+    "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }],
+    "dmg-immunity": [{ "skill2": 1 }, { "skill3": 1 }],
+    "heal": [{ "skill3": 1, "mods": ["hp-based", "self"] }],
+    "healing-received-down": [{ "ex": 1 }],
+    "reposition": [{ "skill2": 1 }, { "skill3": 1 }],
+    "steadfast": [{ "ultimate": 1 }],
+    "target-all": [{ "ultimate": 1 }],
+    "target-most": [{ "awakening": 1 }]
   }
 }

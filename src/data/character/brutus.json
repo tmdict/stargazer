@@ -9,7 +9,21 @@
   "range": 1,
   "season": 0,
   "tags": {
+    "atk-up": [{ "skill3": 2, "mods": ["self"] }],
     "cheat-death": [{ "skill3": 1, "mods": ["self"] }],
-    "debuff": [{ "skill2": 1, "mods": ["aoe", "eryndor"] }]
+    "debuff": [{ "skill2": 1, "mods": ["aoe", "eryndor"] }],
+    "dmg-immunity": [{ "ultimate": 3 }, { "skill3": 1 }],
+    "hp-damage": [{ "ex": 1, "mods": ["max-hp"] }],
+    "life-drain-up": [
+      { "skill3": 2, "mods": ["self"] },
+      { "ex": 1, "mods": ["self"] }
+    ],
+    "phys-def-down": [{ "skill2": 1 }],
+    "taunt": [{ "skill2": 1 }],
+    "temp-buff": [{ "skill3": 2, "mods": ["self"] }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["self"] }
+    ]
   }
 }

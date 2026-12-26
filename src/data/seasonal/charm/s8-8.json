@@ -1,0 +1,13 @@
+{
+  "id": "s8-8",
+  "tags": {
+    "heal": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "unaffected": {
+      "tiers": [3, 4],
+      "mods": ["opening", "self"]
+    }
+  }
+}

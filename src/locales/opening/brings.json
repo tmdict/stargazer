@@ -1,0 +1,6 @@
+{
+  "en": "moves {units} to {targets}",
+  "ja": "{units}を{targets}のそばに移動させる",
+  "ko": "{units} 이동: {targets} 곁",
+  "zh": "将{units}移动到{targets}身边"
+}

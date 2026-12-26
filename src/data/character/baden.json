@@ -10,6 +10,8 @@
   "season": 8,
   "tags": {
     "airborne": [{ "ultimate": 1, "mods": ["kazim"] }],
+    "atk-down": [{ "ex": 1 }],
+    "atk-up": [{ "ex": 1, "mods": ["self"] }],
     "cheat-death": [{ "awakening": 1, "mods": ["self"] }],
     "debuff": [
       { "ultimate": 1, "mods": ["aoe"] },
@@ -17,8 +19,22 @@
       { "ex": 1, "mods": ["aoe"] },
       { "ex": 1, "mods": ["eryndor", "single"] }
     ],
+    "dmg-reduction": [{ "awakening": 1, "mods": ["self"] }],
     "energy-denial": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "heal": [
+      { "ultimate": 1, "mods": ["atk-based", "self"] },
+      { "skill2": 1, "mods": ["hp-based", "self"] }
+    ],
     "heal-denial": [{ "ultimate": 1 }],
-    "summon": [{ "skill2": 1 }, { "ex": 3 }]
+    "healing-received-down": [{ "skill3": 1 }],
+    "hp-loss": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "invincibility": [{ "ultimate": 1, "mods": ["self"] }],
+    "low-priority": [{ "awakening": 1 }],
+    "max-hp-down": [{ "ultimate": 1 }, { "ex": 1 }],
+    "stun": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "summon": [{ "skill2": 1 }, { "ex": 3 }],
+    "target-line": [{ "skill2": 1 }],
+    "target-weakest": [{ "ultimate": 1 }],
+    "true-damage": [{ "ultimate": 1 }, { "skill2": 1 }]
   }
 }

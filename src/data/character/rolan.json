@@ -9,12 +9,30 @@
   "range": 10,
   "season": 7,
   "tags": {
+    "atk-up": [{ "skill2": 1, "mods": ["ally", "self"] }],
+    "cleanse": [{ "ultimate": 1, "mods": ["ally", "debuff", "dispellable", "self"] }],
+    "def-penetration-up": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "dmg-reduction": [
+      { "skill3": 1, "mods": ["ally", "self"] },
+      { "awakening": 1, "mods": ["ally", "self"] }
+    ],
     "dot": [{ "ex": 4, "mods": ["shadewing"] }],
-    "haste": [{ "skill2": 1, "mods": ["single"] }],
+    "haste": [{ "skill2": 1, "mods": ["ally", "single"] }],
+    "heal": [
+      { "ultimate": 1, "mods": ["ally", "atk-based", "self"] },
+      { "skill3": 1, "mods": ["ally", "atk-based", "self"] },
+      { "ex": 4, "mods": ["ally", "atk-based", "self"] }
+    ],
+    "hp-loss": [{ "ex": 4 }],
+    "max-hp-up": [{ "ultimate": 1, "mods": ["ally", "self"] }],
+    "stat-down-immune": [{ "ex": 1, "mods": ["ally"] }],
+    "stun": [{ "skill3": 1 }],
     "summon": [{ "ex": 1 }],
+    "target-most": [{ "skill3": 1 }],
     "temp-buff": [
-      { "skill2": 1, "mods": ["orion", "perseus", "single"] },
-      { "awakening": 1, "mods": ["global", "opening", "orion", "perseus"] }
-    ]
+      { "skill2": 1, "mods": ["ally", "orion", "perseus", "single"] },
+      { "awakening": 1, "mods": ["ally", "global", "opening", "orion", "perseus", "self"] }
+    ],
+    "unaffected": [{ "skill2": 1, "mods": ["ally"] }]
   }
 }

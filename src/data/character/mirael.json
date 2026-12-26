@@ -9,6 +9,10 @@
   "range": 3,
   "season": 0,
   "tags": {
-    "dot": [{ "skill2": 1, "mods": ["shadewing"] }]
+    "atk-spd-up": [{ "awakening": 2, "mods": ["self"] }],
+    "dot": [{ "skill2": 1, "mods": ["shadewing"] }],
+    "normal-attack-replaced": [{ "ex": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "temp-buff": [{ "awakening": 2, "mods": ["self"] }]
   }
 }

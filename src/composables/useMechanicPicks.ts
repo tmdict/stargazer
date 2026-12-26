@@ -5,85 +5,75 @@ import {
   ENERGY_KEY,
   isEnergyPick,
   matchesMechanic,
-  mechanicKeys,
+  pickKey,
   type MechanicPick,
 } from '@/lib/mechanics'
 import { tagPick, type TagVocabulary } from '@/lib/tags'
 import type { CharacterType } from '@/lib/types/character'
 
-interface PickState {
-  // The tag itself was picked, apart from any modifier.
-  whole: boolean
+interface Picked {
+  // A tag, or the energy filter's key.
+  key: string
   mods: readonly string[]
 }
 
-/* The Mechanics guide's selection: the tags picked, the modifiers picked under
- * each, and whether the energy filter is on. A hero has to satisfy every pick.
- * One instance per page, shared by its cards and strip. */
+/* The Mechanics guide's selection: the mechanics picked, in the order they
+ * were, with the modifiers picked under each. A hero has to satisfy every
+ * pick. */
 export function useMechanicPicks(vocabulary: TagVocabulary) {
-  const state = ref<Record<string, PickState>>({})
-  const energyPicked = ref(false)
+  const picked = ref<readonly Picked[]>([])
   const energyValue = useEnergyValue()
 
-  const picks = computed<MechanicPick[]>(() =>
-    mechanicKeys(vocabulary).flatMap((key): MechanicPick[] => {
-      if (key === ENERGY_KEY) return energyPicked.value ? [{ energyAbove: energyValue.value }] : []
-      const picked = state.value[key]
-      if (!picked) return []
-      return [picked.mods.length > 0 ? { tag: key, mods: picked.mods } : tagPick(key, vocabulary)]
-    }),
+  /** A mechanic by itself, as its row in the list picks it. */
+  const plainPick = (key: string): MechanicPick =>
+    key === ENERGY_KEY ? { energyAbove: energyValue.value } : tagPick(key, vocabulary)
+
+  const picks = computed(() =>
+    picked.value.map(({ key, mods }): MechanicPick =>
+      mods.length > 0 ? { tag: key, mods } : plainPick(key),
+    ),
   )
 
-  const set = (tag: string, next: PickState | null): void => {
-    const rest = { ...state.value }
-    delete rest[tag]
-    state.value = next ? { ...rest, [tag]: next } : rest
+  const remove = (key: string): void => {
+    picked.value = picked.value.filter((pick) => pick.key !== key)
+  }
+
+  function add(key: string): void {
+    if (!picked.value.some((pick) => pick.key === key)) {
+      picked.value = [...picked.value, { key, mods: [] }]
+    }
   }
 
   function toggle(key: string): void {
-    if (key === ENERGY_KEY) {
-      energyPicked.value = !energyPicked.value
-      return
-    }
-    const current = state.value[key]
-    set(key, current?.whole && current.mods.length === 0 ? null : { whole: true, mods: [] })
+    if (picked.value.some((pick) => pick.key === key)) remove(key)
+    else add(key)
   }
 
-  // Switching the last modifier off returns the tag to how it was before any
-  // was on: still picked if its title was, unpicked otherwise.
   function toggleModifier(tag: string, mod: string): void {
-    const { whole, mods } = state.value[tag] ?? { whole: false, mods: [] }
-    const next = mods.includes(mod) ? mods.filter((m) => m !== mod) : [...mods, mod].sort()
-    set(tag, whole || next.length > 0 ? { whole, mods: next } : null)
+    picked.value = picked.value.map((pick) => {
+      if (pick.key !== tag) return pick
+      const mods = pick.mods.includes(mod)
+        ? pick.mods.filter((m) => m !== mod)
+        : [...pick.mods, mod].sort()
+      return { key: tag, mods }
+    })
   }
 
-  /** A new energy value picks the filter, as a modifier picks its tag. */
   function setEnergy(value: number): void {
     energyValue.value = value
-    energyPicked.value = true
-  }
-
-  function remove(key: string): void {
-    if (key === ENERGY_KEY) energyPicked.value = false
-    else set(key, null)
+    add(ENERGY_KEY)
   }
 
   const clear = (): void => {
-    state.value = {}
-    energyPicked.value = false
+    picked.value = []
   }
 
   /** A link's pick, replacing the selection. */
   function open(pick: MechanicPick): void {
-    clear()
-    if (isEnergyPick(pick)) {
-      setEnergy(pick.energyAbove)
-      return
-    }
-    const plain = pick.mods.length === 0 || !!vocabulary.get(pick.tag)?.solo
-    state.value = {
-      [pick.tag]: plain ? { whole: true, mods: [] } : { whole: false, mods: pick.mods },
-    }
+    if (isEnergyPick(pick)) energyValue.value = pick.energyAbove
+    // A tag whose name includes its modifier has none to switch off.
+    const mods = isEnergyPick(pick) || vocabulary.get(pick.tag)?.solo ? [] : pick.mods
+    picked.value = [{ key: pickKey(pick), mods }]
   }
 
   const matches = (hero: Pick<CharacterType, 'tags' | 'energy'>): boolean =>
@@ -92,6 +82,8 @@ export function useMechanicPicks(vocabulary: TagVocabulary) {
   return {
     picks,
     energyValue: readonly(energyValue),
+    plainPick,
+    add,
     toggle,
     toggleModifier,
     setEnergy,

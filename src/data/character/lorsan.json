@@ -13,13 +13,36 @@
       { "ultimate": 1, "mods": ["aoe", "eryndor"] },
       { "awakening": 2, "mods": ["single"] }
     ],
-    "haste": [
-      { "skill3": 1, "mods": ["single"] },
-      { "awakening": 2, "mods": ["single"] }
+    "dodge": [
+      { "skill3": 1, "mods": ["ally"] },
+      { "awakening": 2, "mods": ["ally"] }
     ],
+    "haste": [
+      { "skill3": 1, "mods": ["ally", "single"] },
+      { "awakening": 2, "mods": ["ally", "single"] }
+    ],
+    "haste-down": [{ "ultimate": 1 }],
+    "heal": [
+      { "skill3": 1, "mods": ["ally", "atk-based"] },
+      { "ex": 1, "mods": ["ally", "atk-based", "self"] },
+      { "awakening": 2, "mods": ["ally", "atk-based"] }
+    ],
+    "max-hp-down": [{ "awakening": 2 }],
+    "special-target": [{ "skill2": 1 }],
+    "stun": [{ "ex": 3 }],
+    "target-farthest": [{ "skill2": 1 }],
     "temp-buff": [
-      { "skill3": 1, "mods": ["orion", "perseus", "single"] },
-      { "awakening": 2, "mods": ["orion", "perseus", "single"] }
-    ]
-  }
+      { "skill3": 1, "mods": ["ally", "orion", "perseus", "single"] },
+      { "awakening": 2, "mods": ["ally", "orion", "perseus", "single"] }
+    ],
+    "unaffected": [{ "awakening": 1, "mods": ["ally"] }]
+  },
+  "rules": [
+    {
+      "team": "enemy",
+      "goal": { "avoid": "damage" },
+      "weight": "threat",
+      "note": "An enemy Lorsan links the unit of ours nearest to him with the one farthest from him, and damage taken by one of them also hits the other, so neither is best our top damage dealer."
+    }
+  ]
 }

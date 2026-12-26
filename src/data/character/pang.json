@@ -9,7 +9,31 @@
   "range": 1,
   "season": 4,
   "tags": {
+    "atk-up": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "ex": 1, "mods": ["self"] },
+      { "ex": 3, "mods": ["ally"] }
+    ],
+    "def-penetration-up": [{ "awakening": 1, "mods": ["self"] }],
     "energy-denial": [{ "ultimate": 1 }],
-    "temp-buff": [{ "ex": 3, "mods": ["orion", "perseus", "single"] }]
+    "energy-only-ult": [{ "ultimate": 1 }],
+    "haste": [{ "ultimate": 1, "mods": ["self"] }],
+    "hp-damage": [{ "skill2": 1, "mods": ["current-hp"] }],
+    "shield": [
+      { "skill3": 1, "mods": ["atk-based", "self"] },
+      { "ex": 3, "mods": ["ally", "atk-based"] }
+    ],
+    "stun": [{ "ultimate": 1 }],
+    "temp-buff": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "ex": 1, "mods": ["self"] },
+      { "ex": 3, "mods": ["ally", "orion", "perseus", "single"] },
+      { "awakening": 1, "mods": ["self"] }
+    ],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["opening", "self"] },
+      { "ex": 3, "mods": ["ally"] }
+    ]
   }
 }

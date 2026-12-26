@@ -1,0 +1,6 @@
+{
+  "en": "moves to tile {tile}",
+  "ja": "{tile}番マスに移動する",
+  "ko": "{tile}번 타일로 이동",
+  "zh": "移动到格子 {tile}"
+}

@@ -9,11 +9,26 @@
   "range": 4,
   "season": 0,
   "tags": {
+    "atk-up": [
+      { "ultimate": 1, "mods": ["ally", "self"] },
+      { "skill2": 1, "mods": ["ally"] }
+    ],
+    "cleanse": [{ "ex": 3, "mods": ["ally", "control-effects", "self"] }],
     "debuff": [{ "skill3": 1, "mods": ["single"] }],
+    "dmg-reduction": [{ "ultimate": 1, "mods": ["ally", "self"] }],
+    "dmg-taken-up": [{ "skill3": 1 }],
+    "energy-recovery-up": [{ "skill2": 1, "mods": ["self"] }],
+    "heal": [{ "skill2": 1, "mods": ["ally", "atk-based"] }],
+    "life-drain-up": [{ "ultimate": 1, "mods": ["ally", "self"] }],
+    "resilience-up": [{ "ex": 3, "mods": ["ally", "self"] }],
+    "shield": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "stun": [{ "skill3": 1 }],
     "temp-buff": [
-      { "ultimate": 1, "mods": ["global", "orion", "perseus"] },
-      { "skill2": 1, "mods": ["orion", "perseus", "single"] },
-      { "awakening": 1, "mods": ["orion", "perseus", "single"] }
-    ]
+      { "ultimate": 1, "mods": ["ally", "global", "orion", "perseus", "self"] },
+      { "skill2": 1, "mods": ["ally", "orion", "perseus", "single"] },
+      { "skill2": 1, "mods": ["self"] },
+      { "awakening": 1, "mods": ["ally", "orion", "perseus", "single"] }
+    ],
+    "vitality-up": [{ "awakening": 1, "mods": ["ally"] }]
   }
 }

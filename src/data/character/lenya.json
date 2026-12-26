@@ -8,5 +8,29 @@
   "energy": [300],
   "range": 1,
   "season": 1,
-  "tags": {}
+  "tags": {
+    "atk-up": [{ "ex": 1, "mods": ["self"] }],
+    "buff-synergy": [{ "skill3": 1, "mods": ["crit-up"] }],
+    "charge-at-enemy": [{ "ultimate": 1 }],
+    "crit-up": [
+      { "skill3": 1, "mods": ["self"] },
+      { "ex": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["self"] }
+    ],
+    "dmg-reduction": [{ "awakening": 1, "mods": ["self"] }],
+    "enhanced-normal-attack": [{ "skill3": 1 }],
+    "knockback": [{ "ultimate": 1 }],
+    "shield": [{ "awakening": 2, "mods": ["atk-based", "self"] }],
+    "shield-synergy": [{ "awakening": 2 }],
+    "stun": [{ "ultimate": 1 }, { "skill2": 1 }, { "skill3": 1 }, { "ex": 1 }],
+    "target-top-dmg": [{ "ultimate": 1 }],
+    "temp-buff": [
+      { "ex": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["opening", "self"] }
+    ],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["self"] }
+    ]
+  }
 }

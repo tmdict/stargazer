@@ -9,6 +9,18 @@
   "range": 1,
   "season": 5,
   "tags": {
-    "temp-buff": [{ "ex": 3, "mods": ["aoe", "orion", "perseus"] }]
+    "charge-at-enemy": [{ "ultimate": 1 }],
+    "dmg-reduction": [{ "ultimate": 1, "mods": ["self"] }],
+    "hp-loss": [{ "ultimate": 1, "mods": ["self"] }],
+    "magic-def-up": [{ "ex": 3, "mods": ["ally", "self"] }],
+    "max-hp-up": [{ "ex": 3, "mods": ["ally", "self"] }],
+    "phys-def-up": [{ "ex": 3, "mods": ["ally", "self"] }],
+    "shield": [
+      { "ultimate": 1, "mods": ["hp-based", "self"] },
+      { "ex": 1, "mods": ["hp-based", "self"] }
+    ],
+    "shield-synergy": [{ "skill2": 1 }, { "skill3": 1 }, { "ex": 3 }],
+    "temp-buff": [{ "ex": 3, "mods": ["ally", "aoe", "orion", "perseus", "self"] }],
+    "unaffected": [{ "ultimate": 1, "mods": ["opening", "self"] }]
   }
 }

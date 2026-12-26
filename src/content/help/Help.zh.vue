@@ -748,7 +748,7 @@ const SKILL = {
       <li>
         <IconFilter :size="18" /><span
           ><b>攻略</b>的<RouterLink :to="guidePath('mechanics')">机制页</RouterLink
-          >列出了每种机制的全部英雄，同时选两种以上，可以看到谁全都有。</span
+          >列出了每种机制的全部英雄，同时选两种以上，可以看到谁全都有；选择英雄，可以看到其拥有的机制。</span
         >
       </li>
       <li>

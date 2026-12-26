@@ -92,6 +92,13 @@ export const PERSPECTIVE = { compression: 0.606, tilt: 0.01 } as const
 // arrows and lines between units end on this ring around each portrait.
 export const PORTRAIT_RADIUS = 30
 
+/** Where a unit stands on the board at a step of the Opening list: its tile,
+ * and how far beside the tile's middle in portraits, when others share it. */
+export interface UnitStand {
+  tile: number
+  shift: number
+}
+
 // An artifact icon's radius at hex radius 40; its arrows leave from this ring.
 export const ARTIFACT_RADIUS = 26
 

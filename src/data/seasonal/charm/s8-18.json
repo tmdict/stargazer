@@ -1,0 +1,17 @@
+{
+  "id": "s8-18",
+  "tags": {
+    "dmg-boost": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "dmg-reduction": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "shield": {
+      "tiers": [3, 4],
+      "mods": ["atk-based", "self"]
+    }
+  }
+}

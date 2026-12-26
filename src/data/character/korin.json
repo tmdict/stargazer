@@ -9,5 +9,16 @@
   "range": 2,
   "melee": true,
   "season": 0,
-  "tags": {}
+  "tags": {
+    "atk-spd-up": [{ "ex": 2, "mods": ["self"] }],
+    "charge-at-enemy": [{ "skill2": 1 }],
+    "dmg-reduction": [{ "awakening": 1, "mods": ["self"] }],
+    "hp-damage": [{ "ex": 1, "mods": ["max-hp"] }],
+    "immobilize": [{ "ultimate": 1 }],
+    "knockback": [{ "ultimate": 1 }],
+    "reposition": [{ "skill2": 1 }],
+    "shield": [{ "skill2": 1, "mods": ["ally", "atk-based", "self"] }],
+    "temp-buff": [{ "ex": 2, "mods": ["self"] }],
+    "true-damage": [{ "skill2": 1 }, { "ex": 1 }]
+  }
 }

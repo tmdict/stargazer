@@ -9,12 +9,30 @@
   "range": 1,
   "season": 0,
   "tags": {
+    "atk-spd-up": [{ "awakening": 2, "mods": ["self"] }],
+    "charge-at-enemy": [{ "skill2": 1 }],
     "debuff": [
       { "ex": 3, "mods": ["aoe", "eryndor"] },
       { "awakening": 1, "mods": ["eryndor", "single"] }
     ],
+    "defeat-synergy": [{ "skill3": 1 }, { "ex": 3 }],
     "energy-denial": [{ "ultimate": 1 }],
-    "special-target": [{ "skill2": 1 }]
+    "enhanced-normal-attack": [{ "awakening": 2 }],
+    "fright": [{ "ex": 3 }],
+    "healing-received-down": [{ "awakening": 1 }],
+    "hero-synergy": [{ "awakening": 2, "mods": ["isabella"] }],
+    "hp-damage": [{ "awakening": 2, "mods": ["lost-hp"] }],
+    "normal-attack-replaced": [{ "skill3": 1 }],
+    "normal-attack-up": [{ "awakening": 2 }],
+    "shield": [
+      { "ex": 1, "mods": ["atk-based", "self"] },
+      { "awakening": 2, "mods": ["ally", "atk-based"] }
+    ],
+    "shield-synergy": [{ "awakening": 2 }],
+    "special-target": [{ "skill2": 1 }],
+    "stun": [{ "skill2": 4 }],
+    "target-symmetrical": [{ "skill2": 1 }],
+    "temp-buff": [{ "awakening": 2, "mods": ["opening", "self"] }]
   },
   "rules": [
     {

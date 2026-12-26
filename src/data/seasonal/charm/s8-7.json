@@ -1,9 +1,24 @@
 {
   "id": "s8-7",
   "tags": {
+    "heal": {
+      "tiers": [3, 4],
+      "mods": ["ally"]
+    },
+    "magic-def-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally"]
+    },
+    "phys-def-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally"]
+    },
+    "shield-synergy": {
+      "tiers": [1, 2, 3, 4]
+    },
     "temp-buff": {
       "tiers": [1, 2, 3, 4],
-      "mods": ["orion", "perseus"]
+      "mods": ["ally", "orion", "perseus"]
     }
   }
 }

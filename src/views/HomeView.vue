@@ -48,6 +48,7 @@ import { useGameDataStore } from '@/stores/gameData'
 import { useGridStore } from '@/stores/grid'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
+import { useOpeningStore } from '@/stores/opening'
 import {
   ARENA_TAB,
   arenaListOfTab,
@@ -57,7 +58,11 @@ import {
 } from '@/utils/arenaLists'
 import { isNarrowBreakpoint } from '@/utils/breakpoints'
 import { duelLists, type DuelList } from '@/utils/duelLists'
+import { defineLazyComponent } from '@/utils/lazyComponent'
 import { getDuelLinkFromUrl, getEncodedStateFromUrl } from '@/utils/linkState'
+
+const OpeningList = defineLazyComponent(() => import('@/components/opening/OpeningList.vue'))
+const OpeningSteps = defineLazyComponent(() => import('@/components/opening/OpeningSteps.vue'))
 
 // The pre-render's head writer escapes a title read from index.html a second
 // time, and the client keeps the previous page's title when this page sets none.
@@ -112,6 +117,32 @@ watch(activeTab, (tab) => {
 })
 const duelList = ref<DuelList>('units')
 
+// The Opening list plays the board's formation, so it has the enemy half in view.
+const opening = useOpeningStore()
+const openingShown = computed(() => activeTab.value === 'opening')
+const openingSeen = ref(false)
+// A tile or an artifact tapped under it sends a phone to the list to pick from;
+// once that is done, Opening is back.
+const openingWaits = ref(false)
+watch(
+  openingShown,
+  (shown) => {
+    opening.open = shown
+    if (!shown) return
+    opening.listed = true
+    openingSeen.value = true
+    openingWaits.value = false
+  },
+  { immediate: true },
+)
+watch([openingShown, openingWaits], ([shown, waits]) => (grids.wholeBoard = shown || waits), {
+  immediate: true,
+})
+onScopeDispose(() => {
+  opening.open = false
+  grids.wholeBoard = false
+})
+
 // What the tab strip shows: the open tab, and the list on show in each tab
 // that has lists (its secondary tabs). A change of the Arena tab's list is a
 // change of `?tab=`.
@@ -125,7 +156,7 @@ const openLists = computed({
 })
 
 const tabs = computed(() => [
-  arenaTab(i18nStore.currentLocale),
+  arenaTab(i18nStore.currentLocale, opening.listed),
   { key: 'rosters', label: i18nStore.t('app.rosters') },
   ...(HONOR_DUEL_IN_PACK
     ? [
@@ -139,8 +170,15 @@ const tabs = computed(() => [
 ])
 
 // Mobile: the side panel is a pull-up bottom sheet over the grid.
-const { targetHexId, liftedHexId, tabRequest, clearTargetHex, clearTargets, clearLiftedHex } =
-  useSelectionState()
+const {
+  targetHexId,
+  targetArtifactTeam,
+  liftedHexId,
+  tabRequest,
+  clearTargetHex,
+  clearTargets,
+  clearLiftedHex,
+} = useSelectionState()
 const sheetExpanded = ref(false)
 // The gestures are shared state, so one left pending would still be there on the
 // next visit.
@@ -155,17 +193,29 @@ onScopeDispose(() => {
 // Arena board back.
 watch(targetHexId, (id) => {
   if (id !== null) {
+    openingWaits.value ||= openingShown.value
     activeTab.value = duelShown.value ? 'honorDuel' : 'characters'
     sheetExpanded.value = true
   } else {
     sheetExpanded.value = false
+    returnToOpening()
   }
 })
+watch(targetArtifactTeam, (team) => {
+  if (team === null) returnToOpening()
+})
+
+const returnToOpening = () => {
+  if (!openingWaits.value) return
+  activeTab.value = 'opening'
+  sheetExpanded.value = false
+}
 
 // Mobile: a component (e.g. an on-grid artifact cell) requesting the side panel open
 // on a tab or on one of the Arena tab's lists: switch to it and expand the sheet.
 watch(tabRequest, (req) => {
   if (!req) return
+  openingWaits.value ||= openingShown.value
   activeTab.value = req.tab === 'rosters' ? req.tab : tabOfArenaList(req.tab)
   sheetExpanded.value = true
 })
@@ -207,7 +257,9 @@ watch(mapEditorActive, (active) => {
 const info = computed(() => {
   if (mapEditorActive.value) return { ...GRID_INFO_NONE, buffTiles: true }
   const view = deriveGridInfoView(gridInfoPrefs)
-  return duelShown.value ? duelGridInfoView(view) : view
+  if (duelShown.value) return duelGridInfoView(view)
+  // Both speak of the formation as placed, which a later step no longer shows.
+  return opening.step ? { ...view, rules: false, targeting: false } : view
 })
 
 // A pick in the tab strip. The Arena tab opens on its list.
@@ -215,6 +267,7 @@ const handleTabOpen = (tab: string) =>
   handleTabChange(tab === ARENA_TAB ? tabOfArenaList(arenaList.value) : tab)
 
 const handleTabChange = (tab: string) => {
+  openingWaits.value = false
   activeTab.value = tab
 
   // Push so each tab switch is a history entry, so back/forward navigates tabs.
@@ -340,9 +393,12 @@ const handleCopyLink = () => {
   return shareLink(encodedState)
 }
 
-const handleCopyImage = () => copyToClipboard()
+// A picture of a step says so, or it would look like a formation.
+const stepCaption = () => (opening.step ? '.opening-line' : undefined)
 
-const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
+const handleCopyImage = () => copyToClipboard({ caption: stepCaption() })
+
+const handleDownload = () => downloadAsImage({ filePrefix: 'team', caption: stepCaption() })
 </script>
 
 <template>
@@ -363,7 +419,7 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
             <GridContainer
               :context="activeContext"
               :info
-              :show-skills
+              :show-skills="showSkills && !openingShown"
               :is-map-editor-mode="mapEditorActive"
               :tap-mode="isNarrowBreakpoint(currentBreakpoint)"
             />
@@ -372,6 +428,7 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
               <TeamPowerPanel v-else :context="activeContext" :show-upgrades="info.upgrades" />
               <TeamPowerDock :context="activeContext" :show-upgrades="info.upgrades" />
             </template>
+            <OpeningSteps v-if="openingShown" />
             <GridControls
               generator-from="arena"
               v-model:show-perspective="showPerspective"
@@ -380,6 +437,7 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
               :disable-team-view="mapEditorActive"
               :hide-team-controls="mapEditorActive"
               :hide-generate="duelShown"
+              :opening="openingShown"
               :hide-grid-info="mapEditorActive"
               :show-format-menu="!mapEditorActive && !duelShown"
               @copy-link="handleCopyLink"
@@ -411,6 +469,9 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team' })
                 </template>
                 <template #maps>
                   <MapEditor v-model:enabled="editorEnabled" @arena-selected="handleMapChange" />
+                </template>
+                <template #opening>
+                  <OpeningList v-if="openingSeen" @pick="sheetExpanded = false" />
                 </template>
               </ArenaLists>
             </template>

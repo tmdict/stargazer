@@ -8,5 +8,23 @@
   "energy": [600],
   "range": 1,
   "season": 2,
-  "tags": {}
+  "tags": {
+    "atk-up": [{ "ex": 1, "mods": ["ally"] }],
+    "charge-at-enemy": [{ "ultimate": 1 }],
+    "cleanse": [{ "skill3": 1, "mods": ["debuff", "dispellable", "self"] }],
+    "disarm": [{ "skill2": 1 }],
+    "displacement": [{ "ultimate": 1 }],
+    "dmg-reduction": [{ "skill3": 1, "mods": ["self"] }],
+    "heal": [{ "awakening": 1, "mods": ["hp-based", "self"] }],
+    "interruption": [{ "skill2": 1 }],
+    "magic-def-up": [{ "awakening": 2, "mods": ["ally"] }],
+    "phys-def-up": [{ "awakening": 2, "mods": ["ally"] }],
+    "shield": [
+      { "skill2": 1, "mods": ["self"] },
+      { "ex": 1, "mods": ["atk-based", "self"] }
+    ],
+    "steadfast": [{ "ex": 1 }],
+    "stun": [{ "ultimate": 1 }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
+  }
 }

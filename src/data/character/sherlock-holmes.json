@@ -9,6 +9,9 @@
   "range": 8,
   "season": 8,
   "tags": {
+    "atk-down": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "blind": [{ "skill2": 1 }],
+    "control-synergy": [{ "ultimate": 1 }],
     "debuff": [
       { "ultimate": 1, "mods": ["global"] },
       { "ultimate": 1, "mods": ["aoe", "eryndor"] },
@@ -16,9 +19,22 @@
       { "ex": 3, "mods": ["aoe"] },
       { "awakening": 1, "mods": ["aoe"] }
     ],
+    "disarm": [{ "awakening": 1 }],
+    "dmg-dealt-down": [{ "ultimate": 1 }],
+    "dmg-reduction": [{ "skill3": 1, "mods": ["ally"] }],
+    "dmg-taken-up": [{ "ultimate": 1 }],
     "energy-denial": [{ "ultimate": 1 }],
     "heal-denial": [{ "ex": 3 }],
+    "healing-received-down": [{ "ex": 3 }],
+    "magic-def-down": [{ "ultimate": 1 }],
+    "max-hp-down": [{ "ultimate": 1 }],
+    "phys-def-down": [{ "ultimate": 1 }],
+    "shield": [{ "skill3": 1, "mods": ["ally", "atk-based"] }],
+    "shield-synergy": [{ "skill3": 1 }],
+    "silence": [{ "awakening": 1 }],
     "summon": [{ "ultimate": 1 }],
+    "target-all": [{ "ultimate": 1 }],
+    "target-most": [{ "skill2": 1 }],
     "ult-denial": [{ "awakening": 1 }]
   },
   "rules": [

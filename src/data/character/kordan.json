@@ -10,8 +10,24 @@
   "season": 5,
   "tags": {
     "airborne": [{ "ex": 1, "mods": ["kazim"] }],
+    "atk-up": [{ "ultimate": 1, "mods": ["ally", "self"] }],
+    "charge-at-enemy": [{ "skill3": 1 }, { "awakening": 1 }],
+    "def-penetration-up": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "defeat-synergy": [{ "ex": 1 }, { "awakening": 1 }],
+    "dmg-boost": [{ "ultimate": 1, "mods": ["ally", "self"] }],
+    "dmg-reduction": [{ "ultimate": 1, "mods": ["ally", "self"] }],
+    "heal": [{ "ex": 3, "mods": ["hp-based", "self"] }],
     "heal-denial": [{ "ultimate": 1 }],
-    "temp-buff": [{ "ultimate": 1, "mods": ["aoe", "orion", "perseus"] }],
+    "healing-received-down": [{ "ultimate": 1 }],
+    "hp-damage": [{ "ex": 1, "mods": ["lost-hp"] }],
+    "immobilize": [{ "ultimate": 1 }],
+    "knockback": [{ "ultimate": 1 }],
+    "knockdown": [{ "skill3": 1 }, { "ex": 1 }],
+    "life-drain-up": [{ "ultimate": 1, "mods": ["ally", "self"] }],
+    "magic-def-up": [{ "ex": 3, "mods": ["self"] }],
+    "phys-def-up": [{ "ex": 3, "mods": ["self"] }],
+    "shield": [{ "skill2": 1, "mods": ["atk-based", "self"] }],
+    "temp-buff": [{ "ultimate": 1, "mods": ["ally", "aoe", "orion", "perseus", "self"] }],
     "ult": [{ "ultimate": 1, "mods": ["opening"] }]
   }
 }

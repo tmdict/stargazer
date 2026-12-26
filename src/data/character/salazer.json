@@ -9,6 +9,21 @@
   "range": 1,
   "season": 0,
   "tags": {
-    "debuff": [{ "skill3": 2, "mods": ["eryndor", "single"] }]
+    "atk-down": [{ "skill3": 2 }],
+    "atk-up": [{ "skill3": 2, "mods": ["self"] }],
+    "debuff": [{ "skill3": 2, "mods": ["eryndor", "single"] }],
+    "defeat-synergy": [{ "awakening": 2 }],
+    "heal": [{ "awakening": 1, "mods": ["atk-based", "self"] }],
+    "hp-damage": [
+      { "ultimate": 1, "mods": ["current-hp"] },
+      { "ex": 2, "mods": ["current-hp"] }
+    ],
+    "imprison": [{ "skill3": 1 }],
+    "life-drain-up": [
+      { "ultimate": 2, "mods": ["self"] },
+      { "ex": 2, "mods": ["self"] }
+    ],
+    "shield": [{ "awakening": 2, "mods": ["hp-based", "self"] }],
+    "target-healthiest": [{ "ultimate": 1 }]
   }
 }

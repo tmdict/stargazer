@@ -9,6 +9,16 @@
   "range": 1,
   "season": 0,
   "tags": {
-    "debuff": [{ "awakening": 2, "mods": ["eryndor", "single"] }]
+    "atk-up": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "ex": 1, "mods": ["self"] }
+    ],
+    "debuff": [{ "awakening": 2, "mods": ["eryndor", "single"] }],
+    "enhanced-normal-attack": [{ "ex": 3 }],
+    "haste-down": [{ "awakening": 2 }],
+    "invincibility": [{ "ultimate": 1, "mods": ["self"] }],
+    "move-spd-down": [{ "awakening": 2 }],
+    "stun": [{ "awakening": 1 }],
+    "temp-buff": [{ "ultimate": 1, "mods": ["self"] }]
   }
 }

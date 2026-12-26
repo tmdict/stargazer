@@ -13,6 +13,23 @@
       { "skill3": 1, "mods": ["self"] },
       { "ex": 1, "mods": ["self"] }
     ],
-    "debuff": [{ "skill2": 1, "mods": ["single"] }]
+    "debuff": [{ "skill2": 1, "mods": ["single"] }],
+    "dmg-redirect": [{ "ex": 1 }],
+    "dmg-taken-up": [{ "skill2": 1 }],
+    "heal": [
+      { "skill2": 1, "mods": ["hp-based", "self"] },
+      { "skill3": 1, "mods": ["hp-based", "self"] },
+      { "ex": 1, "mods": ["hp-based", "self"] }
+    ],
+    "hp-loss": [{ "skill2": 1 }, { "ex": 1 }, { "awakening": 1 }],
+    "life-drain-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "max-hp-up": [
+      { "skill2": 1, "mods": ["self"] },
+      { "awakening": 1, "mods": ["self"] }
+    ],
+    "target-healthiest": [{ "skill2": 1 }],
+    "target-marked": [{ "awakening": 1 }],
+    "temp-buff": [{ "ultimate": 1, "mods": ["self"] }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
   }
 }

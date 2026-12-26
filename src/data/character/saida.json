@@ -9,11 +9,28 @@
   "range": 1,
   "season": 4,
   "tags": {
+    "charge-at-enemy": [{ "ultimate": 1 }],
     "cheat-death": [{ "skill3": 1, "mods": ["self"] }],
     "debuff": [{ "ex": 1, "mods": ["single"] }],
+    "dmg-dealt-down": [{ "ex": 1 }],
     "dot": [{ "ex": 4, "mods": ["shadewing"] }],
     "energy-denial": [{ "ultimate": 1 }],
-    "special-target": [{ "awakening": 1 }]
+    "entangle": [{ "ex": 4 }],
+    "heal": [
+      { "skill2": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["hp-based", "self"] }
+    ],
+    "heal-synergy": [{ "skill2": 1 }],
+    "hp-loss": [{ "ex": 4 }],
+    "interruption": [{ "skill2": 1 }],
+    "shield": [
+      { "skill2": 1, "mods": ["self"] },
+      { "awakening": 1, "mods": ["ally", "atk-based"] }
+    ],
+    "special-target": [{ "awakening": 1 }],
+    "stun": [{ "ultimate": 1 }],
+    "target-all": [{ "ex": 4 }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
   },
   "rules": [
     {

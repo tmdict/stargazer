@@ -9,6 +9,14 @@
   "range": 5,
   "season": 0,
   "tags": {
-    "temp-buff": [{ "skill2": 1, "mods": ["orion", "perseus", "single"] }]
+    "atk-spd-up": [{ "skill2": 1, "mods": ["ally", "self"] }],
+    "defeat-synergy": [{ "ultimate": 3 }],
+    "enhanced-normal-attack": [{ "skill2": 1 }, { "skill3": 1 }],
+    "normal-attack-up": [{ "skill2": 1 }],
+    "target-count-damage": [{ "ultimate": 1 }],
+    "target-line": [{ "skill3": 1 }],
+    "target-marked": [{ "ultimate": 1 }],
+    "target-symmetrical": [{ "ex": 1 }],
+    "temp-buff": [{ "skill2": 1, "mods": ["ally", "orion", "perseus", "self", "single"] }]
   }
 }

@@ -1,0 +1,16 @@
+{
+  "id": "s8-6",
+  "tags": {
+    "dmg-reduction": {
+      "tiers": [3, 4],
+      "mods": ["ally", "self"]
+    },
+    "shield": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally", "hp-based", "self"]
+    },
+    "shield-synergy": {
+      "tiers": [3, 4]
+    }
+  }
+}

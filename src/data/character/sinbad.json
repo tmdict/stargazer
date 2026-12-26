@@ -9,10 +9,22 @@
   "range": 1,
   "season": 2,
   "tags": {
+    "atk-down": [{ "skill2": 1 }, { "ex": 3 }],
+    "atk-spd-down": [{ "ex": 1 }],
+    "buff-synergy": [{ "ultimate": 1, "mods": ["atk-spd-up", "haste"] }],
+    "charge-at-enemy": [{ "skill2": 1 }],
     "debuff": [
       { "skill2": 1, "mods": ["eryndor", "single"] },
       { "ex": 1, "mods": ["eryndor", "single"] }
     ],
-    "energy-denial": [{ "ex": 1 }]
+    "dmg-taken-up": [{ "skill2": 1 }, { "ex": 3 }],
+    "energy-denial": [{ "ex": 1 }],
+    "healing-received-down": [{ "ex": 1 }],
+    "magic-def-down": [{ "ex": 1 }],
+    "phys-def-down": [{ "ex": 1 }],
+    "reposition": [{ "skill2": 1 }],
+    "target-most-damaged": [{ "skill2": 1 }],
+    "target-top-dmg": [{ "skill2": 1 }],
+    "unaffected": [{ "skill2": 1, "mods": ["self"] }]
   }
 }

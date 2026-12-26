@@ -1,0 +1,6 @@
+{
+  "en": "An enemy Lorsan links the unit of ours nearest to him with the one farthest from him, and damage taken by one of them also hits the other, so neither is best our top damage dealer.",
+  "ja": "敵のクインは、自身から最も近い味方ユニットと最も遠い味方ユニットを繋げ、片方が受けたダメージをもう片方にも与えます。そのため、主力アタッカーがそのどちらにもならないように配置します。",
+  "ko": "적군 로잔은 자신에게서 가장 가까운 아군 유닛과 가장 먼 아군 유닛을 연결하며, 한쪽이 받은 대미지는 다른 한쪽에도 들어갑니다. 그러므로 둘 중 어느 쪽도 아군 주요 딜러가 아닌 편이 좋습니다.",
+  "zh": "敌方洛桑会连接离他最近和最远的我方单位，其中一方受到伤害时，另一方也会受到伤害，所以这两个单位最好都不是我方主要输出英雄。"
+}

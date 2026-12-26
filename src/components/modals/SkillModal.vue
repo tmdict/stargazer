@@ -45,6 +45,7 @@ const label = computed(() => heroDisplayName(props.skillName, selected.value))
     :link-param="skillName"
     :locale-override="selected"
     :top-anchor="true"
+    close-on-link
     @close="emit('close')"
   >
     <template #header-buttons>

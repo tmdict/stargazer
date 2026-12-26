@@ -1,0 +1,21 @@
+{
+  "id": "s8-19",
+  "tags": {
+    "atk-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "dmg-boost": {
+      "tiers": [3, 4],
+      "mods": ["self"]
+    },
+    "magic-def-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "phys-def-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-/* Mechanics entry on the guide index: one tile per mechanic, deep-linking to
-   its card on the mechanics page. */
+/* Mechanics entry on the guide index: one tile per mechanic of the filter
+   menus, opening the mechanics page, which holds them all, with it picked. */
 
 import { RouterLink } from 'vue-router'
 
@@ -10,6 +10,7 @@ import { guidePath } from '@/lib/guide'
 import {
   ENERGY_DEFAULT,
   ENERGY_KEY,
+  inMenus,
   matchesMechanic,
   toMechanicQuery,
   type MechanicPick,
@@ -22,24 +23,24 @@ import { loadMechanicGroups, loadTagVocabulary } from '@/utils/tagData'
 
 const props = defineProps<{ lang: AppLocale }>()
 
-// Portraits per tile; the card itself lists every hero.
+// Portraits per tile; the page lists every hero.
 const PREVIEW = 4
 
 const label = (key: string): string => appLabel(key, props.lang)
 const page = guidePath('mechanics')
 
-// The query picks the mechanic on the page; the hash scrolls to its card. A
-// tile shows the heroes its pick leaves lit there, which for a tag is the
-// whole card and for energy the heroes above the starting value.
+// A tile shows the heroes its pick leaves on the page, which for energy are the
+// ones above the starting value.
 const vocabulary = loadTagVocabulary()
-const tiles = loadMechanicGroups().map((group) => {
+const small = loadMechanicGroups().filter((group) => inMenus(group.key))
+const tiles = small.map((group) => {
   const pick: MechanicPick =
     group.key === ENERGY_KEY ? { energyAbove: ENERGY_DEFAULT } : tagPick(group.key, vocabulary)
   const heroes = group.characters.filter((hero) => matchesMechanic(hero, pick))
   return {
     key: group.key,
     pick,
-    link: { query: toMechanicQuery(pick), hash: `#${group.key}` },
+    query: toMechanicQuery(pick),
     heroes: heroes.slice(0, PREVIEW).map((c) => c.name),
     count: heroes.length,
   }
@@ -56,7 +57,7 @@ const tiles = loadMechanicGroups().map((group) => {
           v-for="tile in tiles"
           :key="tile.key"
           class="tile"
-          :to="{ path: page, ...tile.link }"
+          :to="{ path: page, query: tile.query }"
         >
           <span class="tile-name">{{ mechanicPickLabel(tile.pick, lang) }}</span>
           <span class="stack">

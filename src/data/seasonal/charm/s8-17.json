@@ -1,0 +1,24 @@
+{
+  "id": "s8-17",
+  "tags": {
+    "defeat-synergy": {
+      "tiers": [3, 4]
+    },
+    "dmg-boost": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "haste": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["opening", "self"]
+    },
+    "heal": {
+      "tiers": [3, 4],
+      "mods": ["atk-based", "self"]
+    },
+    "temp-buff": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["opening", "self"]
+    }
+  }
+}

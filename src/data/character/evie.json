@@ -9,16 +9,34 @@
   "range": 20,
   "season": 6,
   "tags": {
+    "atk-up": [
+      { "skill3": 1, "mods": ["ally"] },
+      { "awakening": 1, "mods": ["ally"] }
+    ],
+    "charge-at-enemy": [{ "skill2": 1 }],
     "debuff": [
       { "skill2": 1, "mods": ["eryndor", "global"] },
       { "skill2": 1, "mods": ["eryndor", "single"] },
       { "ex": 1, "mods": ["eryndor", "global"] }
     ],
+    "dmg-dealt-down": [{ "ex": 1 }],
+    "dmg-taken-up": [{ "ex": 3 }],
     "dot": [{ "ultimate": 1, "mods": ["shadewing"] }],
+    "heal": [
+      { "skill3": 1, "mods": ["ally", "atk-based"] },
+      { "awakening": 1, "mods": ["ally", "atk-based"] }
+    ],
+    "immobilize": [{ "ultimate": 1 }],
+    "invincibility": [{ "ultimate": 1, "mods": ["opening", "self"] }],
+    "magic-def-down": [{ "skill2": 1 }],
+    "reposition": [{ "ultimate": 1 }],
+    "silence": [{ "ultimate": 1 }],
     "special-target": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "target-all": [{ "skill2": 1 }],
+    "target-top-dmg": [{ "ultimate": 1 }],
     "temp-buff": [
-      { "skill3": 1, "mods": ["opening", "orion", "perseus", "single"] },
-      { "awakening": 1, "mods": ["orion", "perseus", "single"] }
+      { "skill3": 1, "mods": ["ally", "opening", "orion", "perseus", "single"] },
+      { "awakening": 1, "mods": ["ally", "orion", "perseus", "single"] }
     ],
     "ult-denial": [{ "ultimate": 1 }]
   },

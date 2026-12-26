@@ -8,5 +8,30 @@
   "energy": [400],
   "range": 4,
   "season": 7,
-  "tags": {}
+  "tags": {
+    "atk-up": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["self"] },
+      { "awakening": 1, "mods": ["self"] }
+    ],
+    "freeze": [{ "ultimate": 1 }, { "ex": 3 }],
+    "haste": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["self"] }
+    ],
+    "heal": [
+      { "ultimate": 1, "mods": ["hp-based", "self"] },
+      { "awakening": 1, "mods": ["ally", "atk-based", "self"] }
+    ],
+    "hero-synergy": [{ "awakening": 1, "mods": ["taichi-agumon"] }],
+    "hp-loss": [{ "ultimate": 1 }],
+    "reposition": [{ "ultimate": 1 }],
+    "target-all": [{ "ex": 1 }],
+    "target-count-damage": [{ "ex": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "temp-buff": [
+      { "ultimate": 1, "mods": ["opening", "self"] },
+      { "skill3": 1, "mods": ["self"] }
+    ]
+  }
 }

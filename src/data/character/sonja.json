@@ -8,5 +8,20 @@
   "energy": [0, 200],
   "range": 1,
   "season": 2,
-  "tags": {}
+  "tags": {
+    "atk-up": [{ "skill2": 1, "mods": ["ally", "self"] }],
+    "defeat-synergy": [{ "skill2": 1 }],
+    "dmg-redirect": [{ "ex": 3 }],
+    "dmg-reduction": [{ "ex": 3, "mods": ["ally", "self"] }],
+    "heal": [{ "awakening": 1, "mods": ["self"] }],
+    "hp-damage": [{ "ultimate": 1, "mods": ["current-hp"] }],
+    "magic-def-up": [{ "skill2": 1, "mods": ["ally", "self"] }],
+    "phys-def-up": [{ "skill2": 1, "mods": ["ally", "self"] }],
+    "reposition": [{ "ultimate": 1 }],
+    "stun": [{ "skill3": 1 }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["opening", "self"] }
+    ]
+  }
 }

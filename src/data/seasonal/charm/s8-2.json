@@ -1,0 +1,13 @@
+{
+  "id": "s8-2",
+  "tags": {
+    "crit-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "shield": {
+      "tiers": [3, 4],
+      "mods": ["self"]
+    }
+  }
+}

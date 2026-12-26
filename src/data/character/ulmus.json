@@ -10,7 +10,25 @@
   "season": 1,
   "tags": {
     "airborne": [{ "ultimate": 1, "mods": ["kazim"] }],
-    "special-target": [{ "awakening": 2 }]
+    "control-synergy": [
+      { "ex": 1, "mods": ["airborne", "displacement", "knockdown"] },
+      { "awakening": 2 }
+    ],
+    "heal": [
+      { "ultimate": 1, "mods": ["hp-based", "self"] },
+      { "skill3": 1, "mods": ["hp-based", "self"] }
+    ],
+    "knockback": [{ "awakening": 1 }],
+    "knockdown": [{ "ex": 1 }, { "awakening": 2 }],
+    "life-drain-up": [{ "ex": 3, "mods": ["self"] }],
+    "normal-attack-replaced": [{ "ultimate": 1 }],
+    "normal-attack-up": [{ "ultimate": 1 }],
+    "own-hp-damage": [{ "ultimate": 1, "mods": ["max-hp"] }],
+    "reposition": [{ "ultimate": 1 }],
+    "shield": [{ "skill2": 1, "mods": ["ally", "hp-based", "self"] }],
+    "special-target": [{ "awakening": 2 }],
+    "target-most": [{ "ultimate": 1 }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
   },
   "rules": [
     {

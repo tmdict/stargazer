@@ -8,5 +8,15 @@
   "energy": [0],
   "range": 5,
   "season": 0,
-  "tags": {}
+  "tags": {
+    "atk-spd-up": [{ "skill3": 1, "mods": ["self"] }],
+    "atk-up": [
+      { "skill3": 1, "mods": ["self"] },
+      { "ex": 1, "mods": ["self"] }
+    ],
+    "enhanced-normal-attack": [{ "skill2": 1 }, { "ex": 1 }],
+    "reposition": [{ "ultimate": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "true-damage": [{ "ex": 1 }]
+  }
 }

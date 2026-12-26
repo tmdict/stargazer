@@ -13,7 +13,16 @@
       { "ultimate": 1, "mods": ["kazim"] },
       { "skill3": 1, "mods": ["kazim"] }
     ],
+    "charge-at-enemy": [{ "skill2": 1 }],
+    "ranged-def-up": [{ "ex": 3, "mods": ["ally"] }],
+    "shield": [{ "ex": 1, "mods": ["ally", "atk-based"] }],
+    "shield-synergy": [{ "ex": 3 }],
+    "stun": [{ "ultimate": 1 }, { "skill2": 1 }, { "skill3": 1 }],
     "summon": [{ "ultimate": 1 }],
-    "temp-buff": [{ "ex": 3, "mods": ["orion", "perseus", "single"] }]
+    "summon-buff": [{ "awakening": 1 }],
+    "target-most": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "target-top-dmg": [{ "skill2": 1 }],
+    "temp-buff": [{ "ex": 3, "mods": ["ally", "orion", "perseus", "single"] }],
+    "unaffected": [{ "skill2": 1, "mods": ["self"] }]
   }
 }

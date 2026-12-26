@@ -7,7 +7,8 @@
  * A row is made again only when what it was made from changes: the code and
  * the maps, which the command reads itself, and `rowInputs`. That rests on a
  * row reading no hero's or phantimal's data file but its own units', except
- * through an every entry of a list it reads. */
+ * through an every entry of a list it reads, and no hero's skill file but its
+ * own units' (`rowUnits`), except through a strike goal. */
 
 import { unitData } from '@/lib/characters/unitData'
 import { MAPS } from '@/lib/maps'
@@ -95,6 +96,16 @@ export function fitRow(
   }
 }
 
+const unitsOf = (data: SlData, heroes: number[], plain: boolean): number[] => {
+  const { phantimal } = teamOf(data, heroes, plain)
+  return phantimal === undefined ? heroes : [...heroes, phantimal]
+}
+
+/* The names of a lineup's units, whose own skill files its row is made from
+ * too. */
+export const rowUnits = (data: SlData, { heroes }: SlEveryMapTeam, plain: boolean): string[] =>
+  unitsOf(data, heroes, plain).flatMap((unit) => unitData(unit)?.name ?? [])
+
 /* What a lineup's row is made from, beside the code and the maps: its main
  * map, its units' data files, its heroes' leans, each list and weight in
  * `reads` as the data file holds it, an every entry with the heroes it brings
@@ -107,8 +118,7 @@ export function rowInputs(
   reads: FitReads,
 ): unknown {
   const { lists, leans, weights, ...rest } = data.placement
-  const { phantimal } = teamOf(data, heroes, plain)
-  const units = phantimal === undefined ? heroes : [...heroes, phantimal]
+  const units = unitsOf(data, heroes, plain)
   const strikes = strikesOf(data)
   return {
     home: data.maps[home]!.key,

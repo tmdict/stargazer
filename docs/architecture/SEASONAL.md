@@ -85,7 +85,7 @@ The Format menu's Non-Seasonal switch keeps phantimals and the season's artifact
 
 ## Phantimal and artifact tags
 
-Phantimal and artifact data files, the six pre-season artifacts included, can carry a hand-written `tags` list, which the Seasonal list's filter reads. It names each hero tag whose effect appears anywhere in the skill or effect text. A file without the field has no tags.
+Phantimal and artifact data files, the six pre-season artifacts included, can carry a hand-written `tags` list, which the Seasonal list's filter reads. It names each hero tag whose effect appears anywhere in the skill or effect text. The list shows only the tags the filter menus offer ([Mechanic tags](./SKILLS.md#mechanic-tags)), so a file names no others. A file without the field has no tags.
 
 ```json
 {
@@ -134,13 +134,21 @@ What is written by hand about a charm sits in `src/data/seasonal/charm/<id>.json
 ```json
 {
   "id": "s8-10",
-  "tags": { "temp-buff": { "tiers": [1, 2, 3, 4], "mods": ["orion", "perseus"] } }
+  "tags": {
+    "atk-up": { "tiers": [1, 2, 3, 4], "mods": ["ally"] },
+    "heal-synergy": { "tiers": [1, 2, 3, 4] },
+    "temp-buff": { "tiers": [1, 2, 3, 4], "mods": ["ally", "orion", "perseus"] }
+  }
 }
 ```
 
 ```json
 {
   "id": "s8-11",
+  "tags": {
+    "dmg-boost": { "tiers": [1, 2, 3, 4], "mods": ["ally"] },
+    "shield": { "tiers": [3, 4], "mods": ["ally", "atk-based"] }
+  },
   "rules": [
     {
       "team": "ally",

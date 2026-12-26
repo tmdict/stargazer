@@ -10,6 +10,7 @@
   "season": 0,
   "tags": {
     "airborne": [{ "ultimate": 1, "mods": ["kazim"] }],
-    "summon": [{ "ultimate": 1 }, { "skill3": 1 }]
+    "summon": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "summon-buff": [{ "skill2": 1 }, { "ex": 1 }, { "awakening": 1 }, { "awakening": 2 }]
   }
 }

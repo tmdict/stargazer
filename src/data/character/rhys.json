@@ -8,5 +8,22 @@
   "energy": [0],
   "range": 6,
   "season": 0,
-  "tags": {}
+  "tags": {
+    "buff-synergy": [{ "ultimate": 1, "mods": ["atk-spd-up", "haste"] }],
+    "cleanse": [{ "skill2": 1, "mods": ["control-effects", "self"] }],
+    "crit-up": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["self"] }
+    ],
+    "heal": [{ "skill2": 2, "mods": ["atk-based", "self"] }],
+    "knockback": [{ "skill3": 1 }],
+    "move-spd-up": [
+      { "ex": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["self"] }
+    ],
+    "normal-attack-replaced": [{ "ultimate": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "unaffected": [{ "skill2": 1, "mods": ["self"] }]
+  }
 }

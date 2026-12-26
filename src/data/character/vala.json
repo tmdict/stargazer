@@ -9,12 +9,31 @@
   "range": 7,
   "season": 0,
   "tags": {
+    "charge-at-enemy": [{ "ultimate": 1 }],
     "debuff": [
       { "skill3": 1, "mods": ["eryndor", "single"] },
       { "awakening": 2, "mods": ["single"] }
     ],
+    "defeat-synergy": [{ "ex": 1 }],
+    "dmg-boost": [
+      { "ultimate": 2, "mods": ["self"] },
+      { "awakening": 1, "mods": ["self"] }
+    ],
+    "dmg-dealt-down": [{ "awakening": 2 }],
     "energy-denial": [{ "skill2": 1 }],
-    "special-target": [{ "skill2": 1 }]
+    "execution-up": [{ "awakening": 2, "mods": ["self"] }],
+    "haste": [{ "ex": 1, "mods": ["self"] }],
+    "haste-down": [{ "skill3": 1 }],
+    "heal": [{ "ex": 3, "mods": ["hp-based", "self"] }],
+    "hp-damage": [{ "ultimate": 3, "mods": ["lost-hp"] }],
+    "move-spd-up": [{ "ex": 1, "mods": ["self"] }],
+    "normal-attack-replaced": [{ "ultimate": 1 }],
+    "reposition": [{ "ultimate": 1 }],
+    "special-target": [{ "skill2": 1 }],
+    "stun": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "target-farthest": [{ "skill2": 1 }],
+    "temp-buff": [{ "ex": 1, "mods": ["self"] }],
+    "true-damage": [{ "ultimate": 1 }]
   },
   "rules": [
     {

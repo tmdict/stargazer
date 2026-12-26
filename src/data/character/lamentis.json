@@ -9,7 +9,27 @@
   "range": 7,
   "season": 7,
   "tags": {
+    "atk-spd-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "atk-up": [{ "ex": 1, "mods": ["self"] }],
+    "buff-synergy": [{ "awakening": 1, "mods": ["temp-buff"] }],
     "debuff": [{ "ultimate": 1, "mods": ["single"] }],
-    "summon": [{ "skill3": 1 }, { "ex": 4 }]
+    "enhanced-normal-attack": [{ "skill2": 1 }],
+    "heal": [
+      { "skill3": 1, "mods": ["self"] },
+      { "ex": 4, "mods": ["self"] }
+    ],
+    "hp-damage": [{ "skill2": 1, "mods": ["max-hp"] }],
+    "hp-loss": [{ "skill3": 1, "mods": ["self"] }],
+    "magic-def-up": [{ "ex": 1, "mods": ["self"] }],
+    "max-hp-down": [{ "ultimate": 1 }],
+    "max-hp-up": [{ "ex": 1, "mods": ["self"] }],
+    "normal-attack-replaced": [{ "ex": 4 }],
+    "phys-def-up": [{ "ex": 1, "mods": ["self"] }],
+    "stun": [{ "ultimate": 1 }],
+    "summon": [{ "skill3": 1 }, { "ex": 4 }],
+    "summon-buff": [{ "ultimate": 1 }, { "ex": 4 }],
+    "target-all": [{ "ultimate": 1 }],
+    "temp-buff": [{ "ultimate": 1, "mods": ["self"] }],
+    "true-damage": [{ "ex": 4 }]
   }
 }

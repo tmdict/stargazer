@@ -9,7 +9,27 @@
   "range": 2,
   "season": 6,
   "tags": {
+    "atk-up": [{ "ultimate": 1, "mods": ["self"] }],
     "cheat-death": [{ "awakening": 1, "mods": ["self"] }],
-    "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }]
+    "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }],
+    "defeat-synergy": [{ "skill3": 1 }],
+    "dmg-reduction": [{ "skill2": 1, "mods": ["self"] }],
+    "energy-only-ult": [{ "ultimate": 1 }],
+    "haste": [{ "ex": 1, "mods": ["self"] }],
+    "haste-down": [{ "ex": 1 }],
+    "heal": [
+      { "ultimate": 1, "mods": ["hp-based", "self"] },
+      { "skill3": 1, "mods": ["hp-based", "self"] }
+    ],
+    "hp-damage": [{ "skill3": 1, "mods": ["lost-hp"] }],
+    "invincibility": [{ "ultimate": 1, "mods": ["opening", "self"] }],
+    "knockdown": [{ "skill2": 1 }],
+    "life-drain-up": [{ "skill3": 1, "mods": ["self"] }],
+    "move-spd-down": [{ "ex": 1 }],
+    "reposition": [{ "ultimate": 1 }],
+    "steadfast": [{ "ultimate": 1 }],
+    "stun": [{ "ultimate": 1 }],
+    "target-most": [{ "ultimate": 1 }],
+    "unaffected": [{ "ex": 3, "mods": ["self"] }]
   }
 }

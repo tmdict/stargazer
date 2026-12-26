@@ -13,11 +13,32 @@
       { "skill2": 1, "mods": ["kazim"] },
       { "skill3": 1, "mods": ["kazim"] }
     ],
+    "atk-down": [{ "skill3": 1 }],
+    "atk-up": [
+      { "ex": 1, "mods": ["ally", "self"] },
+      { "awakening": 1, "mods": ["self"] }
+    ],
     "debuff": [
       { "skill3": 1, "mods": ["eryndor", "single"] },
       { "ex": 3, "mods": ["single"] }
     ],
-    "temp-buff": [{ "ex": 1, "mods": ["aoe", "orion", "perseus"] }]
+    "def-penetration-up": [{ "awakening": 1, "mods": ["self"] }],
+    "dmg-reduction": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "dmg-taken-up": [{ "ex": 3 }],
+    "heal": [{ "awakening": 1, "mods": ["atk-based", "self"] }],
+    "invincibility": [{ "ultimate": 1, "mods": ["self"] }],
+    "knockback": [{ "skill2": 1 }],
+    "knockdown": [{ "skill2": 1 }],
+    "reposition": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "shield": [{ "awakening": 1, "mods": ["atk-based", "self"] }],
+    "stun": [{ "ultimate": 1 }],
+    "target-line": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "target-most": [{ "ultimate": 1 }],
+    "temp-buff": [
+      { "ex": 1, "mods": ["ally", "aoe", "orion", "perseus", "self"] },
+      { "awakening": 1, "mods": ["self"] }
+    ],
+    "unaffected": [{ "skill2": 1, "mods": ["opening", "self"] }]
   },
   "rules": [
     {

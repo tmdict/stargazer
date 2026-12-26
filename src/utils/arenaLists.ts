@@ -1,4 +1,5 @@
 import { loadCharms } from '@/lib/dataLoader'
+import { OPENING_IN_PACK } from '@/lib/opening/pack'
 import type { AppLocale } from '@/lib/types/i18n'
 import { appLabel } from '@/utils/skillLabels'
 
@@ -13,19 +14,27 @@ const LISTS = [
   { key: 'seasonal', label: 'seasonal', tab: 'seasonal' },
   { key: 'charms', label: 'charms', tab: 'charms' },
   { key: 'maps', label: 'maps', tab: 'mapEditor' },
+  { key: 'opening', label: 'opening', tab: 'opening' },
 ] as const
 
 /** A list of the Arena tab. */
 export type ArenaList = (typeof LISTS)[number]['key']
 
-// A copy of the site with no charms has no Charms list.
-const offered = () => (loadCharms().length ? LISTS : LISTS.filter(({ key }) => key !== 'charms'))
+// A copy of the site with no charms has no Charms list, and one whose data pack
+// lacks the opening table no Opening list.
+const offered = () =>
+  LISTS.filter(({ key }) =>
+    key === 'charms' ? loadCharms().length > 0 : key !== 'opening' || OPENING_IN_PACK,
+  )
 
-/** The Arena tab with its lists, labelled in `lang`. */
-export const arenaTab = (lang: AppLocale) => ({
+/** The Arena tab with its lists, labelled in `lang`. `opening` adds the Opening
+ * list, which plays one board and so is the Arena page's alone. */
+export const arenaTab = (lang: AppLocale, opening = false) => ({
   key: ARENA_TAB,
   label: appLabel('arena', lang),
-  secondary: offered().map(({ key, label }) => ({ key, label: appLabel(label, lang) })),
+  secondary: offered()
+    .filter(({ key }) => opening || key !== 'opening')
+    .map(({ key, label }) => ({ key, label: appLabel(label, lang) })),
 })
 
 /** The Arena page's `?tab=` value that opens `list`. */

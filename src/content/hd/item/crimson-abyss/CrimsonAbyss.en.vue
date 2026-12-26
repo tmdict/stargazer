@@ -8,7 +8,8 @@ import GuideHeroName from '@/components/guide/GuideHeroName.vue'
     again each time its cooldown ends. This does not work for a hero whose Ultimate uses up Energy
     over time: <GuideHeroName slug="velara" />, <GuideHeroName slug="galahad" />,
     <GuideHeroName slug="faramor" />, <GuideHeroName slug="shakir" />,
-    <GuideHeroName slug="valka" /> and <GuideHeroName slug="pang" />.
+    <GuideHeroName slug="pang" />, <GuideHeroName slug="marcille" />,
+    <GuideHeroName slug="senea" /> and <GuideHeroName slug="zorya" />.
   </p>
   <p>
     <GuideHeroName slug="nara" /> does not cast at once either, because her Ultimate waits for an

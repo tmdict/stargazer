@@ -10,7 +10,25 @@
   "season": 0,
   "tags": {
     "airborne": [{ "ex": 1, "mods": ["kazim"] }],
+    "atk-down": [{ "ex": 1 }],
     "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }],
-    "temp-buff": [{ "skill2": 1, "mods": ["orion", "perseus", "single"] }]
+    "defeat-synergy": [{ "ex": 2 }],
+    "heal": [{ "awakening": 1, "mods": ["hp-based", "self"] }],
+    "knockback": [{ "ultimate": 1 }],
+    "phys-def-up": [{ "skill2": 1, "mods": ["ally"] }],
+    "reposition": [{ "ultimate": 1 }],
+    "shield": [
+      { "skill2": 1, "mods": ["atk-based", "self"] },
+      { "awakening": 2, "mods": ["atk-based", "self"] }
+    ],
+    "shield-synergy": [{ "awakening": 1 }],
+    "stun": [{ "skill3": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "taunt": [{ "ultimate": 1 }],
+    "temp-buff": [{ "skill2": 1, "mods": ["ally", "orion", "perseus", "single"] }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "ex": 1, "mods": ["self"] }
+    ]
   }
 }

@@ -9,9 +9,18 @@
   "range": 6,
   "season": 1,
   "tags": {
+    "control-synergy": [{ "skill3": 1 }, { "awakening": 1 }],
     "debuff": [
       { "ultimate": 1, "mods": ["aoe", "eryndor"] },
       { "awakening": 2, "mods": ["aoe", "eryndor"] }
-    ]
+    ],
+    "knockback": [{ "skill2": 1 }],
+    "magic-def-down": [{ "awakening": 2 }],
+    "move-spd-down": [{ "ultimate": 1 }],
+    "reposition": [{ "ultimate": 1 }],
+    "shield": [{ "ultimate": 1, "mods": ["hp-based", "self"] }],
+    "stun": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "target-most": [{ "awakening": 2 }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
   }
 }

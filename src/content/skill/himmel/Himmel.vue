@@ -15,6 +15,7 @@ const t = useNoteWords(words)
       <SkillSnippet :title="t('guide-tile')">
         <p>{{ t('party') }}</p>
         <p>{{ t('search-order') }}</p>
+        <p>{{ t('tank-order') }}</p>
         <p>{{ t('enemy-team') }}</p>
         <GridSnippet :grid-style="gridStyles.main" />
       </SkillSnippet>

@@ -9,12 +9,28 @@
   "range": 1,
   "season": 5,
   "tags": {
+    "atk-up": [{ "awakening": 1, "mods": ["self"] }],
     "debuff": [{ "skill3": 1, "mods": ["eryndor", "global"] }],
+    "defeat-synergy": [{ "ex": 1 }],
+    "dmg-boost": [{ "ex": 1, "mods": ["self"] }],
     "dot": [
       { "ultimate": 1, "mods": ["shadewing"] },
       { "skill2": 1, "mods": ["shadewing"] }
     ],
-    "special-target": [{ "awakening": 1 }]
+    "hp-damage": [
+      { "ultimate": 1, "mods": ["lost-hp"] },
+      { "skill3": 1, "mods": ["max-hp"] }
+    ],
+    "hp-loss": [{ "awakening": 1 }],
+    "invincibility": [{ "skill3": 1, "mods": ["opening", "self"] }],
+    "life-drain-up": [{ "awakening": 1, "mods": ["self"] }],
+    "magic-def-down": [{ "skill3": 1 }],
+    "phys-def-down": [{ "skill3": 1 }],
+    "reposition": [{ "skill3": 1 }],
+    "shield": [{ "awakening": 1, "mods": ["hp-based", "self"] }],
+    "special-target": [{ "awakening": 1 }],
+    "target-all": [{ "skill3": 1 }],
+    "true-damage": [{ "ex": 3 }]
   },
   "rules": [
     {

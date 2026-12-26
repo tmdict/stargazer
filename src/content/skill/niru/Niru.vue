@@ -27,7 +27,7 @@ const t = useNoteWords(words)
         </ul>
         <p>{{ t('enemy-team') }}</p>
         <GridSnippet :grid-style="gridStyles.main" />
-        <p>{{ t('includes-summons') }}</p>
+        <p>{{ t('includes-clones') }}</p>
       </SkillSnippet>
     </template>
     <template #awakening>

@@ -13,7 +13,15 @@
       { "awakening": 1, "mods": ["eryndor", "global"] },
       { "awakening": 2, "mods": ["aoe", "eryndor"] }
     ],
+    "defeat-synergy": [{ "ex": 1 }],
+    "dmg-immunity": [{ "skill2": 1 }],
     "energy-denial": [{ "skill3": 1 }, { "ex": 1 }],
-    "summon": [{ "ex": 1 }]
+    "heal": [{ "skill2": 1, "mods": ["atk-based", "self"] }],
+    "healing-received-down": [{ "awakening": 2 }],
+    "hp-damage": [{ "ex": 1, "mods": ["max-hp"] }],
+    "phys-def-down": [{ "awakening": 1 }],
+    "summon": [{ "ex": 1 }],
+    "target-all": [{ "ultimate": 1 }],
+    "target-count-damage": [{ "ultimate": 1 }]
   }
 }

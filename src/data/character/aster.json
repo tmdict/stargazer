@@ -9,7 +9,21 @@
   "range": 7,
   "season": 8,
   "tags": {
+    "atk-down": [{ "ex": 1 }],
     "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }],
-    "dot": [{ "ex": 1, "mods": ["shadewing"] }]
+    "defeat-synergy": [{ "ex": 4 }],
+    "displacement": [{ "skill2": 1 }],
+    "dot": [{ "ex": 1, "mods": ["shadewing"] }],
+    "energy-recovery-up": [{ "awakening": 1, "mods": ["self"] }],
+    "haste-down": [{ "ex": 1 }],
+    "hp-damage": [{ "ex": 1, "mods": ["max-hp"] }],
+    "invincibility": [{ "awakening": 1, "mods": ["self"] }],
+    "shield": [{ "skill3": 1, "mods": ["self"] }],
+    "shield-breaker": [{ "skill3": 1 }],
+    "stun": [{ "ultimate": 1 }],
+    "target-line": [{ "skill3": 1 }],
+    "target-most": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "target-weakest": [{ "skill2": 1 }],
+    "true-damage": [{ "ex": 1 }]
   }
 }

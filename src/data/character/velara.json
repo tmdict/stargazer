@@ -9,10 +9,29 @@
   "range": 5,
   "season": 4,
   "tags": {
+    "atk-down": [{ "ultimate": 1 }],
+    "atk-up": [{ "ultimate": 1, "mods": ["ally", "self"] }],
     "debuff": [
       { "ultimate": 1, "mods": ["eryndor", "global"] },
       { "ultimate": 1, "mods": ["aoe", "eryndor"] },
       { "skill2": 1, "mods": ["eryndor", "single"] }
-    ]
+    ],
+    "debuff-synergy": [{ "skill3": 1 }],
+    "dmg-boost": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "energy-only-ult": [{ "ultimate": 1 }],
+    "haste-down": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "heal": [{ "ultimate": 1, "mods": ["ally", "atk-based", "self"] }],
+    "immobilize": [{ "skill2": 1 }],
+    "magic-def-down": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "magic-def-up": [{ "ultimate": 1, "mods": ["ally", "self"] }],
+    "max-hp-down": [{ "ultimate": 1 }],
+    "max-hp-up": [{ "ultimate": 1, "mods": ["ally", "self"] }],
+    "phys-def-down": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "phys-def-up": [{ "ultimate": 1, "mods": ["ally", "self"] }],
+    "shield": [{ "ex": 1, "mods": ["ally", "atk-based"] }],
+    "target-all": [{ "ultimate": 1 }],
+    "target-top-dmg": [{ "skill2": 1 }],
+    "target-weakest": [{ "ex": 1 }],
+    "unaffected": [{ "awakening": 1, "mods": ["ally", "self"] }]
   }
 }

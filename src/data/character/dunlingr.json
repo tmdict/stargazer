@@ -9,15 +9,26 @@
   "range": 1,
   "season": 2,
   "tags": {
+    "after-defeat": [{ "ultimate": 1 }],
+    "atk-spd-down": [{ "skill2": 1 }],
+    "atk-spd-up": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "atk-up": [{ "ex": 2, "mods": ["ally"] }],
     "debuff": [
       { "skill2": 1, "mods": ["aoe", "eryndor"] },
       { "awakening": 2, "mods": ["eryndor", "global"] }
     ],
     "energy-denial": [{ "awakening": 2 }],
-    "haste": [{ "ex": 4, "mods": ["opening", "single"] }],
+    "haste": [{ "ex": 4, "mods": ["ally", "opening", "single"] }],
+    "haste-down": [{ "awakening": 2 }],
     "heal-denial": [{ "ultimate": 1 }],
+    "healing-received-down": [{ "awakening": 2 }],
+    "hp-damage": [{ "skill2": 1, "mods": ["lost-hp"] }],
+    "hp-loss": [{ "awakening": 2 }],
+    "life-drain-up": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "shield": [{ "skill3": 1, "mods": ["atk-based", "self"] }],
     "special-target": [{ "ex": 1 }],
-    "temp-buff": [{ "awakening": 1, "mods": ["global", "orion", "perseus"] }],
+    "target-all": [{ "ultimate": 1 }, { "awakening": 2 }],
+    "temp-buff": [{ "awakening": 1, "mods": ["ally", "global", "orion", "perseus", "self"] }],
     "ult-denial": [{ "ultimate": 1 }]
   },
   "rules": [

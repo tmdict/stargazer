@@ -12,6 +12,13 @@
     "cheat-death": [{ "ex": 2, "mods": ["self"] }],
     "debuff": [{ "ultimate": 3, "mods": ["aoe", "eryndor"] }],
     "energy-denial": [{ "skill3": 1 }],
+    "enhanced-normal-attack": [{ "skill3": 1 }],
+    "haste": [{ "awakening": 2, "mods": ["self"] }],
+    "haste-down": [{ "ultimate": 3 }],
+    "heal": [{ "ex": 2, "mods": ["atk-based", "self"] }],
+    "hp-damage": [{ "skill3": 2, "mods": ["current-hp"] }],
+    "interruption": [{ "skill3": 2 }],
+    "stun": [{ "ex": 1 }],
     "summon": [{ "ultimate": 1 }],
     "ult": [{ "ultimate": 1, "mods": ["opening"] }]
   }

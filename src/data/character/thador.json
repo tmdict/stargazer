@@ -9,12 +9,23 @@
   "range": 1,
   "season": 4,
   "tags": {
+    "crit-resist-down": [{ "ultimate": 1 }],
+    "crit-up": [{ "skill2": 1, "mods": ["ally"] }],
     "debuff": [
       { "ultimate": 1, "mods": ["aoe", "eryndor"] },
       { "ex": 1, "mods": ["eryndor", "global"] }
     ],
     "energy-battery": [{ "ex": 3 }],
-    "special-target": [{ "skill2": 1 }]
+    "heal": [
+      { "ultimate": 1, "mods": ["ally", "self"] },
+      { "awakening": 1, "mods": ["hp-based", "self"] }
+    ],
+    "knockdown": [{ "skill3": 1 }],
+    "magic-def-down": [{ "ex": 1 }],
+    "phys-def-down": [{ "ex": 1 }],
+    "shield": [{ "skill2": 1, "mods": ["ally", "atk-based", "self"] }],
+    "special-target": [{ "skill2": 1 }],
+    "target-all": [{ "ex": 1 }]
   },
   "rules": [
     {

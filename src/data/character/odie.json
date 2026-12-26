@@ -9,7 +9,10 @@
   "range": 5,
   "season": 0,
   "tags": {
+    "defeat-synergy": [{ "ultimate": 2 }, { "ex": 1 }],
     "dot": [{ "ultimate": 1, "mods": ["shadewing"] }],
-    "execute": [{ "ex": 1 }]
+    "enhanced-normal-attack": [{ "skill3": 1 }],
+    "execute": [{ "ex": 1 }],
+    "range-up": [{ "skill3": 2, "mods": ["self"] }]
   }
 }

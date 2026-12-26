@@ -10,6 +10,14 @@
   "season": 6,
   "tags": {
     "airborne": [{ "ultimate": 1, "mods": ["kazim"] }],
-    "energy-denial": [{ "skill3": 1 }]
+    "displacement": [{ "ultimate": 1 }],
+    "energy-denial": [{ "skill3": 1 }],
+    "hp-damage": [{ "awakening": 1, "mods": ["max-hp"] }],
+    "immobilize": [{ "ultimate": 1 }, { "ex": 1 }, { "awakening": 1 }],
+    "knockdown": [{ "ultimate": 1 }],
+    "target-most": [{ "skill3": 1 }],
+    "target-rearmost": [{ "ultimate": 1 }],
+    "true-damage": [{ "ex": 1 }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
   }
 }

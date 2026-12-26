@@ -10,7 +10,11 @@
   "season": 6,
   "tags": {
     "debuff": [{ "ultimate": 1, "mods": ["eryndor", "single"] }],
-    "summon": [{ "ultimate": 1 }, { "skill2": 1 }]
+    "haste-down": [{ "ultimate": 1 }],
+    "invincibility": [{ "ultimate": 1, "mods": ["opening", "self"] }],
+    "summon": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "summon-buff": [{ "ultimate": 1 }, { "ex": 1 }],
+    "transform": [{ "skill3": 1 }]
   },
   "rules": [
     {

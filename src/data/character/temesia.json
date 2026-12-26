@@ -10,9 +10,27 @@
   "season": 0,
   "tags": {
     "airborne": [{ "ultimate": 1, "mods": ["kazim"] }],
+    "buff-synergy": [{ "ultimate": 1, "mods": ["atk-spd-up", "haste"] }],
+    "charge-at-enemy": [{ "ultimate": 1 }],
     "debuff": [
       { "skill2": 1, "mods": ["single"] },
       { "awakening": 1, "mods": ["aoe", "eryndor"] }
-    ]
+    ],
+    "dmg-dealt-down": [{ "skill2": 1 }],
+    "dmg-reduction": [{ "awakening": 2, "mods": ["self"] }],
+    "heal": [
+      { "skill2": 2, "mods": ["hp-based", "self"] },
+      { "ex": 2, "mods": ["hp-based", "self"] }
+    ],
+    "hp-damage": [{ "awakening": 2, "mods": ["max-hp"] }],
+    "interruption": [{ "skill2": 1 }],
+    "knockdown": [{ "ultimate": 1 }],
+    "normal-attack-replaced": [{ "ultimate": 1 }],
+    "phys-def-down": [{ "awakening": 1 }],
+    "shield": [{ "awakening": 2, "mods": ["atk-based", "self"] }],
+    "target-farthest": [{ "ultimate": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "true-damage": [{ "ex": 1 }],
+    "unaffected": [{ "ex": 1, "mods": ["self"] }]
   }
 }

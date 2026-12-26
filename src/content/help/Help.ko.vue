@@ -863,7 +863,8 @@ const SKILL = {
         <IconFilter :size="18" />
         <span>
           <b>가이드</b>의 <RouterLink :to="guidePath('mechanics')">메커니즘 페이지</RouterLink>에서
-          메커니즘별 영웅을 모두 볼 수 있습니다. 둘 이상을 선택하면 모두 가진 영웅이 표시됩니다.
+          메커니즘별 영웅을 모두 볼 수 있습니다. 둘 이상을 선택하면 모두 가진 영웅이, 영웅을
+          선택하면 그 영웅의 메커니즘이 표시됩니다.
         </span>
       </li>
       <li>

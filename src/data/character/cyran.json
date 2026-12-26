@@ -10,7 +10,20 @@
   "season": 3,
   "tags": {
     "airborne": [{ "skill3": 1, "mods": ["kazim"] }],
+    "atk-spd-down": [{ "ex": 1 }],
+    "atk-up": [{ "ex": 3, "mods": ["self"] }],
     "debuff": [{ "ex": 1, "mods": ["eryndor", "global"] }],
-    "execute": [{ "ultimate": 1 }]
+    "displacement": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "execute": [{ "ultimate": 1 }],
+    "haste": [{ "ex": 1, "mods": ["opening", "self"] }],
+    "hp-loss": [{ "ex": 3, "mods": ["self"] }],
+    "imprison": [{ "skill3": 1 }, { "ex": 1 }],
+    "knockdown": [{ "skill3": 1 }],
+    "target-all": [{ "ultimate": 1 }, { "ex": 1 }],
+    "target-most": [{ "skill2": 1 }, { "skill3": 1 }],
+    "target-rearmost": [{ "ex": 1 }],
+    "temp-buff": [{ "ex": 1, "mods": ["opening", "self"] }],
+    "true-damage": [{ "ex": 1 }],
+    "unaffected": [{ "ex": 1, "mods": ["opening", "self"] }]
   }
 }

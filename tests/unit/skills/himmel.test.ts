@@ -15,8 +15,9 @@ const CLASS_BY_ID: Record<number, string> = {
   1: 'tank',
   2: 'mage',
   3: 'support',
-  4: 'tank', // second tank, for tiebreaks
+  4: 'tank', // a second tank and a second mage, for the order
   5: 'warrior', // a class the skill ignores
+  6: 'mage',
 }
 const classOf = (id: number): string | undefined => CLASS_BY_ID[id]
 
@@ -43,30 +44,28 @@ describe('himmel class-trio highlighting', () => {
     placeOnTile(grid, HIMMEL_HEX, HIMMEL, Team.ALLY)
   })
 
-  it('scans diagonal rows back-to-front: a deeper-row tank (4) beats a nearer-row tank (7)', () => {
-    placeOnTile(grid, 4, 1, Team.ALLY) // tank, diagonal row q-r = -6
-    placeOnTile(grid, 7, 4, Team.ALLY) // tank, diagonal row q-r = -5
-    placeOnTile(grid, 12, 2, Team.ALLY) // mage
-    placeOnTile(grid, 16, 3, Team.ALLY) // support
+  it.each([
+    { className: 'tank', first: 1, second: 4, order: [16, 12, 13, 6, 7, 4] },
+    { className: 'mage', first: 2, second: 6, order: [4, 7, 6, 13, 12, 16] },
+  ])('takes the $className in the order his note numbers the tiles', (row) => {
+    // Every pair of tiles, with the later one placed first.
+    for (const [i, better] of row.order.entries()) {
+      for (const worse of row.order.slice(i + 1)) {
+        grid = new Grid()
+        skillManager = new SkillManager(NO_LOOKUPS)
+        placeOnTile(grid, HIMMEL_HEX, HIMMEL, Team.ALLY)
+        placeOnTile(grid, worse, row.first, Team.ALLY)
+        placeOnTile(grid, better, row.second, Team.ALLY)
+        const others = row.className === 'tank' ? [2, 3] : [1, 3]
+        const free = row.order.filter((tile) => tile !== better && tile !== worse)
+        others.forEach((id, n) => placeOnTile(grid, free[n]!, id, Team.ALLY))
 
-    himmel().onActivate(ctx())
+        himmel().onActivate(ctx())
 
-    expect(badged(4)).toHaveLength(1)
-    expect(badged(7)).toHaveLength(0)
-    expect(badged(12)).toHaveLength(1)
-    expect(badged(16)).toHaveLength(1)
-  })
-
-  it('within a diagonal row, takes the higher hex id for an ally (7 over 6)', () => {
-    placeOnTile(grid, 6, 1, Team.ALLY) // tank, diagonal row q-r = -5
-    placeOnTile(grid, 7, 4, Team.ALLY) // tank, same row, higher id wins
-    placeOnTile(grid, 12, 2, Team.ALLY) // mage
-    placeOnTile(grid, 16, 3, Team.ALLY) // support
-
-    himmel().onActivate(ctx())
-
-    expect(badged(7)).toHaveLength(1)
-    expect(badged(6)).toHaveLength(0)
+        const picked = skillManager.getSkillBadges().find((badge) => badge.icon === row.className)
+        expect({ worse, picked: picked?.hexId }).toEqual({ worse, picked: better })
+      }
+    }
   })
 
   it('only considers immediately adjacent units (maxDistance 1)', () => {

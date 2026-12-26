@@ -22,6 +22,7 @@ import {
   cacheFolder,
   digest,
   fitStamp,
+  heroCode,
   loadFitCode,
   readDataFile,
   rowCode,
@@ -107,7 +108,8 @@ function startThreads(code: string, dataFile: Uint8Array) {
 const dir = localPack(ROOT)
 if (!dir || !existsSync(dir)) fail('set DATA_PACK_DIR in .env.local to the pack folder')
 
-const { file, files, drop } = await buildFitCode(ROOT)
+const built = await buildFitCode(ROOT)
+const { file, files, drop } = built
 process.on('exit', drop)
 // A signal ends the run through `exit`, whose handlers drop the built code and
 // keep the rows made.
@@ -119,12 +121,18 @@ const dataFile = readDataFile(PACK)
 const data = await code.decodeSlData(dataFile)
 const lineups = data.everyMap
 const lineupOf = (index: number): string => lineups[index]!.heroes.join(',')
-const keyOf = (index: number, plain: boolean, reads: unknown): string =>
-  digest(JSON.stringify(code.rowInputs(data, lineups[index]!, plain, reads)))
+const skills = heroCode(ROOT, built.heroFiles)
+const keyOf = (index: number, plain: boolean, reads: unknown): string => {
+  const team = lineups[index]!
+  return digest(
+    JSON.stringify(code.rowInputs(data, team, plain, reads)),
+    ...code.rowUnits(data, team, plain).map((name) => skills.get(name) ?? ''),
+  )
+}
 
 // Both digests are taken beside the build, so files saved during the run
 // leave the table stamped with what its rows were made from.
-const common = rowCode(ROOT, files)
+const common = rowCode(ROOT, built)
 const stamp = fitStamp(ROOT, files, dataFile)
 const kept = new Map<string, Kept[]>()
 if (existsSync(KEPT)) {

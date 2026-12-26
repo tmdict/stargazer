@@ -9,7 +9,15 @@
   "range": 4,
   "season": 0,
   "tags": {
-    "haste": [{ "awakening": 1, "mods": ["single"] }],
-    "temp-buff": [{ "awakening": 1, "mods": ["orion", "perseus", "single"] }]
+    "cleanse": [{ "skill3": 2, "mods": ["ally", "debuff", "dispellable"] }],
+    "dmg-reduction": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "haste": [{ "awakening": 1, "mods": ["ally", "single"] }],
+    "heal": [
+      { "ultimate": 1, "mods": ["ally", "atk-based", "self"] },
+      { "skill2": 1, "mods": ["ally", "atk-based"] },
+      { "skill3": 1, "mods": ["ally", "atk-based"] }
+    ],
+    "temp-buff": [{ "awakening": 1, "mods": ["ally", "orion", "perseus", "single"] }],
+    "unaffected": [{ "ex": 1, "mods": ["self"] }]
   }
 }

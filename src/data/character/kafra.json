@@ -9,9 +9,19 @@
   "range": 1,
   "season": 0,
   "tags": {
+    "charge-at-enemy": [{ "skill2": 1 }, { "ex": 1 }],
     "debuff": [
       { "skill3": 1, "mods": ["eryndor", "single"] },
       { "ex": 1, "mods": ["eryndor", "single"] }
-    ]
+    ],
+    "defeat-synergy": [{ "skill3": 1 }],
+    "haste-down": [{ "ex": 1 }],
+    "heal": [{ "skill3": 1, "mods": ["ally", "atk-based", "self"] }],
+    "knockback": [{ "ultimate": 1 }],
+    "phys-def-down": [{ "skill3": 1 }],
+    "shield": [{ "ex": 2, "mods": ["atk-based", "self"] }],
+    "stun": [{ "skill2": 1 }],
+    "target-healers": [{ "ex": 1 }],
+    "unaffected": [{ "ex": 1, "mods": ["self"] }]
   }
 }

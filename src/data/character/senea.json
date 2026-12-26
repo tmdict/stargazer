@@ -9,8 +9,28 @@
   "range": 20,
   "season": 8,
   "tags": {
+    "after-defeat": [{ "ex": 3 }],
+    "atk-down": [{ "ultimate": 1 }],
+    "atk-spd-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "buff-synergy": [
+      { "ultimate": 1, "mods": ["atk-spd-up", "haste"] },
+      { "skill2": 1, "mods": ["temp-buff"] }
+    ],
     "cheat-death": [{ "ex": 3, "mods": ["self"] }],
-    "debuff": [{ "ultimate": 1, "mods": ["eryndor", "single"] }]
+    "debuff": [{ "ultimate": 1, "mods": ["eryndor", "single"] }],
+    "defeat-synergy": [{ "ultimate": 1 }],
+    "energy-only-ult": [{ "ultimate": 1 }],
+    "enhanced-normal-attack": [{ "ultimate": 1 }],
+    "heal": [{ "skill3": 1, "mods": ["atk-based", "self"] }],
+    "hp-damage": [{ "ultimate": 1, "mods": ["max-hp"] }],
+    "max-hp-down": [{ "ultimate": 1 }],
+    "normal-attack-replaced": [{ "skill2": 1 }],
+    "normal-attack-up": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "steadfast": [{ "ex": 1 }],
+    "target-all": [{ "skill3": 1 }],
+    "target-count-damage": [{ "skill2": 1 }],
+    "temp-buff": [{ "ultimate": 1, "mods": ["self"] }],
+    "true-damage": [{ "ultimate": 1 }, { "ex": 1 }]
   },
   "rules": [
     {

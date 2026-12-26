@@ -9,9 +9,29 @@
   "range": 1,
   "season": 8,
   "tags": {
+    "atk-up": [{ "skill2": 1, "mods": ["self"] }],
+    "buff-synergy": [{ "ex": 3, "mods": ["crit-up"] }],
+    "charge-at-enemy": [{ "skill2": 1 }],
     "debuff": [{ "awakening": 1, "mods": ["aoe"] }],
+    "dmg-boost": [{ "awakening": 1, "mods": ["self"] }],
+    "dmg-reduction": [
+      { "ex": 1, "mods": ["self"] },
+      { "awakening": 1, "mods": ["self"] }
+    ],
+    "dmg-taken-up": [{ "awakening": 1 }],
+    "heal": [{ "skill2": 1, "mods": ["hp-based", "self"] }],
+    "invincibility": [{ "ultimate": 1, "mods": ["self"] }],
+    "magic-def-up": [{ "skill2": 1, "mods": ["self"] }],
+    "max-hp-up": [{ "skill2": 1, "mods": ["self"] }],
+    "phys-def-up": [{ "skill2": 1, "mods": ["self"] }],
+    "silence": [{ "skill2": 1 }],
     "special-target": [{ "skill2": 1 }],
-    "ult-denial": [{ "skill2": 1 }]
+    "target-count-damage": [{ "ultimate": 1 }],
+    "target-line": [{ "skill3": 1 }],
+    "target-rearmost": [{ "skill2": 1 }],
+    "true-damage": [{ "ultimate": 1 }, { "ex": 3 }],
+    "ult-denial": [{ "skill2": 1 }],
+    "unaffected": [{ "skill2": 1, "mods": ["opening", "self"] }]
   },
   "rules": [
     {

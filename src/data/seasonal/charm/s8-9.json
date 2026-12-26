@@ -1,11 +1,17 @@
 {
   "id": "s8-9",
   "tags": {
+    "dmg-reduction": {
+      "tiers": [3, 4],
+      "mods": ["ally"]
+    },
     "haste": {
-      "tiers": [1, 2, 3, 4]
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally"]
     },
     "temp-buff": {
-      "tiers": [1, 2, 3, 4]
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally"]
     }
   }
 }

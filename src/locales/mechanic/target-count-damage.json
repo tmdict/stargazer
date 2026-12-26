@@ -1,0 +1,6 @@
+{
+  "en": "Damage that changes with how many enemies are hit, or drops when it hits the same one again.",
+  "ja": "命中した敵の数で変わるダメージや、同じ敵に再び命中すると下がるダメージです。",
+  "ko": "공격에 맞은 적의 수에 따라 달라지거나, 같은 적에게 다시 맞으면 줄어드는 대미지다.",
+  "zh": "随命中敌人数量变化，或再次命中同一敌人时降低的伤害。"
+}

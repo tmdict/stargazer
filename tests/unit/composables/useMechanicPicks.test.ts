@@ -5,7 +5,7 @@ import { ENERGY_KEY } from '@/lib/mechanics'
 import { tagVocabulary } from '@/lib/tags'
 
 describe('useMechanicPicks', () => {
-  const vocabulary = tagVocabulary([{ tags: { 'temp-buff': [{ ultimate: 1 }] } }], () => false)
+  const vocabulary = tagVocabulary([{ tags: { 'temp-buff': [{ ultimate: 1 }] } }], () => 'word')
 
   it('holds the energy filter beside tags, and a hero has to satisfy both', () => {
     const { picks, toggle, setEnergy, matches } = useMechanicPicks(vocabulary)
@@ -13,14 +13,14 @@ describe('useMechanicPicks', () => {
 
     toggle('temp-buff')
     toggle(ENERGY_KEY)
-    expect(picks.value).toEqual([{ energyAbove: 500 }, { tag: 'temp-buff', mods: [] }])
+    expect(picks.value).toEqual([{ tag: 'temp-buff', mods: [] }, { energyAbove: 500 }])
     expect(matches(buffer)).toBe(true)
     expect(matches({ ...buffer, tags: {} })).toBe(false)
 
-    // A new value picks the filter, as a modifier picks its tag.
+    // A new value picks the filter.
     toggle(ENERGY_KEY)
     setEnergy(600)
-    expect(picks.value[0]).toEqual({ energyAbove: 600 })
+    expect(picks.value[1]).toEqual({ energyAbove: 600 })
     expect(matches(buffer)).toBe(false)
   })
 })

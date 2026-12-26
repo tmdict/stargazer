@@ -9,12 +9,30 @@
   "range": 6,
   "season": 3,
   "tags": {
-    "energy-battery": [{ "skill2": 1 }, { "ex": 1 }],
-    "haste": [
-      { "ultimate": 1, "mods": ["global"] },
-      { "mastery": 1, "mods": ["single"] }
+    "atk-up": [
+      { "skill2": 1, "mods": ["ally", "self"] },
+      { "awakening": 1, "mods": ["ally", "self"] }
     ],
-    "temp-buff": [{ "ultimate": 1, "mods": ["global", "orion", "perseus"] }]
+    "blind": [{ "skill3": 1 }],
+    "energy-battery": [{ "skill2": 1 }, { "ex": 1 }],
+    "energy-recovery-up": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "haste": [
+      { "ultimate": 1, "mods": ["ally", "global", "self"] },
+      { "mastery": 1, "mods": ["ally", "single"] }
+    ],
+    "heal": [{ "skill2": 1, "mods": ["ally", "atk-based"] }],
+    "knockback": [{ "skill3": 1 }],
+    "magic-def-up": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "max-hp-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "phys-def-up": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "shield": [{ "skill3": 1, "mods": ["ally", "atk-based", "self"] }],
+    "shield-synergy": [{ "skill3": 1 }],
+    "temp-buff": [{ "ultimate": 1, "mods": ["ally", "global", "orion", "perseus", "self"] }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["ally"] },
+      { "skill3": 1, "mods": ["self"] }
+    ],
+    "vitality-up": [{ "ex": 1, "mods": ["ally", "self"] }]
   },
   "rules": [
     {

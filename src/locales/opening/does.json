@@ -1,0 +1,6 @@
+{
+  "en": "{unit} {action}",
+  "ja": "{unit}が{action}",
+  "ko": "{unit}: {action}",
+  "zh": "{unit}{action}"
+}

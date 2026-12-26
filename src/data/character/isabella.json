@@ -9,13 +9,39 @@
   "range": 5,
   "season": 5,
   "tags": {
+    "atk-down": [{ "skill3": 1 }, { "ex": 1 }],
+    "atk-spd-down": [{ "ex": 1 }],
+    "atk-spd-up": [{ "ultimate": 1, "mods": ["ally"] }],
+    "atk-up": [{ "ultimate": 1, "mods": ["ally"] }],
+    "buff-synergy": [
+      {
+        "ultimate": 1,
+        "mods": ["atk-spd-up", "atk-up", "haste", "magic-def-up", "phys-def-up", "vitality-up"]
+      },
+      {
+        "awakening": 1,
+        "mods": ["atk-spd-up", "atk-up", "haste", "magic-def-up", "phys-def-up", "vitality-up"]
+      }
+    ],
+    "cleanse": [{ "skill3": 1, "mods": ["ally", "control-effects"] }],
     "debuff": [
       { "skill3": 1, "mods": ["eryndor", "single"] },
       { "ex": 1, "mods": ["eryndor", "single"] }
     ],
-    "haste": [{ "ultimate": 1, "mods": ["single"] }],
+    "haste": [{ "ultimate": 1, "mods": ["ally", "single"] }],
+    "haste-down": [{ "ex": 1 }],
+    "heal": [{ "skill2": 1, "mods": ["ally", "atk-based"] }],
+    "healing-received-down": [{ "ex": 1 }],
+    "hero-synergy": [{ "awakening": 2, "mods": ["silvina"] }],
+    "magic-def-down": [{ "ex": 1 }],
+    "magic-def-up": [{ "ultimate": 1, "mods": ["ally"] }],
+    "phys-def-down": [{ "ex": 1 }],
+    "phys-def-up": [{ "ultimate": 1, "mods": ["ally"] }],
     "special-target": [{ "ultimate": 1 }],
-    "temp-buff": [{ "ultimate": 1, "mods": ["orion", "perseus", "single"] }]
+    "target-top-dmg": [{ "ex": 1 }],
+    "temp-buff": [{ "ultimate": 1, "mods": ["ally", "orion", "perseus", "single"] }],
+    "unaffected": [{ "skill3": 1, "mods": ["ally"] }],
+    "vitality-up": [{ "ultimate": 1, "mods": ["ally"] }]
   },
   "rules": [
     {

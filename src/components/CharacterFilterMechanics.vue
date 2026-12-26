@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* The mechanic filter of a hero list: a menu of every tag with its modifiers
+/* The mechanic filter of a hero list: a menu of the tags with their modifiers
    and of the energy filter, the pick's own controls beside it (a tag's
    modifiers as chips, the energy value's stepper), and a switch that lays the
    menu out as a row of chips instead. In that row the pick's controls follow
@@ -21,6 +21,7 @@ import { guidePath } from '@/lib/guide'
 import {
   ENERGY_KEY,
   ENERGY_MIN,
+  inMenus,
   isEnergyPick,
   matchesMechanic,
   mechanicKeys,
@@ -55,6 +56,14 @@ const segment = computed(() =>
   place.value !== null ? undefined : expanded.value ? 'minus' : 'plus',
 )
 
+const pickedKey = computed(() => (model.value ? pickKey(model.value) : null))
+
+// A link can pick a tag the menu does not offer. It is listed while it is
+// picked, so the list never looks filtered by nothing.
+const keys = computed(() =>
+  mechanicKeys(vocabulary).filter((key) => inMenus(key) || key === pickedKey.value),
+)
+
 const count = (pick: MechanicPick): number => pool.filter((c) => matchesMechanic(c, pick)).length
 
 // Unpicked, the energy entry already names the value a pick would filter by.
@@ -70,7 +79,7 @@ const energyAbove = computed({
 // zero count; the energy entry at zero can still be stepped down, so it is one
 // only when no hero has any energy.
 const items = computed(() =>
-  mechanicKeys(vocabulary).map((key) => {
+  keys.value.map((key) => {
     const info = vocabulary.get(key)
     const pick: MechanicPick = info ? tagPick(key, vocabulary) : { energyAbove: energyAbove.value }
     const matching = count(pick)
@@ -84,14 +93,13 @@ const items = computed(() =>
       mods: (info && !info.solo ? info.mods : []).map((mod) => ({
         mod,
         pick: { tag: key, mods: [mod] },
-        ...modifierLabelParts(mod, lang.value),
+        ...modifierLabelParts(mod, key, lang.value),
         count: count({ tag: key, mods: [mod] }),
       })),
     }
   }),
 )
 
-const pickedKey = computed(() => (model.value ? pickKey(model.value) : null))
 const pickedTag = computed(() => (model.value && !isEnergyPick(model.value) ? model.value : null))
 const energyCount = computed(() => count({ energyAbove: energyAbove.value }))
 
@@ -118,7 +126,7 @@ const chips = computed(() => {
       mod,
       toggled,
       chip: {
-        label: modifierLabel(mod, lang.value),
+        label: modifierLabel(mod, pick.tag, lang.value),
         count: matching,
         active,
         disabled: !active && matching === 0,

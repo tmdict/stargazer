@@ -33,6 +33,7 @@ const SKILL = 'text/skill'
 // The pinned version a download holds; a copy from a local folder has none.
 const MARKER = '.version'
 const SHOP_ODDS = 'hd/shop/odds.json'
+const OPENING = 'opening/heroes.json'
 
 // Artifact, phantimal and charm text rides the skill language folders.
 const PACK_FOLDERS = [
@@ -198,10 +199,17 @@ const hasFile = (pack: string, path: string): boolean => {
   )
 }
 
-/** The pictures the skill code draws units with on a board: the companions'
- * and owners' drawn with one of their own (Elijah alone). The skills register
- * through import.meta.glob, so they load through Vite. */
-export async function boardPictures(root: string): Promise<string[]> {
+/** What the app's own code says about the pack. Its modules use import.meta.glob
+ * and the @ alias, so they load through Vite. */
+export interface AppReading {
+  // The pictures the skill code draws units with on a board: the companions'
+  // and owners' drawn with one of their own (Elijah alone).
+  boardPictures: string[]
+  // The heroes whose entry in the opening table the app cannot play.
+  unreadOpenings: string[]
+}
+
+export async function readThroughApp(pack: string, root: string): Promise<AppReading> {
   const vite = await createServer({
     configFile: false,
     root,
@@ -216,7 +224,16 @@ export async function boardPictures(root: string): Promise<string[]> {
     const { companionImages, ownerImages } = (await vite.ssrLoadModule(
       '/src/lib/characters/companion.ts',
     )) as { companionImages: Pictures; ownerImages: Pictures }
-    return [...companionImages(), ...ownerImages()].map(({ image }) => image)
+    const { readOpeningTable } = (await vite.ssrLoadModule('/src/lib/opening/table.ts')) as {
+      readOpeningTable: (heroes: unknown) => { unread: string[] }
+    }
+    const table = join(pack, OPENING)
+    return {
+      boardPictures: [...companionImages(), ...ownerImages()].map(({ image }) => image),
+      unreadOpenings: existsSync(table)
+        ? readOpeningTable(readJson<{ heroes: unknown }>(table).heroes).unread
+        : [],
+    }
   } finally {
     await vite.close()
   }
@@ -336,7 +353,7 @@ function glossaryProblems(pack: string, root: string): { problems: string[]; not
 export function packProblems(
   pack: string,
   root: string,
-  board: readonly string[],
+  { boardPictures, unreadOpenings }: AppReading,
 ): { problems: string[]; notes: string[] } {
   const problems: string[] = []
   const notes: string[] = []
@@ -426,6 +443,10 @@ export function packProblems(
   const oddsProblem = shopOddsProblem(pack, root)
   if (oddsProblem) problems.push(oddsProblem)
 
+  if (unreadOpenings.length > 0) {
+    notes.push(`the Opening list cannot play the pack's entries for ${unreadOpenings.join(', ')}`)
+  }
+
   const heroes = jsonNames(join(root, 'src/data/character'))
   const known = new Set(heroes)
   const withText = new Set(english)
@@ -451,7 +472,7 @@ export function packProblems(
   notes.push(...glossary.notes)
 
   const pictures = ['images/character', 'images/seasonal/phantimal']
-  for (const name of board) {
+  for (const name of boardPictures) {
     if (!pictures.some((folder) => existsSync(join(pack, folder, `${name}.png`))))
       notes.push(`the board picture ${name} is not in the pack`)
   }

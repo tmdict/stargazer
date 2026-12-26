@@ -8,5 +8,26 @@
   "energy": [450],
   "range": 6,
   "season": 6,
-  "tags": {}
+  "tags": {
+    "after-defeat": [{ "skill2": 1 }],
+    "atk-up": [
+      { "skill2": 1, "mods": ["ally", "self"] },
+      { "ex": 1, "mods": ["ally", "self"] }
+    ],
+    "heal": [
+      { "ultimate": 1, "mods": ["ally", "atk-based", "self"] },
+      { "skill2": 1, "mods": ["ally", "atk-based", "self"] },
+      { "skill3": 1, "mods": ["ally", "atk-based"] }
+    ],
+    "heal-synergy": [{ "skill2": 1 }, { "ex": 1 }, { "awakening": 1 }],
+    "magic-def-up": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "max-hp-up": [{ "ex": 3, "mods": ["ally", "self"] }],
+    "phys-def-up": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "shield": [{ "skill3": 1, "mods": ["ally", "atk-based"] }],
+    "target-all": [{ "ultimate": 1 }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["opening", "self"] }
+    ]
+  }
 }

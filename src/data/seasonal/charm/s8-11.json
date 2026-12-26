@@ -1,5 +1,15 @@
 {
   "id": "s8-11",
+  "tags": {
+    "dmg-boost": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally"]
+    },
+    "shield": {
+      "tiers": [3, 4],
+      "mods": ["ally", "atk-based"]
+    }
+  },
   "rules": [
     {
       "team": "ally",

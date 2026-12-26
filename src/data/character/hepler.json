@@ -9,9 +9,26 @@
   "range": 1,
   "season": 6,
   "tags": {
+    "atk-up": [{ "ex": 3, "mods": ["self"] }],
+    "blind": [{ "ultimate": 1 }],
     "cheat-death": [{ "ex": 1, "mods": ["ally"] }],
     "debuff": [{ "skill2": 1, "mods": ["eryndor", "single"] }],
-    "special-target": [{ "ex": 1 }]
+    "dmg-reduction": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "haste-down": [{ "skill2": 1 }],
+    "heal": [
+      { "skill3": 1, "mods": ["ally", "atk-based"] },
+      { "ex": 1, "mods": ["ally", "atk-based"] }
+    ],
+    "magic-def-up": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "max-hp-up": [{ "ex": 3, "mods": ["ally"] }],
+    "phys-def-up": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "shield": [
+      { "skill3": 1, "mods": ["ally", "atk-based"] },
+      { "ex": 1, "mods": ["ally", "atk-based"] }
+    ],
+    "special-target": [{ "ex": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "taunt": [{ "ultimate": 1 }]
   },
   "rules": [
     {

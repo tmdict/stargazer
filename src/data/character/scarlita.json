@@ -13,7 +13,24 @@
       { "skill2": 1, "mods": ["kazim"] },
       { "skill3": 1, "mods": ["kazim"] }
     ],
+    "atk-up": [{ "skill2": 1, "mods": ["self"] }],
+    "charge-at-enemy": [{ "skill2": 1 }],
     "execute": [{ "ex": 3 }],
-    "temp-buff": [{ "awakening": 1, "mods": ["orion", "perseus", "single"] }]
+    "invincibility": [{ "skill2": 1, "mods": ["opening", "self"] }],
+    "knockback": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "knockdown": [{ "skill3": 1 }],
+    "magic-def-up": [{ "awakening": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "awakening": 1, "mods": ["ally"] }],
+    "reposition": [{ "skill2": 1 }],
+    "shield": [
+      { "skill3": 1, "mods": ["ally", "hp-based"] },
+      { "awakening": 2, "mods": ["ally", "hp-based"] }
+    ],
+    "stun": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "target-all": [{ "awakening": 2 }],
+    "target-line": [{ "ultimate": 1 }],
+    "temp-buff": [{ "awakening": 1, "mods": ["ally", "orion", "perseus", "single"] }],
+    "true-damage": [{ "ex": 1 }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
   }
 }

@@ -15,7 +15,31 @@
       { "ex": 3, "mods": ["kazim"] },
       { "awakening": 1, "mods": ["kazim"] }
     ],
-    "haste": [{ "skill3": 1, "mods": ["global", "opening"] }],
-    "temp-buff": [{ "skill3": 1, "mods": ["global", "opening", "orion", "perseus"] }]
+    "atk-spd-up": [{ "awakening": 1, "mods": ["self"] }],
+    "buff-synergy": [{ "ultimate": 1, "mods": ["atk-spd-up"] }],
+    "charge-at-enemy": [{ "skill2": 1 }],
+    "control-synergy": [
+      { "ultimate": 1, "mods": ["airborne"] },
+      { "skill2": 1, "mods": ["airborne"] }
+    ],
+    "defeat-synergy": [{ "awakening": 1 }],
+    "enhanced-normal-attack": [{ "ex": 1 }],
+    "haste": [
+      { "skill3": 1, "mods": ["ally", "global", "opening"] },
+      { "skill3": 1, "mods": ["self"] }
+    ],
+    "hp-damage": [{ "ex": 3, "mods": ["max-hp"] }],
+    "invincibility": [{ "skill2": 1, "mods": ["opening", "self"] }],
+    "normal-attack-up": [{ "ex": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "target-line": [{ "skill3": 1 }],
+    "target-marked": [{ "skill2": 1 }, { "ex": 1 }],
+    "target-most": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "target-rearmost": [{ "awakening": 1 }],
+    "temp-buff": [
+      { "skill3": 1, "mods": ["ally", "global", "opening", "orion", "perseus"] },
+      { "skill3": 1, "mods": ["self"] }
+    ],
+    "true-damage": [{ "ex": 3 }]
   }
 }

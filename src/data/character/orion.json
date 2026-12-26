@@ -9,8 +9,23 @@
   "range": 1,
   "season": 7,
   "tags": {
+    "buff-synergy": [
+      { "skill3": 1, "mods": ["temp-buff"] },
+      { "ex": 1, "mods": ["temp-buff"] }
+    ],
     "debuff": [{ "ex": 3, "mods": ["eryndor", "single"] }],
+    "dmg-boost": [{ "ex": 1, "mods": ["self"] }],
+    "dmg-reduction": [{ "ex": 1, "mods": ["self"] }],
     "dot": [{ "skill2": 1, "mods": ["shadewing"] }],
-    "ult-denial": [{ "ex": 3 }]
+    "energy-recovery-up": [{ "skill2": 1, "mods": ["self"] }],
+    "enhanced-normal-attack": [{ "skill2": 1 }],
+    "healing-received-down": [{ "ex": 3 }],
+    "shield": [{ "skill3": 1, "mods": ["ally", "self"] }],
+    "silence": [{ "ex": 3 }],
+    "stun": [{ "ultimate": 1 }],
+    "temp-buff": [{ "skill2": 1, "mods": ["self"] }],
+    "true-damage": [{ "awakening": 1 }],
+    "ult-denial": [{ "ex": 3 }],
+    "unaffected": [{ "awakening": 1, "mods": ["self"] }]
   }
 }

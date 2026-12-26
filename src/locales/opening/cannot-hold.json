@@ -1,0 +1,6 @@
+{
+  "en": "does not hold {targets} ({state})",
+  "ja": "{targets}をその場に留められない（{state}）",
+  "ko": "{targets}의 이동을 막지 못함 ({state})",
+  "zh": "无法限制{targets}移动（{state}）"
+}

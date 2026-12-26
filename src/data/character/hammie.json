@@ -9,6 +9,11 @@
   "range": 5,
   "season": 0,
   "tags": {
-    "temp-buff": [{ "skill2": 1, "mods": ["orion", "perseus", "single"] }]
+    "atk-up": [{ "skill2": 1, "mods": ["ally"] }],
+    "heal": [
+      { "skill2": 1, "mods": ["ally", "atk-based"] },
+      { "skill3": 1, "mods": ["atk-based", "self"] }
+    ],
+    "temp-buff": [{ "skill2": 1, "mods": ["ally", "orion", "perseus", "single"] }]
   }
 }

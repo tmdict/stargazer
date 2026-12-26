@@ -24,8 +24,8 @@ The only row that matters on this board is the diagonal row, `q - r` (`Hex.getDi
 
 |                   | within: `REARMOST` (lower id) | within: `FRONTMOST` (higher id)   |
 | ----------------- | ----------------------------- | --------------------------------- |
-| rows: `REARMOST`  | Faramor, Cassadee, Galahad    | Himmel, Niru                      |
-| rows: `FRONTMOST` | Saida                         | Aliceth fallback, Grezhul, Hepler |
+| rows: `REARMOST`  | Faramor, Cassadee, Galahad    | Himmel's Mage and Support, Niru   |
+| rows: `FRONTMOST` | Saida, Himmel's Tank          | Aliceth fallback, Grezhul, Hepler |
 
 `searchByRow` (Aliceth, Alna) looks only at the caster's own diagonal row, closest first, with ties going to the searched team's frontmost unit. Aliceth falls back to `rowScan` with `FRONTMOST` rows. Her own row is always empty when the fallback runs, so the fallback needs no exclusion.
 
@@ -47,13 +47,13 @@ Thane duels the rearmost enemy unit in his own lane, then in the lane to his lef
 
 ## Rules kept in character files
 
-The shared helpers cover orderings that run one way along a team's axis. A rule that alternates direction, depends on another tile or chains stages stays in its character file, since each would add an option to `rowScan` that only one caller uses. Reinier accepts an adjacent ally only when that ally's mirror holds an enemy, and Aliceth combines a same-row search with a furthest-enemy pick.
+The shared helpers cover orderings that run one way along a team's axis. A rule that alternates direction, depends on another tile or chains stages stays in its character file, since each would add an option to `rowScan` that only one caller uses. Reinier accepts an adjacent ally only when that ally's mirror holds an enemy, Aliceth combines a same-row search with a furthest-enemy pick, and Lorsan needs two enemies, so when all are equally far the rearmost stands in for the nearest.
 
 ## Drawing the result
 
 A pick that can only be a unit next to the hero highlights that unit's tile, since an arrow between neighbours is too short to read and another arrow can hide it. A pick that can be further away draws an arrow. Two kinds of pick are drawn otherwise: Reinier highlights both tiles of the pair he swaps, and a pick that says what each unit is for puts a badge on it (Himmel's three classes, a Spirit Mark).
 
-`createTargetingSkill` runs the pick on activate and on every update, stores a hit with `setSkillTarget`, and clears a miss. With `arrowType` set, the factory draws one arrow from caster to target, and a hit needs a concrete `targetHexId`. With it omitted, the skill fills `metadata.arrows` itself (Ravion's two rearmost allies, Saida's two nearest, Aliceth's ally and enemy, Thane's three duels). `createTileHighlightSkill` paints the target tile instead and unpaints the previous target before repainting.
+`createTargetingSkill` runs the pick on activate and on every update, stores a hit with `setSkillTarget`, and clears a miss. With `arrowType` set, the factory draws one arrow from caster to target, and a hit needs a concrete `targetHexId`. With it omitted, the skill fills `metadata.arrows` itself (Ravion's two rearmost allies, Saida's two nearest, Aliceth's ally and enemy, Thane's three duels, Lorsan's nearest and farthest enemy). `createTileHighlightSkill` paints the target tile instead and unpaints the previous target before repainting.
 
 ## Related documentation
 

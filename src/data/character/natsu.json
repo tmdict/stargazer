@@ -9,10 +9,22 @@
   "range": 1,
   "season": 3,
   "tags": {
+    "atk-up": [{ "skill3": 1, "mods": ["self"] }],
+    "crit-up": [{ "skill3": 1, "mods": ["self"] }],
     "debuff": [
       { "skill2": 1, "mods": ["eryndor", "single"] },
       { "ex": 1, "mods": ["single"] }
     ],
-    "dot": [{ "awakening": 1, "mods": ["shadewing"] }]
+    "defeat-synergy": [{ "skill3": 1 }],
+    "dot": [{ "awakening": 1, "mods": ["shadewing"] }],
+    "haste-down": [{ "skill2": 1 }],
+    "hero-synergy": [{ "skill3": 1, "mods": ["lucy"] }],
+    "hp-damage": [{ "skill2": 1, "mods": ["max-hp"] }],
+    "knockdown": [{ "skill2": 1 }],
+    "magic-def-up": [{ "skill3": 1, "mods": ["self"] }],
+    "max-hp-down": [{ "ex": 1 }],
+    "phys-def-up": [{ "skill3": 1, "mods": ["self"] }],
+    "stun": [{ "ultimate": 1 }],
+    "target-top-dmg": [{ "skill2": 1 }]
   }
 }

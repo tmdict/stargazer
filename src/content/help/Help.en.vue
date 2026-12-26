@@ -879,7 +879,8 @@ const SKILL = {
         <span>
           The <b>Guide</b> has a
           <RouterLink :to="guidePath('mechanics')">Mechanics page</RouterLink> with every hero for
-          each mechanic. Pick two or more to see who has them all.
+          each mechanic. Pick two or more to see who has them all, or pick a hero to see their
+          mechanics.
         </span>
       </li>
       <li>

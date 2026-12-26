@@ -14,7 +14,13 @@
       { "skill2": 1, "mods": ["kazim"] }
     ],
     "debuff": [{ "awakening": 1, "mods": ["aoe", "eryndor"] }],
-    "special-target": [{ "skill3": 1 }]
+    "def-penetration-up": [{ "awakening": 2, "mods": ["ally"] }],
+    "knockback": [{ "ultimate": 1 }],
+    "magic-def-down": [{ "awakening": 1 }],
+    "normal-attack-up": [{ "skill3": 1 }, { "ex": 1 }],
+    "special-target": [{ "skill3": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "target-line": [{ "ultimate": 1 }]
   },
   "rules": [
     {

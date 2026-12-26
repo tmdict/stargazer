@@ -9,6 +9,11 @@
   "range": 1,
   "season": 8,
   "tags": {
+    "atk-spd-down": [{ "ultimate": 1 }],
+    "atk-up": [{ "ex": 4, "mods": ["self"] }],
+    "buff-removal": [{ "ex": 1 }],
+    "charge-at-enemy": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "control-synergy": [{ "ultimate": 1, "mods": ["knockdown"] }],
     "debuff": [
       { "ultimate": 1, "mods": ["aoe"] },
       { "ultimate": 1, "mods": ["eryndor", "single"] },
@@ -17,8 +22,27 @@
       { "ex": 4, "mods": ["aoe"] },
       { "awakening": 1, "mods": ["eryndor", "single"] }
     ],
+    "defeat-synergy": [{ "ex": 4 }],
+    "dmg-reduction": [{ "awakening": 1, "mods": ["self"] }],
     "dot": [{ "skill3": 1, "mods": ["shadewing"] }],
-    "special-target": [{ "skill2": 1 }, { "awakening": 1 }]
+    "healing-received-down": [{ "ex": 1 }],
+    "hp-loss": [{ "skill3": 1 }],
+    "invincibility": [{ "ultimate": 1, "mods": ["self"] }],
+    "knockdown": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "magic-def-up": [{ "ex": 4, "mods": ["self"] }],
+    "max-hp-down": [{ "ultimate": 1 }, { "ex": 4 }],
+    "max-hp-up": [{ "ex": 4, "mods": ["self"] }],
+    "move-spd-down": [{ "ultimate": 1 }],
+    "phys-def-down": [{ "skill3": 1 }],
+    "phys-def-up": [{ "ex": 4, "mods": ["self"] }],
+    "shield": [{ "skill2": 1, "mods": ["atk-based", "self"] }],
+    "special-target": [{ "skill2": 1 }, { "awakening": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "target-most": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "target-symmetrical": [{ "skill2": 1 }, { "awakening": 1 }],
+    "taunt": [{ "ultimate": 1 }],
+    "true-damage": [{ "ex": 1 }],
+    "unaffected": [{ "awakening": 1, "mods": ["opening", "self"] }]
   },
   "rules": [
     {

@@ -1,9 +1,16 @@
 {
   "id": "s8-10",
   "tags": {
+    "atk-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["ally"]
+    },
+    "heal-synergy": {
+      "tiers": [1, 2, 3, 4]
+    },
     "temp-buff": {
       "tiers": [1, 2, 3, 4],
-      "mods": ["orion", "perseus"]
+      "mods": ["ally", "orion", "perseus"]
     }
   }
 }

@@ -9,7 +9,31 @@
   "range": 1,
   "season": 6,
   "tags": {
-    "special-target": [{ "skill3": 1 }]
+    "atk-up": [
+      { "skill3": 1, "mods": ["ally", "self"] },
+      { "ex": 1, "mods": ["ally", "self"] }
+    ],
+    "charge-at-enemy": [{ "skill2": 1 }],
+    "cleanse": [{ "ex": 3, "mods": ["ally", "debuff", "self"] }],
+    "def-penetration-up": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "heal": [
+      { "skill3": 1, "mods": ["ally", "self"] },
+      { "ex": 3, "mods": ["ally", "hp-based", "self"] }
+    ],
+    "hero-synergy": [{ "ex": 1, "mods": ["frieren"] }],
+    "hp-damage": [{ "ultimate": 1, "mods": ["max-hp"] }],
+    "knockdown": [{ "skill2": 1 }],
+    "magic-def-up": [{ "skill3": 1, "mods": ["ally", "self"] }],
+    "max-hp-up": [
+      { "skill3": 1, "mods": ["ally", "self"] },
+      { "ex": 1, "mods": ["ally"] }
+    ],
+    "phys-def-up": [{ "skill3": 1, "mods": ["ally", "self"] }],
+    "shield": [{ "skill3": 1, "mods": ["ally", "atk-based", "self"] }],
+    "special-target": [{ "skill3": 1 }],
+    "target-top-dmg": [{ "skill2": 1 }],
+    "true-damage": [{ "ultimate": 1 }],
+    "unaffected": [{ "skill2": 1, "mods": ["self"] }]
   },
   "rules": [
     {

@@ -9,11 +9,30 @@
   "range": 3,
   "season": 1,
   "tags": {
+    "after-defeat": [{ "skill3": 1 }],
     "cheat-death": [
       { "skill3": 1, "mods": ["self"] },
       { "ex": 4, "mods": ["ally"] }
     ],
-    "special-target": [{ "ex": 1 }]
+    "heal": [
+      { "skill2": 1, "mods": ["ally", "atk-based"] },
+      { "skill3": 1, "mods": ["hp-based", "self"] },
+      { "ex": 1, "mods": ["ally"] }
+    ],
+    "heal-synergy": [{ "skill2": 1 }, { "ex": 1 }],
+    "hp-loss": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["self"] }
+    ],
+    "knockback": [{ "skill3": 1 }],
+    "life-drain-up": [{ "skill2": 1, "mods": ["self"] }],
+    "own-hp-damage": [{ "ultimate": 1, "mods": ["lost-hp"] }],
+    "reposition": [{ "ultimate": 1 }],
+    "special-target": [{ "ex": 1 }],
+    "target-count-damage": [{ "ultimate": 1 }],
+    "target-healthiest": [{ "skill2": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "target-most": [{ "skill2": 1 }]
   },
   "rules": [
     {

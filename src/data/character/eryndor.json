@@ -9,10 +9,30 @@
   "range": 8,
   "season": 7,
   "tags": {
+    "atk-down": [{ "ultimate": 1 }, { "ex": 3 }, { "awakening": 1 }],
+    "atk-up": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "awakening": 1, "mods": ["self"] }
+    ],
+    "buff-removal": [{ "ex": 3 }],
     "debuff": [
       { "ultimate": 1, "mods": ["eryndor", "global"] },
       { "ex": 3, "mods": ["single"] },
       { "awakening": 1, "mods": ["eryndor", "global"] }
-    ]
+    ],
+    "debuff-synergy": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "magic-def-down": [{ "awakening": 1 }],
+    "magic-def-up": [{ "awakening": 1, "mods": ["self"] }],
+    "max-hp-down": [{ "ultimate": 1 }, { "awakening": 1 }],
+    "max-hp-up": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "awakening": 1, "mods": ["self"] }
+    ],
+    "phys-def-down": [{ "awakening": 1 }],
+    "phys-def-up": [{ "awakening": 1, "mods": ["self"] }],
+    "shield": [{ "skill3": 1, "mods": ["atk-based", "self"] }],
+    "target-all": [{ "ultimate": 1 }],
+    "target-most": [{ "skill3": 1 }],
+    "target-weakest": [{ "skill2": 1 }]
   }
 }

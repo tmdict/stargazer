@@ -9,6 +9,9 @@
   "range": 5,
   "season": 0,
   "tags": {
-    "dot": [{ "skill2": 1, "mods": ["shadewing"] }]
+    "control-synergy": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "dot": [{ "skill2": 1, "mods": ["shadewing"] }],
+    "entangle": [{ "skill2": 1 }],
+    "target-most": [{ "ultimate": 1 }]
   }
 }

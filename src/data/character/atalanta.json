@@ -10,9 +10,25 @@
   "season": 0,
   "tags": {
     "airborne": [{ "skill2": 1, "mods": ["kazim"] }],
+    "atk-down": [{ "ex": 3 }],
+    "atk-up": [{ "ex": 3, "mods": ["self"] }],
     "debuff": [
       { "ex": 3, "mods": ["eryndor", "single"] },
       { "awakening": 2, "mods": ["eryndor", "single"] }
-    ]
+    ],
+    "haste": [{ "awakening": 2, "mods": ["opening", "self"] }],
+    "heal": [{ "awakening": 1, "mods": ["hp-based", "self"] }],
+    "immobilize": [{ "skill2": 1 }],
+    "knockback": [{ "skill2": 1 }],
+    "phys-def-down": [{ "ex": 3 }, { "awakening": 2 }],
+    "phys-def-up": [{ "ex": 3, "mods": ["self"] }],
+    "reposition": [{ "ultimate": 1 }],
+    "stun": [{ "ultimate": 1 }],
+    "target-line": [{ "ultimate": 1 }],
+    "temp-buff": [
+      { "ex": 3, "mods": ["self"] },
+      { "awakening": 2, "mods": ["opening", "self"] }
+    ],
+    "unaffected": [{ "awakening": 2, "mods": ["opening", "self"] }]
   }
 }

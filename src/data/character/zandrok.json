@@ -10,8 +10,25 @@
   "season": 4,
   "tags": {
     "airborne": [{ "ultimate": 1, "mods": ["kazim"] }],
-    "haste": [{ "skill2": 1, "mods": ["aoe", "opening"] }],
-    "temp-buff": [{ "skill2": 1, "mods": ["aoe", "opening", "orion", "perseus"] }]
+    "enhanced-normal-attack": [{ "ex": 1 }],
+    "haste": [{ "skill2": 1, "mods": ["ally", "aoe", "opening", "self"] }],
+    "heal-synergy": [{ "awakening": 1 }],
+    "life-drain-up": [{ "skill2": 1, "mods": ["ally", "self"] }],
+    "max-hp-up": [
+      { "skill2": 1, "mods": ["ally", "self"] },
+      { "awakening": 1, "mods": ["self"] }
+    ],
+    "move-spd-up": [{ "skill2": 1, "mods": ["ally", "self"] }],
+    "normal-attack-up": [{ "ex": 1 }],
+    "own-hp-damage": [
+      { "ultimate": 1, "mods": ["max-hp"] },
+      { "skill2": 1, "mods": ["max-hp"] },
+      { "skill3": 1, "mods": ["max-hp"] },
+      { "ex": 1, "mods": ["max-hp"] }
+    ],
+    "stun": [{ "skill3": 1 }],
+    "target-line": [{ "skill2": 1 }],
+    "temp-buff": [{ "skill2": 1, "mods": ["ally", "aoe", "opening", "orion", "perseus", "self"] }]
   },
   "rules": [
     {

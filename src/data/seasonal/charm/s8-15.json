@@ -1,0 +1,24 @@
+{
+  "id": "s8-15",
+  "tags": {
+    "atk-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "haste": {
+      "tiers": [3, 4],
+      "mods": ["self"]
+    },
+    "magic-def-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "phys-def-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
+    "summon-buff": {
+      "tiers": [1, 2, 3, 4]
+    }
+  }
+}

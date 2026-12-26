@@ -9,6 +9,16 @@
   "range": 1,
   "season": 0,
   "tags": {
-    "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }]
+    "atk-down": [{ "ex": 1 }],
+    "debuff": [{ "ex": 1, "mods": ["aoe", "eryndor"] }],
+    "heal": [{ "skill3": 1, "mods": ["ally", "atk-based"] }],
+    "knockback": [{ "skill2": 1 }],
+    "shield": [
+      { "ultimate": 1, "mods": ["ally", "atk-based", "self"] },
+      { "skill2": 1, "mods": ["atk-based", "self"] },
+      { "ex": 2, "mods": ["hp-based", "self"] }
+    ],
+    "shield-synergy": [{ "skill3": 1 }],
+    "stun": [{ "skill2": 2 }]
   }
 }

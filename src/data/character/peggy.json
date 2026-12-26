@@ -10,6 +10,17 @@
   "season": 7,
   "tags": {
     "debuff": [{ "skill3": 1, "mods": ["single"] }],
-    "summon": [{ "ultimate": 1 }, { "skill3": 1 }]
+    "dmg-boost": [{ "ex": 3, "mods": ["ally", "self"] }],
+    "dmg-redirect": [{ "ultimate": 1 }],
+    "dmg-taken-up": [{ "skill3": 1 }],
+    "heal": [{ "skill2": 1, "mods": ["ally", "atk-based"] }],
+    "summon": [{ "ultimate": 1 }, { "skill3": 1 }],
+    "summon-buff": [
+      { "ultimate": 1 },
+      { "skill3": 1 },
+      { "ex": 1 },
+      { "ex": 3 },
+      { "awakening": 1 }
+    ]
   }
 }

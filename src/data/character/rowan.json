@@ -9,8 +9,17 @@
   "range": 3,
   "season": 0,
   "tags": {
+    "atk-up": [{ "awakening": 2, "mods": ["ally"] }],
     "energy-battery": [{ "ultimate": 1 }, { "skill2": 3 }],
     "energy-denial": [{ "skill3": 1 }],
-    "temp-buff": [{ "awakening": 2, "mods": ["orion", "perseus", "single"] }]
+    "heal": [
+      { "skill2": 1, "mods": ["ally", "hp-based"] },
+      { "ex": 1, "mods": ["ally", "hp-based"] }
+    ],
+    "hero-synergy": [{ "awakening": 2, "mods": ["peggy"] }],
+    "magic-def-up": [{ "ex": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "ex": 1, "mods": ["ally"] }],
+    "reposition": [{ "ultimate": 1 }],
+    "temp-buff": [{ "awakening": 2, "mods": ["ally", "orion", "perseus", "single"] }]
   }
 }

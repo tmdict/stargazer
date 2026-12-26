@@ -46,15 +46,27 @@ interface ExportOptions {
   // Lays the target's boards out in rows of this many, whatever rows the window
   // shows them in; unset, the target is captured as it stands.
   boardsPerRow?: number
+  // An element of the page whose words go under the picture.
+  caption?: string
   // Download filename prefix (timestamped); unused by copyToClipboard.
   filePrefix?: string
 }
 
-/* An off-screen copy of a row of boards with `perRow` in each row, so the page
- * itself never changes during a capture. It sits beside the original, where the
- * same styles reach it, and in a host of its own, since the capture copies its
- * root's position. */
-function copyInRows(track: HTMLElement, perRow: number): { copy: HTMLElement; host: HTMLElement } {
+/* Holds an off-screen copy of what a capture lays out anew, so the page itself
+ * never changes. It sits beside the original, where the same styles reach the
+ * copy, and is an element of its own, since the capture copies its root's
+ * position. */
+function hostBeside(original: HTMLElement, copy: HTMLElement): HTMLElement {
+  const host = document.createElement('div')
+  host.inert = true
+  host.style.cssText = 'position: fixed; top: 0; left: -100000px;'
+  host.append(copy)
+  original.after(host)
+  return host
+}
+
+/* A row of boards with `perRow` in each row. */
+function copyInRows(track: HTMLElement, perRow: number): HTMLElement {
   const boards = Array.from(track.children) as HTMLElement[]
   const widest = Math.max(...boards.map((board) => board.offsetWidth))
   const gap = parseFloat(getComputedStyle(track).columnGap) || 0
@@ -72,12 +84,27 @@ function copyInRows(track: HTMLElement, perRow: number): { copy: HTMLElement; ho
     board.style.transform = 'none'
   }
 
-  const host = document.createElement('div')
-  host.inert = true
-  host.style.cssText = 'position: fixed; top: 0; left: -100000px;'
-  host.append(copy)
-  track.after(host)
-  return { copy, host }
+  return copy
+}
+
+/* A board with the words of `caption` under it, on a ground of their own: the
+ * rest of the picture is transparent. */
+function copyWithCaption(board: HTMLElement, caption: HTMLElement): HTMLElement {
+  const words = caption.cloneNode(true) as HTMLElement
+  Object.assign(words.style, {
+    position: 'static',
+    minHeight: '0',
+    width: 'fit-content',
+    maxWidth: '100%',
+    margin: '12px auto',
+    padding: '6px 16px',
+    background: 'var(--color-bg-primary)',
+    borderRadius: '10px',
+  })
+  const copy = document.createElement('div')
+  copy.style.width = `${board.offsetWidth}px`
+  copy.append(board.cloneNode(true), words)
+  return copy
 }
 
 // On-screen chrome marked with this class (per-board action buttons, the Team
@@ -203,14 +230,20 @@ export function useGridExport() {
   const captureGrid = async ({
     target = '.perspective-container',
     boardsPerRow,
+    caption,
   }: ExportOptions = {}): Promise<string> => {
     const element = document.querySelector<HTMLElement>(target)
     if (!element) {
       throw new Error(`Capture target not found: ${target}`)
     }
-    if (boardsPerRow === undefined) return captureElement(element)
+    const words = caption ? document.querySelector<HTMLElement>(caption) : null
+    const copy =
+      boardsPerRow !== undefined
+        ? copyInRows(element, boardsPerRow)
+        : words && copyWithCaption(element, words)
+    if (!copy) return captureElement(element)
 
-    const { copy, host } = copyInRows(element, boardsPerRow)
+    const host = hostBeside(element, copy)
     try {
       return await captureElement(copy)
     } finally {

@@ -1,9 +1,19 @@
 {
   "id": "s8-4",
   "tags": {
+    "atk-up": {
+      "tiers": [1, 2, 3, 4],
+      "mods": ["self"]
+    },
     "debuff": {
       "tiers": [3, 4],
       "mods": ["eryndor", "single"]
+    },
+    "magic-def-down": {
+      "tiers": [3, 4]
+    },
+    "phys-def-down": {
+      "tiers": [3, 4]
     }
   }
 }

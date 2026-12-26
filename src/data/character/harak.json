@@ -13,8 +13,42 @@
       { "ultimate": 1, "mods": ["kazim"] },
       { "skill2": 1, "mods": ["kazim"] }
     ],
+    "atk-up": [
+      { "ex": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["self"] }
+    ],
+    "charge-at-enemy": [{ "skill2": 1 }],
+    "crit-up": [{ "skill3": 1, "mods": ["self"] }],
+    "defeat-synergy": [{ "skill2": 1 }, { "skill3": 1 }, { "ex": 1 }, { "awakening": 1 }],
+    "dmg-reduction": [{ "awakening": 2, "mods": ["self"] }],
     "dot": [{ "ultimate": 1, "mods": ["shadewing"] }],
     "execute": [{ "skill3": 1 }],
-    "heal-denial": [{ "ultimate": 1 }]
+    "haste": [{ "skill3": 1, "mods": ["opening", "self"] }],
+    "heal": [{ "ex": 4, "mods": ["hp-based", "self"] }],
+    "heal-denial": [{ "ultimate": 1 }],
+    "hp-damage": [
+      { "ultimate": 1, "mods": ["lost-hp"] },
+      { "awakening": 2, "mods": ["lost-hp"] }
+    ],
+    "hp-loss": [{ "ultimate": 1 }],
+    "invincibility": [
+      { "skill2": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["opening", "self"] }
+    ],
+    "knockback": [{ "skill2": 1 }],
+    "knockdown": [{ "ultimate": 1 }],
+    "max-hp-up": [
+      { "ex": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["self"] }
+    ],
+    "target-weakest": [{ "skill2": 1 }, { "skill3": 1 }],
+    "temp-buff": [
+      { "skill3": 1, "mods": ["opening", "self"] },
+      { "awakening": 2, "mods": ["opening", "self"] }
+    ],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill3": 1, "mods": ["self"] }
+    ]
   }
 }

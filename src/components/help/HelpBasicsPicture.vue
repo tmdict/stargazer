@@ -143,7 +143,7 @@ const narrow = useNarrowViewport()
         <FilterChip
           large
           active
-          :label="modifierLabel(MECHANIC_MOD, lang)"
+          :label="modifierLabel(MECHANIC_MOD, MECHANIC_TAG, lang)"
           :count="mechanicHeroes.length"
         />
       </div>

@@ -13,7 +13,6 @@ import { argv, env, exit } from 'node:process'
 import { fileURLToPath } from 'node:url'
 
 import {
-  boardPictures,
   download,
   DownloadError,
   dropMarker,
@@ -25,6 +24,7 @@ import {
   pinNotice,
   pinProblem,
   readMarker,
+  readThroughApp,
   writeGenerated,
   writeStandIns,
 } from './lib/dataPack.ts'
@@ -107,7 +107,7 @@ if (fits.note) console.log(`data: ${fits.note}`)
 if (changed) rmSync(VITEST_CACHE, { recursive: true, force: true })
 
 if (mode === 'build' || mode === 'pin') {
-  const { problems, notes } = packProblems(PACK, ROOT, await boardPictures(ROOT))
+  const { problems, notes } = packProblems(PACK, ROOT, await readThroughApp(PACK, ROOT))
   for (const note of notes) console.log(`data: ${note}`)
   if (problems.length && mode === 'pin') console.error('data: pinned, but a build would stop on:')
   for (const problem of problems) console.error(`data: ${problem}`)

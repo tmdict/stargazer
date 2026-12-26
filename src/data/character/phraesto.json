@@ -10,9 +10,27 @@
   "season": 1,
   "tags": {
     "debuff": [{ "skill3": 1, "mods": ["eryndor", "single"] }],
+    "dmg-reduction": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["ally"] }
+    ],
     "dot": [{ "skill3": 1, "mods": ["shadewing"] }],
     "energy-battery": [{ "skill2": 2 }],
-    "summon": [{ "ex": 4 }]
+    "energy-recovery-up": [{ "skill2": 1, "mods": ["ally"] }],
+    "haste-down": [{ "skill3": 1 }],
+    "heal": [
+      { "ultimate": 1, "mods": ["atk-based", "self"] },
+      { "skill3": 1, "mods": ["hp-based", "self"] }
+    ],
+    "healing-received-down": [{ "skill3": 1 }],
+    "hp-loss": [{ "ultimate": 1, "mods": ["self"] }, { "skill2": 1 }, { "skill3": 1 }],
+    "shield": [
+      { "skill2": 2, "mods": ["ally", "atk-based"] },
+      { "awakening": 1, "mods": ["atk-based", "self"] }
+    ],
+    "stun": [{ "ex": 1 }],
+    "summon": [{ "ex": 4 }],
+    "target-top-dmg": [{ "ex": 1 }]
   },
   "rules": [
     {

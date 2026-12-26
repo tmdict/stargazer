@@ -9,8 +9,18 @@
   "range": 20,
   "season": 4,
   "tags": {
+    "atk-down": [{ "awakening": 1 }],
+    "atk-spd-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "atk-up": [{ "ultimate": 1, "mods": ["self"] }],
     "debuff": [{ "awakening": 1, "mods": ["eryndor", "single"] }],
     "dot": [{ "awakening": 1, "mods": ["shadewing"] }],
-    "summon": [{ "skill2": 1 }]
+    "hp-damage": [{ "ultimate": 1, "mods": ["current-hp"] }],
+    "knockback": [{ "skill2": 1 }],
+    "phys-def-down": [{ "awakening": 1 }],
+    "shield-breaker": [{ "ultimate": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "summon": [{ "skill2": 1 }],
+    "summon-buff": [{ "ultimate": 1 }, { "skill3": 1 }, { "ex": 1 }],
+    "temp-buff": [{ "ultimate": 1, "mods": ["self"] }]
   }
 }

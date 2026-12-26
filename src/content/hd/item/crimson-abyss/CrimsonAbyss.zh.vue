@@ -8,7 +8,9 @@ import GuideHeroName from '@/components/guide/GuideHeroName.vue'
       slug="velara"
     />、<GuideHeroName slug="galahad" />、<GuideHeroName slug="faramor" />、<GuideHeroName
       slug="shakir"
-    />、<GuideHeroName slug="valka" />和<GuideHeroName slug="pang" />。
+    />、<GuideHeroName slug="pang" />、<GuideHeroName slug="marcille" />、<GuideHeroName
+      slug="senea"
+    />和<GuideHeroName slug="zorya" />。
   </p>
   <p>
     <GuideHeroName

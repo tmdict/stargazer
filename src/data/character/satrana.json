@@ -9,8 +9,17 @@
   "range": 1,
   "season": 0,
   "tags": {
+    "charmed": [{ "ultimate": 2 }],
     "debuff": [{ "skill3": 1, "mods": ["eryndor", "single"] }],
-    "dot": [{ "skill3": 1, "mods": ["shadewing"] }]
+    "dmg-reduction": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "dot": [{ "skill3": 1, "mods": ["shadewing"] }],
+    "healing-received-down": [{ "skill3": 1 }],
+    "hp-damage": [
+      { "skill2": 1, "mods": ["max-hp"] },
+      { "skill3": 1, "mods": ["max-hp"] }
+    ],
+    "invincibility": [{ "ultimate": 1, "mods": ["self"] }],
+    "life-drain-up": [{ "skill2": 1, "mods": ["self"] }]
   },
   "rules": [
     {

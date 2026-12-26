@@ -8,5 +8,17 @@
   "energy": [500],
   "range": 7,
   "season": 6,
-  "tags": {}
+  "tags": {
+    "atk-spd-up": [{ "ex": 1, "mods": ["ally", "self"] }],
+    "atk-up": [{ "ex": 3, "mods": ["self"] }],
+    "buff-synergy": [{ "ex": 1, "mods": ["temp-buff"] }],
+    "def-penetration-up": [{ "ex": 1, "mods": ["self"] }],
+    "dmg-boost": [{ "awakening": 1, "mods": ["self"] }],
+    "enhanced-normal-attack": [{ "skill2": 1 }],
+    "hp-damage": [{ "skill3": 1, "mods": ["max-hp"] }],
+    "knockdown": [{ "skill2": 1 }],
+    "normal-attack-replaced": [{ "ultimate": 1 }],
+    "ranged-def-up": [{ "skill3": 1, "mods": ["self"] }],
+    "true-damage": [{ "skill3": 1 }]
+  }
 }

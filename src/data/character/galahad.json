@@ -10,8 +10,18 @@
   "season": 5,
   "tags": {
     "debuff": [{ "ultimate": 1, "mods": ["aoe", "eryndor"] }],
+    "energy-only-ult": [{ "ultimate": 1 }],
+    "haste": [{ "ultimate": 1, "mods": ["self"] }],
+    "haste-down": [{ "ultimate": 1 }],
+    "hp-loss": [{ "skill2": 1 }],
+    "immobilize": [{ "skill2": 1 }],
+    "move-spd-down": [{ "ultimate": 1 }],
+    "shield": [{ "skill3": 1, "mods": ["ally", "atk-based"] }],
     "special-target": [{ "ex": 1 }],
-    "summon": [{ "ultimate": 1 }, { "ex": 1 }]
+    "steadfast": [{ "awakening": 1 }],
+    "summon": [{ "ultimate": 1 }, { "ex": 1 }],
+    "target-all": [{ "ultimate": 1 }],
+    "target-top-dmg": [{ "skill2": 1 }]
   },
   "rules": [
     {

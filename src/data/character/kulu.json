@@ -10,9 +10,28 @@
   "season": 4,
   "tags": {
     "airborne": [{ "skill2": 1, "mods": ["kazim"] }],
+    "atk-spd-up": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "charge-at-enemy": [{ "skill2": 1 }],
     "debuff": [
       { "skill3": 1, "mods": ["aoe", "eryndor"] },
       { "ex": 1, "mods": ["global"] }
-    ]
+    ],
+    "def-penetration-up": [{ "ex": 4, "mods": ["self"] }],
+    "defeat-synergy": [{ "ex": 1 }],
+    "devour": [{ "skill3": 1 }],
+    "displacement": [{ "skill3": 1 }],
+    "dmg-taken-up": [{ "ex": 1 }],
+    "enhanced-normal-attack": [{ "ultimate": 1 }],
+    "hp-damage": [{ "ex": 1, "mods": ["max-hp"] }],
+    "invincibility": [{ "skill2": 1, "mods": ["self"] }],
+    "knockback": [{ "skill2": 1 }],
+    "move-spd-down": [{ "skill3": 1 }],
+    "normal-attack-up": [{ "ultimate": 1 }],
+    "ranged-def-up": [{ "awakening": 1, "mods": ["ally", "self"] }],
+    "target-all": [{ "ex": 1 }],
+    "target-most": [{ "ultimate": 1 }],
+    "target-rearmost": [{ "skill3": 1 }],
+    "temp-buff": [{ "ex": 4, "mods": ["self"] }],
+    "unaffected": [{ "ultimate": 1, "mods": ["self"] }]
   }
 }

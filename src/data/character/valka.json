@@ -9,6 +9,33 @@
   "range": 1,
   "season": 3,
   "tags": {
-    "debuff": [{ "ultimate": 1, "mods": ["eryndor", "single"] }]
+    "atk-spd-up": [
+      { "skill3": 1, "mods": ["ally"] },
+      { "ex": 3, "mods": ["self"] }
+    ],
+    "buff-synergy": [{ "awakening": 2, "mods": ["atk-spd-up", "haste"] }],
+    "charge-at-enemy": [{ "skill2": 3 }],
+    "debuff": [{ "ultimate": 1, "mods": ["eryndor", "single"] }],
+    "dmg-immunity": [{ "ex": 1 }],
+    "dodge": [{ "skill2": 3, "mods": ["self"] }],
+    "enhanced-normal-attack": [{ "skill2": 1 }],
+    "haste-down": [{ "ultimate": 1 }],
+    "heal": [{ "ultimate": 1, "mods": ["atk-based", "self"] }],
+    "hp-damage": [{ "ultimate": 1, "mods": ["max-hp"] }],
+    "knockdown": [{ "ultimate": 1 }, { "skill2": 2 }],
+    "life-drain-up": [{ "ex": 3, "mods": ["self"] }],
+    "shield": [
+      { "skill2": 3, "mods": ["atk-based", "self"] },
+      { "skill3": 1, "mods": ["hp-based", "self"] },
+      { "awakening": 2, "mods": ["hp-based", "self"] }
+    ],
+    "shield-synergy": [{ "awakening": 1 }],
+    "stun": [{ "ultimate": 1 }],
+    "temp-buff": [{ "ex": 3, "mods": ["self"] }],
+    "true-damage": [{ "ultimate": 1 }],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "ex": 1, "mods": ["self"] }
+    ]
   }
 }

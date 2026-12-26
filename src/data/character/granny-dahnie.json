@@ -9,10 +9,32 @@
   "range": 1,
   "season": 0,
   "tags": {
+    "atk-down": [{ "awakening": 2 }],
     "debuff": [
       { "skill2": 1, "mods": ["eryndor", "single"] },
       { "awakening": 2, "mods": ["eryndor", "single"] }
     ],
-    "energy-denial": [{ "ultimate": 1 }]
+    "energy-denial": [{ "ultimate": 1 }],
+    "entangle": [{ "ultimate": 1 }],
+    "haste": [{ "awakening": 2, "mods": ["self"] }],
+    "haste-down": [{ "skill2": 1 }],
+    "heal": [
+      { "ultimate": 1, "mods": ["atk-based", "self"] },
+      { "skill3": 1, "mods": ["atk-based", "self"] },
+      { "ex": 1, "mods": ["atk-based", "self"] },
+      { "awakening": 1, "mods": ["atk-based", "self"] }
+    ],
+    "hp-loss": [{ "ultimate": 1 }],
+    "magic-def-up": [{ "ex": 1, "mods": ["self"] }],
+    "phys-def-up": [{ "ex": 1, "mods": ["self"] }],
+    "taunt": [{ "skill3": 1 }],
+    "temp-buff": [
+      { "ex": 1, "mods": ["self"] },
+      { "awakening": 2, "mods": ["self"] }
+    ],
+    "unaffected": [
+      { "ultimate": 1, "mods": ["self"] },
+      { "ex": 3, "mods": ["self"] }
+    ]
   }
 }

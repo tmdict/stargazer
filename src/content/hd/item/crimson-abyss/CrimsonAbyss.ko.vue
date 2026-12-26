@@ -8,7 +8,8 @@ import GuideHeroName from '@/components/guide/GuideHeroName.vue'
     쿨타임이 끝날 때마다 다시 시전합니다. 궁극기가 에너지를 지속적으로 소모하는 영웅에게는 통하지
     않습니다. <GuideHeroName slug="velara" />, <GuideHeroName slug="galahad" />,
     <GuideHeroName slug="faramor" />, <GuideHeroName slug="shakir" />,
-    <GuideHeroName slug="valka" />, <GuideHeroName slug="pang" /> 등이 해당합니다.
+    <GuideHeroName slug="pang" />, <GuideHeroName slug="marcille" />,
+    <GuideHeroName slug="senea" />, <GuideHeroName slug="zorya" /> 등이 해당합니다.
   </p>
   <p>
     <GuideHeroName slug="nara" /> 영웅도 즉시 시전하지 않습니다. 궁극기가 HP가 낮은 적을 기다리기

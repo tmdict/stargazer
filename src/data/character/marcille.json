@@ -9,6 +9,23 @@
   "range": 6,
   "season": 5,
   "tags": {
-    "cheat-death": [{ "ex": 1, "mods": ["ally"] }]
+    "blind": [{ "skill3": 1 }],
+    "buff-synergy": [
+      { "ultimate": 1, "mods": ["atk-spd-up", "haste"] },
+      { "awakening": 1, "mods": ["temp-buff"] }
+    ],
+    "cheat-death": [{ "ex": 1, "mods": ["ally"] }],
+    "energy-only-ult": [{ "ultimate": 1 }],
+    "energy-recovery-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "haste": [{ "ultimate": 1, "mods": ["self"] }],
+    "heal": [
+      { "skill3": 1, "mods": ["ally", "atk-based"] },
+      { "ex": 1, "mods": ["ally", "atk-based"] }
+    ],
+    "hero-synergy": [{ "ex": 1, "mods": ["laios"] }],
+    "target-all": [{ "ex": 3 }],
+    "target-line": [{ "ultimate": 1 }],
+    "target-most": [{ "skill2": 1 }],
+    "unaffected": [{ "awakening": 1, "mods": ["self"] }]
   }
 }

@@ -9,13 +9,21 @@
   "range": 7,
   "season": 2,
   "tags": {
+    "atk-down": [{ "skill2": 1 }, { "ex": 1 }],
     "debuff": [
       { "skill2": 1, "mods": ["eryndor", "single"] },
       { "ex": 1, "mods": ["eryndor", "single"] },
       { "awakening": 1, "mods": ["single"] }
     ],
+    "dmg-taken-up": [{ "awakening": 1 }],
     "dot": [{ "skill2": 1, "mods": ["shadewing"] }],
-    "special-target": [{ "skill2": 1 }]
+    "haste-down": [{ "skill2": 1 }, { "ex": 1 }],
+    "invincibility": [{ "skill3": 1, "mods": ["self"] }],
+    "reposition": [{ "skill3": 1 }],
+    "special-target": [{ "skill2": 1 }],
+    "stun": [{ "ultimate": 1 }],
+    "target-all": [{ "ultimate": 1 }],
+    "target-rearmost": [{ "skill2": 1 }]
   },
   "rules": [
     {

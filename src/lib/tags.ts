@@ -2,6 +2,7 @@
  * chips a hero shows, and the tag link format. Pure and free of the data
  * loader, so every surface shares one copy of each rule. */
 
+import { MECHANIC_TAGS } from '@/lib/mechanicTags'
 import {
   SLOT_ORDER,
   type CharacterTags,
@@ -10,11 +11,12 @@ import {
   type TagPin,
 } from '@/lib/types/skill'
 
-const PINS: readonly TagPin[] = [...SLOT_ORDER, 'charm']
+/** Every place a tag can come from, in the order a hero's page shows them. */
+export const TAG_PINS: readonly TagPin[] = [...SLOT_ORDER, 'charm']
 
 /** The slot or charm tier an attachment pins; null when it pins none. */
 function entryPin(entry: TagAttachment): { pin: TagPin; level: number } | null {
-  for (const pin of PINS) {
+  for (const pin of TAG_PINS) {
     const level = entry[pin]
     if (level !== undefined) return { pin, level }
   }
@@ -32,6 +34,10 @@ function matchingEntries(tags: CharacterTags, pick: TagPick): readonly TagAttach
 export function matchesPick(tags: CharacterTags, pick: TagPick): boolean {
   return Object.hasOwn(tags, pick.tag) && matchingEntries(tags, pick).length > 0
 }
+
+/** The skills that carry the pick on a hero, the charm last. */
+export const pickPins = (tags: CharacterTags, pick: TagPick): TagPin[] =>
+  TAG_PINS.filter((pin) => matchingEntries(tags, pick).some((entry) => entry[pin] !== undefined))
 
 /** Levels of a slot, or tiers of the charm, that any of the picks tints. */
 export function pinnedLevels(
@@ -55,28 +61,22 @@ export function usablePicks(tags: CharacterTags, picks: readonly TagPick[]): Tag
   return picks.filter((pick) => matchingEntries(tags, pick).some((entry) => entryPin(entry)))
 }
 
-/** The picks a hero's skills open on from the Mechanics guide: those of
- * `picks` it has text for. A hero the picks dim may have none, and then opens
- * on the tag it was clicked under, without modifiers. */
-export function openingPicks(
-  tags: CharacterTags,
-  picks: readonly TagPick[],
-  under?: string,
-): TagPick[] {
-  const shown = usablePicks(tags, picks)
-  if (shown.length > 0 || under === undefined) return shown
-  return usablePicks(tags, [{ tag: under, mods: [] }])
-}
+/** What a modifier's key names. The key alone tells, so files and links hold no
+ * kind, and no two kinds may share a key. */
+export type ModifierKind = 'word' | 'tag' | 'hero'
+
+const KIND_ORDER: readonly ModifierKind[] = ['word', 'tag', 'hero']
 
 interface TagModifiers {
-  /** Modifiers in use under the tag: those that describe the effect in
-   * `MODIFIER_ORDER`, then the synergies in key order. */
+  /** Modifiers in use under the tag: the words that describe the effect in
+   * `MODIFIER_ORDER`, then the tags and the heroes it works with, each in key
+   * order. */
   readonly mods: readonly string[]
-  /** The modifiers of `mods` that mark a synergy with a hero. */
+  /** The modifiers of `mods` that mark a synergy with a hero, which the chips
+   * leave out. A tag that names heroes (`namesHeroes`) has none. */
   readonly synergies: readonly string[]
-  /** The tag's one modifier when every attachment carries it. Such a tag has
-   * no second layer to choose from and reads as one entry, "Ult (Opening)".
-   * A synergy is never solo, so its tag keeps its own name ("DoT"). */
+  /** The modifier the tag's name includes. Such a tag has no second layer to
+   * choose from and reads as one entry, "Ult (Opening)". */
   readonly solo: string | null
 }
 
@@ -93,32 +93,28 @@ const modifierRank = (mod: string): number => {
 /** Every tag in use, in key order. */
 export type TagVocabulary = ReadonlyMap<string, TagModifiers>
 
-/** `isSynergy` is passed in because the hero list sits behind the data loader. */
+/** `kindOf` is passed in because the hero list sits behind the data loader. */
 export function tagVocabulary(
   heroes: readonly { readonly tags: CharacterTags }[],
-  isSynergy: (mod: string) => boolean,
+  kindOf: (mod: string) => ModifierKind,
 ): TagVocabulary {
-  const seen = new Map<string, { mods: Set<string>; bare: boolean }>()
+  const seen = new Map<string, Set<string>>()
   for (const { tags } of heroes) {
     for (const [tag, entries] of Object.entries(tags)) {
-      const info = seen.get(tag) ?? { mods: new Set<string>(), bare: false }
-      seen.set(tag, info)
-      for (const entry of entries) {
-        if (!entry.mods?.length) info.bare = true
-        for (const mod of entry.mods ?? []) info.mods.add(mod)
-      }
+      const mods = seen.get(tag) ?? new Set<string>()
+      seen.set(tag, mods)
+      for (const mod of entries.flatMap((entry) => entry.mods ?? [])) mods.add(mod)
     }
   }
+  const kindRank = (mod: string): number => KIND_ORDER.indexOf(kindOf(mod))
   return new Map(
     [...seen.keys()].sort().map((tag) => {
-      const { mods, bare } = seen.get(tag)!
-      const sorted = [...mods].sort()
-      const synergies = sorted.filter((mod) => isSynergy(mod))
-      const others = sorted
-        .filter((mod) => !isSynergy(mod))
-        .sort((a, b) => modifierRank(a) - modifierRank(b))
-      const solo = sorted.length === 1 && !bare && synergies.length === 0 ? sorted[0]! : null
-      return [tag, { mods: [...others, ...synergies], synergies, solo }]
+      const mods = [...seen.get(tag)!]
+        .sort()
+        .sort((a, b) => kindRank(a) - kindRank(b) || modifierRank(a) - modifierRank(b))
+      const info = MECHANIC_TAGS.get(tag)
+      const synergies = info?.namesHeroes ? [] : mods.filter((mod) => kindOf(mod) === 'hero')
+      return [tag, { mods, synergies, solo: info?.fixed ?? null }]
     }),
   )
 }
@@ -190,6 +186,20 @@ export function headingTags(
     labels.push({ tag, mods: carried })
   }
   return labels
+}
+
+/** A skill's tags effect by effect: a tag once for each set of modifiers its
+ * attachments in that slot carry, synergies aside. */
+export function effectTags(tags: CharacterTags, vocabulary: TagVocabulary, pin: TagPin): TagPick[] {
+  return [...vocabulary].flatMap(([tag, { mods, synergies }]) => {
+    const effects = new Map<string, TagPick>()
+    for (const entry of tags[tag] ?? []) {
+      if (entry[pin] === undefined) continue
+      const carried = mods.filter((mod) => !synergies.includes(mod) && entry.mods?.includes(mod))
+      effects.set(carried.join(), { tag, mods: carried })
+    }
+    return [...effects.values()]
+  })
 }
 
 /** A filter's pick as a hero's chips read it: without its synergies, which

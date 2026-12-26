@@ -10,9 +10,25 @@
   "season": 6,
   "tags": {
     "airborne": [{ "skill3": 1, "mods": ["kazim"] }],
+    "atk-down": [{ "ex": 1 }],
+    "atk-spd-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "atk-up": [{ "ultimate": 1, "mods": ["self"] }],
+    "control-synergy": [{ "ultimate": 1 }, { "ex": 1 }],
     "debuff": [{ "ex": 1, "mods": ["eryndor", "single"] }],
+    "def-penetration-up": [{ "awakening": 1, "mods": ["self"] }],
+    "dmg-boost": [{ "ultimate": 1, "mods": ["self"] }],
     "dot": [{ "ex": 1, "mods": ["shadewing"] }],
-    "special-target": [{ "ex": 1 }]
+    "enhanced-normal-attack": [{ "ultimate": 1 }, { "skill2": 1 }],
+    "haste-down": [{ "ex": 1 }],
+    "knockback": [{ "skill2": 1 }],
+    "normal-attack-up": [{ "ultimate": 1 }],
+    "shield": [{ "ex": 3, "mods": ["atk-based", "self"] }],
+    "special-target": [{ "ex": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "target-marked": [{ "ultimate": 1 }],
+    "target-most": [{ "skill3": 1 }],
+    "target-rearmost": [{ "ex": 1 }],
+    "temp-buff": [{ "ultimate": 1, "mods": ["self"] }]
   },
   "rules": [
     {
