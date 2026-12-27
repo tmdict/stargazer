@@ -1,22 +1,34 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
+import SkillKindPage from '@/components/skill/SkillKindPage.vue'
+import SkillKindPanel from '@/components/skill/SkillKindPanel.vue'
 import SkillReader from '@/components/skill/SkillReader.vue'
 import SkillsSelection from '@/components/SkillsSelection.vue'
 import BottomSheet from '@/components/ui/BottomSheet.vue'
+import type { TabItem } from '@/components/ui/TabList.vue'
+import TabView from '@/components/ui/TabView.vue'
 import { useHoverDrawer } from '@/composables/useHoverDrawer'
+import { scrollPageToTop } from '@/composables/useScrollLock'
+import { useTagFilter } from '@/composables/useTagFilter'
+import { isDuelKind, skillGroupOf, type SkillKind } from '@/lib/skillKinds'
 import type { SkillLocale } from '@/lib/types/i18n'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { TABLET_MAX_WIDTH } from '@/utils/breakpoints'
+import { skillItems, type SkillItem } from '@/utils/skillItems'
 import { hasSkillLocale } from '@/utils/skillLocale'
+import { skillsMenu } from '@/utils/skillsMenu'
 import { viewportHeight } from '@/utils/viewport'
 
 const props = defineProps<{
-  // null on the /skills index (empty reader); a hero slug on a skill page.
+  // A hero's page; null on the /skills index (empty reader) and on the page of
+  // a kind.
   slug: string | null
-  // Skill-text language: the route prefix on skill pages, the effective
+  // The page that lists the phantimals, the artifacts or an Honor Duel kind.
+  kind: SkillKind | null
+  // Skill-text language: the route prefix where there is one, the effective
   // preference on the /skills index. Chrome labels come from the store.
   lang: SkillLocale
 }>()
@@ -33,10 +45,42 @@ const namesOnly = import.meta.env.SSR && props.slug !== null
 
 const i18n = useI18nStore()
 
-// Above the phone layout the hero list is a drawer at the right edge. A hero's
-// page gives the reader the whole width and opens the drawer from a tab. The
-// index, and an address that names no hero, hold it open beside the empty
-// reader.
+// The panel's tabs are the pages themselves, each a link, with Honor Duel's in
+// a row of their own.
+const tabs = computed<TabItem[]>(() =>
+  skillsMenu(i18n.currentLocale, props.lang).flatMap(({ key, label, entries }): TabItem[] =>
+    key === 'general' ? entries : [{ key, label, to: entries[0]!.to, secondary: entries }],
+  ),
+)
+const openTab = computed(() => (props.kind ? skillGroupOf(props.kind) : 'heroes'))
+const openDuelTab = computed((): Record<string, string> =>
+  props.kind && isDuelKind(props.kind) ? { 'honor-duel': props.kind } : {},
+)
+
+// The filter narrows the panel's icons and the page's text together.
+const items = computed(() => (props.kind ? skillItems(props.kind) : []))
+const { picked, toggle: toggleTag, chips, shown } = useTagFilter(() => items.value)
+const shownItems = computed(() => shown(items.value))
+
+// The item the address links to, marked on the page and in the panel. Read
+// after mount, as the baked page has no hash.
+const route = useRoute()
+const mounted = ref(false)
+onMounted(() => (mounted.value = true))
+const linked = computed(() => (mounted.value && props.kind ? route.hash.slice(1) : ''))
+
+// A link to an item the filter hides clears the filter: the item has to be on
+// the page to land on.
+const reveal = (slug: string): void => {
+  const holds = (list: readonly SkillItem[]) => list.some((item) => item.slug === slug)
+  if (!holds(items.value) || holds(shownItems.value)) return
+  picked.value = []
+  void nextTick(() => document.getElementById(slug)?.scrollIntoView())
+}
+
+// Above the phone layout the panel is a drawer at the right edge. A hero's page
+// gives the reader the whole width and opens the drawer from a tab. The other
+// pages, and an address that names no hero, hold it open beside the reader.
 const reading = computed(() => props.slug !== null && hasSkillLocale(props.slug))
 const drawerHeld = computed(() => !reading.value)
 
@@ -53,14 +97,18 @@ const {
 // A drawer opened from the tab hangs from a point that stays near the top of
 // the window once the page scrolls, so the room under it changes with the
 // scroll. It keeps the gap below it that the point keeps above it when stuck.
-// The held drawer takes its height from styles, and the point has no box in
-// the phone layout.
+// The drawer held beside a page of items hangs from the same point, so that the
+// icons stay in view on a long page. It has a height there, and the end of the
+// page pushes it up, which must not make it taller. The one held beside the
+// empty reader takes its height from styles, and the point has no box in the
+// phone layout.
 const drawerHeight = ref<number | null>(null)
 const fitDrawer = (): void => {
   const anchor = drawer.value
   if (!anchor?.getClientRects().length) return
   const gap = parseFloat(getComputedStyle(anchor).top)
-  drawerHeight.value = viewportHeight() - anchor.getBoundingClientRect().top - gap
+  const { top } = anchor.getBoundingClientRect()
+  drawerHeight.value = viewportHeight() - (props.kind ? Math.max(top, gap) : top) - gap
 }
 const followPage = (on: boolean): void => {
   const act = on ? 'addEventListener' : 'removeEventListener'
@@ -69,9 +117,9 @@ const followPage = (on: boolean): void => {
 }
 onMounted(() => {
   watch(
-    [drawerOpen, drawerHeld],
-    ([open, held]) => {
-      const measured = open && !held
+    [drawerOpen, drawerHeld, () => props.kind],
+    ([open, held, kind]) => {
+      const measured = open && (!held || kind !== null)
       if (measured) fitDrawer()
       followPage(measured)
     },
@@ -80,28 +128,40 @@ onMounted(() => {
 })
 onUnmounted(() => followPage(false))
 
-// Mobile: the hero list is a pull-up sheet. It opens on the empty /skills index,
-// stays peeked on a hero page (so it doesn't cover the reader), and collapses
-// when navigating to a hero. Tapping the empty reader re-reveals it.
+// Mobile: the panel is a pull-up sheet. It opens on the empty /skills index,
+// stays peeked on the other pages (so it doesn't cover the reader), and
+// collapses when navigating to a hero or an item. A tab leaves it as it is.
+// Tapping the empty reader re-reveals it.
 const expanded = ref(false)
 const sheet = ref<InstanceType<typeof BottomSheet> | null>(null)
-// A pick of the hero already shown, in the list or through its search, goes to
-// the same hero, so the watch below never hears of it.
+// A pick of the hero or item already shown, in the panel or through its search,
+// goes to the same address, so the watch below never hears of it.
 onUnmounted(
-  useRouter().afterEach(() => {
-    if (!reading.value) return
+  useRouter().afterEach((to, from) => {
+    if (!reading.value && !to.hash) return
     closeDrawer()
     expanded.value = false
+    // A change of language takes the item along, and a filter picked since then
+    // stays.
+    const languageOnly = to.path !== from.path && to.hash === from.hash
+    if (props.kind && !(languageOnly && to.meta.skillKind === from.meta.skillKind))
+      reveal(to.hash.slice(1))
   }),
 )
-// Keyed on slug AND lang: a search result can land on the same hero in
-// another language, which should collapse the sheet like any navigation.
+// Keyed on lang too: a search result can land on the same hero in another
+// language, which should collapse the sheet like any navigation.
 watch(
-  () => [props.slug, props.lang] as const,
-  ([slug], [previousSlug]) => {
-    if (slug === null && previousSlug !== null) sheet.value?.expand()
-    else expanded.value = false
+  () => [props.slug, props.kind, props.lang] as const,
+  ([slug, kind, lang], [previousSlug, previousKind, previousLang]) => {
+    const toIndex = slug === null && kind === null
+    if (toIndex && (previousSlug !== null || previousKind !== null)) sheet.value?.expand()
+    else if (!kind || lang !== previousLang) expanded.value = false
     closeDrawer()
+    if (kind !== previousKind) {
+      picked.value = []
+      scrollPageToTop()
+      return
+    }
     // The drawer follows the page down, so a hero can be picked from far down
     // the page: jump back to the top of the new one. A change of language
     // alone keeps the place. The mobile sheet (<= TABLET_MAX_WIDTH) collapses
@@ -117,10 +177,20 @@ watch(
   <main class="sheet-page">
     <div
       class="skills-layout"
-      :class="{ reading }"
+      :class="{ reading, listing: kind }"
       :style="drawerHeight === null ? undefined : { '--skills-drawer-height': `${drawerHeight}px` }"
     >
-      <SkillReader class="skills-reader" :slug :lang @empty-click="sheet?.expand()" />
+      <!-- Rebuilt per kind and language: its setup writes the page's head. -->
+      <SkillKindPage
+        v-if="kind"
+        :key="`${kind}:${lang}`"
+        class="skills-reader"
+        :kind
+        :lang
+        :items="shownItems"
+        :linked
+      />
+      <SkillReader v-else class="skills-reader" :slug :lang @empty-click="sheet?.expand()" />
       <!-- The three wrappers only take shape above the phone layout: a point
            that follows the page down, a box that clips the drawer while it is
            away, and the part that slides. -->
@@ -141,15 +211,31 @@ watch(
             <BottomSheet
               ref="sheet"
               v-model:expanded="expanded"
-              :initial-expanded="!slug"
+              :initial-expanded="!slug && !kind"
               desktop-drawer
+              flush
             >
-              <SkillsSelection
-                :characters="gameDataStore.characters"
-                :link-locale="lang"
-                :current-slug="slug"
-                :names-only
-              />
+              <TabView :tabs :model-value="openTab" :secondary="openDuelTab" fill>
+                <div :key="kind ?? 'heroes'" v-scroll-chain class="skills-panel">
+                  <SkillKindPanel
+                    v-if="kind"
+                    :kind
+                    :lang
+                    :items="shownItems"
+                    :linked
+                    :chips
+                    :picked
+                    @toggle="toggleTag"
+                  />
+                  <SkillsSelection
+                    v-else
+                    :characters="gameDataStore.characters"
+                    :link-locale="lang"
+                    :current-slug="slug"
+                    :names-only
+                  />
+                </div>
+              </TabView>
             </BottomSheet>
           </div>
         </div>
@@ -174,6 +260,14 @@ watch(
 
 .skills-drawer-tab {
   display: none;
+}
+
+.skills-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Contain overscroll so collapsing the sheet doesn't pull/refresh the page. */
+  overscroll-behavior: contain;
 }
 
 @media (min-width: 769px) {
@@ -214,6 +308,15 @@ watch(
   .skills-layout:not(.reading) > .skills-drawer {
     align-self: stretch;
     height: auto;
+  }
+
+  /* Until it is measured, the height under the site's header, which is 89px here. */
+  .skills-layout.listing > .skills-drawer {
+    align-self: start;
+    height: var(
+      --skills-drawer-height,
+      calc(100vh - 89px - var(--page-pad-top) - var(--spacing-lg))
+    );
   }
 
   .skills-layout .skills-drawer-tab {
@@ -289,6 +392,12 @@ watch(
   .skills-layout .open .skills-drawer-slide {
     transform: none;
     transition-duration: var(--skills-drawer-open-time);
+  }
+}
+
+@media (max-width: 768px) {
+  .skills-panel {
+    padding-bottom: var(--spacing-md);
   }
 }
 </style>

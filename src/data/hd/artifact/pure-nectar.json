@@ -1,4 +1,11 @@
 {
   "id": 13,
-  "name": "pure-nectar"
+  "name": "pure-nectar",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "heal": [{ "level": 2, "mods": ["ally", "hp-based"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

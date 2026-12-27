@@ -1,4 +1,14 @@
 {
   "id": 23,
-  "name": "relic-shard"
+  "name": "relic-shard",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "defeat-synergy": [{ "level": 1 }],
+    "energy-battery": [{ "level": 1 }],
+    "heal": [{ "level": 2, "mods": ["ally", "hp-based"] }],
+    "life-drain-up": [{ "level": 2, "mods": ["ally"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

@@ -1,6 +1,6 @@
 {
-  "en": "Heroes grouped by skill mechanic, with the skill text behind each one.",
-  "ja": "スキル効果別に英雄をまとめ、根拠となるスキルテキストも掲載しています。",
-  "ko": "스킬 메커니즘별로 영웅을 모았습니다. 관련 스킬 설명도 함께 확인할 수 있습니다.",
-  "zh": "按技能机制分组的英雄，附相关技能文本。"
+  "en": "Heroes, phantimals, artifacts and Honor Duel items grouped by skill mechanic, with the skill text behind each one.",
+  "ja": "英雄、幻霊、残響、グローリーマッチのアイテムをスキル効果別にまとめ、根拠となるスキルテキストも掲載しています。",
+  "ko": "영웅, 팬텀, 메아리, 명예의 결투 아이템을 스킬 메커니즘별로 모았습니다. 관련 스킬 설명도 함께 확인할 수 있습니다.",
+  "zh": "按技能机制分组的英雄、幻灵、神器和荣誉对决物品，附相关技能文本。"
 }

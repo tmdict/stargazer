@@ -1,4 +1,9 @@
 {
   "id": 4,
-  "name": "flame-orb"
+  "name": "flame-orb",
+  "tags": {
+    "defeat-synergy": [{ "level": 2 }],
+    "hp-damage": [{ "level": 1, "mods": ["lost-hp"] }],
+    "target-weakest": [{ "level": 1 }]
+  }
 }

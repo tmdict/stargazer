@@ -244,7 +244,7 @@ provide(
           class="skill-locale-menu"
           mode="links"
           :current="lang"
-          :slug
+          :link-to="(locale) => skillPath(locale, slug)"
           @click.stop
         />
       </div>

@@ -2,5 +2,8 @@
   "id": 73,
   "name": "vital-lord",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "heal": [{ "level": 1, "mods": ["ally", "atk-based", "self"] }]
+  }
 }

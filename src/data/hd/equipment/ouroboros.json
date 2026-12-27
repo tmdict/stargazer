@@ -2,5 +2,9 @@
   "id": 15,
   "name": "ouroboros",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

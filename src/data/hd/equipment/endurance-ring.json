@@ -2,5 +2,8 @@
   "id": 21,
   "name": "endurance-ring",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }]
+  }
 }

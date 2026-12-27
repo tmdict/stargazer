@@ -2,5 +2,8 @@
   "id": 92,
   "name": "coexistence",
   "tier": "epic",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "shield": [{ "level": 1, "mods": ["ally", "hp-based", "self"] }]
+  }
 }

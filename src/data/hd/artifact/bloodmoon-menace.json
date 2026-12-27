@@ -1,4 +1,14 @@
 {
   "id": 42,
-  "name": "bloodmoon-menace"
+  "name": "bloodmoon-menace",
+  "tags": {
+    "airborne": [{ "level": 1 }],
+    "atk-spd-up": [{ "level": 1, "mods": ["ally"] }],
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "haste": [{ "level": 1, "mods": ["ally", "global", "opening"] }],
+    "knockdown": [{ "level": 1 }],
+    "life-drain-up": [{ "level": 1, "mods": ["ally"] }],
+    "target-all": [{ "level": 1 }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "global"] }]
+  }
 }

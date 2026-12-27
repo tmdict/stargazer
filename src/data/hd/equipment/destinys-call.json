@@ -2,5 +2,16 @@
   "id": 107,
   "name": "destinys-call",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["self"] }],
+    "atk-up": [{ "level": 1, "mods": ["self"] }],
+    "crit-up": [{ "level": 1, "mods": ["self"] }],
+    "haste": [{ "level": 1, "mods": ["opening", "self"] }],
+    "life-drain-up": [{ "level": 1, "mods": ["self"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["self"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["self"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["self"] }],
+    "vitality-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

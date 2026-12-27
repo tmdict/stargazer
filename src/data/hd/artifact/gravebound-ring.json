@@ -1,4 +1,13 @@
 {
   "id": 53,
-  "name": "gravebound-ring"
+  "name": "gravebound-ring",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "cheat-death": [{ "level": 2, "mods": ["ally"] }],
+    "heal": [{ "level": 2, "mods": ["ally", "hp-based"] }],
+    "hero-synergy": [{ "level": 1, "mods": ["thoran"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

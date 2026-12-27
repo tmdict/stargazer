@@ -2,5 +2,8 @@
   "id": 91,
   "name": "liberty-ring",
   "tier": "epic",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "unaffected": [{ "level": 1, "mods": ["ally", "opening"] }]
+  }
 }

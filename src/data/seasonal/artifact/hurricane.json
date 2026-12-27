@@ -7,5 +7,11 @@
     "def": 44.9,
     "ranged-def": 18.2
   },
-  "tags": ["haste", "temp-buff"]
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["ally"] }],
+    "haste": [{ "level": 7, "mods": ["ally", "global"] }],
+    "knockback": [{ "level": 1 }],
+    "target-all": [{ "level": 1 }],
+    "temp-buff": [{ "level": 7, "mods": ["ally", "global"] }]
+  }
 }

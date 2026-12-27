@@ -1,7 +1,7 @@
-/* Every mechanic tag a hero, charm, artifact or phantimal file may use, with
- * the modifiers an effect under it may carry and where it shows. Its name is
- * the locale text of its key. Plain data without imports, so that a script can
- * read it without the site's loaders. */
+/* Every mechanic tag a hero, charm or item file may use, with the modifiers an
+ * effect under it may carry and where it shows. Its name is the locale text of
+ * its key. Plain data without imports, so that a script can read it without the
+ * site's loaders. */
 
 /** The Mechanics guide's groups, in its order. */
 export type TagGroup =
@@ -32,7 +32,7 @@ interface MechanicTag {
   /** One of the small set the filter menus and hero pages show. The Mechanics
    * guide shows every tag, and a link can name any. */
   readonly menu?: true
-  /** No hero has it yet. */
+  /** Nothing has it yet. */
   readonly reserved?: true
   /** Other names the Mechanics guide's search finds it by. */
   readonly aliases?: readonly string[]
@@ -67,9 +67,9 @@ const TAGS: Readonly<Record<string, MechanicTag>> = {
   'move-spd-up': { group: 'buffs', mods: ['self', 'ally'], aliases: ['move speed up'] },
   'dmg-boost': { group: 'buffs', mods: ['self', 'ally'], aliases: ['damage increase'] },
   'normal-attack-up': { group: 'buffs', aliases: ['normal attack buffs'] },
-  'crit-resist-up': { group: 'buffs', reserved: true },
-  'healing-up': { group: 'buffs', reserved: true },
-  'ult-dmg-up': { group: 'buffs', reserved: true, aliases: ['ult damage increase'] },
+  'crit-resist-up': { group: 'buffs', mods: ['self', 'ally'] },
+  'healing-up': { group: 'buffs', mods: ['self', 'ally'] },
+  'ult-dmg-up': { group: 'buffs', mods: ['self', 'ally'], aliases: ['ult damage increase'] },
 
   'cheat-death': {
     group: 'protection',
@@ -278,6 +278,8 @@ const TAGS: Readonly<Record<string, MechanicTag>> = {
     mods: [
       'daimon',
       'frieren',
+      'galahad',
+      'gwyneth',
       'himmel',
       'isabella',
       'laios',
@@ -287,7 +289,10 @@ const TAGS: Readonly<Record<string, MechanicTag>> = {
       'shemira',
       'silvina',
       'taichi-agumon',
+      'thoran',
+      'ulmus',
       'yamato-gabumon',
+      'zandrok',
     ],
     namesHeroes: true,
     aliases: ['specific hero needed'],

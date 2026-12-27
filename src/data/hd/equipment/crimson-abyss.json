@@ -2,5 +2,9 @@
   "id": 58,
   "name": "crimson-abyss",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "hp-loss": [{ "level": 1, "mods": ["self"] }],
+    "ult": [{ "level": 1, "mods": ["opening"] }]
+  }
 }

@@ -1,4 +1,8 @@
 {
   "id": 10,
-  "name": "obsidian-earring"
+  "name": "obsidian-earring",
+  "tags": {
+    "target-all": [{ "level": 1 }],
+    "true-damage": [{ "level": 1 }]
+  }
 }

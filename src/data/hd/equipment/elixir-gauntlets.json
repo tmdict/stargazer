@@ -2,5 +2,10 @@
   "id": 72,
   "name": "elixir-gauntlets",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "heal": [{ "level": 1, "mods": ["ally"] }],
+    "heal-synergy": [{ "level": 1 }],
+    "shield-synergy": [{ "level": 1 }]
+  }
 }

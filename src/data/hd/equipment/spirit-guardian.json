@@ -2,5 +2,8 @@
   "id": 52,
   "name": "spirit-guardian",
   "tier": "elite",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "dmg-reduction": [{ "level": 1, "mods": ["ally", "self"] }]
+  }
 }

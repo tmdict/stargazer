@@ -30,15 +30,14 @@ export function useCharacterFilters(characters: Ref<readonly CharacterType[]>) {
     },
   })
 
+  // An item without a faction or a class passes only while no such filter is on.
+  const passesFilters = (unit: { faction?: string; class?: string }): boolean =>
+    (!factionFilter.value || unit.faction === factionFilter.value) &&
+    (!classFilter.value || unit.class === classFilter.value)
+
   // Every filter but the mechanic one applied: the list the mechanics menu
   // counts in, so each count is what picking that entry would leave.
-  const mechanicPool = computed(() =>
-    characters.value.filter(
-      (c) =>
-        (!factionFilter.value || c.faction === factionFilter.value) &&
-        (!classFilter.value || c.class === classFilter.value),
-    ),
-  )
+  const mechanicPool = computed(() => characters.value.filter(passesFilters))
 
   const filteredCharacters = computed(() => {
     const pick = mechanicFilter.value
@@ -53,6 +52,7 @@ export function useCharacterFilters(characters: Ref<readonly CharacterType[]>) {
   return {
     factionFilter,
     classFilter,
+    passesFilters,
     mechanicFilter,
     mechanicPool,
     filteredCharacters,

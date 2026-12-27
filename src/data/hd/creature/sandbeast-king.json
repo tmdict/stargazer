@@ -2,5 +2,19 @@
   "id": 7000,
   "name": "sandbeast-king",
   "faction": "other",
-  "range": 1
+  "range": 1,
+  "tags": {
+    "airborne": [{ "skill2": 1 }],
+    "dmg-boost": [{ "skill2": 1, "mods": ["self"] }],
+    "dmg-reduction": [
+      { "skill1": 1, "mods": ["self"] },
+      { "skill2": 1, "mods": ["self"] }
+    ],
+    "dot": [{ "skill3": 1 }],
+    "haste": [{ "skill2": 1, "mods": ["self"] }],
+    "reposition": [{ "skill2": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "target-line": [{ "skill2": 1 }],
+    "unaffected": [{ "skill1": 1, "mods": ["self"] }]
+  }
 }

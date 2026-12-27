@@ -6,5 +6,11 @@
     "atk": 13.3,
     "def": 39.8,
     "hp": 26.5
+  },
+  "tags": {
+    "atk-up": [{ "level": 7, "mods": ["ally"] }],
+    "dmg-redirect": [{ "level": 1 }],
+    "energy-battery": [{ "level": 1 }],
+    "heal": [{ "level": 1, "mods": ["ally"] }]
   }
 }

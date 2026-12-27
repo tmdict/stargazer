@@ -2,5 +2,10 @@
   "id": 32,
   "name": "bone-amulet",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dot": [{ "level": 1 }],
+    "hp-damage": [{ "level": 1, "mods": ["max-hp"] }],
+    "true-damage": [{ "level": 1 }]
+  }
 }

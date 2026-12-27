@@ -1,4 +1,13 @@
 {
   "id": 48,
-  "name": "withering-blade"
+  "name": "withering-blade",
+  "tags": {
+    "debuff": [{ "level": 2, "mods": ["aoe"] }],
+    "dmg-taken-up": [{ "level": 2 }],
+    "knockdown": [{ "level": 2 }],
+    "life-drain-up": [{ "level": 2, "mods": ["ally"] }],
+    "shield": [{ "level": 1, "mods": ["ally", "atk-based"] }],
+    "target-line": [{ "level": 1 }],
+    "target-most": [{ "level": 1 }]
+  }
 }

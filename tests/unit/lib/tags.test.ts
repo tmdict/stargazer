@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { loadArtifacts, loadCharacters, loadPhantimals } from '@/lib/dataLoader'
+import { loadCharacters } from '@/lib/dataLoader'
 import { MECHANIC_TAGS } from '@/lib/mechanicTags'
 import {
   addModifier,
@@ -10,15 +10,26 @@ import {
   headingTags,
   heroChips,
   matchesPick,
+  pickPlaces,
   pinnedLevels,
   tagVocabulary,
   toggleChip,
   toTagQuery,
   usablePicks,
+  type Tags,
 } from '@/lib/tags'
-import { SLOT_ORDER, type CharacterTags, type TagPick } from '@/lib/types/skill'
+import {
+  SLOT_ORDER,
+  type CharacterTags,
+  type ItemPin,
+  type ItemTags,
+  type TagPick,
+} from '@/lib/types/skill'
+import { itemTextParts } from '@/utils/itemText'
 import { loadAppLocales } from '@/utils/localeLoader'
+import { mechanicItems } from '@/utils/mechanicItems'
 import { mechanicMeaning } from '@/utils/mechanicMeaning'
+import { loadSkillItems } from '@/utils/skillItems'
 import { modifierKind } from '@/utils/tagData'
 
 const pick = (tag: string, ...mods: string[]): TagPick => ({ tag, mods })
@@ -38,6 +49,23 @@ describe('matching', () => {
     expect(matchesPick(together, pick('debuff', 'global', 'eryndor'))).toBe(true)
     expect(matchesPick(apart, pick('debuff', 'global', 'eryndor'))).toBe(false)
     expect(matchesPick(apart, pick('debuff', 'global'))).toBe(true)
+  })
+})
+
+describe('an item', () => {
+  it('has a pick at the first level of each skill that carries it with all its modifiers', () => {
+    const tags: ItemTags = {
+      heal: [
+        { skill4: 3, mods: ['ally'] },
+        { skill4: 1, mods: ['ally', 'atk-based'] },
+        { skill2: 2, mods: ['ally'] },
+        { skill1: 1, mods: ['self'] },
+      ],
+    }
+    expect(pickPlaces(tags, pick('heal', 'ally'))).toEqual([
+      { pin: 'skill2', level: 2 },
+      { pin: 'skill4', level: 1 },
+    ])
   })
 })
 
@@ -186,7 +214,9 @@ describe('tag links', () => {
 // a slot that does not exist. A tag without an attachment would match no pick.
 describe('tag data', () => {
   const heroes = loadCharacters()
+  const items = mechanicItems()
   const labels = loadAppLocales()
+  const pinsOf = (entry: object): string[] => Object.keys(entry).filter((key) => key !== 'mods')
 
   it('uses only tags and modifiers of the list', () => {
     const check = (file: string, tag: string, mods: readonly string[] = []) => {
@@ -205,20 +235,24 @@ describe('tag data', () => {
         for (const entry of entries) check(name, tag, entry.mods)
       }
     }
-    for (const { name, tags = [] } of [...loadArtifacts(), ...loadPhantimals()]) {
-      for (const tag of tags) check(name, tag)
+    for (const { slug, tags } of items) {
+      for (const [tag, entries] of Object.entries(tags)) {
+        for (const entry of entries) check(slug, tag, entry.mods)
+      }
     }
   })
 
-  it('gives a hero Debuff on every skill that has a stat debuff', () => {
-    const slotsOf = (entries: CharacterTags[string] = []) =>
-      entries.map((entry) => Object.keys(entry).find((key) => key !== 'mods'))
-    for (const { name, tags } of heroes) {
-      const debuffed = slotsOf(tags['debuff'])
+  it('gives Debuff to every skill that has a stat debuff', () => {
+    const tagged: { name: string; tags: Tags }[] = [
+      ...heroes,
+      ...items.map(({ slug, tags }) => ({ name: slug, tags })),
+    ]
+    for (const { name, tags } of tagged) {
+      const debuffed = (tags['debuff'] ?? []).flatMap((entry) => pinsOf(entry))
       for (const [tag, entries] of Object.entries(tags)) {
         if (MECHANIC_TAGS.get(tag)?.group !== 'debuffs') continue
         expect(
-          slotsOf(entries).filter((slot) => !debuffed.includes(slot)),
+          entries.flatMap((entry) => pinsOf(entry)).filter((pin) => !debuffed.includes(pin)),
           `${name}: "${tag}" without Debuff`,
         ).toEqual([])
       }
@@ -244,11 +278,37 @@ describe('tag data', () => {
       for (const [tag, entries] of Object.entries(tags)) {
         expect(entries.length, `${name}: tag "${tag}" has no attachment`).toBeGreaterThan(0)
         for (const entry of entries) {
-          const pins = Object.keys(entry).filter((key) => key !== 'mods')
+          const pins = pinsOf(entry)
           expect(pins, `${name} ${tag}`).toHaveLength(1)
           expect([...SLOT_ORDER, 'charm'], `${name} ${tag}: "${pins[0]}" is no slot`).toContain(
             pins[0],
           )
+        }
+      }
+    }
+  })
+
+  // A place outside the text would show under a skill or a level that nobody
+  // can read.
+  it('pins one level of an item where its text has it', async () => {
+    await loadSkillItems('hd-units', 'en')
+    for (const { slug, tags, text } of items) {
+      const written = text('en')
+      const parts = itemTextParts(written)
+      if (!written || parts.length === 0) continue
+      const levels = new Map(
+        parts.map(({ levels }, at) => ['skills' in written ? `skill${at + 1}` : 'level', levels]),
+      )
+      for (const [tag, entries] of Object.entries(tags)) {
+        expect(entries.length, `${slug}: tag "${tag}" has no attachment`).toBeGreaterThan(0)
+        for (const entry of entries) {
+          const pins = pinsOf(entry) as ItemPin[]
+          expect(pins, `${slug} ${tag}`).toHaveLength(1)
+          const pin = pins[0]!
+          expect(
+            levels.get(pin)?.map(({ level }) => level),
+            `${slug} ${tag}: ${pin}`,
+          ).toContain(entry[pin])
         }
       }
     }

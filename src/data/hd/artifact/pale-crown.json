@@ -1,4 +1,12 @@
 {
   "id": 19,
-  "name": "pale-crown"
+  "name": "pale-crown",
+  "tags": {
+    "defeat-synergy": [{ "level": 1 }],
+    "dmg-boost": [{ "level": 1, "mods": ["ally"] }],
+    "hero-synergy": [{ "level": 1, "mods": ["silvina"] }],
+    "low-priority": [{ "level": 1 }],
+    "stun": [{ "level": 2 }],
+    "target-weakest": [{ "level": 1 }]
+  }
 }

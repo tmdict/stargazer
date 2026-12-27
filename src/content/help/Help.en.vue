@@ -784,7 +784,8 @@ const SKILL = {
         <div class="help-rows">
           <span><kbd>Ctrl</kbd> <kbd>K</kbd></span>
           <p>
-            Search heroes and skills from any page. On a Mac, it's
+            Search heroes, phantimals, artifacts, Honor Duel and the guide from any page. On a Mac,
+            it's
             <span class="help-keys"><kbd>⌘</kbd> <kbd>K</kbd>.</span>
           </p>
           <span><kbd>/</kbd></span>
@@ -878,16 +879,16 @@ const SKILL = {
         <IconFilter :size="18" />
         <span>
           The <b>Guide</b> has a
-          <RouterLink :to="guidePath('mechanics')">Mechanics page</RouterLink> with every hero for
-          each mechanic. Pick two or more to see who has them all, or pick a hero to see their
-          mechanics.
+          <RouterLink :to="guidePath('mechanics')">Mechanics page</RouterLink> with every hero,
+          phantimal, artifact and Honor Duel item for each mechanic. Pick two or more to see who has
+          them all, or pick a hero to see their mechanics.
         </span>
       </li>
       <li>
         <IconGlobe :size="18" />
         <span
-          ><RouterLink to="/skills">Skill pages</RouterLink> can be read in 16 languages, artifact
-          and phantimal text included. Use the menu at the top of the page.</span
+          ><RouterLink to="/skills">Skill pages</RouterLink> can be read in 16 languages: heroes,
+          phantimals, artifacts and Honor Duel. Use the menu at the top of the page.</span
         >
       </li>
       <li>

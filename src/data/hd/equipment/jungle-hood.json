@@ -2,5 +2,8 @@
   "id": 5,
   "name": "jungle-hood",
   "tier": "rare",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "healing-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

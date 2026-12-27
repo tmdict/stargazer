@@ -3,6 +3,8 @@
 export interface SecondaryTab {
   key: string
   label: string
+  // The address of a page: the tab is a link to it.
+  to?: string
 }
 </script>
 
@@ -11,6 +13,8 @@ export interface SecondaryTab {
    as theirs and outside the part that scrolls. In a wide layout the first label
    starts a small step after the first main tab's label, whose start TabList keeps
    the same at every width. On a phone the tabs share the row evenly. */
+
+import { RouterLink } from 'vue-router'
 
 import { openTabOnKey } from '@/utils/keyboard'
 
@@ -27,26 +31,39 @@ const active = defineModel<string>({ required: true })
 const onKeydown = (event: KeyboardEvent): void =>
   openTabOnKey(
     event,
-    tabs.map((tab) => tab.key),
+    tabs.filter((tab) => !tab.to).map((tab) => tab.key),
     (key) => (active.value = key),
   )
 </script>
 
 <template>
-  <div class="tab-secondary" role="tablist" :aria-label="label" @keydown="onKeydown">
-    <button
-      v-for="tab in tabs"
-      :key="tab.key"
-      type="button"
-      role="tab"
-      :aria-selected="active === tab.key"
-      :tabindex="active === tab.key ? undefined : -1"
-      :aria-controls="panelId"
-      :class="['tab-secondary-btn', { active: active === tab.key }]"
-      @click="active = tab.key"
-    >
-      <span class="tab-secondary-label" :data-label="tab.label">{{ tab.label }}</span>
-    </button>
+  <div
+    class="tab-secondary"
+    :role="tabs.every((tab) => tab.to) ? 'group' : 'tablist'"
+    :aria-label="label"
+    @keydown="onKeydown"
+  >
+    <template v-for="tab in tabs" :key="tab.key">
+      <RouterLink
+        v-if="tab.to"
+        :to="tab.to"
+        :class="['tab-secondary-btn', { active: active === tab.key }]"
+      >
+        <span class="tab-secondary-label" :data-label="tab.label">{{ tab.label }}</span>
+      </RouterLink>
+      <button
+        v-else
+        type="button"
+        role="tab"
+        :aria-selected="active === tab.key"
+        :tabindex="active === tab.key ? undefined : -1"
+        :aria-controls="panelId"
+        :class="['tab-secondary-btn', { active: active === tab.key }]"
+        @click="active = tab.key"
+      >
+        <span class="tab-secondary-label" :data-label="tab.label">{{ tab.label }}</span>
+      </button>
+    </template>
   </div>
 </template>
 
@@ -77,6 +94,7 @@ const onKeydown = (event: KeyboardEvent): void =>
   background: transparent;
   color: var(--color-text-secondary);
   font: inherit;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition: color var(--transition-fast);

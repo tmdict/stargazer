@@ -1,4 +1,9 @@
 {
   "id": 22,
-  "name": "swifty-book"
+  "name": "swifty-book",
+  "tags": {
+    "displacement": [{ "level": 1 }],
+    "stun": [{ "level": 1 }],
+    "target-rearmost": [{ "level": 1 }]
+  }
 }

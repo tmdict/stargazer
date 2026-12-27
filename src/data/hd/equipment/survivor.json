@@ -2,5 +2,9 @@
   "id": 59,
   "name": "survivor",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "cheat-death": [{ "level": 1, "mods": ["self"] }],
+    "heal": [{ "level": 1, "mods": ["hp-based", "self"] }]
+  }
 }

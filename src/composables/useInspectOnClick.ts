@@ -1,5 +1,6 @@
+import type { InspectTarget } from '@/lib/types/inspect'
 import { useHoverTooltip } from './useHoverTooltip'
-import { useInspect, type InspectTarget } from './useInspect'
+import { useInspect } from './useInspect'
 import { useLongPress } from './useLongPress'
 
 /* Inspect wiring for an icon that cannot go on a board: with nothing else for

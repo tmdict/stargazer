@@ -1,16 +1,17 @@
-/* The search's results beside the heroes: Glossary terms and guide pages,
- * matched by name in the site's language, which is the one their pages read
- * in. */
+/* The search's pages: Glossary terms, guide pages and the Skills pages, matched
+ * by name in the site's language, which is the one most of them read in. */
 
 import { computed, watch, type ComputedRef, type Ref } from 'vue'
 
 import type { GlossaryGroup } from '@/lib/glossary'
 import { glossaryTermPath } from '@/lib/guide'
-import type { AppLocale } from '@/lib/types/i18n'
+import type { AppLocale, SkillLocale } from '@/lib/types/i18n'
 import { glossaryGroups, type GlossaryTerm } from '@/utils/glossary'
 import { guideMenu, type GuideMenuEntry } from '@/utils/guideMenu'
-import { DENSE_SCRIPT_RE, wordStartTest } from '@/utils/searchHighlight'
+import { nameMinLength, wordStartTest } from '@/utils/searchHighlight'
+import { appLabel } from '@/utils/skillLabels'
 import { getSkillLanguage, loadSkillLocale } from '@/utils/skillLocale'
+import { skillsMenu } from '@/utils/skillsMenu'
 
 export interface TermMatch {
   term: GlossaryTerm
@@ -19,8 +20,38 @@ export interface TermMatch {
 }
 
 export interface PageMatch {
-  entry: GuideMenuEntry
-  section: string
+  entry: Pick<GuideMenuEntry, 'key' | 'label' | 'to' | 'outside'> & { blurb?: string }
+  // Where the page is filed, as its place in the menus reads.
+  filed: string
+}
+
+export interface PageSection {
+  key: string
+  label: string
+  pages: PageMatch[]
+}
+
+/** Every page the search lists, under the headings it opens on. */
+export function pageSections(lang: AppLocale, textLang: SkillLocale): PageSection[] {
+  const skills = appLabel('skills', lang)
+  const guide = appLabel('guide', lang)
+  return [
+    {
+      key: 'skills',
+      label: skills,
+      pages: skillsMenu(lang, textLang).flatMap(({ entries }) =>
+        entries.map(({ key, title, to }) => ({
+          entry: { key: `skills-${key}`, label: title, to },
+          filed: skills,
+        })),
+      ),
+    },
+    ...guideMenu(lang).map(({ key, label, entries }) => ({
+      key: `guide-${key}`,
+      label,
+      pages: entries.map((entry) => ({ entry, filed: `${guide} · ${label}` })),
+    })),
+  ]
 }
 
 export interface GuideSearchResult {
@@ -33,12 +64,13 @@ const NONE: GuideSearchResult = { terms: [], pages: [] }
 /** A name is matched at the start of one of its words, so a hero's name half
  * typed ("sil") does not bring up every term that holds those letters, and
  * from two letters, or one character of Chinese, Japanese or Korean. A page
- * is also found by a whole word of its section's name ("pvp"). Terms wait for
+ * is also found by a whole word of its heading's name ("pvp"). Terms wait for
  * the site language's skill text, which carries the game's wording of them;
  * the first query asks for it. */
 export function useGuideSearch(
   query: Ref<string>,
   appLang: Ref<AppLocale>,
+  textLang: Ref<SkillLocale>,
 ): ComputedRef<GuideSearchResult> {
   watch(query, (q) => {
     if (q.trim()) loadSkillLocale(appLang.value).catch(() => {})
@@ -46,7 +78,7 @@ export function useGuideSearch(
 
   return computed(() => {
     const q = query.value.trim()
-    if (q.length < (DENSE_SCRIPT_RE.test(q) ? 1 : 2)) return NONE
+    if (q.length < nameMinLength(q)) return NONE
     const lang = appLang.value
     const startsWord = wordStartTest(q)
     const lc = q.toLowerCase()
@@ -67,14 +99,12 @@ export function useGuideSearch(
           .sort((a, b) => rank(a.term.name) - rank(b.term.name))
       : []
 
-    const pages: PageMatch[] = guideMenu(lang).flatMap((section) => {
+    const pages = pageSections(lang, textLang.value).flatMap((section) => {
       const named = section.label
         .toLowerCase()
         .split(/[^\p{L}\p{N}]+/u)
         .includes(lc)
-      return section.entries
-        .filter((entry) => named || startsWord(entry.label))
-        .map((entry) => ({ entry, section: section.label }))
+      return section.pages.filter(({ entry }) => named || startsWord(entry.label))
     })
 
     return { terms, pages }

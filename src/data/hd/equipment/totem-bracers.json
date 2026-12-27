@@ -2,5 +2,10 @@
   "id": 13,
   "name": "totem-bracers",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["self"] }],
+    "defeat-synergy": [{ "level": 1 }],
+    "temp-buff": [{ "level": 1, "mods": ["self"] }]
+  }
 }

@@ -2,5 +2,9 @@
   "id": 17,
   "name": "executioner",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "debuff": [{ "level": 1, "mods": ["single"] }],
+    "dmg-taken-up": [{ "level": 1 }]
+  }
 }

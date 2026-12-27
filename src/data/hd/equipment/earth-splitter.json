@@ -2,5 +2,8 @@
   "id": 90,
   "name": "earth-splitter",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "crit-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

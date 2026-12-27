@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /* The left side of the Mechanics guide: every mechanic by group, in three
-   columns, each with the number of heroes on the other side who have it. The
-   order is by how many heroes have a mechanic at all, so a row keeps its place
-   whatever is picked. */
+   columns, each with how many on the other side have it, or would once it is
+   picked. The order is by how many have a mechanic at all, so a row keeps its
+   place whatever is picked. */
 
 import { useId } from 'vue'
 
@@ -15,10 +15,10 @@ import type { MechanicSide } from '@/utils/tagData'
 const props = defineProps<{
   sides: readonly MechanicSide[]
   plainPick: (key: string) => MechanicPick
-  // How many of the heroes on the other side have it.
+  // How many heroes and items a pick would leave in the open tab.
   counts: ReadonlyMap<string, number>
   picked: ReadonlySet<string>
-  // The mechanics of the hero open or pointed at; null lights none.
+  // The mechanics of the hero open, or of what is pointed at; null lights none.
   lit: ReadonlySet<string> | null
   // The ones a search found, each with the other name it was found by, if any,
   // and the rest left out; null lists all.

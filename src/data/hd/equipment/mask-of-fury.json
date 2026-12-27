@@ -2,5 +2,8 @@
   "id": 24,
   "name": "mask-of-fury",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

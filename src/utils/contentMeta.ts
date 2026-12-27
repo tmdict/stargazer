@@ -14,6 +14,7 @@ import {
 } from '@/lib/guide'
 import { helpPath } from '@/lib/help'
 import { PRIVACY_PATH, SITE_ORIGIN } from '@/lib/site'
+import { skillKindPath, type SkillKind } from '@/lib/skillKinds'
 import { skillPath } from '@/lib/skillPath'
 import { APP_LOCALES, SKILL_LOCALES, type AppLocale, type SkillLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
@@ -82,63 +83,95 @@ const SKILLS_SECTION: Record<SkillLocale, string> = {
   pl: 'Zdolności AFK Journey',
 }
 
-/**
- * Sets up meta tags for skill pages, deriving title/keywords and a per-hero
- * og:image from hero data. Runs on both SSG and the client so switching heroes
- * or text locales in the SPA rewrites the head (SkillSections remounts per
- * hero+locale); skipped when embedded in a modal so the popup doesn't mutate
- * the host page.
- *
- * The meta description is set separately at build time from page content
- * (extractContentDescription in vite.config.ts), so it is not written here.
- */
-export function setupSkillContentMeta(name: string, locale: SkillLocale): void {
-  // Embedded in a modal over another page: leave that page's head untouched.
-  if (inject(ContentInModalKey, false)) return
-
+// The head of a page of skill text, which exists once per skill-text language.
+// Runs on both SSG and the client, so a move to another page or language in the
+// SPA rewrites the head: the page's content is remounted for each. The meta
+// description is set separately at build time from page content
+// (extractContentDescription in vite.config.ts), so it is not written here.
+function setupSkillTextMeta({
+  title,
+  keywords,
+  image,
+  locale,
+  pathIn,
+}: {
+  title: string
+  keywords: (string | undefined)[]
+  image?: string
+  locale: SkillLocale
+  pathIn: (locale: SkillLocale) => string
+}): void {
   // The content locale owns <html lang> here; the store override keeps chrome
   // flips (setLocale/initializeLocale) from stomping it.
   const i18n = useI18nStore()
   const token = i18n.setHtmlLangOverride(locale)
   onUnmounted(() => i18n.clearHtmlLangOverride(token))
 
-  const nameLocale = loadCharacterLocales()[name]
-  // Warm by the route guard before this runs.
-  const heroName = heroDisplayName(name, locale)
-  // Per-hero preview reusing the small picker thumbnail: Discord renders it, but
-  // it is below the size FB/X require, so they fall back to a text-only card.
-  // Absolute URL for crawlers; left unset (default og:image applies) for any hero
-  // without a portrait.
-  const ogImage = loadCharacterImages()[name]
-
-  const keywords = [...BASE_KEYWORDS, ...APP_LOCALES.map((l) => nameLocale?.[l]), heroName]
-
   useHead({
-    title: tabTitle(heroName, SKILLS_SECTION[locale]),
+    title: tabTitle(title, SKILLS_SECTION[locale]),
     meta: [
-      { name: 'keywords', content: [...new Set(keywords.filter(Boolean))].join(', ') },
-      { property: 'og:title', content: heroName },
-      ...(ogImage
+      {
+        name: 'keywords',
+        content: [...new Set([...BASE_KEYWORDS, ...keywords, title].filter(Boolean))].join(', '),
+      },
+      { property: 'og:title', content: title },
+      // Absolute URL for crawlers; without a picture the default og:image applies.
+      ...(image
         ? [
-            { property: 'og:image', content: `${ORIGIN}${ogImage}` },
-            { property: 'og:image:alt', content: heroName },
+            { property: 'og:image', content: `${ORIGIN}${image}` },
+            { property: 'og:image:alt', content: title },
           ]
         : []),
-      { property: 'og:url', content: `${ORIGIN}${skillPath(locale, name)}` },
+      { property: 'og:url', content: `${ORIGIN}${pathIn(locale)}` },
     ],
     link: [
-      { rel: 'canonical', href: `${ORIGIN}${skillPath(locale, name)}` },
-      // The data step refuses a pack that lacks a hero in any language, so the
-      // alternate set is reciprocal across all 16 pages.
+      { rel: 'canonical', href: `${ORIGIN}${pathIn(locale)}` },
+      // Every page exists in all 16 languages, or the build stops, so the
+      // alternate set is reciprocal.
       ...SKILL_LOCALES.map(({ code }) => ({
         rel: 'alternate' as const,
         hreflang: code,
-        href: `${ORIGIN}${skillPath(code, name)}`,
+        href: `${ORIGIN}${pathIn(code)}`,
       })),
-      { rel: 'alternate', hreflang: 'x-default', href: `${ORIGIN}${skillPath('en', name)}` },
+      { rel: 'alternate', hreflang: 'x-default', href: `${ORIGIN}${pathIn('en')}` },
     ],
   })
 }
+
+/** A hero's page; skipped when embedded in a modal, so the popup doesn't mutate
+ * the host page. */
+export function setupSkillContentMeta(name: string, locale: SkillLocale): void {
+  if (inject(ContentInModalKey, false)) return
+
+  const nameLocale = loadCharacterLocales()[name]
+  // Warm by the route guard before this runs.
+  const heroName = heroDisplayName(name, locale)
+  setupSkillTextMeta({
+    title: heroName,
+    keywords: APP_LOCALES.map((l) => nameLocale?.[l]),
+    // Per-hero preview reusing the small picker thumbnail: Discord renders it,
+    // but it is below the size FB/X require, so they fall back to a text-only
+    // card.
+    image: loadCharacterImages()[name],
+    locale,
+    pathIn: (l) => skillPath(l, name),
+  })
+}
+
+/** The page that lists every phantimal, artifact or Honor Duel item of a kind.
+ * It hands over its title, so that the titles in every language load with the
+ * skill pages and not with each page that reads this module. */
+export const setupSkillKindContentMeta = (
+  kind: SkillKind,
+  locale: SkillLocale,
+  titleIn: (locale: SkillLocale) => string,
+): void =>
+  setupSkillTextMeta({
+    title: titleIn(locale),
+    keywords: APP_LOCALES.map(titleIn),
+    locale,
+    pathIn: (l) => skillKindPath(l, kind),
+  })
 
 interface PageMeta {
   title: string
@@ -190,21 +223,22 @@ const GUIDE_META: Record<GuidePage, Record<AppLocale, PageMeta>> = {
     en: {
       title: 'Mechanics',
       description:
-        'AFK Journey heroes grouped by skill mechanic. See which heroes have each one and the skills that give it.',
+        'AFK Journey heroes, phantimals, artifacts and Honor Duel items grouped by skill mechanic. See who has each one and the skills that give it.',
     },
     zh: {
       title: '机制',
-      description: '按技能机制分组的剑与远征启程英雄，查看每种机制有哪些英雄，以及对应的技能。',
+      description:
+        '按技能机制分组的剑与远征启程英雄、幻灵、神器和荣誉对决物品，查看每种机制有哪些英雄和物品，以及对应的技能。',
     },
     ko: {
       title: '메커니즘',
       description:
-        'AFK: 새로운 여정 영웅을 스킬 메커니즘별로 모았습니다. 메커니즘마다 해당하는 영웅과 그 스킬을 확인할 수 있습니다.',
+        'AFK: 새로운 여정 영웅, 팬텀, 메아리, 명예의 결투 아이템을 스킬 메커니즘별로 모았습니다. 메커니즘마다 해당하는 영웅과 아이템, 그 스킬을 확인할 수 있습니다.',
     },
     ja: {
       title: 'スキル効果',
       description:
-        'AFKジャーニーの英雄をスキル効果別に分類。効果ごとに該当する英雄と、そのスキルを確認できます。',
+        'AFKジャーニーの英雄、幻霊、残響、グローリーマッチのアイテムをスキル効果別に分類。効果ごとに該当する英雄とアイテム、そのスキルを確認できます。',
     },
   },
   factions: {
@@ -412,7 +446,7 @@ export const setupTeamsContentMeta = (locale: Ref<AppLocale>): void =>
   setupPageMeta(locale, (l) => TEAMS_META[l], '/teams', 'game')
 
 const SKILLS_DESCRIPTION =
-  'AFK Journey hero skills in multiple languages. Search by hero, skill text or mechanic.'
+  'AFK Journey skills in multiple languages: heroes, phantimals, artifacts and Honor Duel. Search by name, skill text or mechanic.'
 
 /** The head of the `/skills` hero list, which reads in English in every site language. */
 export const SKILLS_INDEX_HEAD = {

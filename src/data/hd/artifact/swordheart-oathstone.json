@@ -1,4 +1,16 @@
 {
   "id": 47,
-  "name": "swordheart-oathstone"
+  "name": "swordheart-oathstone",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "blind": [{ "level": 2 }],
+    "cleanse": [{ "level": 1, "mods": ["ally", "debuff", "dispellable"] }],
+    "dmg-boost": [{ "level": 1, "mods": ["ally"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "shield": [{ "level": 1, "mods": ["ally", "atk-based"] }],
+    "target-all": [{ "level": 2 }],
+    "true-damage": [{ "level": 2 }]
+  }
 }

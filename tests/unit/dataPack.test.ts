@@ -121,6 +121,7 @@ describe('build checks', () => {
         'the ko glossary has no description or picture for freeze',
       ],
       notes: [
+        'starshard has no mechanic tags',
         'frosthelm has no text in the pack',
         'beetle has no text in the pack',
         "the Glossary page does not list the pack's new-term",

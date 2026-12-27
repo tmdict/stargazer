@@ -1,4 +1,9 @@
 {
   "id": 51,
-  "name": "duality-pendant"
+  "name": "duality-pendant",
+  "tags": {
+    "energy-denial": [{ "level": 1 }],
+    "hero-synergy": [{ "level": 1, "mods": ["isabella", "silvina"] }],
+    "normal-attack-replaced": [{ "level": 2 }]
+  }
 }

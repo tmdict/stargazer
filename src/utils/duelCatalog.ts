@@ -1,20 +1,21 @@
 // Honor Duel's equipment and artifacts: the data files, display names and
 // pictures, and the data pack's text, the creatures' skills with it, one lazy
 // chunk per language. Only the Honor Duel tab, the mode's popups, an Honor Duel
-// board, the shop calculator page and the interactions page import this module,
-// so none of it loads until one of them is opened.
+// board, the mode's Skills pages (skillItemsDuel.ts), the Mechanics guide, the
+// shop calculator page and the interactions page import this module, so none of
+// it loads until one of them is opened.
 //
 // An artifact the game has switched off for the mode sits in a folder named
 // `inactive` beside the active ones, here and in the pack. Its name, picture
 // and text read like an active one's, and only the guides name it: the lists
 // and the board offer the active ones.
 
+import { shallowReactive } from 'vue'
+
 import type {
   DuelArtifact,
   DuelArtifactText,
-  DuelCreatureText,
   DuelEquipment,
-  DuelEquipmentText,
   EquipmentTier,
   HonorDuelItem,
   HonorDuelText,
@@ -141,23 +142,14 @@ export const equipmentTierLabel = (tier: EquipmentTier, locale: AppLocale): stri
 export const duelItemImage = ({ kind, item }: HonorDuelItem): string | undefined =>
   images[kind][item.name]
 
-const textChunks = {
-  equipment: import.meta.glob<Record<string, DuelEquipmentText>>(
-    '@/pack/text/hd/*/equipment.json',
-    { import: 'default' },
-  ),
-  artifacts: import.meta.glob<Record<string, DuelArtifactText>>('@/pack/text/hd/*/artifacts.json', {
-    import: 'default',
-  }),
-  inactiveArtifacts: import.meta.glob<Record<string, DuelArtifactText>>(
-    '@/pack/text/hd/*/inactive/artifacts.json',
-    { import: 'default' },
-  ),
-  creatures: import.meta.glob<Record<string, DuelCreatureText>>('@/pack/text/hd/*/creatures.json', {
-    import: 'default',
-  }),
-}
+// Each language folder holds an index.ts, written by npm run data, that joins
+// the folder's files into one chunk.
+const textChunks = import.meta.glob<HonorDuelText>('@/pack/text/hd/*/index.ts', {
+  import: 'default',
+})
 
+// Shallow: the text itself never changes.
+const heldText = shallowReactive(new Map<SkillLocale, HonorDuelText>())
 const textPromises = new Map<SkillLocale, Promise<HonorDuelText>>()
 
 /** One language's text, or null where the data pack holds none for it; the
@@ -167,20 +159,19 @@ const textPromises = new Map<SkillLocale, Promise<HonorDuelText>>()
 export function loadHonorDuelText(lang: SkillLocale): Promise<HonorDuelText | null> {
   const pending = textPromises.get(lang)
   if (pending) return pending
-  const folder = `/src/pack/text/hd/${lang}`
-  const equipment = textChunks.equipment[`${folder}/equipment.json`]
-  const artifacts = textChunks.artifacts[`${folder}/artifacts.json`]
-  const inactive = textChunks.inactiveArtifacts[`${folder}/inactive/artifacts.json`]
-  const creatures = textChunks.creatures[`${folder}/creatures.json`]
-  if (!equipment || !artifacts) return Promise.resolve(null)
-  const promise = Promise.all([
-    equipment(),
-    artifacts(),
-    inactive?.() ?? {},
-    creatures?.() ?? {},
-  ]).then(([e, a, i, c]) => ({ equipment: e, artifacts: { ...a, ...i }, creatures: c }))
+  const loader = textChunks[`/src/pack/text/hd/${lang}/index.ts`]
+  if (!loader) return Promise.resolve(null)
+  const promise = loader().then((text) => {
+    heldText.set(lang, text)
+    return text
+  })
   // A failed load is dropped so the next call asks again.
   promise.catch(() => textPromises.delete(lang))
   textPromises.set(lang, promise)
   return promise
 }
+
+/** One language's text without waiting; null until loadHonorDuelText has
+ * brought it. */
+export const getHonorDuelText = (lang: SkillLocale): HonorDuelText | null =>
+  heldText.get(lang) ?? null

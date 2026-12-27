@@ -2,5 +2,8 @@
   "id": 25,
   "name": "stalwart-helmet",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-reduction": [{ "level": 1, "mods": ["self"] }]
+  }
 }

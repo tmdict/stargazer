@@ -1,4 +1,8 @@
 {
   "id": 3,
-  "name": "proud-greaves"
+  "name": "proud-greaves",
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["ally"] }],
+    "unaffected": [{ "level": 2, "mods": ["ally", "opening"] }]
+  }
 }

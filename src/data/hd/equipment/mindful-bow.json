@@ -2,5 +2,10 @@
   "id": 23,
   "name": "mindful-bow",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "enhanced-normal-attack": [{ "level": 1 }],
+    "normal-attack-up": [{ "level": 1 }],
+    "target-weakest": [{ "level": 1 }]
+  }
 }

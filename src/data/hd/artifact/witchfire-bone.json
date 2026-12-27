@@ -1,4 +1,16 @@
 {
   "id": 69,
-  "name": "witchfire-bone"
+  "name": "witchfire-bone",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "debuff": [{ "level": 1, "mods": ["single"] }],
+    "dot": [{ "level": 1 }],
+    "energy-battery": [{ "level": 1 }],
+    "haste-down": [{ "level": 1 }],
+    "life-drain-up": [{ "level": 2, "mods": ["ally"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "resilience-up": [{ "level": 2, "mods": ["ally"] }]
+  }
 }

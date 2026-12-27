@@ -2,5 +2,9 @@
   "id": 65,
   "name": "grandmaster-emblem",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "stun": [{ "level": 1 }],
+    "target-all": [{ "level": 1 }]
+  }
 }

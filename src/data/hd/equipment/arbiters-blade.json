@@ -2,5 +2,9 @@
   "id": 80,
   "name": "arbiters-blade",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }],
+    "heal": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

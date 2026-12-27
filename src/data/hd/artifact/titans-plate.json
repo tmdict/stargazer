@@ -1,4 +1,13 @@
 {
   "id": 71,
-  "name": "titans-plate"
+  "name": "titans-plate",
+  "tags": {
+    "displacement": [{ "level": 1 }],
+    "dmg-reduction": [{ "level": 2, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "normal-attack-up": [{ "level": 2 }],
+    "own-hp-damage": [{ "level": 2, "mods": ["max-hp"] }],
+    "taunt": [{ "level": 1 }],
+    "unaffected": [{ "level": 2, "mods": ["ally", "opening"] }]
+  }
 }

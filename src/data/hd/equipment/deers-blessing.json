@@ -2,5 +2,11 @@
   "id": 16,
   "name": "deers-blessing",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "haste": [{ "level": 1, "mods": ["ally", "single"] }],
+    "heal-synergy": [{ "level": 1 }],
+    "shield-synergy": [{ "level": 1 }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "single"] }]
+  }
 }

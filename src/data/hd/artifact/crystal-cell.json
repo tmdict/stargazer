@@ -1,4 +1,10 @@
 {
   "id": 6,
-  "name": "crystal-cell"
+  "name": "crystal-cell",
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["ally"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "shield": [{ "level": 2, "mods": ["ally", "hp-based"] }]
+  }
 }

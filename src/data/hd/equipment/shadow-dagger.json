@@ -2,5 +2,10 @@
   "id": 50,
   "name": "shadow-dagger",
   "tier": "elite",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "charge-at-enemy": [{ "level": 1 }],
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }],
+    "target-symmetrical": [{ "level": 1 }]
+  }
 }

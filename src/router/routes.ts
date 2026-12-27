@@ -17,12 +17,25 @@ import {
   SL_RULES_PATH,
   WWW_PATH,
 } from '@/lib/guide'
+import { HONOR_DUEL_IN_PACK } from '@/lib/hd/pack'
 import { helpPath } from '@/lib/help'
 import { PRIVACY_PATH } from '@/lib/site'
+import { SKILL_KINDS, type SkillKind } from '@/lib/skillKinds'
 import { APP_LOCALES, SKILL_LOCALE_CODES, type SkillLocale } from '@/lib/types/i18n'
 import { isChunkLoadError, reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
+import { loadSkillItems } from '@/utils/skillItems'
 import { loadSkillLocale } from '@/utils/skillLocale'
 import { loadSkillNotes } from '@/utils/skillNotes'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    // A page of skill text: its address opens with the language of that text,
+    // which need not be one of the site's.
+    skillText?: boolean
+    // The Skills page of a kind of unit or item.
+    skillKind?: SkillKind
+  }
+}
 
 /**
  * Shared route definitions used by both SPA and SSG modes.
@@ -32,16 +45,19 @@ import { loadSkillNotes } from '@/utils/skillNotes'
  * - src/main.ssg.ts (for SSG mode)
  */
 
-// Anchors the skill route's param to the exact skill-locale set; anything else
-// falls through to the not-found page.
-const SKILL_LOCALE_PATTERN = SKILL_LOCALE_CODES.join('|')
+// The prefix of a skill-text page: one route across all the skill-text
+// languages, with the param anchored to their exact set, so that anything else
+// falls through to the not-found page. Chrome follows it only when it is also an
+// app locale (see routeLocale.ts).
+const SKILL_LOCALE_PREFIX = `/:textLocale(${SKILL_LOCALE_CODES.join('|')})`
 
 // The locale chunk must be warm before a skill route renders: vite-ssg
 // renders each route exactly once with no Suspense, so an un-awaited chunk
 // would bake fallback text into the static HTML (and the meta description
-// would be scraped from the wrong language). The hero's notes are warmed with
-// it, so the static HTML has them. Client navigation shares the warm-up, so
-// SkillSections stays a synchronous component.
+// would be scraped from the wrong language). A hero's notes, and the items of
+// a page that lists them, are warmed with it, so the static HTML has them.
+// Client navigation shares the warm-up, so the pages stay synchronous
+// components.
 //
 // A global beforeResolve, not beforeEnter on the record: beforeEnter skips
 // param-only navigation, and the globe menu's locale switch is exactly that
@@ -50,12 +66,15 @@ async function warmSkillPage(
   to: RouteLocationNormalized,
   from: RouteLocationNormalized,
 ): Promise<boolean | void> {
-  if (to.name !== 'skill') return
+  // A move within the page has its text already, or has said that it could not
+  // be loaded, and the full navigation below would load nothing for one.
+  if (!to.meta.skillText || to.path === from.path) return
   const textLocale = to.params.textLocale as SkillLocale
+  const { skillKind } = to.meta
   // The reader fetches what is missing, so a failure here is left to it.
-  const notes = loadSkillNotes(to.params.name as string).catch(() => {})
+  const notes = skillKind ? null : loadSkillNotes(to.params.name as string).catch(() => {})
   try {
-    await loadSkillLocale(textLocale)
+    await (skillKind ? loadSkillItems(skillKind, textLocale) : loadSkillLocale(textLocale))
   } catch {
     // Chunk fetch failed: offline, or a stale tab importing a re-hashed chunk
     // after a deploy. A hard navigation picks up fresh HTML and chunk URLs; on
@@ -94,7 +113,7 @@ export function installRouterGuards(router: Router): void {
 // win even on hash-bearing URLs); fresh hash links (search-overlay deep
 // links to a skill section) scroll to their anchor. Everything else is left
 // alone: a page that wants another position on a change of content sets it
-// itself, as the skills page does when a hero is picked (SkillsBrowser).
+// itself, as the skills page does when a hero or a tab is picked (SkillsBrowser).
 // Shared by both entries like the routes and the warm-up guard.
 export const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
   if (savedPosition) return savedPosition
@@ -126,13 +145,19 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/views/ShareView.vue'),
   },
   {
-    // The prefix is the skill-text language, one route across all 16 locales.
-    // Chrome follows it only when it is also an app locale (see routeLocale.ts).
-    path: `/:textLocale(${SKILL_LOCALE_PATTERN})/skill/:name`,
+    path: `${SKILL_LOCALE_PREFIX}/skill/:name`,
     name: 'skill',
     component: () => import('@/views/SkillView.vue'),
     props: true, // Pass route params as props for better testability
+    meta: { skillText: true },
   },
+  ...SKILL_KINDS.filter(({ duel }) => !duel || HONOR_DUEL_IN_PACK).map(({ key, path }) => ({
+    path: `${SKILL_LOCALE_PREFIX}/skills/${path}`,
+    name: `skills-${key}`,
+    component: () => import('@/views/SkillView.vue'),
+    props: true,
+    meta: { skillText: true, skillKind: key },
+  })),
   {
     path: guidePath('index'),
     name: 'guide',

@@ -2,5 +2,10 @@
   "id": 29,
   "name": "hunting-armor",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "cheat-death": [{ "level": 1, "mods": ["self"] }],
+    "dmg-immunity": [{ "level": 1 }],
+    "unaffected": [{ "level": 1, "mods": ["self"] }]
+  }
 }

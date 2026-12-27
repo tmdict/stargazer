@@ -2,5 +2,13 @@
   "id": 69,
   "name": "robe-of-cemetery",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["self"] }],
+    "heal": [{ "level": 1, "mods": ["hp-based", "self"] }],
+    "life-drain-up": [{ "level": 1, "mods": ["self"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["self"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["self"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

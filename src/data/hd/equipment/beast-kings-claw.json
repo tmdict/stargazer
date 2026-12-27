@@ -2,5 +2,8 @@
   "id": 4,
   "name": "beast-kings-claw",
   "tier": "rare",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "ult-dmg-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

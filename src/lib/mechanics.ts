@@ -1,9 +1,10 @@
-/* The mechanic filter of a hero list: a tag pick, or the initial energy pick.
- * The tag rules live in tags.ts; this holds the energy rule, the pick that is
- * either, and its link. Pure and free of the data loader, like tags.ts. */
+/* The mechanic filter of a hero list and of the Mechanics guide: a tag pick, or
+ * the initial energy pick. The tag rules live in tags.ts; this holds the energy
+ * rule, the pick that is either, and its link. Pure and free of the data loader,
+ * like tags.ts. */
 
 import { MECHANIC_TAGS } from '@/lib/mechanicTags'
-import { fromTagQuery, matchesPick, toTagQuery, type TagVocabulary } from '@/lib/tags'
+import { fromTagQuery, matchesPick, toTagQuery, type Tags, type TagVocabulary } from '@/lib/tags'
 import type { CharacterType } from '@/lib/types/character'
 import type { TagPick } from '@/lib/types/skill'
 
@@ -45,11 +46,15 @@ export const pickKey = (pick: MechanicPick): string => (isEnergyPick(pick) ? ENE
 export const tagPicksOf = (picks: readonly MechanicPick[]): TagPick[] =>
   picks.filter((pick): pick is TagPick => !isEnergyPick(pick))
 
-export function matchesMechanic(
-  hero: Pick<CharacterType, 'tags' | 'energy'>,
-  pick: MechanicPick,
-): boolean {
-  return isEnergyPick(pick) ? totalEnergy(hero) > pick.energyAbove : matchesPick(hero.tags, pick)
+/** A hero, or an item, which starts no battle with energy of its own. */
+export interface Tagged {
+  readonly tags: Tags
+  readonly energy?: CharacterType['energy']
+}
+
+export function matchesMechanic({ tags, energy }: Tagged, pick: MechanicPick): boolean {
+  if (!isEnergyPick(pick)) return matchesPick(tags, pick)
+  return energy !== undefined && totalEnergy({ energy }) > pick.energyAbove
 }
 
 /** Every mechanic a hero can be filtered by, in the order menus and the guide

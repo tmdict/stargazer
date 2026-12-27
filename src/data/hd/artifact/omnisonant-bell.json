@@ -1,4 +1,15 @@
 {
   "id": 49,
-  "name": "omnisonant-bell"
+  "name": "omnisonant-bell",
+  "tags": {
+    "atk-up": [{ "level": 2, "mods": ["ally"] }],
+    "dmg-boost": [{ "level": 1, "mods": ["ally"] }],
+    "dmg-reduction": [{ "level": 1, "mods": ["ally"] }],
+    "haste": [{ "level": 2, "mods": ["ally", "global", "opening"] }],
+    "magic-def-up": [{ "level": 2, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 2, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 2, "mods": ["ally"] }],
+    "temp-buff": [{ "level": 2, "mods": ["ally", "global", "opening"] }],
+    "unaffected": [{ "level": 2, "mods": ["ally", "opening"] }]
+  }
 }

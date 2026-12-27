@@ -2,5 +2,8 @@
   "id": 82,
   "name": "arrogance",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }]
+  }
 }

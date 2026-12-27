@@ -7,7 +7,30 @@
   "faction": "graveborn",
   "class": "tank",
   "targeting": true,
-  "tags": ["debuff", "temp-buff"],
+  "tags": {
+    "debuff": [
+      { "skill1": 1, "mods": ["global"] },
+      { "skill2": 1, "mods": ["aoe"] },
+      { "skill4": 2, "mods": ["single"] },
+      { "skill5": 1, "mods": ["aoe"] }
+    ],
+    "dmg-boost": [{ "skill4": 1, "mods": ["ally"] }],
+    "dmg-taken-up": [{ "skill1": 3 }],
+    "dot": [{ "skill1": 1 }, { "skill2": 1 }, { "skill5": 1 }],
+    "haste-down": [{ "skill1": 1 }],
+    "magic-def-down": [{ "skill4": 2 }, { "skill5": 1 }],
+    "magic-def-up": [{ "skill4": 2, "mods": ["ally"] }],
+    "move-spd-down": [{ "skill2": 1 }],
+    "phys-def-down": [{ "skill4": 2 }, { "skill5": 1 }],
+    "phys-def-up": [{ "skill4": 2, "mods": ["ally"] }],
+    "shield": [{ "skill4": 1, "mods": ["ally", "atk-based"] }],
+    "summon": [{ "skill5": 1 }],
+    "target-all": [{ "skill1": 1 }],
+    "target-count-damage": [{ "skill1": 1 }],
+    "target-line": [{ "skill5": 1 }],
+    "target-most": [{ "skill2": 1 }, { "skill5": 1 }],
+    "temp-buff": [{ "skill4": 2, "mods": ["ally", "single"] }]
+  },
   "rules": [
     {
       "team": "ally",

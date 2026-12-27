@@ -8,6 +8,7 @@ import CharacterIcon from '@/components/CharacterIcon.vue'
 import TooltipCard from '@/components/ui/TooltipCard.vue'
 import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
+import type { Tagged } from '@/lib/mechanics'
 import type { CharacterType } from '@/lib/types/character'
 import type { AppLocale } from '@/lib/types/i18n'
 import type { TagPick } from '@/lib/types/skill'
@@ -15,8 +16,8 @@ import { curatedHeroName } from '@/utils/skillLabels'
 
 const { heroes } = defineProps<{
   heroes: readonly CharacterType[]
-  // The heroes a mechanic pointed at lights; null lights none.
-  lit: ReadonlySet<CharacterType> | null
+  // What a mechanic pointed at lights; null lights nothing.
+  lit: ReadonlySet<Tagged> | null
   // The tags a hero's skills open on.
   chipsFor: (hero: CharacterType) => TagPick[]
   // The lines a mouse resting on a hero shows.
@@ -41,7 +42,11 @@ const pointAt = (event: PointerEvent, hero: CharacterType): void => {
 </script>
 
 <template>
-  <div class="heroes" :class="{ lighting: lit }" @pointerleave="emit('point', null)">
+  <div
+    class="guide-icons heroes"
+    :class="{ 'guide-icons-lighting': lit }"
+    @pointerleave="emit('point', null)"
+  >
     <!-- The portrait is the button; its click and the name's both reach here. -->
     <template v-for="hero in heroes" :key="hero.id">
       <div
@@ -61,7 +66,9 @@ const pointAt = (event: PointerEvent, hero: CharacterType): void => {
           :expanded="hero === open"
           :alt="curatedHeroName(hero.name, lang)"
         />
-        <span class="name" aria-hidden="true">{{ curatedHeroName(hero.name, lang) }}</span>
+        <span class="guide-icon-name name" aria-hidden="true">{{
+          curatedHeroName(hero.name, lang)
+        }}</span>
       </div>
       <!-- The way to the card can lead over another hero. -->
       <div v-if="hero === open" class="card" @pointerenter="emit('point', null)"><slot /></div>
@@ -78,14 +85,10 @@ const pointAt = (event: PointerEvent, hero: CharacterType): void => {
 /* The card takes the row under its hero's, and `dense` lets the heroes after it
    fill up the row it follows. */
 .heroes {
-  display: grid;
   grid-auto-flow: dense;
-  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
-  gap: 10px 4px;
 }
 
 .hero {
-  --hero-icon-size: 42px;
   min-width: 0;
   text-align: center;
   cursor: pointer;
@@ -99,11 +102,6 @@ const pointAt = (event: PointerEvent, hero: CharacterType): void => {
 
 .name {
   display: block;
-  margin-top: 5px;
-  overflow: hidden;
-  color: var(--reading-muted);
-  font-size: 0.72rem;
-  line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -149,13 +147,5 @@ const pointAt = (event: PointerEvent, hero: CharacterType): void => {
   .card {
     scroll-margin-bottom: calc(var(--page-bar-height) + var(--spacing-md));
   }
-}
-
-.lighting .hero {
-  opacity: 0.18;
-}
-
-.lighting .hero.lit {
-  opacity: 1;
 }
 </style>

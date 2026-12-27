@@ -2,5 +2,9 @@
   "id": 71,
   "name": "concealer",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "reposition": [{ "level": 1 }],
+    "stun": [{ "level": 1 }]
+  }
 }

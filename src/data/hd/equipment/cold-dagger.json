@@ -2,5 +2,8 @@
   "id": 6,
   "name": "cold-dagger",
   "tier": "rare",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }]
+  }
 }

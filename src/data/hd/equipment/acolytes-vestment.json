@@ -2,5 +2,9 @@
   "id": 30,
   "name": "acolytes-vestment",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "shield": [{ "level": 1, "mods": ["hp-based", "self"] }],
+    "taunt": [{ "level": 1 }]
+  }
 }

@@ -1,4 +1,12 @@
 {
   "id": 25,
-  "name": "art-of-ruling"
+  "name": "art-of-ruling",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "energy-battery": [{ "level": 1 }],
+    "haste": [{ "level": 2, "mods": ["ally", "global", "opening"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

@@ -21,23 +21,26 @@ import {
 } from './src/lib/guide.ts'
 import { helpPath } from './src/lib/help.ts'
 import { NOT_FOUND_PATH, PRIVACY_PATH, SITE_ORIGIN, SITE_TITLE } from './src/lib/site.ts'
-import { skillPath } from './src/lib/skillPath.ts'
+import { SKILL_KINDS, skillKindPath } from './src/lib/skillKinds.ts'
+import { skillPath, skillTextPathIn } from './src/lib/skillPath.ts'
 import { APP_LOCALES, isAppLocale, SKILL_LOCALES } from './src/lib/types/i18n.ts'
 import { HIGHLIGHT_RE, splitHighlightToken } from './src/utils/textHighlight.ts'
 
 // SSG Helpers
 
-// Skill routes derive from the locale dirs: every (language, hero) file on
+// Hero routes derive from the locale dirs: every (language, hero) file on
 // disk gets a route. The optional `<HeroName>.vue` notes in
 // src/content/skill/ are discovered at runtime via import.meta.glob; they
 // don't gate routing.
 const skillLocaleRoot = fileURLToPath(new URL('./src/pack/text/skill', import.meta.url))
+const duelLocaleRoot = fileURLToPath(new URL('./src/pack/text/hd', import.meta.url))
 
 // Any valid skill-text prefix (used to stamp <html lang> and to scope the
-// description extraction to skill pages).
+// description extraction to the pages of skill text: a hero's, under /skill/,
+// and those that list a kind of unit or item, under /skills/).
 const localePattern = SKILL_LOCALES.map((l) => l.code).join('|')
 const LOCALE_PREFIX_RE = new RegExp(`^\\/(${localePattern})\\/`)
-const SKILL_ROUTE_RE = new RegExp(`^\\/(${localePattern})\\/skill\\/`)
+const SKILL_ROUTE_RE = new RegExp(`^\\/(${localePattern})\\/skills?\\/`)
 
 /** Returns all routes to pre-render during SSG */
 function getSSGRoutes(routerPaths: string[]): string[] {
@@ -59,6 +62,12 @@ function getSSGRoutes(routerPaths: string[]): string[] {
     HD_INTERACTIONS_PATH,
   ]
 
+  // Whether the mode is in the pack is read as the router reads it
+  // (HONOR_DUEL_IN_PACK). Each language then needs every file English has: a
+  // page whose text is missing would be baked with a note in its place.
+  const duelEnglish = join(duelLocaleRoot, 'en')
+  const duelFiles = existsSync(join(duelEnglish, 'equipment.json')) ? readdirSync(duelEnglish) : []
+
   // Help exists only in the app locales.
   for (const locale of APP_LOCALES) routes.push(helpPath(locale))
 
@@ -77,6 +86,13 @@ function getSSGRoutes(routerPaths: string[]): string[] {
       throw new Error(`[ssg] no skill text for "${code}"; run npm run data`)
     }
     for (const f of heroes) routes.push(skillPath(code, f.replace(/\.json$/, '')))
+    for (const { key, duel } of SKILL_KINDS) {
+      if (!duel || duelFiles.length) routes.push(skillKindPath(code, key))
+    }
+    const missing = duelFiles.filter((file) => !existsSync(join(duelLocaleRoot, code, file)))
+    if (missing.length) {
+      throw new Error(`[ssg] no Honor Duel ${missing.join(', ')} for "${code}"; run npm run data`)
+    }
   }
 
   // The host answers an address with no file as not found, while the dev and
@@ -125,13 +141,13 @@ function extractContentDescription(html: string): string | null {
   return text.slice(0, cut >= 75 ? cut : 150) + ' ...'
 }
 
-// The lazy locale chunk is imported by the route guard only after the app
-// bundle executes; preloading it on its own pages saves a round trip on cold
+// The lazy text chunks are imported by the route guard only after the app
+// bundle executes; preloading them on their own pages saves a round trip on cold
 // loads (the primary path for shared/SEO links into skill pages). The build's
 // own manifest names the chunk: file names are no guide, a dependency's
 // `es-<hash>.js` sits beside the Spanish one.
 let chunkManifest: Record<string, string[]> | null = null
-function localeChunkHref(code: string): string | null {
+function chunkHref(module: string): string | null {
   if (!chunkManifest) {
     const path = fileURLToPath(new URL('./dist/.vite/ssr-manifest.json', import.meta.url))
     const found = existsSync(path)
@@ -142,7 +158,24 @@ function localeChunkHref(code: string): string | null {
       ? (JSON.parse(readFileSync(path, 'utf8')) as Record<string, string[]>)
       : {}
   }
-  return chunkManifest[`src/pack/text/skill/${code}/index.ts`]?.[0] ?? null
+  return chunkManifest[module]?.[0] ?? null
+}
+
+// What a page of skill text waits for before it draws: its language, and for
+// Honor Duel's items the mode's catalog and text.
+function skillTextModules(route: string, code: string): string[] {
+  const inEnglish = skillTextPathIn('en', route)
+  const duel = SKILL_KINDS.some(({ key, duel }) => duel && skillKindPath('en', key) === inEnglish)
+  return [
+    `src/pack/text/skill/${code}/index.ts`,
+    ...(duel
+      ? [
+          'src/utils/skillItemsDuel.ts',
+          'src/utils/duelCatalog.ts',
+          `src/pack/text/hd/${code}/index.ts`,
+        ]
+      : []),
+  ]
 }
 
 /** Post-processes SSG-rendered pages: sets lang attribute and derives skill descriptions */
@@ -159,10 +192,11 @@ function processRenderedPage(route: string, html: string): string {
 
   const skillMatch = route.match(SKILL_ROUTE_RE)
   if (skillMatch) {
-    const href = localeChunkHref(skillMatch[1])
-    if (href) {
-      html = html.replace('</head>', `<link rel="modulepreload" crossorigin href="${href}"></head>`)
-    }
+    const links = new Set(
+      skillTextModules(route, skillMatch[1]).flatMap((module) => chunkHref(module) ?? []),
+    )
+    const tags = [...links].map((href) => `<link rel="modulepreload" crossorigin href="${href}">`)
+    html = html.replace('</head>', `${tags.join('')}</head>`)
   }
 
   if (skillMatch) {

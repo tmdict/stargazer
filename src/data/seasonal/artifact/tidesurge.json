@@ -7,5 +7,11 @@
     "hp": 29.3,
     "haste": 7
   },
-  "tags": ["temp-buff"]
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["ally"] }],
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "def-penetration-up": [{ "level": 1, "mods": ["ally"] }],
+    "life-drain-up": [{ "level": 7, "mods": ["ally"] }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "global"] }]
+  }
 }

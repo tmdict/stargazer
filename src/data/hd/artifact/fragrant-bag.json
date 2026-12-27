@@ -1,4 +1,10 @@
 {
   "id": 11,
-  "name": "fragrant-bag"
+  "name": "fragrant-bag",
+  "tags": {
+    "energy-battery": [{ "level": 2 }],
+    "haste": [{ "level": 1, "mods": ["ally", "global", "opening"] }],
+    "heal": [{ "level": 2, "mods": ["ally", "hp-based"] }],
+    "vitality-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

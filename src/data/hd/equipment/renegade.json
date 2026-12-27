@@ -2,5 +2,11 @@
   "id": 86,
   "name": "renegade",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["self"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["self"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["self"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

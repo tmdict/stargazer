@@ -2,5 +2,8 @@
   "id": 18,
   "name": "night-apostle",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-reduction": [{ "level": 1, "mods": ["self"] }]
+  }
 }

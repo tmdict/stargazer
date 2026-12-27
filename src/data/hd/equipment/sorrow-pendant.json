@@ -2,5 +2,10 @@
   "id": 51,
   "name": "sorrow-pendant",
   "tier": "elite",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "debuff": [{ "level": 1, "mods": ["global"] }],
+    "healing-received-down": [{ "level": 1 }],
+    "target-all": [{ "level": 1 }]
+  }
 }

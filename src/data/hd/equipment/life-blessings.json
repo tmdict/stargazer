@@ -2,5 +2,10 @@
   "id": 95,
   "name": "life-blessings",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "debuff": [{ "level": 1, "mods": ["aoe"] }],
+    "dmg-taken-up": [{ "level": 1 }],
+    "heal": [{ "level": 1, "mods": ["ally", "self"] }]
+  }
 }

@@ -7,7 +7,11 @@
     "hp": 24.3,
     "def-penetration": 11.2
   },
-  "tags": ["haste"],
+  "tags": {
+    "dmg-reduction": [{ "level": 1, "mods": ["ally"] }],
+    "haste": [{ "level": 1, "mods": ["ally", "opening", "single"] }],
+    "unaffected": [{ "level": 1, "mods": ["ally", "opening"] }]
+  },
   "rules": [
     {
       "team": "ally",

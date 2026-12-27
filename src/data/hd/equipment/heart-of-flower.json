@@ -2,5 +2,11 @@
   "id": 77,
   "name": "heart-of-flower",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "charge-at-enemy": [{ "level": 1 }],
+    "debuff": [{ "level": 1, "mods": ["aoe"] }],
+    "dmg-taken-up": [{ "level": 1 }],
+    "target-farthest": [{ "level": 1 }]
+  }
 }

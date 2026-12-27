@@ -2,5 +2,8 @@
   "id": 43,
   "name": "gale-glorifier",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

@@ -2,10 +2,11 @@
 /* The row of tag chips that heads a list filtered by tag (useTagFilter). */
 
 import FilterChip from './ui/FilterChip.vue'
+import type { TagFilterChip } from '@/composables/useTagFilter'
 import { useI18nStore } from '@/stores/i18n'
 
 defineProps<{
-  chips: readonly { tag: string; label: string; count: number }[]
+  chips: readonly TagFilterChip[]
   picked: readonly string[]
 }>()
 

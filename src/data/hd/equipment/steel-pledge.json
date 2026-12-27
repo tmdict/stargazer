@@ -2,5 +2,9 @@
   "id": 108,
   "name": "steel-pledge",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "dmg-redirect": [{ "level": 1 }],
+    "dmg-reduction": [{ "level": 1, "mods": ["self"] }]
+  }
 }

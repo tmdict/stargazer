@@ -2,5 +2,8 @@
   "id": 88,
   "name": "heavy-hitter",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "buff-synergy": [{ "level": 1, "mods": ["crit-up"] }]
+  }
 }

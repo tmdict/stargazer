@@ -2,5 +2,9 @@
   "id": 49,
   "name": "iron-medal",
   "tier": "elite",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "crit-resist-up": [{ "level": 1, "mods": ["self"] }],
+    "dmg-reduction": [{ "level": 1, "mods": ["self"] }]
+  }
 }

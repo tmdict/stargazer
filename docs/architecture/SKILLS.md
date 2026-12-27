@@ -1,6 +1,6 @@
 # Skills
 
-A hero's skills reach the site in two forms, each a system of its own. [The skill engine](#the-skill-engine) runs them on the boards as tile paints, arrows, lines and companions. [Skill text](#skill-text-and-pages) is the words of each skill, which the skill pages, the skill modal and search load from the data pack in the reader's language. A third part covers the [mechanic tags](#mechanic-tags) in the hero data files, which hero lists, skill chips and the Mechanics guide filter by.
+A hero's skills reach the site in two forms, each a system of its own. [The skill engine](#the-skill-engine) runs them on the boards as tile paints, arrows, lines and companions. [Skill text](#skill-text-and-pages) is the words of each skill, which the Skills pages, the popups and search load from the data pack in the reader's language. A third part covers the [mechanic tags](#mechanic-tags) in the hero data files, which hero lists, skill chips and the Mechanics guide filter by.
 
 ## The skill engine
 
@@ -125,25 +125,47 @@ The table only draws arrows. An artifact side effect such as a spawned unit or a
 
 ## Skill text and pages
 
-The `/skills` browser, skill modal and pre-rendered `/<code>/skill/<slug>` pages share a skill reader. Skill text and hero names follow the text locale (`SKILL_LOCALES`), while chips and app controls follow the chrome locale (`APP_LOCALES`). No skill language ships in the main bundle, but pre-rendered pages must have their text ready for a single render pass.
+The `/skills` browser, skill modal and pre-rendered `/<code>/skill/<slug>` pages share a skill reader. The Skills section has a page as well for each [other kind of unit or item](#phantimals-artifacts-and-honor-duel) the game describes. Skill text and hero names follow the text locale (`SKILL_LOCALES`), while chips and app controls follow the chrome locale (`APP_LOCALES`). No skill language ships in the main bundle, but pre-rendered pages must have their text ready for a single render pass.
 
 ### Page layout
 
-Above the phone layout (769px and wider), the hero list is a drawer at the right edge of the window. A hero's page gives the reader the whole width and opens the drawer from a tab. The `/skills` index, and an address that names no hero, hold the drawer open, and the empty reader takes the width beside it. At 768px and under the list is the phone's pull-up sheet. A pick closes either one, the hero already shown included; a pick that opens in another browser tab leaves it open.
+One view (`SkillsBrowser`) draws every Skills page: the reader, and a panel that holds the hero list or the icons of another kind under a row of tabs. The tabs are links to the pages, so moving between them keeps the panel. `skillsMenu` (`src/utils/skillsMenu.ts`) lists them once for the panel and for the menu under Skills in the top bar.
+
+Above the phone layout (769px and wider), the panel is a drawer at the right edge of the window. A hero's page gives the reader the whole width and opens the drawer from a tab. Every other page holds the drawer open beside the reader, and so does an address that names no hero. At 768px and under the panel is the phone's pull-up sheet, which starts open on `/skills` alone. A pick closes either one, the hero already shown included; a pick that opens in another browser tab, and a press on one of the panel's tabs, leave it as it is.
 
 On a window 1220px wide or more, a hero's page sets the skills in two columns, three from 1900px.
 
 Each skill has a fixed column, so a skill sits in the same place for every hero and opening a note never moves another skill. The markup stays in reading order and wraps the skills in two halves of two groups each. Two columns show the halves side by side. Three columns dissolve the halves and place the four groups on a grid, with the two middle groups stacked in the middle column. The outer groups span every row of that grid and its last row is flexible, so a tall outer column lengthens the last row instead of pushing the middle groups apart. CSS multi-column with forced breaks was rejected: Firefox ignores a forced column break and balances the columns, which moves skills from hero to hero. While a tag chip filters the skills, the page does use balanced multi-column, since only the matching skills remain. The halves, the groups (`reading-columns-part`) and the divider lines are the `reading-columns` classes in `src/styles/content.css`, which the Glossary page shares; a divider shows only beside a column that holds something.
 
-The layout is CSS over one markup, with no script choosing the column count, so the pre-rendered page has the same shape as the one the browser rebuilds. The index's held drawer is as tall as the page's content area for the same reason. Only the drawer a tab opens is measured by script, since the room under it changes as the page scrolls and it opens only once the app runs.
+The layout is CSS over one markup, with no script choosing the column count, so the pre-rendered page has the same shape as the one the browser rebuilds. The index's held drawer is as tall as the page's content area for the same reason. The drawer a tab opens and the one beside a page of items follow the page down, so script measures the room under them, which changes as the page scrolls.
 
-The drawer wraps the same hero list component in three elements that only take shape above the phone layout. At 768px and under they are `display: contents`, which leaves the list as the sheet it was.
+The drawer wraps the panel in three elements that only take shape above the phone layout. At 768px and under they are `display: contents`, which leaves the panel as the sheet it was.
 
 `useHoverDrawer` holds the drawer's open state. Three of its rules exist for reasons the code does not show:
 
 - Closing slides the tab back, which the browser reports as the pointer entering it when the pointer has not moved, so hover stays off until the pointer moves. The tab also takes no pointer while it slides, since a mouse still moving after a pick would catch it on its way.
 - A dropdown opened from the drawer counts as part of it even when its panel floats outside, and closing the drawer closes those dropdowns only. The pointer may have left for another menu, which has to stay open.
-- The index's held drawer is the same drawer with nothing able to close it until a hero is picked. Hover is still followed while it is held, because the pick puts the tab on the page, possibly under the pointer.
+- The held drawer is the same drawer with nothing able to close it until a hero is picked. Hover is still followed while it is held, because the pick puts the tab on the page, possibly under the pointer.
+
+### Phantimals, artifacts and Honor Duel
+
+Each of these kinds has one page that lists all of its units or items with their full text, in every skill-text language:
+
+| Page                 | Address                       | Grouped by                                                                          |
+| -------------------- | ----------------------------- | ----------------------------------------------------------------------------------- |
+| Phantimals           | `/<code>/skills/phantimals`   | season                                                                              |
+| Artifacts            | `/<code>/skills/artifacts`    | season, newest first, then those the game keeps                                     |
+| Honor Duel units     | `/<code>/skills/hd/units`     | creatures, then links to the heroes the mode's shop sells and its Trial Cards bring |
+| Honor Duel artifacts | `/<code>/skills/hd/artifacts` | one list                                                                            |
+| Honor Duel equipment | `/<code>/skills/hd/equipment` | tier                                                                                |
+
+`SKILL_KINDS` (`src/lib/skillKinds.ts`) is the one list of these pages, which the router, the build, the tabs and the menu read. `skillItems` (`src/utils/skillItems.ts`) lists a page's items with their pictures, names and text. Honor Duel's part of it is a module of its own (`skillItemsDuel.ts`), so that the mode's catalog and text load only for a page that shows them. A list starts from the data files and never from the text, since the text also holds the artifacts the game has switched off.
+
+`#<name>` on one of these addresses links to one item, by its data file's name, which is the same in every language: `/en/skills/hd/equipment#iron-medal`. The page marks the item, a change of language keeps it, and a link to an item the panel's filter hides clears the filter. The filter is not in the address.
+
+Titles, headings and names are in the page's language. The site's own words exist in the app locales alone, so `skillKindWords.ts` holds the titles and headings in every skill-text language, with the names the game uses. The facts beside a name and everything in the panel but the names are in the site language, as on a hero's page. `itemTextParts` turns an item's text into the rows both its page and its popup show, and leaves out a level that repeats the one before it.
+
+A copy of the site whose data pack holds no Honor Duel text has none of that mode's pages. Between seasons, when there are no phantimals, their tab and menu row go away and the address says that there are none.
 
 ### Skill text
 
@@ -191,11 +213,11 @@ Initial energy has a separate source: the hero data file's first `energy` number
 
 For every language in `SKILL_LOCALES` that the pack holds, `npm run data` writes an index file that eagerly imports the language's folder into one lazy chunk. `loadSkillLocale` shares a promise per language and drops rejected promises for retry. `SkillSections` reads synchronously and takes heroes, terms, glossary and charms from one loaded language, falling back together to English if available.
 
-`warmSkillPage` in `src/router/routes.ts` awaits the chunk before rendering a skill route. Without it, vite-ssg's single pass would bake missing text and descriptions. It uses global `beforeResolve` because `beforeEnter` skips language switches that change only route parameters. A failed mid-session load hard-navigates to fresh HTML; an initial-load failure allows the reader's fallback or load-error message.
+`warmSkillPage` in `src/router/routes.ts` awaits the chunk before rendering a page of skill text, which is a route with `skillText` in its `meta`, and on the page of another kind its items too (`loadSkillItems`). Without it, vite-ssg's single pass would bake missing text and descriptions. It uses global `beforeResolve` because `beforeEnter` skips language switches that change only route parameters. A failed mid-session load hard-navigates to fresh HTML; an initial-load failure allows the reader's fallback or load-error message.
 
 `useModalSkillLocale` keeps the previous text during a switch, ignores outdated load results and tries English on failure. Outside skill routes, `App.vue` warms `effectiveSkillLocale` after the initial route settles.
 
-Pre-rendered skill pages preload their language chunk. The build resolves it through `dist/.vite/ssr-manifest.json`, keyed by the language's index file: filenames alone are ambiguous because a dependency can share a language prefix.
+Pre-rendered pages of skill text preload the chunks they wait for: their language, and on an Honor Duel page the mode's catalog and text (`skillTextModules` in `vite.config.ts`). The build resolves them through `dist/.vite/ssr-manifest.json`, keyed by the module, such as the language's index file: filenames alone are ambiguous because a dependency can share a language prefix.
 
 ### Text and names
 
@@ -248,11 +270,11 @@ The Glossary page sets each group's terms in the skill page's columns. `glossary
 
 ### Pages and meta
 
-Hero-list links retain a hero page's text locale; elsewhere they use `effectiveSkillLocale`: the saved globe choice, else the chrome locale. Picking a site language clears the globe preference and switches a skill page's URL. A `?lang=` link sets only the chrome locale. Prefix and saved-language precedence are defined in [Pre-Rendering](./PRE_RENDERING.md#two-locale-axes).
+Links in the panel and in the Skills menu retain the text locale of the page they are on; elsewhere they use `effectiveSkillLocale`: the saved globe choice, else the chrome locale. The hero list has one address, `/skills`, which opens in that saved language. Picking a site language clears the globe preference and switches the URL of a page of skill text. A `?lang=` link sets only the chrome locale. Prefix and saved-language precedence are defined in [Pre-Rendering](./PRE_RENDERING.md#two-locale-axes).
 
-`setupSkillContentMeta` sets page titles, Open Graph tags, canonical URLs and language alternates. It owns `<html lang>` through a token so an older reader's unmount cannot clear a newer reader's language. Modals provide `ContentInModalKey` to leave the host page's head untouched.
+`setupSkillContentMeta` and `setupSkillKindContentMeta` set page titles, Open Graph tags, canonical URLs and language alternates. They own `<html lang>` through a token so an older reader's unmount cannot clear a newer reader's language. Modals provide `ContentInModalKey` to leave the host page's head untouched.
 
-Descriptions are extracted at build time from the first two paragraphs with the class `skill-level-desc` in the page's first article, then stripped and truncated at 150 characters. `SkillSections` must remain the only `<article>` on a skill page, or this extraction can silently read the wrong content. A miss warns and retains the default description.
+Descriptions are extracted at build time from the first two paragraphs with the class `skill-level-desc` in the page's first article, then stripped and truncated at 150 characters. `SkillSections` and `SkillKindPage` must each remain the only `<article>` on their page, or this extraction can silently read the wrong content. A miss warns and retains the default description.
 
 ### Commentary snippets
 
@@ -282,15 +304,21 @@ A translation has to say what the English says by itself:
 
 ### Search
 
-`SkillSearchOverlay` mounts once at the app root and teleports after mount. Its select mode returns a hero to the opener and lists heroes alone; route changes close it so a handler cannot outlive its page. Hero results link to `/<hit locale>/skill/<slug>#<slot>` using reader section ids and the router's scroll behavior. The list sits under headings: heroes found by name, Glossary terms, guide pages, then heroes found in their skill text. With nothing typed it shows the reader's recent heroes and the Guide menu's pages.
+`SkillSearchOverlay` mounts once at the app root and teleports after mount. Its select mode returns a hero to the opener and lists heroes alone; route changes close it so a handler cannot outlive its page. Hero results link to `/<hit locale>/skill/<slug>#<slot>` using reader section ids and the router's scroll behavior, and an item's to its place on its Skills page, `/<hit locale>/skills/<page>#<slug>`. With nothing typed it shows the reader's recent heroes, then the Skills pages and the Guide menu's pages.
+
+The list sits under headings: whatever was found by name, heroes before the rest; Glossary terms; pages; phantimals; artifacts; heroes found in their skill text; and Honor Duel's items. The few come before the many, and Enter on a hero's name half typed still opens the hero.
+
+`SearchFilterRow` narrows the list to one group and gives each group's number of results. It shows once two groups have some. The pick is kept while the search is open: a query its group has no result for shows everything, and the pick applies again to the next one that has. The field keeps the focus, so Up from the first result moves the keys to the row, Left and Right pick, and Down goes back.
 
 `useSkillSearch` searches every loaded language, and the first non-empty query loads the missing chunks and re-runs as each arrives. Matching ignores case and the accents on Latin letters (`foldText`), so "degats" finds "dégâts", and takes the no-break space some game text joins words with for a plain one; other scripts are compared as they are. Hero names and their chrome aliases match from one character and work before any chunk loads; skill names, descriptions and charm text join from 3 characters (2 for Han, kana or Hangul). Each hit records the language it matched in and links there. Heroes found by name come first; the rest follow by their best match: the reading language, then the site's, then the others, and within a language the start of a word before the middle of one. A result opens the hero's skill page, so a hero with no skill text yet is left out. The hero picker's `matchCharacterNames` searches the same names without loading chunks and finds that hero too.
 
-`useGuideSearch` finds Glossary terms and the Guide menu's pages by name in the site language, at the start of a word, from two characters (one for Han, kana or Hangul, where a query matches anywhere in a name). A page is also found by a whole word of its section's name. `src/utils/guideMenu.ts` lists those pages for the search, the top bar's menu and the guide index alike. A term links to its entry on the Glossary page.
+`useItemSearch` finds phantimals, artifacts and Honor Duel's items the same way, in every language, with one hit for each skill of an item. Their names match at the start of a word from two characters (one for Han, kana or Hangul), so that a letter or two of a hero's name does not bring them up, and their text from the same length as a hero's. It reads `skillItems`, the list the Skills pages show, so an artifact that is switched off is never found. Honor Duel's list, pictures and text load with the first search, and never for the hero picker.
+
+`useGuideSearch` finds Glossary terms, the Skills pages and the Guide menu's pages by name in the site language, at the start of a word, from two characters (one for Han, kana or Hangul, where a query matches anywhere in a name). A page is also found by a whole word of its heading's name. `src/utils/skillsMenu.ts` and `src/utils/guideMenu.ts` list those pages for the search and the top bar's menus alike, and the second for the guide index too. A term links to its entry on the Glossary page.
 
 ## Mechanic tags
 
-Mechanic tags say which skill level or charm tier carries which effect. A hero's tags are hand-maintained in `src/data/character/<slug>.json`:
+Mechanic tags say which skill level or charm tier carries which effect. Phantimals, artifacts and Honor Duel's units and items have them too, in the same form with places of their own ([Seasonal Content](./SEASONAL.md#phantimal-and-artifact-tags), [Honor Duel](./HONOR_DUEL.md#tags)). A hero's tags are hand-maintained in `src/data/character/<slug>.json`:
 
 ```jsonc
 "tags": {
@@ -306,12 +334,12 @@ Each attachment describes one effect and pins exactly one `{ slot: level }` or `
 
 A buff or a protection says who gets it: `self`, `ally`, or both on one attachment when the hero and an ally get the same effect. The modifiers for its reach (`single`, `aoe`, `global`) and for the heroes who share it describe what allies get, so a buff on the hero alone carries none of them. A stat debuff (`atk-down`) always comes with `debuff` on the same skill, which a test holds, so the small set of the menus finds it too.
 
-`src/lib/mechanicTags.ts` lists every tag a data file may use, with its group on the Mechanics guide and the modifiers it may carry. A test holds the hero, charm, artifact and phantimal files to it. A tag's label is in `src/locales/app/<key>.json`, and one line on what it means, which the guide shows with a pick, in `src/locales/mechanic/<key>.json`. The list also says:
+`src/lib/mechanicTags.ts` lists every tag a data file may use, with its group on the Mechanics guide and the modifiers it may carry. A test holds every data file with tags to it. A tag's label is in `src/locales/app/<key>.json`, and one line on what it means, which the guide shows with a pick, in `src/locales/mechanic/<key>.json`. The list also says:
 
-- `menu`: the tag is one of the small set that the filter menus, the Charms and Seasonal lists and the Guide page's tiles show. The Mechanics guide shows every tag, and a link can pick any. A menu lists a picked tag outside the set for as long as it is picked, so a list never looks filtered by nothing.
+- `menu`: the tag is one of the small set that the filter menus, the Charms and Seasonal lists, the Skills pages and the Guide page's tiles show. The Mechanics guide shows every tag, and a link can pick any. A menu lists a picked tag outside the set for as long as it is picked, so a list never looks filtered by nothing.
 - `fixed`: the one modifier that every attachment of the tag carries. Its name includes it, "Ult (Opening)", and it has no second layer to choose from.
 - `namesHeroes`: the tag is about the heroes among its modifiers, as `hero-synergy` is. They show on chips and skill headings, by name alone: "Hero Synergy (Silvina)".
-- `reserved`: no hero has the tag yet, so it shows nowhere.
+- `reserved`: nothing has the tag yet, so it shows nowhere.
 - `aliases`: other names the guide's search finds the tag by, besides its label in every site language.
 - `gainsFromTags`: a synergy whose modifiers are the tags it gains from, as Haste under `buff-synergy`. Picked with one of them, it offers the heroes who give it.
 
@@ -325,7 +353,7 @@ A modifier is a key of one of three kinds, and `modifierKind` tells them apart b
 
 A hero modifier stays off the chips and skill headings, except under a tag with `namesHeroes`.
 
-`tagVocabulary` collects the tags and modifiers in use from the hero data. Shared rules live in `src/lib/tags.ts`, independent of the data loader, for hero lists, skill chips and the Mechanics guide.
+`tagVocabulary` collects the tags and modifiers in use. `loadTagVocabulary` gives those of the heroes, which hero lists and skill chips offer, and the Mechanics guide builds one with the items' as well. Shared rules live in `src/lib/tags.ts`, independent of the data loader. An item's places are read by their own function (`pickPlaces`), because `skill2` names another skill on a hero.
 
 A hero's skill page and modal show the chips of the small set, above and beside each skill, and a last chip counts the hero's other mechanics and links to the Mechanics guide. A tag the page was opened on shows as well. The modal opened on the guide itself shows all of the hero's mechanics, those picked there first. On a phone it shows the picked ones alone, or the small set when none is picked, and the last chip unfolds the rest in place.
 
@@ -333,16 +361,18 @@ Active chips combine as any-of and show matching slots or charms in full. A tagg
 
 ### The Mechanics guide
 
-`GuideMechanicsView` shows two sides that answer each other. The list on the left has every mechanic by group, with the number of heroes on the right who have it. Its order is by how many heroes have a mechanic at all, so a row keeps its place whatever is picked, and the energy filter is the last row under Energy & Ultimate. The right side holds every hero, then with a selection the ones who have any of the picks, in one group per combination, with the group that has every pick first. A group's heading shows every pick, with a filled dot for one its heroes have and a hollow dot for one they lack. The skills that carry a pick show under the mouse.
+`GuideMechanicsView` shows two sides that answer each other. The list on the left has every mechanic by group, each with how many heroes and items a click on it brings up. Its order is by how many have a mechanic at all, so a row keeps its place whatever is picked, and the energy filter is the last row under Energy & Ultimate. The right side holds every hero, then with a selection the ones who have any of the picks, in one group per combination, with the group that has every pick first. A group's heading shows every pick, with a filled dot for one its heroes have and a hollow dot for one they lack. The skills that carry a pick show under the mouse.
+
+Phantimals, artifacts and Honor Duel's units and items (`mechanicItems`) stand below the heroes once a mechanic is picked, and only those that have every pick. Tabs above them leave one kind: All, Heroes, Phantimals, Artifacts and Honor Duel, each with its number and shown only while it has something. While a tab is open, the numbers in the list and on the modifiers count in it. The tab is not kept or put in the address, and the next first pick starts on All. A faction or class filter leaves out the items that have none, and the energy filter is for heroes alone. A click on an item opens its popup.
 
 A click on a hero opens their card under their row, with the mechanics of each skill and the picks lit on them. One card is open at a time. A press on a mechanic there picks it, or takes a lit one off, and the card stays open where it is on the screen for as long as its hero is in the results. A press in the list keeps the row in place instead, and the card moves with the heroes. A second click on the hero, or the card's own button, closes it.
 
 | Pressed or pointed at | The other side                                                |
 | --------------------- | ------------------------------------------------------------- |
 | a mechanic            | keeps the heroes who have it; pointing at it only lights them |
-| a hero                | lights that hero's mechanics; the hero's card lists them      |
+| a hero or an item     | lights its mechanics; a hero's card lists them                |
 
-`useMechanicPicks` holds the selection, in the order it was made. A search finds mechanics and heroes: the mechanics it names narrow the list, and one that names only heroes leaves the list whole and shows those heroes. A mechanic found by another name shows that name beside its own. On a phone one side shows at a time, with a button for each in the page's bar.
+`useMechanicPicks` holds the selection, in the order it was made. A search finds mechanics, heroes and items: the mechanics it names narrow the list, and one that names only heroes or items leaves the list whole and shows those. Where a word starts both a mechanic's name and an item's ("heal", Healwind), the mechanic's heroes show with the item. A mechanic found by another name shows that name beside its own. On a phone one side shows at a time, with a button for each in the page's bar.
 
 A click on an empty part of the list clears the picks, and one on an empty part of the filter row clears the faction and class.
 
@@ -358,7 +388,7 @@ The `/skills` index replaces its query when the mechanic filter changes, making 
 
 | Parameter | Example          | Holds                                                                    |
 | --------- | ---------------- | ------------------------------------------------------------------------ |
-| `tag`     | `debuff`         | A tag in use in the hero data, in the menus or not.                      |
+| `tag`     | `debuff`         | A tag that a hero has, in the menus or not.                              |
 | `mods`    | `eryndor,global` | Optional modifiers, comma-separated and sorted, each in use under `tag`. |
 | `energy`  | `500`            | A whole hundred from 0 to 900, written as the plain number.              |
 
@@ -368,6 +398,8 @@ The `/skills` index replaces its query when the mechanic filter changes, making 
 /skills?energy=500
 /guide/mechanics?energy=500
 ```
+
+The guide also knows the tags and modifiers that only its items have, so `/guide/mechanics?tag=ult-dmg-up` picks one that `/skills` ignores.
 
 A link to the Mechanics guide that names its tag in the fragment alone (`/guide/mechanics#haste`) picks it too.
 

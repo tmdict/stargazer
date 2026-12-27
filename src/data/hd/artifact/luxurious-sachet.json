@@ -1,4 +1,10 @@
 {
   "id": 7,
-  "name": "luxurious-sachet"
+  "name": "luxurious-sachet",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "global"] }]
+  }
 }

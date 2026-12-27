@@ -2,5 +2,12 @@
   "id": 7002,
   "name": "mad-creature",
   "faction": "other",
-  "range": 1
+  "range": 1,
+  "tags": {
+    "dmg-reduction": [{ "skill3": 1, "mods": ["self"] }],
+    "enhanced-normal-attack": [{ "skill2": 1 }],
+    "imprison": [{ "skill1": 1 }],
+    "target-top-dmg": [{ "skill1": 1 }],
+    "unaffected": [{ "skill3": 1, "mods": ["opening", "self"] }]
+  }
 }

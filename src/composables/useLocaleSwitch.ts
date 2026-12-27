@@ -1,6 +1,6 @@
 import { useRoute, useRouter, type Router } from 'vue-router'
 
-import { skillPath } from '@/lib/skillPath'
+import { skillTextPathIn } from '@/lib/skillPath'
 import { isAppLocale, type AppLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
 import { splitLocalePath } from '@/utils/routeLocale'
@@ -41,9 +41,11 @@ export function useLocaleSwitch() {
 
   /** The current page in `locale`; undefined where the path carries no locale. */
   const target = (locale: AppLocale): string | undefined => {
-    // A site-language pick resets the skill text to that language, so a skill
-    // page moves under any prefix, `/fr/...` included.
-    if (route.name === 'skill') return skillPath(locale, route.params.name as string)
+    // A site-language pick resets the skill text to that language, so a page of
+    // skill text moves under any prefix, `/fr/...` included. The item an address
+    // links to has the same name in every language.
+    const { skillText, skillKind } = route.meta
+    if (skillText) return skillTextPathIn(locale, route.path) + (skillKind ? route.hash : '')
     const { locale: current, rest } = splitLocalePath(route.path)
     return current ? `/${locale}${rest}` : undefined
   }

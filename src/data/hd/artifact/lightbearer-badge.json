@@ -1,4 +1,9 @@
 {
   "id": 32,
-  "name": "lightbearer-badge"
+  "name": "lightbearer-badge",
+  "tags": {
+    "haste": [{ "level": 2, "mods": ["ally", "global", "opening"] }],
+    "stun": [{ "level": 1 }],
+    "summon": [{ "level": 1 }]
+  }
 }

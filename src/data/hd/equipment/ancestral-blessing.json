@@ -2,5 +2,8 @@
   "id": 70,
   "name": "ancestral-blessing",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

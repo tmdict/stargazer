@@ -5,8 +5,9 @@
 import { computed } from 'vue'
 
 import HoldRing from '@/components/ui/HoldRing.vue'
-import { unitInspectTarget, useInspect, type InspectTarget } from '@/composables/useInspect'
+import { unitInspectTarget, useInspect } from '@/composables/useInspect'
 import { useLongPress } from '@/composables/useLongPress'
+import type { InspectTarget } from '@/lib/types/inspect'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { curatedHeroName } from '@/utils/skillLabels'

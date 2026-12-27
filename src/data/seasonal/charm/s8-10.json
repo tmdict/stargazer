@@ -8,6 +8,10 @@
     "heal-synergy": {
       "tiers": [1, 2, 3, 4]
     },
+    "healing-up": {
+      "tiers": [3, 4],
+      "mods": ["self"]
+    },
     "temp-buff": {
       "tiers": [1, 2, 3, 4],
       "mods": ["ally", "orion", "perseus"]

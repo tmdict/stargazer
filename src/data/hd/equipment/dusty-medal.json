@@ -2,5 +2,11 @@
   "id": 39,
   "name": "dusty-medal",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally", "self"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally", "self"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally", "self"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally", "self"] }]
+  }
 }

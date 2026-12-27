@@ -1,4 +1,8 @@
 {
   "id": 50,
-  "name": "dreamborn-steed"
+  "name": "dreamborn-steed",
+  "tags": {
+    "summon": [{ "level": 2 }],
+    "summon-buff": [{ "level": 1 }]
+  }
 }

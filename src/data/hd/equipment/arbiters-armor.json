@@ -2,5 +2,9 @@
   "id": 81,
   "name": "arbiters-armor",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-reduction": [{ "level": 1, "mods": ["self"] }],
+    "unaffected": [{ "level": 1, "mods": ["ally", "opening"] }]
+  }
 }

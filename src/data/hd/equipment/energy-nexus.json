@@ -2,5 +2,8 @@
   "id": 98,
   "name": "energy-nexus",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "ult-dmg-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

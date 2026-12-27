@@ -2,5 +2,11 @@
   "id": 66,
   "name": "grandmaster-crown",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally", "self"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally", "self"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally", "self"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally", "self"] }]
+  }
 }

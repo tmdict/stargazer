@@ -753,7 +753,7 @@ const SKILL = {
         <div class="help-rows">
           <span><kbd>Ctrl</kbd> <kbd>K</kbd></span>
           <p>
-            どのページからでも英雄やスキルを検索できます。Macでは
+            どのページからでも英雄、幻霊、残響、グローリーマッチ、ガイドを検索できます。Macでは
             <span class="help-keys"><kbd>⌘</kbd> <kbd>K</kbd> です。</span>
           </p>
           <span><kbd>/</kbd></span>
@@ -847,14 +847,14 @@ const SKILL = {
         <IconFilter :size="18" />
         <span
           >「<b>ガイド</b>」の「<RouterLink :to="guidePath('mechanics')">スキル効果</RouterLink
-          >」ページでは、スキル効果ごとに該当する英雄をすべて確認できます。2つ以上選ぶと、そのすべてを持つ英雄が表示されます。英雄を選ぶと、その英雄のスキル効果が表示されます。</span
+          >」ページでは、スキル効果ごとに該当する英雄、幻霊、残響、グローリーマッチのアイテムをすべて確認できます。2つ以上選ぶと、そのすべてを持つものが表示されます。英雄を選ぶと、その英雄のスキル効果が表示されます。</span
         >
       </li>
       <li>
         <IconGlobe :size="18" />
         <span
           ><RouterLink to="/skills">スキルページ</RouterLink
-          >は、残響や幻霊のテキストも含めて16言語で読めます。ページ上部のメニューで切り替えてください。</span
+          >は、英雄のほか幻霊、残響、グローリーマッチも16言語で読めます。ページ上部のメニューで切り替えてください。</span
         >
       </li>
       <li>

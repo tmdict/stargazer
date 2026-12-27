@@ -1,4 +1,10 @@
 {
   "id": 28,
-  "name": "speed-seed"
+  "name": "speed-seed",
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["ally"] }],
+    "hero-synergy": [{ "level": 1, "mods": ["ulmus"] }],
+    "normal-attack-up": [{ "level": 1 }],
+    "stun": [{ "level": 2 }]
+  }
 }

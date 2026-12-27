@@ -9,6 +9,7 @@ import {
   DENSE_SCRIPT_RE,
   foldText,
   renderSnippet,
+  searchable,
   wordStartTest,
   type Snippet,
 } from '@/utils/searchHighlight'
@@ -52,8 +53,6 @@ interface DeepEntry {
   text: string
   folded: string
 }
-
-const searchable = (text: string) => ({ text, folded: foldText(text) })
 
 // Per-language index, built lazily on first query over whatever corpora are
 // warm; languages join as their chunks arrive. ~2.5k entries per language,
@@ -167,13 +166,27 @@ function nameEntries(lang: SkillLocale): NameEntry[] {
 
 /** Every language, priority first: the active text locale wins snippet dedup,
  * then the app locale, then the rest in table order. */
-function localesInPriority(textLang: SkillLocale, appLang: AppLocale): SkillLocale[] {
+export function localesInPriority(textLang: SkillLocale, appLang: AppLocale): SkillLocale[] {
   const priority: SkillLocale[] = [textLang]
   if (!priority.includes(appLang)) priority.push(appLang)
   for (const { code } of SKILL_LOCALES) {
     if (!priority.includes(code)) priority.push(code)
   }
   return priority
+}
+
+/** How well a match suits the reader, lower being better: the reading language
+ * before the site's before the rest, and within a language the start of a word
+ * before the middle of one. Another language's word that happens to hold the
+ * query's letters would otherwise outrank what the reader is looking for. */
+export const matchRank = (
+  locale: SkillLocale,
+  startsWord: boolean,
+  textLang: SkillLocale,
+  appLang: AppLocale,
+): number => {
+  const tier = locale === textLang ? 0 : locale === appLang ? 1 : 2
+  return tier * 2 + (startsWord ? 0 : 1)
 }
 
 /** Slugs whose name matches the query in any language, for the searches that
@@ -228,15 +241,10 @@ export function useSkillSearch(
     const wanted = foldText(q)
     const startsWord = wordStartTest(q)
 
-    // A hero's best match over every entry, kept hits or not: the reading
-    // language before the site's before the rest, and within a language the
-    // start of a word before the middle of one. Another language's word that
-    // happens to hold the query's letters would otherwise outrank the heroes
-    // the reader is looking for.
+    // A hero's best match over every entry, kept hits or not.
     const bestRank = new Map<string, number>()
     const rankMatch = (slug: string, text: string, locale: SkillLocale) => {
-      const tier = locale === textLang.value ? 0 : locale === appLang.value ? 1 : 2
-      const rank = tier * 2 + (startsWord(text) ? 0 : 1)
+      const rank = matchRank(locale, startsWord(text), textLang.value, appLang.value)
       if (rank < (bestRank.get(slug) ?? Infinity)) bestRank.set(slug, rank)
     }
 

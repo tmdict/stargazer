@@ -14,8 +14,8 @@ const shortcut = useShortcutLabel()
     type="button"
     class="header-search"
     aria-haspopup="dialog"
-    :aria-label="i18n.t('app.skill-search-placeholder')"
-    :title="i18n.t('app.skill-search-placeholder')"
+    :aria-label="i18n.t('app.search-placeholder')"
+    :title="i18n.t('app.search-placeholder')"
     @click="open"
   >
     <IconSearch :size="15" class="search-icon" />

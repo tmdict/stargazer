@@ -8,7 +8,29 @@
   "class": "support",
   "qualifyingFactions": ["hypogean", "celestial"],
   "targeting": true,
-  "tags": ["debuff", "haste"],
+  "tags": {
+    "atk-down": [{ "skill1": 3 }],
+    "atk-up": [{ "skill4": 1, "mods": ["ally"] }],
+    "debuff": [
+      { "skill1": 3, "mods": ["single"] },
+      { "skill5": 1, "mods": ["aoe"] }
+    ],
+    "dmg-boost": [{ "skill4": 1, "mods": ["ally"] }],
+    "dmg-reduction": [{ "skill4": 1, "mods": ["ally"] }],
+    "haste": [{ "skill4": 1, "mods": ["ally", "opening", "single"] }],
+    "haste-down": [{ "skill5": 1 }],
+    "heal": [{ "skill2": 1, "mods": ["ally", "atk-based", "self"] }],
+    "magic-def-down": [{ "skill1": 3 }],
+    "magic-def-up": [{ "skill4": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "skill4": 1, "mods": ["ally"] }],
+    "move-spd-down": [{ "skill5": 1 }],
+    "phys-def-down": [{ "skill1": 3 }],
+    "phys-def-up": [{ "skill4": 1, "mods": ["ally"] }],
+    "stun": [{ "skill1": 1 }],
+    "target-all": [{ "skill2": 1 }],
+    "target-most": [{ "skill5": 1 }],
+    "target-rearmost": [{ "skill1": 1 }]
+  },
   "rules": [
     {
       "team": "ally",

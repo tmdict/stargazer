@@ -2,5 +2,11 @@
   "id": 53,
   "name": "voice-of-sacrifice",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "energy-battery": [{ "level": 1 }],
+    "life-drain-up": [{ "level": 1, "mods": ["ally"] }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "single"] }]
+  }
 }

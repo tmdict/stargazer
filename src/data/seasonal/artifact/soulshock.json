@@ -7,5 +7,12 @@
     "def": 60.9,
     "crit": 14
   },
-  "tags": ["debuff"]
+  "tags": {
+    "debuff": [{ "level": 1, "mods": ["single"] }],
+    "healing-received-down": [{ "level": 1 }],
+    "hp-loss": [{ "level": 7 }],
+    "magic-def-down": [{ "level": 1 }],
+    "phys-def-down": [{ "level": 1 }],
+    "stun": [{ "level": 1 }]
+  }
 }

@@ -1,4 +1,8 @@
 {
   "id": 21,
-  "name": "gruglin-mask"
+  "name": "gruglin-mask",
+  "tags": {
+    "hp-loss": [{ "level": 1 }],
+    "target-all": [{ "level": 1 }]
+  }
 }

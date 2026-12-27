@@ -2,5 +2,8 @@
   "id": 11,
   "name": "shadow-gauntlets",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

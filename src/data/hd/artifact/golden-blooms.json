@@ -1,4 +1,7 @@
 {
   "id": 1,
-  "name": "golden-blooms"
+  "name": "golden-blooms",
+  "tags": {
+    "heal": [{ "level": 1, "mods": ["ally", "hp-based"] }]
+  }
 }

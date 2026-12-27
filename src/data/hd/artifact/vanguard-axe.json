@@ -1,4 +1,10 @@
 {
   "id": 66,
-  "name": "vanguard-axe"
+  "name": "vanguard-axe",
+  "tags": {
+    "heal": [{ "level": 2, "mods": ["ally", "hp-based"] }],
+    "hero-synergy": [{ "level": 1, "mods": ["zandrok"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "unaffected": [{ "level": 2, "mods": ["ally", "opening"] }]
+  }
 }

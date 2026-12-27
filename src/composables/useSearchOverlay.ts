@@ -13,6 +13,9 @@ import { onMounted, ref } from 'vue'
 const isOpen = ref(false)
 const query = ref('')
 const selectHandler = ref<((slug: string) => void) | null>(null)
+// The flavor last opened. It outlasts the handler, as a closing overlay still
+// shows its list.
+const selectMode = ref(false)
 
 /** Platform-aware shortcut chip label for the triggers. SSG bakes the
  * majority label; Macs swap after mount (after the first render, and the
@@ -28,10 +31,12 @@ export function useShortcutLabel() {
 export function useSearchOverlay() {
   const open = () => {
     selectHandler.value = null
+    selectMode.value = false
     isOpen.value = true
   }
   const openSelect = (handler: (slug: string) => void) => {
     selectHandler.value = handler
+    selectMode.value = true
     isOpen.value = true
   }
   const close = () => {
@@ -40,5 +45,5 @@ export function useSearchOverlay() {
     // overlay from retaining the opener's closure (and its captured stores).
     selectHandler.value = null
   }
-  return { isOpen, query, selectHandler, open, openSelect, close }
+  return { isOpen, query, selectMode, selectHandler, open, openSelect, close }
 }

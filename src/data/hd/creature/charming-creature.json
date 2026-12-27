@@ -2,5 +2,13 @@
   "id": 7003,
   "name": "charming-creature",
   "faction": "other",
-  "range": 6
+  "range": 6,
+  "tags": {
+    "dmg-reduction": [{ "skill3": 1, "mods": ["self"] }],
+    "energy-battery": [{ "skill1": 1 }],
+    "haste": [{ "skill2": 1, "mods": ["ally", "single"] }],
+    "heal": [{ "skill1": 1, "mods": ["ally", "atk-based"] }],
+    "temp-buff": [{ "skill2": 1, "mods": ["ally", "single"] }],
+    "unaffected": [{ "skill3": 1, "mods": ["opening", "self"] }]
+  }
 }

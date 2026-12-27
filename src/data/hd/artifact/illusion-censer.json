@@ -1,4 +1,12 @@
 {
   "id": 20,
-  "name": "illusion-censer"
+  "name": "illusion-censer",
+  "tags": {
+    "debuff": [{ "level": 1, "mods": ["global"] }],
+    "dmg-dealt-down": [{ "level": 1 }],
+    "dot": [{ "level": 1 }],
+    "energy-denial": [{ "level": 2 }],
+    "hp-loss": [{ "level": 1 }],
+    "target-all": [{ "level": 1 }]
+  }
 }

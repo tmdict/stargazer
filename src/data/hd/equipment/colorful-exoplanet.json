@@ -2,5 +2,9 @@
   "id": 76,
   "name": "colorful-exoplanet",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "defeat-synergy": [{ "level": 1 }],
+    "ult-dmg-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

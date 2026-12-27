@@ -1,4 +1,11 @@
 {
   "id": 38,
-  "name": "surging-radiance"
+  "name": "surging-radiance",
+  "tags": {
+    "heal": [{ "level": 2, "mods": ["ally", "atk-based"] }],
+    "shield": [{ "level": 1, "mods": ["ally", "atk-based"] }],
+    "target-line": [{ "level": 1 }],
+    "target-most": [{ "level": 1 }],
+    "true-damage": [{ "level": 2 }]
+  }
 }

@@ -2,5 +2,8 @@
   "id": 33,
   "name": "abyssal-mask",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }]
+  }
 }

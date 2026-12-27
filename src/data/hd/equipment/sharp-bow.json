@@ -2,5 +2,8 @@
   "id": 22,
   "name": "sharp-bow",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }]
+  }
 }

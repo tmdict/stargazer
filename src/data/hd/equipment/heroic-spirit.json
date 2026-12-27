@@ -2,5 +2,11 @@
   "id": 103,
   "name": "heroic-spirit",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "after-defeat": [{ "level": 1 }],
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }],
+    "heal": [{ "level": 1, "mods": ["ally", "atk-based"] }]
+  }
 }

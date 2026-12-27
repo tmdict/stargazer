@@ -1,4 +1,14 @@
 {
   "id": 43,
-  "name": "astra-shine"
+  "name": "astra-shine",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "dmg-reduction": [{ "level": 1, "mods": ["ally"] }],
+    "energy-battery": [{ "level": 2 }],
+    "energy-denial": [{ "level": 2 }],
+    "energy-recovery-up": [{ "level": 1, "mods": ["ally"] }],
+    "target-all": [{ "level": 2 }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "single"] }],
+    "unaffected": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

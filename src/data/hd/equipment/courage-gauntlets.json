@@ -2,5 +2,10 @@
   "id": 99,
   "name": "courage-gauntlets",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["self"] }],
+    "haste": [{ "level": 1, "mods": ["opening", "self"] }],
+    "life-drain-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

@@ -7,5 +7,9 @@
     "def": 44.2,
     "vitality": 16.8
   },
-  "tags": ["haste"]
+  "tags": {
+    "defeat-synergy": [{ "level": 1 }],
+    "haste": [{ "level": 1, "mods": ["ally", "global", "opening"] }],
+    "heal": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

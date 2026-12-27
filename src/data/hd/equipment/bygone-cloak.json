@@ -2,5 +2,10 @@
   "id": 67,
   "name": "bygone-cloak",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-immunity": [{ "level": 1 }],
+    "invincibility": [{ "level": 1, "mods": ["opening", "self"] }],
+    "unaffected": [{ "level": 1, "mods": ["opening", "self"] }]
+  }
 }

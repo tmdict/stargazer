@@ -1,6 +1,6 @@
 import { ENERGY_KEY, energyAboveLabel, isEnergyPick, type MechanicPick } from '@/lib/mechanics'
 import { MECHANIC_TAGS } from '@/lib/mechanicTags'
-import { tagPick } from '@/lib/tags'
+import { orderModifiers, tagPick } from '@/lib/tags'
 import type { AppLocale, SkillLocale } from '@/lib/types/i18n'
 import type { PvpTeam } from '@/lib/types/pvp'
 import type {
@@ -44,6 +44,10 @@ export function modifierLabelParts(
   return { hero, rest: `${textGap(lang)}${appLabel('synergy', lang)}` }
 }
 
+/** An artifact's season, 0 for the ones from before the first. */
+export const seasonName = (season: number, lang: AppLocale): string =>
+  season === 0 ? appLabel('pre-season', lang) : `${gameLabel('season', lang)} ${season}`
+
 export function modifierLabel(mod: string, tag: string, lang: AppLocale): string {
   const { hero = '', rest } = modifierLabelParts(mod, tag, lang)
   return hero + rest
@@ -54,8 +58,7 @@ export function modifierLabel(mod: string, tag: string, lang: AppLocale): string
 export function tagPickLabel(pick: TagPick, lang: AppLocale): string {
   const tag = appLabel(pick.tag, lang)
   if (pick.mods.length === 0) return tag
-  const order = loadTagVocabulary().get(pick.tag)?.mods ?? []
-  const mods = [...pick.mods].sort((a, b) => order.indexOf(a) - order.indexOf(b))
+  const mods = orderModifiers(pick.mods, modifierKind)
   return `${tag} (${mods.map((mod) => modifierLabel(mod, pick.tag, lang)).join(', ')})`
 }
 

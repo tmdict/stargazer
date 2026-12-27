@@ -1,4 +1,8 @@
 {
   "id": 16,
-  "name": "crimson-gem"
+  "name": "crimson-gem",
+  "tags": {
+    "hp-damage": [{ "level": 1, "mods": ["max-hp"] }],
+    "true-damage": [{ "level": 1 }]
+  }
 }

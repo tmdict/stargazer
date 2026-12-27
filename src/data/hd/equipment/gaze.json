@@ -2,5 +2,9 @@
   "id": 40,
   "name": "gaze",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "energy-denial": [{ "level": 1 }],
+    "target-symmetrical": [{ "level": 1 }]
+  }
 }

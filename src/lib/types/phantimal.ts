@@ -1,4 +1,5 @@
 import type { Rule } from './rule'
+import type { ItemTags } from './skill'
 
 // Seasonal Phantimals. Structural data (src/data/seasonal/phantimal/<name>.json);
 // names in src/locales/seasonal/phantimal/<name>.json, skill text in each skill
@@ -13,6 +14,6 @@ export interface PhantimalType {
   class: string // class slug → game.<class> label + class-<class> icon
   qualifyingFactions?: readonly string[] // factions counted toward the team requirement; default [faction]
   targeting?: boolean // draws the seasonal skill targeting (Spirit Mark); absent = off
-  tags?: readonly string[] // hero tag ids found anywhere in its skill text; absent = none
+  tags?: ItemTags // absent = none
   rules?: readonly Rule[]
 }

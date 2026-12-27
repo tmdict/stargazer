@@ -8,6 +8,7 @@ import { Team } from '@/lib/types/team'
 import { artifactSlot, useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { localizedDisplayName } from '@/utils/nameFormatting'
+import { seasonName } from '@/utils/skillLabels'
 
 const props = defineProps<{
   artifacts: readonly ArtifactType[]
@@ -78,11 +79,8 @@ const seasonGroups = computed(() => {
     }))
 })
 
-// Season 0 is the evergreen pre-season set.
 const seasonLabel = (season: number): string =>
-  season === 0
-    ? i18n.t('game.artifact')
-    : `${i18n.t('game.season')} ${season} ${i18n.t('game.artifact')}`
+  `${seasonName(season, i18n.currentLocale)} ${i18n.t('game.artifact')}`
 </script>
 
 <template>

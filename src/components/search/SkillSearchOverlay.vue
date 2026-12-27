@@ -2,10 +2,22 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import SearchFilterRow from './SearchFilterRow.vue'
 import IconBook from '@/components/ui/IconBook.vue'
 import IconPage from '@/components/ui/IconPage.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
-import { useGuideSearch, type PageMatch, type TermMatch } from '@/composables/useGuideSearch'
+import {
+  pageSections,
+  useGuideSearch,
+  type PageMatch,
+  type TermMatch,
+} from '@/composables/useGuideSearch'
+import {
+  firstLevels,
+  useItemSearch,
+  type ItemHit,
+  type ItemResult,
+} from '@/composables/useItemSearch'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
 import { useOverlay } from '@/composables/useOverlay'
 import { useRecentHeroes } from '@/composables/useRecentHeroes'
@@ -20,11 +32,17 @@ import {
 import { useVisualViewport } from '@/composables/useVisualViewport'
 import { getCharmForHero } from '@/lib/dataLoader'
 import { GLOSSARY_GROUP_LABEL } from '@/lib/glossary'
+import {
+  isDuelKind,
+  SKILL_GROUPS,
+  skillGroupOf,
+  skillKindPath,
+  type SkillGroup,
+} from '@/lib/skillKinds'
 import { skillPath } from '@/lib/skillPath'
 import { isSkillLocale, SKILL_LOCALES, type SkillLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
 import { SPLIT_MIN_WIDTH } from '@/utils/breakpoints'
-import { guideMenu } from '@/utils/guideMenu'
 import { loadCharacterImages } from '@/utils/imageLoader'
 import { focusedElement, isComposing, isTextField } from '@/utils/keyboard'
 import {
@@ -33,6 +51,7 @@ import {
   type RichPiece,
   type Snippet,
 } from '@/utils/searchHighlight'
+import { hasItemText } from '@/utils/skillItems'
 import { appLabel, curatedHeroName, slotLabel } from '@/utils/skillLabels'
 import {
   getSkillCharms,
@@ -40,11 +59,12 @@ import {
   getSkillLocaleDict,
   hasSkillLocale,
 } from '@/utils/skillLocale'
+import { skillGroupLabel, skillKindLabel } from '@/utils/skillsMenu'
 
 // The pane's skill-text tokens are styled by content.css's unscoped rules.
 import '@/styles/content.css'
 
-const { isOpen, query, selectHandler, open, close } = useSearchOverlay()
+const { isOpen, query, selectMode, selectHandler, open, close } = useSearchOverlay()
 const i18n = useI18nStore()
 const route = useRoute()
 const router = useRouter()
@@ -72,11 +92,6 @@ onUnmounted(() => wideMq?.removeEventListener('change', onWideChange))
 
 const compact = useNarrowViewport()
 
-// Select mode: a trigger opened the overlay to pick a hero (the arena picker);
-// activating a row hands the slug to the opener instead of navigating, so the
-// list holds heroes alone.
-const selectMode = computed(() => selectHandler.value !== null)
-
 const debounced = ref('')
 let debounceTimer: ReturnType<typeof setTimeout> | null = null
 watch(query, (q) => {
@@ -88,14 +103,21 @@ onUnmounted(() => {
 })
 
 const appLang = computed(() => i18n.currentLocale)
-// Reading language: the page's URL prefix on skill routes, else the pref.
+// Reading language: the URL prefix on pages of skill text, else the pref.
 const textLang = computed<SkillLocale>(() => {
   const p = route.params.textLocale
   return typeof p === 'string' && isSkillLocale(p) ? p : i18n.effectiveSkillLocale
 })
 
 const results = useSkillSearch(debounced, appLang, textLang)
-const guide = useGuideSearch(debounced, appLang)
+const guide = useGuideSearch(debounced, appLang, textLang)
+// Select mode hands a hero to the opener, so its list holds heroes alone.
+const items = useItemSearch(
+  debounced,
+  appLang,
+  textLang,
+  computed(() => !selectMode.value),
+)
 
 const trimmedQuery = computed(() => debounced.value.trim())
 const queryActive = computed(() => trimmedQuery.value.length > 0)
@@ -112,9 +134,9 @@ function heroName(slug: string): string {
 
 // ---------- rows ----------
 
-// A row of the list: a hero, a Glossary term or a guide page. A hero has a row
-// for each hit, the first carrying the portrait and the rest indented under
-// it, or a single row where the pane carries the hits.
+// A row of the list: a hero, a phantimal or an item, a Glossary term or a page.
+// A hero has a row for each hit, the first carrying the portrait and the rest
+// indented under it, or a single row where the pane carries the hits.
 interface OverlayRow {
   key: string
   href: string
@@ -132,6 +154,7 @@ interface OverlayRow {
   title?: string
   /** A second line under the title, where no pane explains the row. */
   sub?: string
+  item?: ItemResult
   term?: TermMatch
   page?: PageMatch
 }
@@ -205,6 +228,38 @@ const recentRows = computed<OverlayRow[]>(() =>
     })),
 )
 
+type Filter = 'all' | 'heroes' | SkillGroup | 'guide'
+
+const itemHref = ({ item }: ItemResult, locale: SkillLocale): string =>
+  `${skillKindPath(locale, item.kind)}#${item.slug}`
+
+// Honor Duel's kinds share a group, so a row there names its kind, and among the
+// best matches a row names the group.
+const itemRow = (result: ItemResult, pane: boolean): OverlayRow => {
+  const { item, name, hits, locale } = result
+  const title = item.name(appLang.value)
+  const hit = hits[0]
+  // A name found in another language is not the one the row shows.
+  const matched = name && !title.includes(name.match) ? name : (hit?.snippet ?? null)
+  const duel = isDuelKind(item.kind)
+  return {
+    key: `item:${item.kind}:${item.slug}`,
+    href: itemHref(result, locale),
+    lang: matched === name ? locale : hit?.locale,
+    item: result,
+    title,
+    ...(!pane && {
+      snippet: matched ? rowSnippet(matched) : undefined,
+      chip:
+        name && duel
+          ? i18n.t('app.honor-duel')
+          : name || duel
+            ? skillKindLabel(item.kind, appLang.value)
+            : undefined,
+    }),
+  }
+}
+
 const termRow = (match: TermMatch, sub: boolean): OverlayRow => ({
   key: `term:${match.term.key}`,
   href: match.href,
@@ -228,42 +283,94 @@ const byText = computed(() => (results.value ?? []).filter((r) => r.hits[0]?.loc
 const terms = computed(() => (selectMode.value ? [] : guide.value.terms))
 const pages = computed(() => (selectMode.value ? [] : guide.value.pages))
 
-const paneVisible = computed(
-  () =>
-    isWide.value &&
-    queryActive.value &&
-    (results.value?.length ?? 0) + terms.value.length + pages.value.length > 0,
-)
+// ---------- the filter row ----------
 
-// A hero typed by name comes first, so that Enter on a name half typed still
-// opens the hero; terms and pages, a handful at most, sit above the heroes
-// found in their skill text, who can run to dozens.
+const filters = computed(() => {
+  const ofItems = (group: SkillGroup) =>
+    items.value.filter(({ item }) => skillGroupOf(item.kind) === group).length
+  const groups: { key: Filter; label: string; count: number }[] = [
+    { key: 'heroes', label: i18n.t('app.heroes'), count: results.value?.length ?? 0 },
+    ...SKILL_GROUPS.map((key) => ({
+      key,
+      label: skillGroupLabel(key, appLang.value),
+      count: ofItems(key),
+    })),
+    { key: 'guide', label: i18n.t('app.guide'), count: terms.value.length + pages.value.length },
+  ]
+  const count = groups.reduce((sum, group) => sum + group.count, 0)
+  return [
+    { key: 'all' as Filter, label: i18n.t('app.all'), count },
+    ...groups.filter((group) => group.count > 0),
+  ]
+})
+// One group's results alone leave nothing to choose between.
+const filterable = computed(() => queryActive.value && filters.value.length > 2)
+
+// The pick outlasts a query its group has no results for, which then shows
+// everything: every word starts as a letter or two, which seldom match much.
+const pickedFilter = ref<Filter>('all')
+const filter = computed<Filter>({
+  get: () =>
+    filterable.value && filters.value.some(({ key }) => key === pickedFilter.value)
+      ? pickedFilter.value
+      : 'all',
+  set: (key) => {
+    pickedFilter.value = key
+    selected.value = 0
+    listRef.value?.scrollTo(0, 0)
+  },
+})
+watch(isOpen, () => {
+  pickedFilter.value = 'all'
+  onFilters.value = false
+})
+const shows = (key: Filter): boolean => filter.value === 'all' || filter.value === key
+
+const shownCount = computed(() => filters.value.find(({ key }) => key === filter.value)!.count)
+
+const paneVisible = computed(() => isWide.value && queryActive.value && shownCount.value > 0)
+
+// What is typed by name comes first, and a hero before the rest, so that Enter
+// on a name half typed still opens the hero. Terms, pages and the few
+// phantimals and artifacts sit above the heroes found in their skill text, who
+// can run to dozens.
 const groups = computed<OverlayGroup[]>(() => {
   const pane = paneVisible.value
-  const heroes = pane ? heroRows : hitRows
+  const heroes = (list: SearchResult[]) =>
+    shows('heroes') ? (pane ? heroRows : hitRows)(list) : []
+  const itemRows = (wanted: (result: ItemResult) => boolean) =>
+    items.value
+      .filter((result) => shows(skillGroupOf(result.item.kind)) && wanted(result))
+      .map((result) => itemRow(result, pane))
+  const itemGroup = (key: SkillGroup) => {
+    const rows = itemRows(({ item, name }) => !name && skillGroupOf(item.kind) === key)
+    return { key, heading: skillGroupLabel(key, appLang.value), count: rows.length, rows }
+  }
   const found: Omit<OverlayGroup, 'start'>[] = queryActive.value
     ? [
         {
           key: 'named',
-          heading: i18n.t(shortQuery.value ? 'app.search-hero-names' : 'app.search-best-matches'),
-          rows: heroes(named.value),
+          heading: i18n.t(shortQuery.value ? 'app.search-names' : 'app.search-best-matches'),
+          rows: [...heroes(named.value), ...itemRows(({ name }) => !!name)],
         },
         {
           key: 'glossary',
           heading: i18n.t('app.glossary'),
-          rows: terms.value.map((match) => termRow(match, !pane)),
+          rows: shows('guide') ? terms.value.map((match) => termRow(match, !pane)) : [],
         },
         {
           key: 'guide',
           heading: i18n.t('app.guide'),
-          rows: pages.value.map((match) => pageRow(match, !pane)),
+          rows: shows('guide') ? pages.value.map((match) => pageRow(match, !pane)) : [],
         },
+        ...SKILL_GROUPS.filter((key) => key !== 'honor-duel').map(itemGroup),
         {
           key: 'heroes',
           heading: i18n.t('app.heroes'),
           count: byText.value.length,
           rows: heroes(byText.value),
         },
+        itemGroup('honor-duel'),
       ]
     : [
         {
@@ -272,11 +379,13 @@ const groups = computed<OverlayGroup[]>(() => {
           strip: true,
           rows: recentRows.value,
         },
-        ...(selectMode.value ? [] : guideMenu(appLang.value)).map((section) => ({
-          key: `guide:${section.key}`,
-          heading: section.label,
-          rows: section.entries.map((entry) => pageRow({ entry, section: section.label }, false)),
-        })),
+        ...(selectMode.value ? [] : pageSections(appLang.value, textLang.value)).map(
+          ({ key, label, pages }) => ({
+            key,
+            heading: label,
+            rows: pages.map((page) => pageRow(page, false)),
+          }),
+        ),
       ]
   let start = 0
   return found
@@ -301,6 +410,8 @@ function rowSnippet({ pre, match, post }: Snippet): Snippet {
 }
 
 const selected = ref(0)
+// Whether the field's keys are on the filter row instead of the list.
+const onFilters = ref(false)
 const paneHitIndex = ref(0)
 const listRef = ref<HTMLElement | null>(null)
 const selectedRow = computed(() => rows.value[selected.value] ?? null)
@@ -310,6 +421,7 @@ const selectedRow = computed(() => rows.value[selected.value] ?? null)
 // wherever it lands, and the top row stays the default.
 watch(debounced, () => {
   selected.value = 0
+  onFilters.value = false
 })
 watch(rows, (now, before) => {
   const key = selected.value > 0 ? before[selected.value]?.key : undefined
@@ -342,10 +454,21 @@ const paneHero = computed(() => {
   return (slug && results.value?.find((r) => r.slug === slug)) || null
 })
 
-// What the pane says of a term or a page: its name, where it is filed, and
-// the words its own page sets under the name.
+// What the pane says of anything but a hero: its name, where it is filed, and
+// for a term or a page the words its own page sets under the name. An item's
+// texts follow it as hits.
 const paneCard = computed(() => {
   const row = paneVisible.value ? selectedRow.value : null
+  if (row?.item) {
+    const { kind } = row.item.item
+    const label = skillKindLabel(kind, appLang.value)
+    return {
+      href: row.href,
+      title: row.title ?? '',
+      filed: isDuelKind(kind) ? `${i18n.t('app.honor-duel')} · ${label}` : label,
+      lines: [],
+    }
+  }
   if (row?.term) {
     const { term, group } = row.term
     return {
@@ -356,18 +479,35 @@ const paneCard = computed(() => {
     }
   }
   if (row?.page) {
-    const { entry, section } = row.page
+    const { entry, filed } = row.page
     return {
       href: row.href,
       title: entry.label,
-      filed: `${i18n.t('app.guide')} · ${section}`,
-      lines: [entry.blurb],
+      filed,
+      lines: entry.blurb ? [entry.blurb] : [],
     }
   }
   return null
 })
 
+// An item found by its name alone shows its skills as they start. One found by
+// name opens in that name's language, from its row and from its texts alike.
+const itemPaneHits = (result: ItemResult): PaneHit[] => {
+  const hits: (Omit<ItemHit, 'snippet'> & { snippet?: Snippet })[] =
+    result.hits.length > 0 ? result.hits : firstLevels(result.item, result.locale)
+  return hits.map((hit, i) => ({
+    key: `${result.item.kind}:${result.item.slug}:${i}`,
+    href: itemHref(result, result.name ? result.locale : hit.locale),
+    lang: hit.locale,
+    title: (hit.inHeading && hit.snippet) || null,
+    typeLine: [hit.heading, hit.level && `LV ${hit.level}`].filter(Boolean).join(' · '),
+    body: renderRichText(hit.text, trimmedQuery.value),
+  }))
+}
+
 const paneHits = computed<PaneHit[]>(() => {
+  const item = paneVisible.value ? selectedRow.value?.item : undefined
+  if (item) return itemPaneHits(item)
   const hero = paneHero.value
   if (!hero) return []
   const q = trimmedQuery.value
@@ -417,24 +557,17 @@ const paneHits = computed<PaneHit[]>(() => {
   })
 })
 
-// Read out to a screen reader: a term or a page counts as a hit, so a search
-// that finds only those is not announced as finding nothing.
-const countsText = computed(() => {
-  const heroes = results.value ?? []
-  return i18n.t('app.search-count', {
-    heroes: heroes.length,
-    hits:
-      heroes.reduce((hits, hero) => hits + hero.hits.length, 0) +
-      terms.value.length +
-      pages.value.length,
-  })
-})
+// Read out to a screen reader.
+const countsText = computed(() => i18n.t('app.search-count', { n: shownCount.value }))
 
 // The first query streams the missing locale chunks in; surface the progress
 // quietly. Failed chunks keep the note up: those languages are not being
 // searched until the next query retries them.
 const warmLocales = computed(
-  () => SKILL_LOCALES.filter(({ code }) => getSkillLocaleDict(code) !== null).length,
+  () =>
+    SKILL_LOCALES.filter(({ code }) =>
+      selectMode.value ? getSkillLocaleDict(code) !== null : hasItemText(code),
+    ).length,
 )
 const streaming = computed(() => queryActive.value && warmLocales.value < SKILL_LOCALES.length)
 const streamingText = computed(() =>
@@ -469,20 +602,38 @@ function activate(row: OverlayRow, href: string, newTab: boolean): void {
   else void router.push(href)
 }
 
+function pointAt(index: number): void {
+  selected.value = index
+  onFilters.value = false
+}
+
 function onInputKeydown(e: KeyboardEvent): void {
   if (isComposing(e)) return
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault()
     const n = rows.value.length
     if (n === 0) return
-    selected.value = (selected.value + (e.key === 'ArrowDown' ? 1 : n - 1)) % n
+    const up = e.key === 'ArrowUp'
+    // The filter row stands above the first row, and up from it goes round to
+    // the last.
+    if (up && selected.value === 0 && filterable.value && !onFilters.value) {
+      onFilters.value = true
+      return
+    }
+    if (up || !onFilters.value) selected.value = (selected.value + (up ? n - 1 : 1)) % n
+    onFilters.value = false
     scrollSelectedIntoView()
+  } else if (onFilters.value && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+    e.preventDefault()
+    const keys = filters.value.map(({ key }) => key)
+    const at = keys.indexOf(filter.value) + (e.key === 'ArrowRight' ? 1 : -1)
+    filter.value = keys[Math.min(Math.max(at, 0), keys.length - 1)]!
   } else if (e.key === 'Tab') {
     // Focus stays on the input (selection is aria-activedescendant-driven and
     // every other control is Escape- or arrow-reachable), so Tab never walks
-    // out of the modal; with the pane open it cycles the hero's hits instead.
+    // out of the modal; with the pane open it cycles the row's hits instead.
     e.preventDefault()
-    if (paneHero.value) {
+    if (!onFilters.value) {
       const n = paneHits.value.length
       if (n > 1) paneHitIndex.value = (paneHitIndex.value + (e.shiftKey ? n - 1 : 1)) % n
     }
@@ -493,6 +644,13 @@ function onInputKeydown(e: KeyboardEvent): void {
       if (debounceTimer) clearTimeout(debounceTimer)
       debounced.value = query.value
       selected.value = 0
+      onFilters.value = false
+    }
+    // On the filter row it takes the pick, which is made already.
+    if (onFilters.value) {
+      e.preventDefault()
+      onFilters.value = false
+      return
     }
     const row = selectedRow.value
     if (!row) return
@@ -589,7 +747,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
           :class="{ wide: paneVisible }"
           role="dialog"
           aria-modal="true"
-          :aria-label="i18n.t('app.skill-search-placeholder')"
+          :aria-label="i18n.t('app.search-placeholder')"
           @mousedown="keepFocus"
         >
           <div class="sso-input-row">
@@ -602,9 +760,15 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
               role="combobox"
               aria-autocomplete="list"
               :aria-expanded="rows.length > 0"
-              aria-controls="sso-list"
-              :aria-activedescendant="rows.length ? `sso-opt-${selected}` : undefined"
-              :placeholder="i18n.t('app.skill-search-placeholder')"
+              :aria-controls="filterable ? 'sso-filters sso-list' : 'sso-list'"
+              :aria-activedescendant="
+                onFilters
+                  ? `sso-filters-${filter}`
+                  : rows.length
+                    ? `sso-opt-${selected}`
+                    : undefined
+              "
+              :placeholder="i18n.t('app.search-placeholder')"
               maxlength="100"
               autocomplete="off"
               spellcheck="false"
@@ -615,6 +779,15 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
             </button>
           </div>
 
+          <SearchFilterRow
+            v-if="filterable"
+            id="sso-filters"
+            v-model="filter"
+            :label="i18n.t('app.filters')"
+            :filters
+            :focused="onFilters"
+          />
+
           <div class="sso-body">
             <!-- Listbox role only while options exist: the no-results block
                  renders in this container, and a listbox may hold only options. -->
@@ -624,7 +797,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
               class="sso-list"
               :class="{ side: paneVisible, home: !queryActive }"
               :role="rows.length ? 'listbox' : undefined"
-              :aria-label="i18n.t('app.skill-search-placeholder')"
+              :aria-label="i18n.t('app.search-placeholder')"
             >
               <div
                 v-for="group in groups"
@@ -645,14 +818,14 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
                   :href="row.href"
                   :class="[
                     group.strip ? 'sso-face' : 'sso-row',
-                    { sel: group.start + at === selected },
+                    { sel: group.start + at === selected && !onFilters },
                   ]"
                   role="option"
                   :aria-selected="group.start + at === selected"
                   :data-index="group.start + at"
                   tabindex="-1"
                   @click.prevent="activate(row, row.href, $event.metaKey || $event.ctrlKey)"
-                  @mousemove="selected = group.start + at"
+                  @mousemove="pointAt(group.start + at)"
                 >
                   <img
                     v-if="row.portrait"
@@ -663,6 +836,20 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
                     :title="group.strip ? row.alt : undefined"
                     class="sso-portrait"
                   />
+                  <span
+                    v-else-if="row.item"
+                    class="sso-glyph sso-picture"
+                    :style="{ background: row.item.item.backdrop }"
+                  >
+                    <img
+                      v-if="row.item.item.image"
+                      :src="row.item.item.image"
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                      :class="{ cutout: row.item.item.cutout }"
+                    />
+                  </span>
                   <span v-else-if="row.term || row.page" class="sso-glyph" aria-hidden="true">
                     <IconBook v-if="row.term" :size="18" />
                     <IconPage v-else :size="18" />
@@ -671,6 +858,11 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
                   <span v-if="row.title" class="sso-text">
                     <span class="sso-snip">{{ row.title }}</span>
                     <span v-if="row.sub" class="sso-sub">{{ row.sub }}</span>
+                    <span v-else-if="row.snippet" class="sso-sub sso-cut" :lang="row.lang"
+                      ><span class="sso-pre">{{ row.snippet.pre }}</span
+                      ><mark>{{ row.snippet.match }}</mark
+                      ><span class="sso-post">{{ row.snippet.post }}</span></span
+                    >
                   </span>
                   <span
                     v-else-if="row.hit && row.snippet"
@@ -689,7 +881,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
                 v-if="queryActive && !shortQuery && results && rows.length === 0"
                 class="sso-nores"
               >
-                {{ i18n.t('app.skill-no-matches', { query: `"${trimmedQuery}"` }) }}
+                {{ i18n.t('app.search-no-matches', { query: `"${trimmedQuery}"` }) }}
                 <span class="sso-hints">{{ i18n.t('app.search-no-matches-hint') }}</span>
               </div>
             </div>
@@ -698,7 +890,8 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
               <a
                 v-if="paneCard && selectedRow"
                 :href="paneCard.href"
-                class="sso-pane-hit sso-pane-card on"
+                class="sso-pane-hit sso-pane-card"
+                :class="paneHits.length ? 'sso-pane-item' : 'on'"
                 tabindex="-1"
                 @click.prevent="
                   activate(selectedRow, paneCard.href, $event.metaKey || $event.ctrlKey)
@@ -727,7 +920,12 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
                     >{{ paneHit.title.pre }}<mark>{{ paneHit.title.match }}</mark
                     >{{ paneHit.title.post }}</span
                   >
-                  <span v-else class="sso-pane-title">{{ paneHit.typeLine }}</span>
+                  <span
+                    v-else-if="paneHit.typeLine"
+                    class="sso-pane-title"
+                    :lang="selectedRow?.item ? paneHit.lang : undefined"
+                    >{{ paneHit.typeLine }}</span
+                  >
                   <p v-if="paneHit.body" class="sso-pane-desc" :lang="paneHit.lang">
                     <template v-for="(piece, pi) in paneHit.body" :key="pi">
                       <span
@@ -754,7 +952,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
           <div class="sso-foot">
             <span><kbd>↑</kbd><kbd>↓</kbd> {{ i18n.t('app.search-navigate') }}</span>
             <span v-if="paneHits.length > 1"><kbd>Tab</kbd> {{ i18n.t('app.search-cycle') }}</span>
-            <span v-if="selectedRow?.slug"
+            <span v-if="selectedRow"
               ><kbd>↵</kbd> {{ i18n.t(selectMode ? 'app.search-select' : 'app.search-open') }}</span
             >
             <span><kbd>esc</kbd> {{ i18n.t('app.search-close') }}</span>
@@ -1001,6 +1199,20 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   color: #8a8f98;
 }
 
+/* An item's name heads its hits, each titled by a skill's name. */
+.sso-pane-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  margin-bottom: 12px;
+}
+
+.sso-pane-item .sso-pane-title {
+  color: #fff;
+  font-size: 1.05rem;
+}
+
 .sso-pane-card .sso-pane-desc {
   white-space: pre-line;
 }
@@ -1071,6 +1283,22 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   background: #353941;
 }
 
+.sso-picture {
+  overflow: hidden;
+}
+
+.sso-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sso-picture img.cutout {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+}
+
 .sso-text {
   display: flex;
   flex-direction: column;
@@ -1129,6 +1357,11 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   font-weight: 700;
 }
 
+.sso-text .sso-cut {
+  display: flex;
+}
+
+.sso-sub mark,
 .sso-snip mark {
   background: color-mix(in srgb, var(--color-accent) 15%, transparent);
   color: var(--color-accent);
@@ -1151,6 +1384,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   border-radius: 999px;
 }
 
+.sso-row.sel .sso-sub mark,
 .sso-row.sel .sso-snip mark,
 .sso-row.sel .sso-chip,
 .sso-row.sel .sso-glyph {

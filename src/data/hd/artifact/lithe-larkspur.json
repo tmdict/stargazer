@@ -1,4 +1,8 @@
 {
   "id": 17,
-  "name": "lithe-larkspur"
+  "name": "lithe-larkspur",
+  "tags": {
+    "energy-battery": [{ "level": 1 }],
+    "ult-dmg-up": [{ "level": 2, "mods": ["ally"] }]
+  }
 }

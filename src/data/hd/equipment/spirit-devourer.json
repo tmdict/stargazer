@@ -2,5 +2,12 @@
   "id": 110,
   "name": "spirit-devourer",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["self"] }],
+    "defeat-synergy": [{ "level": 1 }],
+    "magic-def-up": [{ "level": 1, "mods": ["self"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["self"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

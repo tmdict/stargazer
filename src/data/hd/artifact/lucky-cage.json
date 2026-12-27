@@ -1,4 +1,8 @@
 {
   "id": 5,
-  "name": "lucky-cage"
+  "name": "lucky-cage",
+  "tags": {
+    "imprison": [{ "level": 1 }],
+    "target-rearmost": [{ "level": 1 }]
+  }
 }

@@ -2,5 +2,9 @@
   "id": 85,
   "name": "bloodthirst-stone",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "haste": [{ "level": 1, "mods": ["opening", "self"] }],
+    "life-drain-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

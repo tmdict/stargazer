@@ -1,4 +1,12 @@
 {
   "id": 26,
-  "name": "breeze-rider"
+  "name": "breeze-rider",
+  "tags": {
+    "defeat-synergy": [{ "level": 2 }],
+    "energy-battery": [{ "level": 2 }],
+    "haste": [{ "level": 1, "mods": ["ally", "global"] }],
+    "target-all": [{ "level": 1 }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "global"] }],
+    "true-damage": [{ "level": 1 }]
+  }
 }

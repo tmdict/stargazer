@@ -2,5 +2,8 @@
   "id": 2,
   "name": "simple-bow",
   "tier": "rare",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }]
+  }
 }

@@ -2,5 +2,8 @@
   "id": 19,
   "name": "gaze-of-power",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "ult": [{ "level": 1, "mods": ["opening"] }]
+  }
 }

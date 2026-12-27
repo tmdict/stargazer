@@ -2,5 +2,8 @@
   "id": 84,
   "name": "gale-crossbow",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

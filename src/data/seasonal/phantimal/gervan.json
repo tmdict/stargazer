@@ -7,7 +7,24 @@
   "faction": "lightbearer",
   "class": "mage",
   "targeting": true,
-  "tags": ["debuff"],
+  "tags": {
+    "atk-up": [
+      { "skill1": 3, "mods": ["ally", "self"] },
+      { "skill4": 1, "mods": ["ally"] }
+    ],
+    "debuff": [{ "skill5": 1, "mods": ["global"] }],
+    "energy-battery": [{ "skill4": 2 }],
+    "energy-denial": [{ "skill5": 1 }],
+    "energy-recovery-up": [{ "skill4": 1, "mods": ["ally", "self"] }],
+    "enhanced-normal-attack": [{ "skill1": 1 }],
+    "heal": [{ "skill4": 2, "mods": ["ally", "atk-based"] }],
+    "immobilize": [{ "skill1": 1 }],
+    "target-all": [{ "skill5": 1 }],
+    "target-line": [{ "skill1": 1 }],
+    "target-most": [{ "skill1": 1 }],
+    "true-damage": [{ "skill1": 1 }],
+    "ult-dmg-up": [{ "skill4": 2, "mods": ["ally", "self"] }]
+  },
   "rules": [
     {
       "team": "ally",

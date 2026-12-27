@@ -85,7 +85,7 @@ The Format menu's Non-Seasonal switch keeps phantimals and the season's artifact
 
 ## Phantimal and artifact tags
 
-Phantimal and artifact data files, the six pre-season artifacts included, can carry a hand-written `tags` list, which the Seasonal list's filter reads. It names each hero tag whose effect appears anywhere in the skill or effect text. The list shows only the tags the filter menus offer ([Mechanic tags](./SKILLS.md#mechanic-tags)), so a file names no others. A file without the field has no tags.
+Phantimal and artifact data files, the six pre-season artifacts included, carry hand-written `tags` in the form a hero's take ([Mechanic tags](./SKILLS.md#mechanic-tags)), with places of their own. The Mechanics guide shows them all. The Seasonal list and the Skills pages filter by the ones the filter menus offer.
 
 ```json
 {
@@ -93,9 +93,22 @@ Phantimal and artifact data files, the six pre-season artifacts included, can ca
   "name": "hurricane",
   "season": 8,
   "stats": { "hp": 23.9, "def": 44.9, "ranged-def": 18.2 },
-  "tags": ["haste", "temp-buff"]
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["ally"] }],
+    "haste": [{ "level": 7, "mods": ["ally", "global"] }],
+    "knockback": [{ "level": 1 }]
+  }
 }
 ```
+
+| Field                | In          | Holds                                                                                                                                          |
+| -------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tags`               | both        | One key per tag, with a list of effects. Left out when there are none.                                                                         |
+| `level`              | an artifact | The first level whose text has the effect.                                                                                                     |
+| `skill1` to `skill5` | a phantimal | The skill that has the effect, by its place in the game's order, and the first level whose text has it: `"energy-battery": [{ "skill4": 2 }]`. |
+| `mods`               | both        | The modifiers that describe the effect. Left out when there are none.                                                                          |
+
+An effect names one place. `skill2` is a phantimal's second skill, while on a hero it is the slot after the ultimate, so the site shows a phantimal's skill by its own name and never by a hero's label. An artifact belongs to no unit, so what it gives a team is `ally` and never `self`. A test holds every place to the English skill text.
 
 ## Charms
 
@@ -137,6 +150,7 @@ What is written by hand about a charm sits in `src/data/seasonal/charm/<id>.json
   "tags": {
     "atk-up": { "tiers": [1, 2, 3, 4], "mods": ["ally"] },
     "heal-synergy": { "tiers": [1, 2, 3, 4] },
+    "healing-up": { "tiers": [3, 4], "mods": ["self"] },
     "temp-buff": { "tiers": [1, 2, 3, 4], "mods": ["ally", "orion", "perseus"] }
   }
 }
@@ -177,7 +191,7 @@ text arrives ────▶ phase 2: text ───────▶ deploy
 mechanic known ──▶ phase 3: targeting ──▶ deploy   (one phantimal at a time)
 ```
 
-Each phase ships on its own, because a season's text arrives weeks after the flip, and an artifact's or phantimal's targeting can follow only once its mechanic is known. Phase 1 brings the new ids, names in every app locale, artifact stats, phantimal factions and ranges, and portraits. Until phase 2 brings the text, which artifacts, phantimals and charms may each get on a different build, their modals show a pending line (`app.skill-details-pending`). In phase 3 an artifact draws arrows from the deploy that adds its rule, and a phantimal's Spirit Mark from the one that sets its `targeting`.
+Each phase ships on its own, because a season's text arrives weeks after the flip, and an artifact's or phantimal's targeting can follow only once its mechanic is known. Phase 1 brings the new ids, names in every app locale, artifact stats, phantimal factions and ranges, and portraits. Until phase 2 brings the text, which artifacts, phantimals and charms may each get on a different build, their modals show a pending line (`app.skill-details-pending`). A phantimal's and an artifact's `tags` follow its text; the build notes one that has text and no tags. In phase 3 an artifact draws arrows from the deploy that adds its rule, and a phantimal's Spirit Mark from the one that sets its `targeting`.
 
 Nothing stored is rewritten at a cutover: stale teams are cleaned as they are read, and each device's arena autosave on its first visit after it. `PRE_MARKER_SEASON` does not change.
 

@@ -1,4 +1,13 @@
 {
   "id": 24,
-  "name": "crystal-dew"
+  "name": "crystal-dew",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "energy-battery": [{ "level": 1 }],
+    "haste": [{ "level": 2, "mods": ["ally", "global", "opening"] }],
+    "life-drain-up": [{ "level": 2, "mods": ["ally"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

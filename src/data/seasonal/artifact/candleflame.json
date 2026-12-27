@@ -7,6 +7,11 @@
     "hp": 21.4,
     "vitality": 14
   },
+  "tags": {
+    "dmg-boost": [{ "level": 7, "mods": ["ally"] }],
+    "dmg-reduction": [{ "level": 7, "mods": ["ally"] }],
+    "heal": [{ "level": 1, "mods": ["ally", "atk-based"] }]
+  },
   "rules": [
     {
       "team": "ally",

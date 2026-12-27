@@ -2,5 +2,11 @@
   "id": 112,
   "name": "chained-step",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "hp-loss": [{ "level": 1, "mods": ["self"] }],
+    "own-hp-damage": [{ "level": 1, "mods": ["current-hp"] }],
+    "target-all": [{ "level": 1 }],
+    "true-damage": [{ "level": 1 }]
+  }
 }

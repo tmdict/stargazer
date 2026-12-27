@@ -2,5 +2,13 @@
   "id": 7001,
   "name": "icesoul",
   "faction": "other",
-  "range": 1
+  "range": 1,
+  "tags": {
+    "after-defeat": [{ "skill3": 1 }],
+    "debuff": [{ "skill2": 1, "mods": ["single"] }],
+    "dmg-reduction": [{ "skill4": 1, "mods": ["self"] }],
+    "freeze": [{ "skill3": 1 }],
+    "haste-down": [{ "skill2": 1 }],
+    "shield": [{ "skill1": 1, "mods": ["atk-based", "self"] }]
+  }
 }

@@ -3,11 +3,9 @@ import { computed, nextTick, ref, shallowRef } from 'vue'
 import { toBaseHeroId } from '@/lib/characters/character'
 import { inPhantimalBand, phantimalOwnerId } from '@/lib/characters/phantimal'
 import { DUEL_CREATURE_TEXT_IN_PACK } from '@/lib/hd/pack'
-import type { ArtifactType } from '@/lib/types/artifact'
 import type { CharacterType } from '@/lib/types/character'
-import type { HonorDuelItem } from '@/lib/types/honorDuel'
-import type { PhantimalType } from '@/lib/types/phantimal'
-import type { CharmData, TagPick } from '@/lib/types/skill'
+import type { InspectTarget } from '@/lib/types/inspect'
+import type { TagPick } from '@/lib/types/skill'
 import { useGameDataStore } from '@/stores/gameData'
 import { hasSkillLocale } from '@/utils/skillLocale'
 
@@ -15,17 +13,6 @@ import { hasSkillLocale } from '@/utils/skillLocale'
  * unit's Skills button), shared by the boards and every icon that inspects.
  * State is a module-level singleton and InspectModals (mounted once at the
  * app root) renders it, so every surface opens the same modal instance. */
-
-export type InspectTarget =
-  // `chips` opens the skill page with those chips on (a hero list's tag filter,
-  // the Mechanics guide's picks).
-  | { kind: 'hero'; slug: string; chips?: readonly TagPick[] }
-  | { kind: 'phantimal'; phantimal: PhantimalType }
-  | { kind: 'creature'; creature: CharacterType }
-  | { kind: 'artifact'; artifact: ArtifactType }
-  | { kind: 'honorDuel'; item: HonorDuelItem }
-  | { kind: 'charm'; charm: CharmData }
-  | { kind: 'charm-type'; type: string }
 
 const target = shallowRef<InspectTarget | null>(null)
 const open = ref(false)

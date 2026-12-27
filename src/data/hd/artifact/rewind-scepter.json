@@ -1,4 +1,9 @@
 {
   "id": 52,
-  "name": "rewind-scepter"
+  "name": "rewind-scepter",
+  "tags": {
+    "energy-battery": [{ "level": 1 }],
+    "hero-synergy": [{ "level": 1, "mods": ["galahad"] }],
+    "summon": [{ "level": 2 }]
+  }
 }

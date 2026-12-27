@@ -2,5 +2,9 @@
   "id": 60,
   "name": "fire-dance",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "ult": [{ "level": 1, "mods": ["opening"] }],
+    "ult-dmg-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

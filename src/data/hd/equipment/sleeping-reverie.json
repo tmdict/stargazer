@@ -2,5 +2,8 @@
   "id": 75,
   "name": "sleeping-reverie",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "stun": [{ "level": 1 }]
+  }
 }

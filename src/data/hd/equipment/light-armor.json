@@ -2,5 +2,8 @@
   "id": 1,
   "name": "light-armor",
   "tier": "rare",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "shield": [{ "level": 1, "mods": ["hp-based", "self"] }]
+  }
 }

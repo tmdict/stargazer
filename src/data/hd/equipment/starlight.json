@@ -2,5 +2,11 @@
   "id": 38,
   "name": "starlight",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "control-synergy": [{ "level": 1 }],
+    "debuff": [{ "level": 1, "mods": ["single"] }],
+    "dmg-taken-up": [{ "level": 1 }],
+    "healing-received-down": [{ "level": 1 }]
+  }
 }

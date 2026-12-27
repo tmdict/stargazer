@@ -25,6 +25,29 @@
   opacity: 1;
 }
 
+/* The round pictures of the Mechanics guide, each with its name under it. While
+   a mechanic is pointed at, those without it fade. */
+.guide-icons {
+  --hero-icon-size: 42px;
+  --size: var(--hero-icon-size);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  align-items: start;
+  gap: 10px 4px;
+}
+
+.guide-icon-name {
+  margin-top: 5px;
+  overflow: hidden;
+  color: var(--reading-muted);
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.guide-icons-lighting > :not(.lit, .card) {
+  opacity: 0.18;
+}
+
 .faction-icons {
   display: inline-flex;
 }

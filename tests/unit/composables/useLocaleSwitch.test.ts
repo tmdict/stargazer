@@ -1,8 +1,9 @@
+import { createApp } from 'vue'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { installFirstVisitLocale } from '@/composables/useLocaleSwitch'
+import { installFirstVisitLocale, useLocaleSwitch } from '@/composables/useLocaleSwitch'
 import { stubLocalStorage } from '../fixtures/storage'
 
 const Page = { render: () => null }
@@ -55,5 +56,28 @@ describe('installFirstVisitLocale', () => {
     await router.push(url)
 
     expect(router.currentRoute.value.fullPath).toBe(url)
+  })
+})
+
+describe('useLocaleSwitch', () => {
+  // The site has four languages and skill text sixteen: a page of skill text in
+  // one the site lacks has no site prefix to swap.
+  it('moves a page of skill text out of a language the site does not have, keeping the item it links to', async () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        {
+          path: '/:textLocale/skills/hd/equipment',
+          component: Page,
+          meta: { skillText: true, skillKind: 'hd-equipment' },
+        },
+      ],
+    })
+    await router.push('/fr/skills/hd/equipment#iron-medal')
+    const app = createApp(Page).use(createPinia()).use(router)
+
+    const { target } = app.runWithContext(() => useLocaleSwitch())
+
+    expect(target('ja')).toBe('/ja/skills/hd/equipment#iron-medal')
   })
 })

@@ -2,5 +2,12 @@
   "id": 31,
   "name": "furious-gauntlets",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["self"] }],
+    "life-drain-up": [{ "level": 1, "mods": ["self"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["self"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["self"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

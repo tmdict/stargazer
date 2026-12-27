@@ -1,4 +1,8 @@
 {
   "id": 33,
-  "name": "astral-rain"
+  "name": "astral-rain",
+  "tags": {
+    "target-all": [{ "level": 1 }],
+    "true-damage": [{ "level": 1 }]
+  }
 }

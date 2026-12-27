@@ -1,4 +1,7 @@
 {
   "id": 30,
-  "name": "celestial-call"
+  "name": "celestial-call",
+  "tags": {
+    "summon": [{ "level": 1 }]
+  }
 }

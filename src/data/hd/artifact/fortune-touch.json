@@ -1,4 +1,14 @@
 {
   "id": 40,
-  "name": "fortune-touch"
+  "name": "fortune-touch",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "dmg-boost": [{ "level": 1, "mods": ["ally"] }],
+    "dmg-reduction": [{ "level": 1, "mods": ["ally"] }],
+    "haste": [{ "level": 2, "mods": ["ally", "global", "opening"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "temp-buff": [{ "level": 2, "mods": ["ally", "global", "opening"] }]
+  }
 }

@@ -19,6 +19,20 @@ export type TagAttachment = { readonly [K in TagPin]?: number } & {
 // Readonly so the type aligns with Vite's deeply-frozen JSON imports.
 export type CharacterTags = Readonly<Record<string, readonly TagAttachment[]>>
 
+// Where the text of a phantimal, an artifact or an Honor Duel item carries an
+// effect. One with skills names the skill by its place in the game's order, so
+// `skill2` is its second skill and not a hero's Skill 1, which is why these
+// places are read apart from a hero's. One with a single text has the level
+// alone.
+export const ITEM_PINS = ['level', 'skill1', 'skill2', 'skill3', 'skill4', 'skill5'] as const
+export type ItemPin = (typeof ITEM_PINS)[number]
+
+export type ItemTagAttachment = { readonly [K in ItemPin]?: number } & {
+  readonly mods?: readonly string[]
+}
+
+export type ItemTags = Readonly<Record<string, readonly ItemTagAttachment[]>>
+
 // A tag and the modifiers one of its attachments must all carry: what a tag
 // filter, a chip and a tag link each stand for.
 export interface TagPick {

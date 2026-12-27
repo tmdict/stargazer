@@ -2,5 +2,11 @@
   "id": 83,
   "name": "self-devourer",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "enhanced-normal-attack": [{ "level": 1 }],
+    "hp-loss": [{ "level": 1, "mods": ["self"] }],
+    "normal-attack-up": [{ "level": 1 }],
+    "own-hp-damage": [{ "level": 1, "mods": ["max-hp"] }]
+  }
 }

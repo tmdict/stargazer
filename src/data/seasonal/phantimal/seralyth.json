@@ -7,7 +7,27 @@
   "faction": "wilder",
   "class": "warrior",
   "targeting": true,
-  "tags": ["debuff"],
+  "tags": {
+    "atk-down": [{ "skill1": 1 }],
+    "atk-up": [{ "skill4": 2, "mods": ["ally", "self"] }],
+    "debuff": [{ "skill1": 1, "mods": ["aoe"] }],
+    "debuff-synergy": [{ "skill1": 3 }, { "skill4": 1 }],
+    "dmg-boost": [{ "skill4": 1, "mods": ["ally"] }],
+    "knockdown": [{ "skill5": 1 }],
+    "magic-def-down": [{ "skill1": 1 }],
+    "magic-def-up": [{ "skill4": 2, "mods": ["ally", "self"] }],
+    "phys-def-down": [{ "skill1": 1 }],
+    "phys-def-up": [{ "skill4": 2, "mods": ["ally", "self"] }],
+    "reposition": [{ "skill1": 1 }],
+    "shield": [
+      { "skill1": 1, "mods": ["atk-based", "self"] },
+      { "skill2": 1, "mods": ["atk-based", "self"] },
+      { "skill4": 1, "mods": ["ally", "atk-based"] }
+    ],
+    "target-most": [{ "skill1": 1 }],
+    "true-damage": [{ "skill1": 1 }],
+    "unaffected": [{ "skill1": 1, "mods": ["self"] }]
+  },
   "rules": [
     {
       "team": "ally",

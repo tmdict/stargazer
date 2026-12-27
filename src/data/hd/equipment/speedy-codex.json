@@ -2,5 +2,9 @@
   "id": 78,
   "name": "speedy-codex",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }],
+    "dmg-reduction": [{ "level": 1, "mods": ["self"] }]
+  }
 }

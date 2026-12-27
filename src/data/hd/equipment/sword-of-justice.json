@@ -2,5 +2,8 @@
   "id": 54,
   "name": "sword-of-justice",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

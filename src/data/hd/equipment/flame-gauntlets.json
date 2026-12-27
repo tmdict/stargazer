@@ -2,5 +2,8 @@
   "id": 68,
   "name": "flame-gauntlets",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "control-synergy": [{ "level": 1 }]
+  }
 }

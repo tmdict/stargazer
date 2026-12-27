@@ -23,7 +23,7 @@ const i18n = useI18nStore()
 
 const formattedName = computed(() => localizedDisplayName(i18n.t, 'artifact', artifact.name))
 const rows = computed(() => [
-  { label: `${i18n.t('game.season')}:`, value: artifact.season },
+  { label: `${i18n.t('game.season')}:`, value: artifact.season || i18n.t('app.pre-season') },
   ...formatArtifactStats(artifact.stats, i18n.currentLocale).map((stat) => ({
     label: `${stat.label}:`,
     value: stat.value,

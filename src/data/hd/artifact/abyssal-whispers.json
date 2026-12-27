@@ -1,4 +1,7 @@
 {
   "id": 31,
-  "name": "abyssal-whispers"
+  "name": "abyssal-whispers",
+  "tags": {
+    "summon": [{ "level": 1 }]
+  }
 }

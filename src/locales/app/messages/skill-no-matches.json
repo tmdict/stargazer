@@ -1,6 +1,0 @@
-{
-  "en": "No heroes match {query}",
-  "ja": "{query}に一致する英雄が見つかりません",
-  "ko": "{query} 검색 결과가 없습니다",
-  "zh": "没有 {query} 的搜索结果"
-}

@@ -2,5 +2,10 @@
   "id": 57,
   "name": "violet-horn",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "after-defeat": [{ "level": 1 }],
+    "atk-up": [{ "level": 1, "mods": ["ally", "self"] }],
+    "life-drain-up": [{ "level": 1, "mods": ["ally", "self"] }]
+  }
 }

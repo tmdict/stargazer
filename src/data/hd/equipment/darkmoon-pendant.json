@@ -2,5 +2,9 @@
   "id": 20,
   "name": "darkmoon-pendant",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "life-drain-up": [{ "level": 1, "mods": ["self"] }],
+    "ult-dmg-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

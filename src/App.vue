@@ -8,6 +8,7 @@ import AboutModal from '@/components/modals/AboutModal.vue'
 import InspectModals from '@/components/modals/InspectModals.vue'
 import HeaderSearchTrigger from '@/components/search/HeaderSearchTrigger.vue'
 import SkillSearchOverlay from '@/components/search/SkillSearchOverlay.vue'
+import SkillsMenu from '@/components/skill/SkillsMenu.vue'
 import ContactForm from '@/components/ui/ContactForm.vue'
 import HelpMenu from '@/components/ui/HelpMenu.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
@@ -67,11 +68,11 @@ const strippedSeason = runSeasonRotationPass()
 if (strippedSeason !== null) useSeasonNotice().notify(strippedSeason)
 
 // The address and the saved pick set the site language, during SSG and client
-// navigation alike. A skill page's prefix is its text language, so it is the
-// one prefixed page that does not pin.
+// navigation alike. The prefix of a page of skill text is its text language, so
+// such a page is the one prefixed kind that does not pin.
 const syncLocale = (path: string) => {
   const { locale } = splitLocalePath(path)
-  i18n.applyAddressLocale(locale, { pins: router.resolve(path).name !== 'skill' })
+  i18n.applyAddressLocale(locale, { pins: !router.resolve(path).meta.skillText })
 }
 watch(() => route.path, syncLocale, { immediate: true })
 
@@ -88,12 +89,12 @@ watch(
 
 // No skill text ships with the app, so the reader's language is fetched in
 // the background and the first skill popup or text search finds it warm. It
-// waits for the first route, which tells a skill page apart: that page has
-// loaded the language it shows and needs no other. A failed fetch is left to
+// waits for the first route, which tells a page of skill text apart: that page
+// has loaded the language it shows and needs no other. A failed fetch is left to
 // the surface that needs the text, which reports it.
 const routeSettled = ref(false)
 watch(
-  () => (routeSettled.value && route.name !== 'skill' ? i18n.effectiveSkillLocale : null),
+  () => (routeSettled.value && !route.meta.skillText ? i18n.effectiveSkillLocale : null),
   (lang) => {
     if (lang) void loadSkillLocale(lang).catch(() => {})
   },
@@ -166,13 +167,12 @@ onUnmounted(() => {
             :class="{ active: route.path === '/teams' }"
             >{{ i18n.t('app.teams') }}</RouterLink
           >
-          <RouterLink
-            to="/skills"
-            class="nav-text-link"
-            :class="{ active: route.path === '/skills' }"
-            >{{ i18n.t('app.skills') }}</RouterLink
-          >
-          <GuideMenu class="nav-guide">
+          <SkillsMenu v-slot="{ active }">
+            <RouterLink to="/skills" class="nav-text-link" :class="{ active }">{{
+              i18n.t('app.skills')
+            }}</RouterLink>
+          </SkillsMenu>
+          <GuideMenu>
             <RouterLink
               :to="guidePath('index')"
               class="nav-text-link"
@@ -191,8 +191,8 @@ onUnmounted(() => {
               type="button"
               class="icon-link icon-button"
               aria-haspopup="dialog"
-              :aria-label="i18n.t('app.skill-search-placeholder')"
-              :title="i18n.t('app.skill-search-placeholder')"
+              :aria-label="i18n.t('app.search-placeholder')"
+              :title="i18n.t('app.search-placeholder')"
               @click="openSearch"
             >
               <IconSearch :size="22" />

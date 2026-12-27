@@ -2,5 +2,9 @@
   "id": 44,
   "name": "insight-pendant",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "crit-resist-down": [{ "level": 1 }],
+    "debuff": [{ "level": 1, "mods": ["aoe"] }]
+  }
 }

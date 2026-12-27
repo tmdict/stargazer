@@ -1,4 +1,15 @@
 {
   "id": 41,
-  "name": "hymn-of-sacrifice"
+  "name": "hymn-of-sacrifice",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "cheat-death": [{ "level": 1, "mods": ["ally"] }],
+    "heal": [{ "level": 1, "mods": ["ally", "hp-based"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "stun": [{ "level": 2 }],
+    "target-all": [{ "level": 2 }],
+    "true-damage": [{ "level": 2 }]
+  }
 }

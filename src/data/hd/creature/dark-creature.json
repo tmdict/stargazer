@@ -2,5 +2,12 @@
   "id": 7004,
   "name": "dark-creature",
   "faction": "other",
-  "range": 6
+  "range": 6,
+  "tags": {
+    "charmed": [{ "skill1": 1 }],
+    "dmg-reduction": [{ "skill3": 1, "mods": ["self"] }],
+    "energy-denial": [{ "skill1": 1 }, { "skill2": 1 }],
+    "stun": [{ "skill2": 1 }],
+    "unaffected": [{ "skill3": 1, "mods": ["opening", "self"] }]
+  }
 }

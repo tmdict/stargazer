@@ -1,4 +1,8 @@
 {
   "id": 73,
-  "name": "stormflame-quiver"
+  "name": "stormflame-quiver",
+  "tags": {
+    "buff-synergy": [{ "level": 2, "mods": ["atk-spd-up"] }],
+    "hero-synergy": [{ "level": 1, "mods": ["gwyneth"] }]
+  }
 }

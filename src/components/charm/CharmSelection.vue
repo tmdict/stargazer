@@ -17,10 +17,8 @@ import { getSkillLanguage } from '@/utils/skillLocale'
 
 const i18n = useI18nStore()
 
-// A charm's tags are keyed by tag, each with its tiers; the filter asks only
-// which tags it has.
-const tagged = loadCharms().map((charm) => ({ charm, tags: Object.keys(charm.tags ?? {}) }))
-const { picked, toggle, chips, shown } = useTagFilter(() => tagged)
+const charms = loadCharms()
+const { picked, toggle, chips, shown } = useTagFilter(() => charms)
 
 const lang = computed(() => i18n.effectiveSkillLocale)
 const language = computed(() => getSkillLanguage(lang.value))
@@ -33,7 +31,7 @@ const types = computed(() =>
 )
 
 const rows = computed(() =>
-  shown(tagged).map(({ charm }) => ({
+  shown(charms).map((charm) => ({
     charm,
     heroes: oldestFirst(charm.heroes),
     text: language.value?.charms?.charms[charm.id]?.at(-1),

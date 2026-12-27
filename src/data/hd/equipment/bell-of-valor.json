@@ -2,5 +2,8 @@
   "id": 9,
   "name": "bell-of-valor",
   "tier": "rare",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "dmg-reduction": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

@@ -1,4 +1,9 @@
 {
   "id": 15,
-  "name": "inspiring-horn"
+  "name": "inspiring-horn",
+  "tags": {
+    "defeat-synergy": [{ "level": 1 }],
+    "energy-battery": [{ "level": 2 }],
+    "haste": [{ "level": 1, "mods": ["ally", "global"] }]
+  }
 }

@@ -665,7 +665,7 @@ const SKILL = {
         <div class="help-rows">
           <span><kbd>Ctrl</kbd> <kbd>K</kbd></span>
           <p>
-            在任何页面搜索英雄和技能，Mac 上是
+            在任何页面搜索英雄、幻灵、神器、荣誉对决和攻略，Mac 上是
             <span class="help-keys"><kbd>⌘</kbd> <kbd>K</kbd></span>
           </p>
           <span><kbd>/</kbd></span>
@@ -748,13 +748,13 @@ const SKILL = {
       <li>
         <IconFilter :size="18" /><span
           ><b>攻略</b>的<RouterLink :to="guidePath('mechanics')">机制页</RouterLink
-          >列出了每种机制的全部英雄，同时选两种以上，可以看到谁全都有；选择英雄，可以看到其拥有的机制。</span
+          >列出了每种机制的全部英雄、幻灵、神器和荣誉对决物品，同时选两种以上，可以看到谁全都有；选择英雄，可以看到其拥有的机制。</span
         >
       </li>
       <li>
         <IconGlobe :size="18" /><span
           ><RouterLink to="/skills">技能页面</RouterLink>支持 16
-          种语言，神器和幻灵的文字也一样，在页面顶部的菜单里切换。</span
+          种语言，除英雄外还有幻灵、神器和荣誉对决，在页面顶部的菜单里切换。</span
         >
       </li>
       <li>

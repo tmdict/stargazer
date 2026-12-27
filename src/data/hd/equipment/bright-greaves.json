@@ -2,5 +2,8 @@
   "id": 34,
   "name": "bright-greaves",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "haste": [{ "level": 1, "mods": ["opening", "self"] }]
+  }
 }

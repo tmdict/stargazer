@@ -70,6 +70,16 @@ function unlock(): void {
   }
 }
 
+/** Puts the page at its top, a locked one too. */
+export function scrollPageToTop(): void {
+  if (lockCount > 0 && useFixedBody()) {
+    savedScrollY = 0
+    document.body.style.top = '0'
+  } else {
+    window.scrollTo(0, 0)
+  }
+}
+
 export function useScrollLock(active: Ref<boolean>): void {
   let held = false
   const apply = (on: boolean) => {

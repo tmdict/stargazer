@@ -2,5 +2,12 @@
   "id": 26,
   "name": "frost-emblem",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "after-defeat": [{ "level": 1 }],
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

@@ -1,4 +1,10 @@
 {
   "id": 9,
-  "name": "bone-scroll"
+  "name": "bone-scroll",
+  "tags": {
+    "cheat-death": [{ "level": 1, "mods": ["ally"] }],
+    "dmg-immunity": [{ "level": 1 }],
+    "energy-battery": [{ "level": 2 }],
+    "unaffected": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

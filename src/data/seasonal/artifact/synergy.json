@@ -7,5 +7,14 @@
     "def": 43.9,
     "hp": 13.2
   },
-  "tags": ["haste", "temp-buff"]
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["ally"] }],
+    "def-penetration-up": [{ "level": 1, "mods": ["ally"] }],
+    "dmg-reduction": [{ "level": 1, "mods": ["ally"] }],
+    "energy-recovery-up": [{ "level": 1, "mods": ["ally"] }],
+    "haste": [{ "level": 7, "mods": ["ally", "global", "opening"] }],
+    "life-drain-up": [{ "level": 1, "mods": ["ally"] }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "global", "opening"] }],
+    "vitality-up": [{ "level": 1, "mods": ["ally"] }]
+  }
 }

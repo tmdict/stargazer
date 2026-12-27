@@ -7,7 +7,26 @@
   "faction": "mauler",
   "class": "rogue",
   "targeting": true,
-  "tags": ["airborne", "haste", "temp-buff"],
+  "tags": {
+    "airborne": [{ "skill2": 1 }, { "skill5": 1 }],
+    "blind": [{ "skill2": 1 }],
+    "defeat-synergy": [{ "skill4": 2 }],
+    "dmg-reduction": [{ "skill4": 1, "mods": ["ally"] }],
+    "haste": [{ "skill4": 1, "mods": ["ally", "opening", "self", "single"] }],
+    "invincibility": [{ "skill1": 1, "mods": ["self"] }],
+    "knockdown": [{ "skill5": 1 }],
+    "move-spd-up": [{ "skill2": 1, "mods": ["ally"] }],
+    "steadfast": [{ "skill4": 1 }],
+    "stun": [{ "skill1": 1 }],
+    "target-all": [{ "skill1": 1 }],
+    "target-count-damage": [{ "skill1": 1 }],
+    "target-line": [{ "skill2": 1 }, { "skill5": 1 }],
+    "temp-buff": [
+      { "skill2": 1, "mods": ["ally", "aoe", "opening"] },
+      { "skill4": 1, "mods": ["ally", "opening", "self", "single"] }
+    ],
+    "true-damage": [{ "skill1": 1 }]
+  },
   "rules": [
     {
       "team": "ally",

@@ -2,5 +2,9 @@
   "id": 97,
   "name": "rage-gauntlets",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "own-hp-damage": [{ "level": 1, "mods": ["max-hp"] }],
+    "stun": [{ "level": 1 }]
+  }
 }

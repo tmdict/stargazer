@@ -1,4 +1,13 @@
 {
   "id": 36,
-  "name": "sacred-wings"
+  "name": "sacred-wings",
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "haste": [{ "level": 1, "mods": ["ally", "global", "opening"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "shield": [{ "level": 1, "mods": ["ally", "atk-based"] }],
+    "target-all": [{ "level": 2 }],
+    "true-damage": [{ "level": 2 }]
+  }
 }

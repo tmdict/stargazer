@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /* The Mechanics guide, two sides that answer each other: every mechanic on the
    left, the heroes on the right. A mechanic picked leaves the heroes who have
-   it, and an open hero lights their mechanics. On a phone one side shows at a
-   time. */
+   it and lists the phantimals and items with it below them, and an open hero
+   lights their mechanics. On a phone one side shows at a time. */
 
 import {
   computed,
@@ -29,6 +29,7 @@ import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import { useCharacterFilters } from '@/composables/useCharacterFilters'
 import { useElementResize } from '@/composables/useElementResize'
 import { heroInspectTarget, useInspect } from '@/composables/useInspect'
+import { matchItemNames } from '@/composables/useItemSearch'
 import { useMechanicPicks } from '@/composables/useMechanicPicks'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
 import { matchCharacterNames } from '@/composables/useSkillSearch'
@@ -39,17 +40,21 @@ import {
   pickKey,
   tagPicksOf,
   type MechanicPick,
+  type Tagged,
 } from '@/lib/mechanics'
-import { usablePicks } from '@/lib/tags'
+import { SKILL_GROUPS, type SkillGroup } from '@/lib/skillKinds'
+import { tagVocabulary, usablePicks } from '@/lib/tags'
 import type { CharacterType } from '@/lib/types/character'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { setupGuideContentMeta } from '@/utils/contentMeta'
 import { interpolate } from '@/utils/interpolate'
 import { isComposing } from '@/utils/keyboard'
+import { mechanicItems, type MechanicItem } from '@/utils/mechanicItems'
 import { matchMechanics } from '@/utils/mechanicSearch'
 import { appLabel } from '@/utils/skillLabels'
-import { loadMechanicSides, loadTagVocabulary } from '@/utils/tagData'
+import { skillGroupLabel } from '@/utils/skillsMenu'
+import { mechanicSides, modifierKind } from '@/utils/tagData'
 
 import '@/styles/content.css'
 import '@/styles/guide.css'
@@ -64,10 +69,11 @@ setupGuideContentMeta(lang, 'mechanics')
 const gameData = useGameDataStore()
 gameData.initializeContentData()
 
-const vocabulary = loadTagVocabulary()
-const sides = loadMechanicSides()
-const keys = sides.flatMap(({ groups }) => groups.flatMap((group) => group.keys))
 const heroes = gameData.characters.filter((hero) => !hero.placeholder)
+const items = mechanicItems()
+const vocabulary = tagVocabulary([...heroes, ...items], modifierKind)
+const sides = mechanicSides([...heroes, ...items], vocabulary)
+const keys = sides.flatMap(({ groups }) => groups.flatMap((group) => group.keys))
 
 const optionsOf = (pick: (c: CharacterType) => string) => [...new Set(heroes.map(pick))]
 const factionOptions = optionsOf((c) => c.faction)
@@ -75,27 +81,69 @@ const classOptions = optionsOf((c) => c.class)
 const {
   factionFilter,
   classFilter,
+  passesFilters,
   filteredCharacters: pool,
 } = useCharacterFilters(shallowRef(heroes))
 
 const { picks, plainPick, add, toggle, toggleModifier, setEnergy, remove, clear, open, matches } =
   useMechanicPicks(vocabulary)
 const picked = computed(() => new Set(picks.value.map(pickKey)))
-const matching = computed(() => pool.value.filter(matches))
-const counts = computed(
-  () =>
-    new Map(
-      keys.map((key) => {
-        const pick = plainPick(key)
-        return [key, matching.value.filter((hero) => matchesMechanic(hero, pick)).length]
-      }),
-    ),
+const itemPool = computed(() => items.filter(passesFilters))
+
+type Tab = 'all' | 'heroes' | SkillGroup
+const tabLabel = (key: Tab): string => {
+  return key === 'all' || key === 'heroes' ? label(key) : skillGroupLabel(key, lang.value)
+}
+
+const matching = computed(() => ({
+  heroes: pool.value.filter(matches),
+  items: itemPool.value.filter(matches),
+}))
+const pickedHeroes = computed(() =>
+  pool.value.filter((hero) => picks.value.some((pick) => matchesMechanic(hero, pick))),
 )
 
-// The heroes a pick's own chips count in.
-const leftByOthers = (key: string): CharacterType[] =>
-  pool.value.filter((hero) =>
-    picks.value.every((pick) => pickKey(pick) === key || matchesMechanic(hero, pick)),
+// A kind with nothing to show has no tab, and an open one that loses its last
+// item gives way to the tab with everything.
+const tabs = computed(() => {
+  const { heroes, items } = matching.value
+  const shelves = SKILL_GROUPS.map((key) => ({
+    key,
+    count: items.filter(({ shelf }) => shelf === key).length,
+  })).filter(({ count }) => count > 0)
+  const all: { key: Tab; count: number }[] = [
+    { key: 'all', count: heroes.length + items.length },
+    ...(pickedHeroes.value.length > 0 ? [{ key: 'heroes' as const, count: heroes.length }] : []),
+    ...shelves,
+  ]
+  return all.map((tab) => ({ ...tab, label: tabLabel(tab.key) }))
+})
+const wantedTab = ref<Tab>('all')
+const tab = computed<Tab>({
+  get: () => (tabs.value.some(({ key }) => key === wantedTab.value) ? wantedTab.value : 'all'),
+  set: (key) => (wantedTab.value = key),
+})
+
+// The heroes and items of the open tab, whatever is picked: the numbers on both
+// sides count in them, so that each says what a click on it brings up.
+const inTab = computed((): Tagged[] => [
+  ...(tab.value === 'all' || tab.value === 'heroes' ? pool.value : []),
+  ...itemPool.value.filter(({ shelf }) => tab.value === 'all' || tab.value === shelf),
+])
+const counts = computed(() => {
+  const left = inTab.value.filter(matches)
+  return new Map(
+    keys.map((key) => {
+      const pick = plainPick(key)
+      return [key, left.filter((tagged) => matchesMechanic(tagged, pick)).length]
+    }),
+  )
+})
+
+// What a pick's own chips count in.
+const leftByOthers = (key: string): Tagged[] =>
+  inTab.value.filter((tagged) =>
+    picks.value.every((pick) => pickKey(pick) === key || matchesMechanic(tagged, pick)),
   )
 
 const query = ref('')
@@ -110,24 +158,31 @@ const foundHeroes = computed(() => {
   const names = matchCharacterNames(searched.value)
   return pool.value.filter((hero) => names.has(hero.name))
 })
+const foundItems = computed(() => matchItemNames(searched.value, itemPool.value))
+const foundNamed = computed((): Tagged[] => [...foundHeroes.value, ...foundItems.value])
 // A search that finds no mechanic leaves the list whole, so that the mechanics
 // of a hero it found can light there.
 const listed = computed(() => (foundMechanics.value.size > 0 ? foundMechanics.value : null))
+// Names a search finds take over the heroes' side. An item's do only where no
+// mechanic is found, as many begin with the word for one (Healwind).
+const showsNamed = computed(
+  () => foundHeroes.value.length > 0 || (!listed.value && foundItems.value.length > 0),
+)
 const nothingFound = computed(
-  () => !!searched.value && !listed.value && foundHeroes.value.length === 0,
+  () => !!searched.value && !listed.value && foundNamed.value.length === 0,
 )
 
 // The hero whose card is open.
 const openHero = shallowRef<CharacterType | null>(null)
 // The hero a link named, who stands first so that the card is in view.
 const linkedHero = shallowRef<CharacterType | null>(null)
-const pointedHero = shallowRef<CharacterType | null>(null)
+const pointed = shallowRef<Tagged | null>(null)
 const pointedKey = ref<string | null>(null)
 
 // The heroes with nothing picked: those a search names, or else those with a
 // mechanic it names.
 const wall = computed(() => {
-  if (foundHeroes.value.length > 0) return foundHeroes.value
+  if (showsNamed.value) return foundHeroes.value
   if (!listed.value) {
     const linked = linkedHero.value
     if (!linked || !pool.value.includes(linked)) return pool.value
@@ -136,26 +191,39 @@ const wall = computed(() => {
   const wanted = [...listed.value.keys()].map(plainPick)
   return pool.value.filter((hero) => wanted.some((pick) => matchesMechanic(hero, pick)))
 })
-const showsWall = computed(() => picks.value.length === 0 || foundHeroes.value.length > 0)
-const shownHeroes = computed(() =>
-  showsWall.value
-    ? wall.value
-    : pool.value.filter((hero) => picks.value.some((pick) => matchesMechanic(hero, pick))),
-)
+const showsWall = computed(() => picks.value.length === 0 || showsNamed.value)
+const shownHeroes = computed(() => {
+  if (showsWall.value) return wall.value
+  return tab.value === 'all' || tab.value === 'heroes' ? pickedHeroes.value : []
+})
 
-const litHeroes = computed(() => {
-  if (!pointedKey.value) return null
+// With nothing picked the items stay out of the way until a search names one.
+const shownShelves = computed(() => {
+  const shown: readonly MechanicItem[] = showsWall.value ? foundItems.value : matching.value.items
+  return SKILL_GROUPS.filter((key) => showsWall.value || tab.value === 'all' || tab.value === key)
+    .map((key) => ({
+      key,
+      label: tabLabel(key),
+      items: shown.filter(({ shelf }) => shelf === key),
+    }))
+    .filter(({ items }) => items.length > 0)
+})
+
+const lit = computed(() => {
+  if (!pointedKey.value || !showsWall.value) return null
   const pick = plainPick(pointedKey.value)
-  return new Set(wall.value.filter((hero) => matchesMechanic(hero, pick)))
+  return new Set(
+    [...wall.value, ...foundItems.value].filter((tagged) => matchesMechanic(tagged, pick)),
+  )
 })
 const litMechanics = computed(() => {
-  const onlyFound = !listed.value && foundHeroes.value.length === 1 ? foundHeroes.value[0] : null
-  const hero = pointedHero.value ?? openHero.value ?? onlyFound
-  return hero ? new Set(keys.filter((key) => matchesMechanic(hero, plainPick(key)))) : null
+  const onlyFound = !listed.value && foundNamed.value.length === 1 ? foundNamed.value[0] : null
+  const tagged = pointed.value ?? openHero.value ?? onlyFound
+  return tagged ? new Set(keys.filter((key) => matchesMechanic(tagged, plainPick(key)))) : null
 })
 
 const phone = useNarrowViewport()
-const side = ref<'mechanics' | 'heroes'>('mechanics')
+const side = ref<'mechanics' | 'results'>('mechanics')
 const listEl = useTemplateRef<HTMLElement>('listEl')
 const heroesEl = useTemplateRef<HTMLElement>('heroesEl')
 
@@ -273,6 +341,7 @@ function takeOff(change: () => void) {
 // the page with its pick, so the focus goes to the heroes.
 async function pickGivers(pick: MechanicPick) {
   open(pick)
+  tab.value = 'heroes'
   await nextTick()
   const el = heroesEl.value
   if (!el) return
@@ -280,7 +349,7 @@ async function pickGivers(pick: MechanicPick) {
   if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
 }
 
-function showSide(next: 'mechanics' | 'heroes') {
+function showSide(next: 'mechanics' | 'results') {
   side.value = next
   window.scrollTo({ top: 0 })
 }
@@ -291,13 +360,16 @@ async function takeFirst(event: KeyboardEvent) {
   if (isComposing(event)) return
   const [key] = foundMechanics.value.keys()
   const [hero] = foundHeroes.value
+  const [item] = foundItems.value
   if (key) {
     toggle(key)
     query.value = ''
   } else if (hero) {
-    side.value = 'heroes'
+    side.value = 'results'
     await nextTick()
     void showHero(hero)
+  } else if (item) {
+    void inspect(item.popup)
   }
 }
 
@@ -305,13 +377,26 @@ function clearSearch(event: KeyboardEvent) {
   if (!isComposing(event)) query.value = ''
 }
 
+// What the phone's button leads to: the open tab, or with nothing picked the
+// heroes alone.
+const resultCount = computed(() =>
+  picks.value.length > 0
+    ? tabs.value.find(({ key }) => key === tab.value)!.count
+    : pool.value.length,
+)
+
 // A card goes with its hero.
 watch(shownHeroes, (now) => {
   if (openHero.value && !now.includes(openHero.value)) openHero.value = null
 })
 
-// A hero that leaves the page from under the mouse gives no pointerleave.
-watch([picks, wall], () => (pointedHero.value = null))
+// What leaves the page from under the mouse gives no pointerleave.
+watch([picks, wall, tab, foundItems], () => (pointed.value = null))
+
+// The next pick starts on everything again.
+watch(picks, (now) => {
+  if (now.length === 0) tab.value = 'all'
+})
 
 // A click on an empty part clears what is picked there, as in the hero pickers'
 // filters. The path is the one the click began with: a row's own handler can take
@@ -353,11 +438,13 @@ const applyLink = () => {
   const named = tag !== undefined || mods !== undefined || energy !== undefined
   const pick = fromMechanicQuery(named ? route.query : { tag: route.hash.slice(1) }, vocabulary)
   const hero = named ? undefined : heroes.find(({ name }) => name === slug)
+  tab.value = 'all'
   if (pick) open(pick)
   else clear()
-  if (hero) factionFilter.value = classFilter.value = query.value = ''
+  // What the page was narrowed to would hide some of what the link is for.
+  if (pick || hero) factionFilter.value = classFilter.value = query.value = ''
   openHero.value = linkedHero.value = hero ?? null
-  side.value = pick || hero ? 'heroes' : 'mechanics'
+  side.value = pick || hero ? 'results' : 'mechanics'
   if (side.value === 'mechanics') return
   // The page the link was on may have been scrolled down.
   window.scrollTo({ top: 0 })
@@ -391,7 +478,7 @@ onScopeDispose(
                   v-model="query"
                   type="text"
                   autocomplete="off"
-                  :placeholder="label('mechanics-find')"
+                  :placeholder="label('search-placeholder')"
                   @keydown.enter="takeFirst"
                   @keydown.escape="clearSearch"
                 />
@@ -423,7 +510,7 @@ onScopeDispose(
           </div>
 
           <p v-if="nothingFound" class="none reading-meta" role="status">
-            {{ interpolate(label('mechanics-no-match'), { query: searched }) }}
+            {{ interpolate(label('search-no-matches'), { query: searched }) }}
           </p>
 
           <div class="halves">
@@ -448,7 +535,7 @@ onScopeDispose(
               />
             </div>
             <div
-              v-show="!phone || side === 'heroes'"
+              v-show="!phone || side === 'results'"
               :class="{ standing: stand }"
               :style="{ '--drop': `${stand?.drop}px`, '--stand-top': `${stand?.top}px` }"
             >
@@ -457,15 +544,15 @@ onScopeDispose(
                 class="half"
                 :style="{ '--half-height': `${heights.heroes}px` }"
                 tabindex="-1"
-                :aria-label="label('heroes')"
+                :aria-label="label('results')"
               >
                 <div v-if="picks.length > 0" class="picks">
                   <GuideMechanicsPick
                     v-for="pick in picks"
                     :key="pickKey(pick)"
                     :pick
-                    :heroes="leftByOthers(pickKey(pick))"
-                    :pool
+                    :left="leftByOthers(pickKey(pick))"
+                    :heroes="pool"
                     :vocabulary
                     :lang
                     @toggle-modifier="toggleModifier(pickKey(pick), $event)"
@@ -475,14 +562,17 @@ onScopeDispose(
                   />
                 </div>
                 <GuideMechanicsResults
+                  v-model:tab="tab"
                   :picks="showsWall ? [] : picks"
+                  :tabs
                   :heroes="shownHeroes"
-                  :lit="showsWall ? litHeroes : null"
+                  :shelves="shownShelves"
+                  :lit
                   :chips-for
                   :open="openHero"
                   :lang
                   @show="pressHero"
-                  @point="pointedHero = $event"
+                  @point="pointed = $event"
                   @clear="takeOff(clear)"
                 >
                   <GuideMechanicsHero
@@ -521,12 +611,12 @@ onScopeDispose(
             <PageControlsItem place="bar">
               <ControlButton
                 solid
-                :variant="side === 'heroes' ? 'primary' : 'secondary'"
-                :pressed="side === 'heroes'"
-                :label="label('heroes')"
-                @click="showSide('heroes')"
+                :variant="side === 'results' ? 'primary' : 'secondary'"
+                :pressed="side === 'results'"
+                :label="label('results')"
+                @click="showSide('results')"
               >
-                <span class="count">{{ matching.length }}</span>
+                <span class="count">{{ resultCount }}</span>
               </ControlButton>
             </PageControlsItem>
           </template>

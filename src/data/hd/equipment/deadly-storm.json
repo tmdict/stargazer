@@ -2,5 +2,9 @@
   "id": 109,
   "name": "deadly-storm",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["self"] }],
+    "crit-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

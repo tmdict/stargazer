@@ -7,9 +7,9 @@ import {
   matchesMechanic,
   pickKey,
   type MechanicPick,
+  type Tagged,
 } from '@/lib/mechanics'
 import { tagPick, type TagVocabulary } from '@/lib/tags'
-import type { CharacterType } from '@/lib/types/character'
 
 interface Picked {
   // A tag, or the energy filter's key.
@@ -18,8 +18,8 @@ interface Picked {
 }
 
 /* The Mechanics guide's selection: the mechanics picked, in the order they
- * were, with the modifiers picked under each. A hero has to satisfy every
- * pick. */
+ * were, with the modifiers picked under each. A hero or an item has to satisfy
+ * every pick. */
 export function useMechanicPicks(vocabulary: TagVocabulary) {
   const picked = ref<readonly Picked[]>([])
   const energyValue = useEnergyValue()
@@ -79,8 +79,8 @@ export function useMechanicPicks(vocabulary: TagVocabulary) {
     picked.value = [{ key: pickKey(pick), mods }]
   }
 
-  const matches = (hero: Pick<CharacterType, 'tags' | 'energy'>): boolean =>
-    picks.value.every((pick) => matchesMechanic(hero, pick))
+  const matches = (tagged: Tagged): boolean =>
+    picks.value.every((pick) => matchesMechanic(tagged, pick))
 
   return {
     picks,

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 import BaseModal from './BaseModal.vue'
 import SkillDuelLink from '@/components/skill/SkillDuelLink.vue'
-import SkillSection from '@/components/skill/SkillSection.vue'
+import SkillItemText from '@/components/skill/SkillItemText.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalDuelText } from '@/composables/useDuelText'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
@@ -11,6 +11,7 @@ import { duelItemPart } from '@/lib/hd/interactions'
 import type { HonorDuelItem } from '@/lib/types/honorDuel'
 import { useI18nStore } from '@/stores/i18n'
 import { duelItemName, equipmentTierLabel } from '@/utils/duelCatalog'
+import { itemTextParts } from '@/utils/itemText'
 import { gameLabel } from '@/utils/skillLabels'
 
 const props = defineProps<{
@@ -45,17 +46,6 @@ const tier = computed(() =>
     : gameLabel('duel-artifact', i18n.currentLocale),
 )
 
-// Level 1 is the base effect, 2+ are upgrades. A level whose text repeats the
-// one before it adds no effect of its own, so it is left out.
-const levels = computed(() => {
-  const entry = text.value
-  if (!entry) return []
-  const texts = 'levels' in entry ? entry.levels : [entry.description]
-  return texts
-    .map((description, i) => ({ level: i + 1, description }))
-    .filter((row, i) => i === 0 || row.description !== texts[i - 1])
-})
-
 const settled = computed(() => failed.value || loaded.value !== null)
 
 const part = computed(() => duelItemPart(props.item.item.name))
@@ -74,10 +64,7 @@ const part = computed(() => duelItemPart(props.item.item.name))
       </div>
 
       <template v-if="settled">
-        <SkillSection v-if="levels.length" :levels />
-        <p v-else class="details-pending" :lang="i18n.currentLocale">
-          {{ i18n.t(failed ? 'app.skill-load-failed' : 'app.skill-details-pending') }}
-        </p>
+        <SkillItemText :parts="itemTextParts(text)" :failed />
         <SkillDuelLink v-if="part" :part :name="duelItemName(item, i18n.currentLocale)" />
       </template>
     </template>

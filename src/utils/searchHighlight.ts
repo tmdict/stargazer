@@ -40,6 +40,12 @@ export const foldText = (text: string): string =>
     .replace(/\s/g, ' ')
     .toLowerCase()
 
+/** A text beside its folded form, for a search's index. */
+export const searchable = (text: string): { text: string; folded: string } => ({
+  text,
+  folded: foldText(text),
+})
+
 /** The first occurrence, whatever the case and the accents. */
 export function findMatch(text: string, query: string): TextRange | null {
   if (!query) return null
@@ -49,6 +55,10 @@ export function findMatch(text: string, query: string): TextRange | null {
 
 /** Han, kana and Hangul, which pack a word into a character or two. */
 export const DENSE_SCRIPT_RE = /[぀-ヿ一-鿿가-힯]/
+
+/** The shortest query that looks for a name by the start of its words: two
+ * letters, or one character of a dense script. */
+export const nameMinLength = (query: string): number => (DENSE_SCRIPT_RE.test(query) ? 1 : 2)
 
 /** A test for `query` at the start of a word, so "stun" finds "stunned" and
  * not "Rüstung". A character of a dense script ends the word before it, as in

@@ -5,7 +5,7 @@
 
 import { computed } from 'vue'
 
-import GuideDisc from '@/components/guide/GuideDisc.vue'
+import SkillItemDisc from '@/components/skill/SkillItemDisc.vue'
 import type { HonorDuelItem } from '@/lib/types/honorDuel'
 import { duelItemImage } from '@/utils/duelCatalog'
 import { tierBackdrop } from '@/utils/tierBackdrop'
@@ -19,24 +19,5 @@ const backdrop = computed(() =>
 </script>
 
 <template>
-  <GuideDisc :size :backdrop>
-    <span class="picture">
-      <img v-if="image" :src="image" alt="" loading="lazy" draggable="false" />
-    </span>
-  </GuideDisc>
+  <SkillItemDisc :size :image :backdrop cutout />
 </template>
-
-<style scoped>
-.picture {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-}
-
-.picture img {
-  width: 92%;
-  height: 92%;
-  object-fit: contain;
-}
-</style>

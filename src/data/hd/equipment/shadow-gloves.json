@@ -2,5 +2,8 @@
   "id": 8,
   "name": "shadow-gloves",
   "tier": "rare",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

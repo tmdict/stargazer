@@ -2,5 +2,8 @@
   "id": 96,
   "name": "intimidating-grip",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "control-synergy": [{ "level": 1 }]
+  }
 }

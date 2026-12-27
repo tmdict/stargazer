@@ -1,11 +1,15 @@
-/* Hero tags: which heroes a pick matches, which skill levels it tints, which
- * chips a hero shows, and the tag link format. Pure and free of the data
- * loader, so every surface shares one copy of each rule. */
+/* Mechanic tags: which heroes and items a pick matches, which skill levels it
+ * tints, which chips a hero shows, and the tag link format. Pure and free of
+ * the data loader, so every surface shares one copy of each rule. */
 
 import { MECHANIC_TAGS } from '@/lib/mechanicTags'
 import {
+  ITEM_PINS,
   SLOT_ORDER,
   type CharacterTags,
+  type ItemPin,
+  type ItemTagAttachment,
+  type ItemTags,
   type TagAttachment,
   type TagPick,
   type TagPin,
@@ -26,13 +30,28 @@ function entryPin(entry: TagAttachment): { pin: TagPin; level: number } | null {
 const hasAll = (have: readonly string[] | undefined, mods: readonly string[]): boolean =>
   mods.every((mod) => have?.includes(mod))
 
+/** The tags of a hero or of an item, each with places of its own. */
+export type Tags = Readonly<Record<string, readonly (TagAttachment | ItemTagAttachment)[]>>
+
 /** The attachments of the pick's tag that carry every modifier in the pick. */
-function matchingEntries(tags: CharacterTags, pick: TagPick): readonly TagAttachment[] {
+function matchingEntries<E extends { readonly mods?: readonly string[] }>(
+  tags: Readonly<Record<string, readonly E[]>>,
+  pick: TagPick,
+): readonly E[] {
   return (tags[pick.tag] ?? []).filter((entry) => hasAll(entry.mods, pick.mods))
 }
 
-export function matchesPick(tags: CharacterTags, pick: TagPick): boolean {
+export function matchesPick(tags: Tags, pick: TagPick): boolean {
   return Object.hasOwn(tags, pick.tag) && matchingEntries(tags, pick).length > 0
+}
+
+/** Where an item's text carries the pick, each place at its first level. */
+export function pickPlaces(tags: ItemTags, pick: TagPick): { pin: ItemPin; level: number }[] {
+  const entries = matchingEntries(tags, pick)
+  return ITEM_PINS.flatMap((pin) => {
+    const levels = entries.flatMap((entry) => entry[pin] ?? [])
+    return levels.length > 0 ? [{ pin, level: Math.min(...levels) }] : []
+  })
 }
 
 /** The skills that carry the pick on a hero, the charm last. */
@@ -65,6 +84,8 @@ export function usablePicks(tags: CharacterTags, picks: readonly TagPick[]): Tag
  * kind, and no two kinds may share a key. */
 export type ModifierKind = 'word' | 'tag' | 'hero'
 
+type KindOf = (mod: string) => ModifierKind
+
 const KIND_ORDER: readonly ModifierKind[] = ['word', 'tag', 'hero']
 
 interface TagModifiers {
@@ -90,28 +111,33 @@ const modifierRank = (mod: string): number => {
   return at === -1 ? MODIFIER_ORDER.length : at
 }
 
+/** Modifiers in the order menus and labels list them. `kindOf` is passed in
+ * because the hero list sits behind the data loader. */
+export function orderModifiers(mods: Iterable<string>, kindOf: KindOf): string[] {
+  const kindRank = (mod: string): number => KIND_ORDER.indexOf(kindOf(mod))
+  return [...mods]
+    .sort()
+    .sort((a, b) => kindRank(a) - kindRank(b) || modifierRank(a) - modifierRank(b))
+}
+
 /** Every tag in use, in key order. */
 export type TagVocabulary = ReadonlyMap<string, TagModifiers>
 
-/** `kindOf` is passed in because the hero list sits behind the data loader. */
 export function tagVocabulary(
-  heroes: readonly { readonly tags: CharacterTags }[],
-  kindOf: (mod: string) => ModifierKind,
+  tagged: readonly { readonly tags: Tags }[],
+  kindOf: KindOf,
 ): TagVocabulary {
   const seen = new Map<string, Set<string>>()
-  for (const { tags } of heroes) {
+  for (const { tags } of tagged) {
     for (const [tag, entries] of Object.entries(tags)) {
       const mods = seen.get(tag) ?? new Set<string>()
       seen.set(tag, mods)
       for (const mod of entries.flatMap((entry) => entry.mods ?? [])) mods.add(mod)
     }
   }
-  const kindRank = (mod: string): number => KIND_ORDER.indexOf(kindOf(mod))
   return new Map(
     [...seen.keys()].sort().map((tag) => {
-      const mods = [...seen.get(tag)!]
-        .sort()
-        .sort((a, b) => kindRank(a) - kindRank(b) || modifierRank(a) - modifierRank(b))
+      const mods = orderModifiers(seen.get(tag)!, kindOf)
       const info = MECHANIC_TAGS.get(tag)
       const synergies = info?.namesHeroes ? [] : mods.filter((mod) => kindOf(mod) === 'hero')
       return [tag, { mods, synergies, solo: info?.fixed ?? null }]

@@ -2,5 +2,9 @@
   "id": 74,
   "name": "messenger-boots",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "haste": [{ "level": 1, "mods": ["ally", "aoe", "self"] }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "aoe", "self"] }]
+  }
 }

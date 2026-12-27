@@ -2,5 +2,9 @@
   "id": 55,
   "name": "epic-poem",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["self"] }],
+    "heal": [{ "level": 1, "mods": ["ally", "atk-based"] }]
+  }
 }

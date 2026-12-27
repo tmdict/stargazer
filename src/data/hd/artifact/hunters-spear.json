@@ -1,4 +1,12 @@
 {
   "id": 39,
-  "name": "hunters-spear"
+  "name": "hunters-spear",
+  "tags": {
+    "debuff": [{ "level": 1, "mods": ["single"] }],
+    "dot": [{ "level": 1 }],
+    "execute": [{ "level": 2 }],
+    "hp-loss": [{ "level": 1 }],
+    "max-hp-down": [{ "level": 1 }],
+    "target-most-damaged": [{ "level": 1 }]
+  }
 }

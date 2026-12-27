@@ -7,5 +7,10 @@
     "def": 46.1,
     "hp": 15.4
   },
-  "tags": ["debuff"]
+  "tags": {
+    "debuff": [{ "level": 1, "mods": ["aoe"] }],
+    "haste-down": [{ "level": 1 }],
+    "target-most": [{ "level": 1 }],
+    "true-damage": [{ "level": 1 }]
+  }
 }

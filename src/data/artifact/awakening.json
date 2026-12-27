@@ -6,5 +6,8 @@
     "atk": 4.2,
     "phys-def": 26.4,
     "magic-def": 26.4
+  },
+  "tags": {
+    "heal": [{ "level": 1, "mods": ["ally", "hp-based"] }]
   }
 }

@@ -1,4 +1,9 @@
 {
   "id": 18,
-  "name": "rock-necklace"
+  "name": "rock-necklace",
+  "tags": {
+    "control-synergy": [{ "level": 1 }],
+    "hp-damage": [{ "level": 1, "mods": ["max-hp"] }],
+    "true-damage": [{ "level": 1 }]
+  }
 }

@@ -6,5 +6,9 @@
     "def-penetration": 7.8,
     "phys-def": 13.8,
     "magic-def": 13.8
+  },
+  "tags": {
+    "hp-damage": [{ "level": 3, "mods": ["lost-hp"] }],
+    "target-weakest": [{ "level": 1 }]
   }
 }

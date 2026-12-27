@@ -2,5 +2,9 @@
   "id": 28,
   "name": "crown-of-devotion",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "heal": [{ "level": 1, "mods": ["ally", "hp-based"] }],
+    "hp-loss": [{ "level": 1, "mods": ["self"] }]
+  }
 }

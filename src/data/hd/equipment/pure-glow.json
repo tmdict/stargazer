@@ -2,5 +2,9 @@
   "id": 111,
   "name": "pure-glow",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "cleanse": [{ "level": 1, "mods": ["ally", "debuff", "dispellable", "self"] }],
+    "healing-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

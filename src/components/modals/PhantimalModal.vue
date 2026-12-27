@@ -2,11 +2,12 @@
 import { computed } from 'vue'
 
 import BaseModal from './BaseModal.vue'
-import SkillSection from '@/components/skill/SkillSection.vue'
+import SkillItemText from '@/components/skill/SkillItemText.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
 import type { PhantimalType } from '@/lib/types/phantimal'
 import { useI18nStore } from '@/stores/i18n'
+import { itemTextParts } from '@/utils/itemText'
 import { phantimalDisplayName } from '@/utils/nameFormatting'
 import { gameLabel } from '@/utils/skillLabels'
 import { getSkillLanguage } from '@/utils/skillLocale'
@@ -34,13 +35,6 @@ const text = computed(() =>
 const title = computed(
   () => text.value?.name || phantimalDisplayName(i18n.currentLocale, props.phantimal.name),
 )
-
-const skills = computed(() =>
-  (text.value?.skills ?? []).map((skill) => ({
-    heading: skill.name,
-    levels: skill.levels.map((description, i) => ({ level: i + 1, description })),
-  })),
-)
 </script>
 
 <template>
@@ -56,18 +50,7 @@ const skills = computed(() =>
         <span class="meta-chip">{{ gameLabel(phantimal.class, i18n.currentLocale) }}</span>
       </div>
 
-      <template v-if="applied || failed">
-        <SkillSection
-          v-for="(skill, i) in skills"
-          :key="i"
-          :heading="skill.heading"
-          :levels="skill.levels"
-        />
-        <!-- A season can ship before the data pack carries its text. -->
-        <p v-if="!skills.length" class="details-pending" :lang="i18n.currentLocale">
-          {{ i18n.t(failed ? 'app.skill-load-failed' : 'app.skill-details-pending') }}
-        </p>
-      </template>
+      <SkillItemText v-if="applied || failed" :parts="itemTextParts(text)" :failed />
     </template>
   </BaseModal>
 </template>

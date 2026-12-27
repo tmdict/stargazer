@@ -8,10 +8,9 @@ import { computed } from 'vue'
 import CharacterFilterEnergy from '@/components/CharacterFilterEnergy.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import IconClose from '@/components/ui/IconClose.vue'
-import { isEnergyPick, pickKey, type MechanicPick } from '@/lib/mechanics'
+import { isEnergyPick, pickKey, type MechanicPick, type Tagged } from '@/lib/mechanics'
 import { MECHANIC_TAGS } from '@/lib/mechanicTags'
 import { matchesPick, type TagVocabulary } from '@/lib/tags'
-import type { CharacterType } from '@/lib/types/character'
 import type { AppLocale } from '@/lib/types/i18n'
 import { interpolate } from '@/utils/interpolate'
 import { mechanicMeaning } from '@/utils/mechanicMeaning'
@@ -19,10 +18,10 @@ import { appLabel, mechanicLabel, mechanicPickLabel, modifierLabel } from '@/uti
 
 const props = defineProps<{
   pick: MechanicPick
-  // The heroes every other pick leaves.
-  heroes: readonly CharacterType[]
+  // The heroes and items every other pick leaves in the open tab.
+  left: readonly Tagged[]
   // The heroes of the page's own filters, whatever is picked.
-  pool: readonly CharacterType[]
+  heroes: readonly Tagged[]
   vocabulary: TagVocabulary
   lang: AppLocale
 }>()
@@ -39,7 +38,7 @@ const label = computed(() => mechanicLabel(pickKey(props.pick), props.lang))
 // Each chip's count is what the pick would keep with that chip switched on, so
 // a zero is a dead end; an active chip shows the current count.
 const chips = computed(() => {
-  const { pick, heroes, vocabulary, lang } = props
+  const { pick, left, vocabulary, lang } = props
   if (isEnergyPick(pick)) return []
   const info = vocabulary.get(pick.tag)
   if (!info || info.solo) return []
@@ -50,7 +49,7 @@ const chips = computed(() => {
       mod,
       label: modifierLabel(mod, pick.tag, lang),
       active,
-      count: heroes.filter((hero) => matchesPick(hero.tags, toggled)).length,
+      count: left.filter(({ tags }) => matchesPick(tags, toggled)).length,
     }
   })
 })
@@ -58,14 +57,14 @@ const chips = computed(() => {
 // What only helps its own hero brings nobody else anything, so a mechanic that
 // can go to an ally counts as Ally.
 const givers = computed(() => {
-  const { pick, pool } = props
+  const { pick, heroes } = props
   if (isEnergyPick(pick) || !MECHANIC_TAGS.get(pick.tag)?.gainsFromTags) return []
   return pick.mods.map((tag) => {
     const mods = MECHANIC_TAGS.get(tag)?.mods?.includes('ally') ? ['ally'] : []
     const brings = { tag, mods }
     return {
       pick: brings,
-      count: pool.filter((hero) => matchesPick(hero.tags, brings)).length,
+      count: heroes.filter(({ tags }) => matchesPick(tags, brings)).length,
     }
   })
 })

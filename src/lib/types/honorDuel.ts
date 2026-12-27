@@ -1,3 +1,5 @@
+import type { ItemTags } from './skill'
+
 export const EQUIPMENT_TIERS = ['rare', 'elite', 'epic', 'legendary'] as const
 
 export type EquipmentTier = (typeof EQUIPMENT_TIERS)[number]
@@ -8,11 +10,13 @@ export interface DuelEquipment {
   tier: EquipmentTier
   /** Whether the Honor Duel shop sells it. */
   shop?: boolean
+  tags?: ItemTags
 }
 
 export interface DuelArtifact {
   id: number
   name: string
+  tags?: ItemTags
 }
 
 /** A creature's data file. Its id is in the creatures' band of the hero ids. */
@@ -21,6 +25,7 @@ export interface DuelCreature {
   name: string
   faction: string
   range: number
+  tags?: ItemTags
 }
 
 export type HonorDuelItem =

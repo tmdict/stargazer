@@ -769,7 +769,7 @@ const SKILL = {
         <div class="help-rows">
           <span><kbd>Ctrl</kbd> <kbd>K</kbd></span>
           <p>
-            어느 페이지에서나 영웅과 스킬을 검색합니다. Mac에서는
+            어느 페이지에서나 영웅, 팬텀, 메아리, 명예의 결투, 가이드를 검색합니다. Mac에서는
             <span class="help-keys"><kbd>⌘</kbd> <kbd>K</kbd>입니다.</span>
           </p>
           <span><kbd>/</kbd></span>
@@ -863,15 +863,15 @@ const SKILL = {
         <IconFilter :size="18" />
         <span>
           <b>가이드</b>의 <RouterLink :to="guidePath('mechanics')">메커니즘 페이지</RouterLink>에서
-          메커니즘별 영웅을 모두 볼 수 있습니다. 둘 이상을 선택하면 모두 가진 영웅이, 영웅을
-          선택하면 그 영웅의 메커니즘이 표시됩니다.
+          메커니즘별 영웅, 팬텀, 메아리, 명예의 결투 아이템을 모두 볼 수 있습니다. 둘 이상을
+          선택하면 모두 가진 대상이, 영웅을 선택하면 그 영웅의 메커니즘이 표시됩니다.
         </span>
       </li>
       <li>
         <IconGlobe :size="18" />
         <span
-          ><RouterLink to="/skills">스킬 페이지</RouterLink>는 메아리와 팬텀 설명까지 16개 언어로
-          읽을 수 있습니다. 페이지 위쪽의 메뉴를 이용하세요.</span
+          ><RouterLink to="/skills">스킬 페이지</RouterLink>는 영웅은 물론 팬텀, 메아리, 명예의
+          결투까지 16개 언어로 읽을 수 있습니다. 페이지 위쪽의 메뉴를 이용하세요.</span
         >
       </li>
       <li>

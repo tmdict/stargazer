@@ -2,5 +2,8 @@
   "id": 7,
   "name": "leaf-of-life",
   "tier": "rare",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "heal": [{ "level": 1, "mods": ["hp-based", "self"] }]
+  }
 }

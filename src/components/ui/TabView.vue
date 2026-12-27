@@ -54,8 +54,10 @@ watch(
   { immediate: true },
 )
 
-// A tab that links to another page has no pane.
+// A tab that is a link has no pane to keep mounted: its page draws one when that
+// page shows this strip too.
 const paneTabs = computed(() => tabs.filter((tab) => !tab.to))
+const linkOpen = computed(() => tabs.some((tab) => tab.to && tab.key === active.value))
 
 // Links each pane to its TabList button (aria-controls / aria-labelledby).
 const uid = useId()
@@ -129,8 +131,8 @@ if (import.meta.env.DEV) {
         v-else
         :id="`${uid}-panel-${active}`"
         class="tab-pane"
-        role="tabpanel"
-        :aria-labelledby="`${uid}-tab-${active}`"
+        :role="linkOpen ? undefined : 'tabpanel'"
+        :aria-labelledby="linkOpen ? undefined : `${uid}-tab-${active}`"
       >
         <slot v-if="$slots[active]" :name="active" :active />
         <slot v-else :active />

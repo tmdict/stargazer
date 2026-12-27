@@ -1,8 +1,9 @@
 /* The tags and modifiers the hero data uses, read once: the vocabulary behind
- * every tag menu, chip and link. */
+ * every tag menu, chip and link of the heroes. The Mechanics guide builds its
+ * own, which has those of the items too. */
 
 import { compareCharacters } from '@/lib/filterOrder'
-import { ENERGY_KEY, mechanicKeys, totalEnergy } from '@/lib/mechanics'
+import { ENERGY_KEY, mechanicKeys, totalEnergy, type Tagged } from '@/lib/mechanics'
 import { MECHANIC_TAGS, type TagGroup } from '@/lib/mechanicTags'
 import { tagVocabulary, type ModifierKind, type TagVocabulary } from '@/lib/tags'
 import type { CharacterType } from '@/lib/types/character'
@@ -52,10 +53,16 @@ export interface MechanicSide {
 }
 
 /** Every mechanic as the Mechanics guide lists them: three sides, their groups,
- * and in each group the mechanics most heroes have first. */
-export function loadMechanicSides(): MechanicSide[] {
+ * and in each group first the mechanics that most of the heroes and items have. */
+export function mechanicSides(
+  tagged: readonly Tagged[],
+  vocabulary: TagVocabulary,
+): MechanicSide[] {
   const counts = new Map(
-    loadMechanicGroups().map(({ key, characters }) => [key, characters.length]),
+    [...vocabulary.keys()].map((tag) => [
+      tag,
+      tagged.filter(({ tags }) => Object.hasOwn(tags, tag)).length,
+    ]),
   )
   const keysOf = (group: TagGroup): string[] => {
     const tags = [...counts.keys()]

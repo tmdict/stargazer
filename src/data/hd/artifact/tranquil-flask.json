@@ -1,4 +1,9 @@
 {
   "id": 8,
-  "name": "tranquil-flask"
+  "name": "tranquil-flask",
+  "tags": {
+    "heal": [{ "level": 1, "mods": ["ally", "hp-based"] }],
+    "target-all": [{ "level": 2 }],
+    "true-damage": [{ "level": 2 }]
+  }
 }

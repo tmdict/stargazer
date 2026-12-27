@@ -2,5 +2,13 @@
   "id": 104,
   "name": "pioneers-choice",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "atk-up": [{ "level": 1, "mods": ["ally"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "max-hp-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "opening", "single"] }],
+    "unaffected": [{ "level": 1, "mods": ["ally", "opening"] }]
+  }
 }

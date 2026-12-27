@@ -2,5 +2,9 @@
   "id": 62,
   "name": "vine-hammer",
   "tier": "epic",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "enhanced-normal-attack": [{ "level": 1 }],
+    "true-damage": [{ "level": 1 }]
+  }
 }

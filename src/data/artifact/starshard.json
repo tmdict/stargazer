@@ -6,5 +6,11 @@
     "haste": 4.8,
     "hp": 10.2
   },
-  "tags": ["debuff"]
+  "tags": {
+    "atk-spd-down": [{ "level": 1 }],
+    "debuff": [{ "level": 1, "mods": ["global"] }],
+    "hp-damage": [{ "level": 1, "mods": ["current-hp"] }],
+    "target-all": [{ "level": 1 }],
+    "true-damage": [{ "level": 1 }]
+  }
 }

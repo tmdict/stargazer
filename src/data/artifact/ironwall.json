@@ -6,6 +6,12 @@
     "haste": 6,
     "vitality": 9
   },
+  "tags": {
+    "energy-recovery-up": [{ "level": 1, "mods": ["ally"] }],
+    "magic-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "phys-def-up": [{ "level": 1, "mods": ["ally"] }],
+    "shield": [{ "level": 1, "mods": ["ally", "hp-based"] }]
+  },
   "rules": [
     {
       "team": "ally",

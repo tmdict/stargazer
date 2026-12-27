@@ -11,6 +11,7 @@ import type { PhantimalType } from '@/lib/types/phantimal'
 import type { CharmData, CharmFile, HeroCharm, HeroCharms, TagAttachment } from '@/lib/types/skill'
 
 let characters: CharacterType[] | null = null
+let creatureFiles: DuelCreature[] | null = null
 let creatures: CharacterType[] | null = null
 let artifacts: ArtifactType[] | null = null
 let phantimals: PhantimalType[] | null = null
@@ -32,30 +33,35 @@ export function loadCharacters(): CharacterType[] {
   return characters
 }
 
-// Honor Duel's creatures in id order, in the shape of a hero. They stay out of
-// the hero list, so no picker, roster, skill page or import lists one, and a
-// lookup by id finds them (unitData, the game data store).
-export function loadCreatures(): CharacterType[] {
-  creatures ??= Object.values(
+/** Honor Duel's creatures in id order. */
+export function loadCreatureFiles(): DuelCreature[] {
+  creatureFiles ??= Object.values(
     import.meta.glob<DuelCreature>('@/data/hd/creature/*.json', {
       eager: true,
       import: 'default',
     }),
-  )
-    .sort((a, b) => a.id - b.id)
-    .map(({ id, name, faction, range }) => ({
-      id,
-      name,
-      faction,
-      class: PLACEHOLDER_NONE,
-      damage: PLACEHOLDER_NONE,
-      level: 'rare',
-      energy: [0],
-      range,
-      season: 0,
-      tags: {},
-      creature: true,
-    }))
+  ).sort((a, b) => a.id - b.id)
+  return creatureFiles
+}
+
+// The creatures in the shape of a hero. They stay out of the hero list, so no
+// picker, roster, skill page or import lists one, and a lookup by id finds them
+// (unitData, the game data store). Their tags name a creature's skills by their
+// place and not a hero's slots, so this shape goes without them.
+export function loadCreatures(): CharacterType[] {
+  creatures ??= loadCreatureFiles().map(({ id, name, faction, range }) => ({
+    id,
+    name,
+    faction,
+    class: PLACEHOLDER_NONE,
+    damage: PLACEHOLDER_NONE,
+    level: 'rare',
+    energy: [0],
+    range,
+    season: 0,
+    tags: {},
+    creature: true,
+  }))
   return creatures
 }
 

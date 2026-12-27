@@ -6,7 +6,6 @@ import IconCaret from './IconCaret.vue'
 import IconGlobe from './IconGlobe.vue'
 import { useDropdown } from '@/composables/useDropdown'
 import { usePanelFit } from '@/composables/usePanelFit'
-import { skillPath } from '@/lib/skillPath'
 import { SKILL_LOCALES, type SkillLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
 import { opensElsewhere } from '@/utils/linkClicks'
@@ -14,16 +13,16 @@ import { opensElsewhere } from '@/utils/linkClicks'
 import '@/styles/modal.css'
 
 // Globe dropdown for the skill-text language, distinct from the header's
-// site-language menu. `links` mode (skill pages) renders real hrefs to the
-// sibling locale URLs; `select` mode (the skill, artifact and phantimal
+// site-language menu. `links` mode (pages of skill text) renders real hrefs to
+// the sibling locale URLs; `select` mode (the skill, artifact and phantimal
 // modals) emits and lets the caller own the chunk loading. An explicit pick
 // persists the preference in both modes; only picks persist (URL visits never
 // do).
 const props = defineProps<{
   current: SkillLocale
   mode: 'links' | 'select'
-  /** Hero slug for links mode. */
-  slug?: string
+  /** The page in a language, for links mode. */
+  linkTo?: (locale: SkillLocale) => string
 }>()
 
 const emit = defineEmits<{ select: [locale: SkillLocale] }>()
@@ -75,11 +74,11 @@ const pickSelect = (locale: SkillLocale) => {
          links in the DOM, so the baked HTML carries crawlable hrefs to every
          language of this page. -->
     <div v-show="open" ref="panel" class="panel" :style="{ maxHeight: panelMaxHeight }">
-      <template v-if="mode === 'links' && slug">
+      <template v-if="mode === 'links' && linkTo">
         <RouterLink
           v-for="l in SKILL_LOCALES"
           :key="l.code"
-          :to="skillPath(l.code, slug)"
+          :to="linkTo(l.code)"
           class="item"
           :class="{ 'is-selected': l.code === current }"
           @click="pickLink(l.code, $event)"

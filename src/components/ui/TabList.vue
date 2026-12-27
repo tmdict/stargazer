@@ -9,7 +9,8 @@ export interface TabItem {
   // fit the sheet's width, and in a wide-screen strip too narrow for the labels.
   shortLabel?: string
   badge?: number | string
-  // The address of another page: the tab is a link to it and has no content here.
+  // The address of a page: the tab is a link to it. A page that shows this strip
+  // too names its own tab as the open one, and draws that tab's pane.
   to?: string
   // The lists inside this tab, which TabView offers while the tab is open.
   secondary?: SecondaryTab[]
@@ -31,6 +32,7 @@ const { tabs, ariaId } = defineProps<{
 const active = defineModel<T>({ required: true })
 
 const showStrip = computed(() => tabs.length > 1)
+const linksAlone = computed(() => tabs.every((tab) => tab.to))
 
 // Keys come from the host's own tabs array, so they satisfy the host's model type.
 const select = (key: string) => {
@@ -69,10 +71,15 @@ watch([active, () => tabs.length], revealActive, { flush: 'post' })
 
 <template>
   <div v-if="showStrip" class="tab-bar">
-    <div ref="strip" class="tab-buttons" role="tablist" @keydown="onKeydown">
+    <div
+      ref="strip"
+      class="tab-buttons"
+      :role="linksAlone ? undefined : 'tablist'"
+      @keydown="onKeydown"
+    >
       <template v-for="(tab, index) in tabs" :key="tab.key">
         <span v-if="index" class="tab-gap" role="presentation" />
-        <RouterLink v-if="tab.to" :to="tab.to" class="tab-btn">
+        <RouterLink v-if="tab.to" :to="tab.to" :class="['tab-btn', { active: active === tab.key }]">
           <span>{{ tab.label }}</span>
         </RouterLink>
         <button

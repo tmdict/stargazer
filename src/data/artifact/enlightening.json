@@ -6,7 +6,11 @@
     "atk-spd": 7.2,
     "hp": 11.4
   },
-  "tags": ["temp-buff"],
+  "tags": {
+    "atk-spd-up": [{ "level": 1, "mods": ["ally"] }],
+    "temp-buff": [{ "level": 1, "mods": ["ally", "opening", "single"] }],
+    "unaffected": [{ "level": 1, "mods": ["ally", "opening"] }]
+  },
   "rules": [
     {
       "team": "ally",

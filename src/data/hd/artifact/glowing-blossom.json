@@ -1,4 +1,9 @@
 {
   "id": 14,
-  "name": "glowing-blossom"
+  "name": "glowing-blossom",
+  "tags": {
+    "energy-battery": [{ "level": 1 }],
+    "hp-loss": [{ "level": 1 }],
+    "shield": [{ "level": 2, "mods": ["ally", "hp-based"] }]
+  }
 }

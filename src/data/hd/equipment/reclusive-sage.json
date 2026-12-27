@@ -2,5 +2,12 @@
   "id": 102,
   "name": "reclusive-sage",
   "tier": "legendary",
-  "shop": false
+  "shop": false,
+  "tags": {
+    "dmg-boost": [{ "level": 1, "mods": ["self"] }],
+    "dmg-reduction": [{ "level": 1, "mods": ["self"] }],
+    "haste": [{ "level": 1, "mods": ["self"] }],
+    "heal": [{ "level": 1, "mods": ["hp-based", "self"] }],
+    "invincibility": [{ "level": 1, "mods": ["opening", "self"] }]
+  }
 }

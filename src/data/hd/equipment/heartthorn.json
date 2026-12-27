@@ -2,5 +2,8 @@
   "id": 46,
   "name": "heartthorn",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "crit-up": [{ "level": 1, "mods": ["self"] }]
+  }
 }

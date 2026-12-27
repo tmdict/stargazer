@@ -2,14 +2,15 @@
 import { computed } from 'vue'
 
 import BaseModal from './BaseModal.vue'
-import SkillSection from '@/components/skill/SkillSection.vue'
+import SkillItemText from '@/components/skill/SkillItemText.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
 import type { ArtifactType } from '@/lib/types/artifact'
 import { useI18nStore } from '@/stores/i18n'
 import { formatArtifactStats } from '@/utils/artifactStats'
+import { itemTextParts } from '@/utils/itemText'
 import { localizedDisplayName } from '@/utils/nameFormatting'
-import { gameLabel } from '@/utils/skillLabels'
+import { seasonName } from '@/utils/skillLabels'
 import { getSkillLanguage } from '@/utils/skillLocale'
 
 interface Props {
@@ -37,11 +38,6 @@ const title = computed(
 )
 
 const stats = computed(() => formatArtifactStats(props.artifact.stats, i18n.currentLocale))
-
-// Level 1 is the base effect, 2+ are upgrades.
-const effectLevels = computed(() =>
-  (text.value?.levels ?? []).map((description, i) => ({ level: i + 1, description })),
-)
 </script>
 
 <template>
@@ -53,21 +49,15 @@ const effectLevels = computed(() =>
     <template #default>
       <h1 class="detail-title">{{ title }}</h1>
       <div class="artifact-stats meta-chips" :lang="i18n.currentLocale">
-        <span class="meta-chip stat-chip">
-          {{ gameLabel('season', i18n.currentLocale) }} {{ artifact.season }}
-        </span>
+        <span class="meta-chip stat-chip">{{
+          seasonName(artifact.season, i18n.currentLocale)
+        }}</span>
         <span v-for="stat in stats" :key="stat.key" class="meta-chip stat-chip">
           {{ stat.label }} <strong>{{ stat.value }}</strong>
         </span>
       </div>
 
-      <template v-if="applied || failed">
-        <SkillSection v-if="effectLevels.length" :levels="effectLevels" />
-        <!-- A season can ship before the data pack carries its text. -->
-        <p v-else class="details-pending" :lang="i18n.currentLocale">
-          {{ i18n.t(failed ? 'app.skill-load-failed' : 'app.skill-details-pending') }}
-        </p>
-      </template>
+      <SkillItemText v-if="applied || failed" :parts="itemTextParts(text)" :failed />
     </template>
   </BaseModal>
 </template>

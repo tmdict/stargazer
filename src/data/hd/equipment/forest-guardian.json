@@ -2,5 +2,8 @@
   "id": 36,
   "name": "forest-guardian",
   "tier": "elite",
-  "shop": true
+  "shop": true,
+  "tags": {
+    "heal": [{ "level": 1, "mods": ["ally", "atk-based"] }]
+  }
 }

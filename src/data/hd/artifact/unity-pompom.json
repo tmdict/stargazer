@@ -1,4 +1,11 @@
 {
   "id": 29,
-  "name": "unity-pompom"
+  "name": "unity-pompom",
+  "tags": {
+    "dmg-reduction": [{ "level": 1, "mods": ["ally"] }],
+    "haste": [{ "level": 1, "mods": ["ally", "global", "opening"] }],
+    "stun": [{ "level": 1 }],
+    "target-all": [{ "level": 1 }],
+    "true-damage": [{ "level": 1 }]
+  }
 }
