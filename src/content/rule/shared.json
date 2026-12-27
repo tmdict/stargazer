@@ -502,5 +502,41 @@
     "id": "Peta V",
     "vi": "Bản Đồ V",
     "th": "แผนที่ V"
+  },
+  "teammate-passed-over": {
+    "en": "A teammate nobody can target when a battle starts, such as Scarlita, is passed over, and the next one is targeted instead.",
+    "ja": "戦闘開始時に誰の対象にもならない同じチームのユニット（スケッギョルドなど）は飛ばされ、代わりに次のユニットが対象になります。",
+    "ko": "전투 시작 시 누구의 대상도 될 수 없는 같은 팀 영웅(예: 스칼리타)은 건너뛰고, 그다음 영웅을 대신 대상으로 삼습니다.",
+    "zh": "战斗开始时任何人都无法选中的队友（例如斯克嘉莉德）会被跳过，改为选择下一个队友。",
+    "zh-tw": "戰鬥開始時任何人都無法選中的隊友（例如斯克嘉莉德）會被跳過，改為選擇下一個隊友。",
+    "ru": "Союзник, которого в начале битвы никто не может выбрать целью, например Скарлита, пропускается, и вместо него целью становится следующий.",
+    "fr": "Un coéquipier que personne ne peut cibler au début du combat, comme Scarlita, est ignoré, et le suivant est ciblé à sa place.",
+    "de": "Ein Verbündeter, den zu Kampfbeginn niemand anvisieren kann, zum Beispiel Scarlita, wird übersprungen, und stattdessen wird der nächste in der Reihenfolge anvisiert.",
+    "es": "Un compañero de equipo al que nadie puede elegir como objetivo al comienzo de la batalla, como Scarlita, se omite, y en su lugar se elige al siguiente.",
+    "pt": "Um companheiro de equipe que ninguém pode ter como alvo no início da batalha, como Scarlita, é ignorado, e o próximo é escolhido no lugar dele.",
+    "it": "Un compagno di squadra che nessuno può prendere di mira a inizio battaglia, come Scarlita, viene saltato, e al suo posto viene scelto il successivo.",
+    "pl": "Sojusznik, którego na początku bitwy nikt nie może obrać za cel, na przykład Scarlita, zostaje pominięty, a zamiast niego celem staje się następny.",
+    "tr": "Savaş başladığında kimsenin hedef alamadığı bir takım arkadaşı, örneğin Scarlita, atlanır ve onun yerine sıradaki takım arkadaşı hedef alınır.",
+    "id": "Rekan setim yang tidak dapat ditargetkan oleh siapa pun saat pertempuran dimulai, seperti Scarlita, akan dilewati, dan rekan berikutnya ditargetkan sebagai gantinya.",
+    "vi": "Đồng đội mà không ai có thể chọn làm mục tiêu khi trận chiến bắt đầu, như Scarlita, sẽ bị bỏ qua, và đồng đội tiếp theo sẽ được chọn làm mục tiêu thay thế.",
+    "th": "เพื่อนร่วมทีมที่ไม่มีใครเลือกเป็นเป้าหมายได้ตอนเริ่มต้นการต่อสู้ เช่น สการ์ลิตา จะถูกข้ามไป และคนถัดไปจะถูกเลือกเป็นเป้าหมายแทน"
+  },
+  "opponent-passed-over": {
+    "en": "An opponent who is already invincible or cannot be targeted is passed over, and the next one is targeted instead. Frieren is targeted only when no other opponent can be.",
+    "ja": "すでに無敵状態または選択不可状態の相手は飛ばされ、代わりに次の相手が対象になります。フリーレンが対象になるのは、ほかに対象にできる相手がいない場合だけです。",
+    "ko": "이미 무적 또는 선택 불가 상태인 상대는 건너뛰고, 그다음 상대를 대신 대상으로 삼습니다. 대상으로 삼을 수 있는 다른 상대가 없을 때에만 프리렌이 대상이 됩니다.",
+    "zh": "已处于无敌或不可选中状态的对手会被跳过，改为选择下一名对手。只有在没有其他对手可选时，才会选择芙莉莲。",
+    "zh-tw": "已經無敵或無法被選中的對手會被跳過，改為選擇下一名對手。只有在沒有其他對手可選時，才會選擇芙莉蓮。",
+    "ru": "Противник, который уже неуязвим или не может быть выбран целью, пропускается, и вместо него целью становится следующий. Фрирен становится целью, только если никого из других противников выбрать нельзя.",
+    "fr": "Un adversaire déjà invincible ou impossible à cibler est ignoré, et le suivant est ciblé à sa place. Frieren n'est ciblée que si aucun autre adversaire ne peut l'être.",
+    "de": "Ein Gegner, der bereits unbesiegbar oder nicht anvisierbar ist, wird übersprungen, und stattdessen wird der nächste in der Reihenfolge anvisiert. Frieren wird nur anvisiert, wenn kein anderer Gegner anvisiert werden kann.",
+    "es": "Un oponente que ya es invencible o al que no se puede elegir como objetivo se omite, y en su lugar se elige al siguiente. Frieren solo es elegida cuando no se puede elegir a ningún otro oponente.",
+    "pt": "Um adversário que já está invencível ou que não pode ser alvo é ignorado, e o próximo é escolhido no lugar dele. Frieren só é escolhida quando nenhum outro adversário pode ser alvo.",
+    "it": "Un avversario già invincibile o che non può essere preso di mira viene saltato, e al suo posto viene scelto il successivo. Frieren viene scelta solo quando nessun altro avversario può essere preso di mira.",
+    "pl": "Przeciwnik, który jest już niewrażliwy lub którego nie można obrać za cel, zostaje pominięty, a zamiast niego celem staje się następny. Frieren staje się celem tylko wtedy, gdy nie można obrać za cel żadnego innego przeciwnika.",
+    "tr": "Zaten dokunulmaz olan veya hedef alınamayan bir rakip atlanır ve onun yerine sıradaki rakip hedef alınır. Frieren yalnızca başka hiçbir rakip hedef alınamadığında hedef alınır.",
+    "id": "Lawan yang sudah invincible atau tidak dapat ditargetkan akan dilewati, dan lawan berikutnya ditargetkan sebagai gantinya. Frieren hanya ditargetkan jika tidak ada lawan lain yang dapat ditargetkan.",
+    "vi": "Đối thủ đã ở trạng thái bất khả chiến bại hoặc không thể bị chọn làm mục tiêu sẽ bị bỏ qua, và đối thủ tiếp theo sẽ được chọn làm mục tiêu thay thế. Frieren chỉ bị chọn làm mục tiêu khi không thể chọn đối thủ nào khác.",
+    "th": "คู่ต่อสู้ที่เป็นอมตะอยู่แล้วหรือถูกเลือกเป็นเป้าหมายไม่ได้จะถูกข้ามไป และคนถัดไปจะถูกเลือกเป็นเป้าหมายแทน ฟรีเรนจะถูกเลือกเป็นเป้าหมายเฉพาะเมื่อไม่มีคู่ต่อสู้คนอื่นที่เลือกได้เท่านั้น"
   }
 }

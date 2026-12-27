@@ -3,11 +3,14 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { toPhantimalId } from '@/lib/characters/phantimal'
 import { Grid } from '@/lib/grid'
 import { artifactTargetArrows } from '@/lib/skills/artifact'
+import { SkillManager } from '@/lib/skills/skill'
 import { Team } from '@/lib/types/team'
-import { placeOnTile, removeFromTile } from '../fixtures/skills'
+import { NO_LOOKUPS, placeOnTile, removeFromTile } from '../fixtures/skills'
 
 const targetHexIds = (grid: Grid, team: Team, artifactName: string) =>
-  artifactTargetArrows(grid, team, artifactName).map((arrow) => arrow.toHex.getId())
+  artifactTargetArrows(grid, team, artifactName, new SkillManager(NO_LOOKUPS)).map((arrow) =>
+    arrow.toHex.getId(),
+  )
 
 describe('artifact targeting', () => {
   let grid: Grid

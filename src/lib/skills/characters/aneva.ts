@@ -3,6 +3,7 @@ import { Team } from '../../types/team'
 import { registerSkill } from '../registry'
 import type { SkillContext, SkillTargetInfo } from '../skill'
 import { createTargetingSkill } from '../utils/builders'
+import { targetable } from '../utils/check'
 import { SKILL_COLORS } from '../utils/colors'
 import { mirrorHex } from '../utils/symmetry'
 import { getCandidates } from '../utils/targeting'
@@ -34,6 +35,7 @@ registerSkill(
     characterId: 133,
     color: SKILL_COLORS.purple,
     arrowType: 'enemy',
+    check: targetable('enemy'),
     calculateTarget,
   }),
 )

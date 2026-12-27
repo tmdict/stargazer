@@ -102,7 +102,8 @@ const SKILL = {
         <p>
           Turn on <b>Skills</b>. Arrows show which enemy each hero goes after, and skill ranges show
           up on the map. Its menu turns these off for one hero or artifact at a time, or for all of
-          Ally or Enemy.
+          Ally or Enemy. A faint dashed arrow points at a hero who is passed over because they can't
+          be targeted as the battle starts, like Damian.
         </p>
       </li>
       <li>

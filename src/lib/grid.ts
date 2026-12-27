@@ -90,6 +90,21 @@ export class Grid {
     return this.tiles
   }
 
+  // This board without the units on some tiles, for a pick to read.
+  without(hexIds: ReadonlySet<number>): Grid {
+    const bare = (tile: GridTile): GridTile =>
+      hexIds.has(tile.hex.getId()) ? { ...tile, characterId: undefined, team: undefined } : tile
+    const view = Object.create(this) as Grid
+    view.getAllTiles = () => this.getAllTiles().map(bare)
+    view.getTileById = (hexId) => bare(this.getTileById(hexId))
+    view.getTile = (hex) => bare(this.getTile(hex))
+    view.getTileOrUndefined = (hex) => {
+      const tile = this.getTileOrUndefined(hex)
+      return tile && bare(tile)
+    }
+    return view
+  }
+
   setState(hex: Hex, state: State): void {
     this.getTile(hex).state = state
   }

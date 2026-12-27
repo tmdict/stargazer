@@ -16,6 +16,16 @@ A team's candidates are every occupied tile of that team, companions, phantimals
 
 Two adjacent-tile picks look easy to merge but differ on purpose. `findAdjacentPriorityTarget` (Daimon, phantimal Spirit Marks) tries up to three neighbours toward the team's back or front: straight behind or ahead, then the side neighbour in the caster's row, then the other diagonal. Neighbours off the board drop out of the chain. `findUnitBehind` (Gunnar, Hugin, Thador, Ulmus) checks only the tile straight behind and ignores the diagonals even when they exist, and `findUnitInFront` (Shadewing, Tephesia) does the same with the tile straight ahead.
 
+## Units a pick passes over
+
+Some skills ask whether a unit can be picked and take the next one in their own order when it cannot. Such a skill has a `check`: the side it applies to, the protections it passes over, those it leaves for last, and whether it takes anyone when everyone is protected. `targetable(side)` is the usual one. A skill without a check takes its pick whatever protects it, because the game does.
+
+A pick is never rewritten for this. `pickChecked` (`utils/check.ts`) asks the same search again on a board without the units ruled out, so every ordering above works with a check.
+
+`opensWith` in the skill lookups says which units are protected. A board counts only what stands before any unit acts, since that holds whichever side attacks. Most protections keep off the other team alone, and some a unit's own team as well. One that depends on a pick must not be a protection that same pick asks about: the two would ask each other without end.
+
+`passedOver` on the target info holds the units the pick came to first. They stay out of `metadata.arrows`, which the placement engine counts as units the skill reaches.
+
 ## Row scans
 
 The only row that matters on this board is the diagonal row, `q - r` (`Hex.getDiagonal`). Hex ids increase along a row from a team's back to its front. `ScanDirection` names one end of the scanned team's axis (`FRONTMOST` or `REARMOST`), and each helper resolves it per team.
@@ -53,7 +63,9 @@ The shared helpers cover orderings that run one way along a team's axis. A rule 
 
 A pick that can only be a unit next to the hero highlights that unit's tile, since an arrow between neighbours is too short to read and another arrow can hide it. A pick that can be further away draws an arrow. Two kinds of pick are drawn otherwise: Reinier highlights both tiles of the pair he swaps, and a pick that says what each unit is for puts a badge on it (Himmel's three classes, a Spirit Mark).
 
-`createTargetingSkill` runs the pick on activate and on every update, stores a hit with `setSkillTarget`, and clears a miss. With `arrowType` set, the factory draws one arrow from caster to target, and a hit needs a concrete `targetHexId`. With it omitted, the skill fills `metadata.arrows` itself (Ravion's two rearmost allies, Saida's two nearest, Aliceth's ally and enemy, Thane's three duels, Lorsan's nearest and farthest enemy). `createTileHighlightSkill` paints the target tile instead and unpaints the previous target before repainting.
+`createTargetingSkill` runs the pick on activate and on every update, stores a hit with `setSkillTarget`, and clears a miss. With `arrowType` set, the factory draws one arrow from caster to target, and a hit needs a concrete `targetHexId` or a unit passed over. With it omitted, the skill fills `metadata.arrows` itself (Ravion's two rearmost allies, Saida's two nearest, Aliceth's ally and enemy, Thane's three duels, Lorsan's nearest and farthest enemy). `createTileHighlightSkill` paints the target tile instead and unpaints the previous target before repainting.
+
+A faint dashed arrow in the skill's own color points at each unit passed over, so that an arrow that skips the rearmost ally does not read as a wrong pick. When nobody else is left to pick, the dashed arrow is the only one.
 
 ## Related documentation
 

@@ -201,7 +201,7 @@ function sidesOf(board: BoardState): Side[] {
     const artifact = artifactId == null ? undefined : artifacts.get(artifactId)
     if (artifact) {
       side.landings.push(
-        landing(artifact.name, null, team, artifactReach(grid, team, artifact.name)),
+        landing(artifact.name, null, team, artifactReach(grid, manager, team, artifact.name)),
       )
     }
     return side

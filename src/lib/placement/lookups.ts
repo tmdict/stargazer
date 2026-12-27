@@ -1,7 +1,8 @@
 /* The placement engine's lookups over Stargazer's own data files. */
 
-import { UNIT_LOOKUPS, unitData } from '@/lib/characters/unitData'
+import { unitData } from '@/lib/characters/unitData'
 import { getCharmForHero, loadArtifacts, loadCharacters } from '@/lib/dataLoader'
+import { BOARD_LOOKUPS } from '../opening/before'
 import { matchesFilter } from './lists'
 import type { PlacementLookups } from './types'
 
@@ -10,7 +11,7 @@ const heroes = [...heroById.values()].filter((hero) => !hero.placeholder)
 const artifactById = new Map(loadArtifacts().map((artifact) => [artifact.id, artifact]))
 
 export const PLACEMENT_LOOKUPS: PlacementLookups = {
-  ...UNIT_LOOKUPS,
+  ...BOARD_LOOKUPS,
   rulesOf: (id) => unitData(id)?.rules ?? [],
   charmOf: (id) => {
     const hero = heroById.get(id)

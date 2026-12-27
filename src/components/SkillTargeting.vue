@@ -7,6 +7,7 @@ import GridLine from './grid/GridLine.vue'
 import { useArrowStyle } from '@/composables/useArrowLayer'
 import { useGridContext } from '@/composables/useGridContext'
 import { ATTR_SKILL_MODE } from '@/lib/characters/attributes'
+import { findCharacterHex } from '@/lib/characters/character'
 import type { Hex } from '@/lib/hex'
 import { ARTIFACT_RADIUS } from '@/lib/layout'
 import { getCharacterSkill } from '@/lib/skills/skill'
@@ -57,22 +58,42 @@ function targetingColor(key: string): string | undefined {
   return SKILL_MODES[characterId]?.modes[mode]?.color ?? color
 }
 
+function casterHexId(key: string): number | null {
+  const parsed = parseSkillKey(key)
+  return parsed && findCharacterHex(ctx.grid, parsed.characterId, Number(parsed.team) as Team)
+}
+
 const arrowsToRender = computed(() => {
-  const arrows: Array<{ key: string; fromHex: Hex; toHex: Hex; color: string }> = []
+  const arrows: Array<{
+    key: string
+    fromHex: Hex
+    toHex: Hex
+    color: string
+    passedOver: boolean
+  }> = []
 
   for (const [key, targetInfo] of skillTargets.value) {
     const color = targetingColor(key)
     if (!color) continue
 
-    targetInfo.metadata?.arrows?.forEach((arrow, idx) => {
-      if (!bothVisible(arrow.fromHexId, arrow.toHexId)) return
+    const add = (name: string, fromHexId: number, toHexId: number, passedOver: boolean) => {
+      if (!bothVisible(fromHexId, toHexId)) return
       arrows.push({
-        key: `${key}-arrow-${idx}`,
-        fromHex: ctx.grid.getHexById(arrow.fromHexId),
-        toHex: ctx.grid.getHexById(arrow.toHexId),
+        key: `${key}-${name}`,
+        fromHex: ctx.grid.getHexById(fromHexId),
+        toHex: ctx.grid.getHexById(toHexId),
         color,
+        passedOver,
       })
+    }
+
+    const from = casterHexId(key)
+    targetInfo.passedOver?.forEach((hexId, idx) => {
+      if (from !== null) add(`passed-${idx}`, from, hexId, true)
     })
+    targetInfo.metadata?.arrows?.forEach((arrow, idx) =>
+      add(`arrow-${idx}`, arrow.fromHexId, arrow.toHexId, false),
+    )
   }
 
   const pair = (from: Hex, to: Hex) => `${from.getId()}>${to.getId()}`
@@ -133,6 +154,8 @@ const linesToRender = computed(() =>
       :stroke-width="arrowStyle.strokeWidth"
       :arrowhead-size="arrowStyle.arrowheadSize"
       :arc="!arrow.mutual"
+      :dashed="arrow.passedOver"
+      :class="{ 'passed-over': arrow.passedOver }"
     />
     <GridArrow
       v-for="arrow in artifactArrowsToRender"
@@ -145,11 +168,17 @@ const linesToRender = computed(() =>
       :arrowhead-size="arrowStyle.arrowheadSize"
       :start-radius="ARTIFACT_RADIUS"
       :arc="false"
+      :dashed="arrow.passedOver"
+      :class="{ 'passed-over': arrow.passedOver }"
     />
   </GridArrowLayer>
 </template>
 
 <style scoped>
+.passed-over {
+  opacity: 0.45;
+}
+
 .skill-arrow-layer {
   z-index: var(--z-arrows);
 }

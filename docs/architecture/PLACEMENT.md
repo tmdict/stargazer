@@ -10,13 +10,13 @@ The PvP team generator is its main caller. It draws a board in the engine's form
 
 `placeTeam(team, layout, data, lookups)` (`engine.ts`) returns the placement it picks, the best score found, how many placements were about as good and the tiles each hero stands on among them. Three inputs come from outside the engine:
 
-| Input     | From                                                                                            | Holds                                                                                                                            |
-| --------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Rules     | `rules` in each hero's, phantimal's, artifact's and charm's data file (`src/lib/types/rule.ts`) | What the engine wants from one effect: who it should land on, or what it should reach.                                           |
-| `data`    | `placement` in the PvP data file (`PlacementData`), with what its callers add to it             | The lists the rules name, the heroes who lean to the front or the back, the weights, pick rates, and what a `strike` goal reads. |
-| `lookups` | `PLACEMENT_LOOKUPS` (`lookups.ts`), over the data files                                         | Each unit's faction, class and rules, whether it is melee, each hero's charm and each artifact's rules.                          |
+| Input     | From                                                                                            | Holds                                                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rules     | `rules` in each hero's, phantimal's, artifact's and charm's data file (`src/lib/types/rule.ts`) | What the engine wants from one effect: who it should land on, or what it should reach.                                                       |
+| `data`    | `placement` in the PvP data file (`PlacementData`), with what its callers add to it             | The lists the rules name, the heroes who lean to the front or the back, the weights, pick rates, and what a `strike` goal reads.             |
+| `lookups` | `PLACEMENT_LOOKUPS` (`lookups.ts`), over the data files                                         | Each unit's faction, class and rules, whether it is melee, what protects it as a battle starts, each hero's charm and each artifact's rules. |
 
-The engine imports from `src/lib` alone, and its lookups from the data loader, so its tests run it without a page. It reads the map's tiles and buff tiles from `layout` (`MapLayout`, `src/lib/maps.ts`), never from `data`. The layout's key seeds the search and picks the enemies' pick rates in `data`. Buff tiles come from the board's mode list ([Teams](./TEAMS.md#modes-and-types)), or on the Arena from the board itself ([Grid](./GRID.md)), and fit checks place both maps without them, so a lineup's share measures its own effects alone and does not depend on the mode that asked.
+The engine imports from `src/lib` alone, so its tests run it without a page. It reads the map's tiles and buff tiles from `layout` (`MapLayout`, `src/lib/maps.ts`), never from `data`. The layout's key seeds the search and picks the enemies' pick rates in `data`. Buff tiles come from the board's mode list ([Teams](./TEAMS.md#modes-and-types)), or on the Arena from the board itself ([Grid](./GRID.md)), and fit checks place both maps without them, so a lineup's share measures its own effects alone and does not depend on the mode that asked.
 
 ## The board
 
@@ -24,7 +24,7 @@ The engine imports from `src/lib` alone, and its lookups from the data loader, s
 
 ## Scoring
 
-`PlacementScorer` (`score.ts`) scores the board as it stands. Each rule reads where its effect lands from the unit's skill: the skill's target and arrows, and the tiles it marks (`getMarkedTiles`, [Skills](./SKILLS.md)). A rule for an effect Stargazer draws no skill for, such as every charm's, names its tile instead (`tile`), and an artifact's rule reads the artifact's arrows (`reach.ts`). A rule for an effect the battle aims names its tiles too: Reinier's swap takes any teammate next to him whose tile an enemy tile mirrors, so his rule names those tiles.
+`PlacementScorer` (`score.ts`) scores the board as it stands. Each rule reads where its effect lands from the unit's skill: the skill's target and arrows, and the tiles it marks (`getMarkedTiles`, [Skills](./SKILLS.md)). A rule for an effect Stargazer draws no skill for, such as every charm's, names its tile instead (`tile`), and an artifact's rule reads the artifact's arrows (`reach.ts`). A unit a pick [passes over](./skills/TARGETING.md#units-a-pick-passes-over) is not reached. A rule for an effect the battle aims names its tiles too: Reinier's swap takes any teammate next to him whose tile an enemy tile mirrors, so his rule names those tiles.
 
 A list names heroes best first and can bring in another list's heroes at that point. It can hold one line: below it order stops mattering, and an `every` entry adds each hero whose class, range or damage type matches.
 

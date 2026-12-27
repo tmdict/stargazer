@@ -245,7 +245,7 @@ export class PlacementScorer {
     const artifact = team.artifact === undefined ? undefined : lookups.artifactOf(team.artifact)
     for (const rule of artifact?.rules ?? []) {
       this.addEffect('artifact', artifact!.name, undefined, rule, (b) => [
-        artifactReach(b.grid, Team.ALLY, artifact!.name),
+        artifactReach(b.grid, b.manager, Team.ALLY, artifact!.name),
       ])
     }
 

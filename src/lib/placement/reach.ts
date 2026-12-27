@@ -114,9 +114,11 @@ export function tileReach(
   return { landed: found == null ? [] : [found], marked: [] }
 }
 
-export function artifactReach(grid: Grid, team: Team, name: string): Reach {
+export function artifactReach(grid: Grid, manager: SkillManager, team: Team, name: string): Reach {
   return {
-    landed: artifactTargetArrows(grid, team, name).map((arrow) => arrow.toHex.getId()),
+    landed: artifactTargetArrows(grid, team, name, manager)
+      .filter((arrow) => !arrow.passedOver)
+      .map((arrow) => arrow.toHex.getId()),
     marked: [],
   }
 }

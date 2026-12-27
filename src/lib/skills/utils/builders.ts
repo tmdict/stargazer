@@ -33,6 +33,26 @@ import type {
   SkillTargetInfo,
   TilePaint,
 } from '../skill'
+import { namedTiles, pickOnBoard, type PickCheck } from './check'
+
+// Runs a skill's search past the units its check rules out.
+function runChecked(
+  check: PickCheck | undefined,
+  search: (context: SkillContext) => SkillTargetInfo | null,
+): (context: SkillContext) => SkillTargetInfo | null {
+  if (!check) return search
+  return (ctx) => {
+    const { answer, passedOver } = pickOnBoard(
+      check,
+      ctx,
+      ctx.skillManager.protectionsOn(ctx.grid, check),
+      (grid) => search(grid === ctx.grid ? ctx : { ...ctx, grid }),
+      namedTiles,
+    )
+    if (!passedOver.length) return answer
+    return { ...(answer ?? { targetHexId: null, targetCharacterId: null }), passedOver }
+  }
+}
 
 interface TargetingSkillConfig {
   id: string
@@ -45,6 +65,8 @@ interface TargetingSkillConfig {
    * build their own arrows (e.g. multi-target skills like Ravion).
    */
   arrowType?: 'ally' | 'enemy'
+  /** Whom the pick passes over. A skill without one takes anyone. */
+  check?: PickCheck
   calculateTarget: (context: SkillContext) => SkillTargetInfo | null
 }
 
@@ -59,13 +81,15 @@ interface TargetingSkillConfig {
  * returned object's registry field.
  */
 export function createTargetingSkill(config: TargetingSkillConfig): Skill {
-  const { id, color, arrowType, calculateTarget } = config
+  const { id, color, arrowType, check } = config
+  const calculateTarget = runChecked(check, config.calculateTarget)
 
   const isHit = (info: SkillTargetInfo | null): info is SkillTargetInfo => {
     if (info === null) return false
-    // When arrowType is set, target must have a concrete hex to point at.
+    // When arrowType is set, target must have a concrete hex to point at, or
+    // somebody passed over to show.
     // Otherwise the caller is expected to populate arrows itself.
-    return arrowType === undefined || info.targetHexId !== null
+    return arrowType === undefined || info.targetHexId !== null || !!info.passedOver
   }
 
   const apply = (ctx: SkillContext, info: SkillTargetInfo): void => {
@@ -85,6 +109,8 @@ export function createTargetingSkill(config: TargetingSkillConfig): Skill {
     id,
     characterId: config.characterId,
     targetingColorModifier: color,
+    check,
+    aim: calculateTarget,
     onActivate(ctx) {
       const info = calculateTarget(ctx)
       if (isHit(info)) apply(ctx, info)
@@ -126,6 +152,7 @@ export function createTileHighlightSkill(config: TileHighlightSkillConfig): Skil
   return {
     id,
     characterId: config.characterId,
+    aim: calculateTarget,
     onActivate(ctx) {
       updateTargets(ctx)
     },

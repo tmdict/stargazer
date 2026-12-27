@@ -12,12 +12,12 @@ import { ruleCards } from '@/lib/placement/formationRules'
 import { effectName, effectVerb, goalWord } from '@/lib/placement/goals'
 import { skillReach } from '@/lib/placement/reach'
 import { artifactTargetArrows } from '@/lib/skills/artifact'
-import { hasSkill } from '@/lib/skills/skill'
+import { hasSkill, SkillManager } from '@/lib/skills/skill'
 import type { Rule } from '@/lib/types/rule'
 import type { CharmFile } from '@/lib/types/skill'
 import { Team } from '@/lib/types/team'
 import { loadAppLocales } from '@/utils/localeLoader'
-import { activeOnFullBoard, placeOnTile } from './fixtures/skills'
+import { activeOnFullBoard, NO_LOOKUPS, placeOnTile } from './fixtures/skills'
 
 const FIELDS = new Set(['team', 'goal', 'tile', 'distance', 'from', 'weight', 'hard', 'note'])
 const LIST_GOALS = new Set(['target', 'avoid', 'include', 'strike'])
@@ -112,7 +112,10 @@ function artifactLands(name: string): boolean {
   const grid = new Grid()
   placeOnTile(grid, 1, 1, Team.ALLY)
   placeOnTile(grid, 45, 2, Team.ENEMY)
-  return [Team.ALLY, Team.ENEMY].some((team) => artifactTargetArrows(grid, team, name).length > 0)
+  const skills = new SkillManager(NO_LOOKUPS)
+  return [Team.ALLY, Team.ENEMY].some(
+    (team) => artifactTargetArrows(grid, team, name, skills).length > 0,
+  )
 }
 
 // A rule that needs no skill: one naming its tile, or asking where its unit stands.

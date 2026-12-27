@@ -1,6 +1,6 @@
 /* What the Arena page and its board share about the Opening list: whether it is
- * open, which side attacks and the step on show. The engine and the table load
- * with the list, which writes the steps here. Nothing of it is stored. */
+ * open, which side attacks and the step on show. The engine loads with the list,
+ * which writes the steps here. Nothing of it is stored. */
 
 import { computed, ref, shallowRef, watch } from 'vue'
 import { defineStore } from 'pinia'

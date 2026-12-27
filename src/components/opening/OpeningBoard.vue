@@ -17,7 +17,7 @@ import { useOpeningWords } from '@/composables/useOpeningWords'
 import { useUnitSprite } from '@/composables/useUnitSprite'
 import { PORTRAIT_RADIUS } from '@/lib/layout'
 import type { OpeningUnit } from '@/lib/opening/engine'
-import { CANNOT_BE_PICKED } from '@/lib/opening/protection'
+import { CANNOT_BE_PICKED } from '@/lib/skills/utils/check'
 import { useOpeningStore } from '@/stores/opening'
 import { TEAM_COLORS } from '@/utils/tileStateFormatting'
 

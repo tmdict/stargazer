@@ -30,8 +30,12 @@ const PACK_FILES = [DATA_FILE, KEY_FILE, FITS_FILE, FITS_MODULE].map(
 )
 
 // Game data the fit check reads from the pack: who holds which charm decides
-// whose charm rules apply. A stamp takes it as it takes this repo's files.
-const PACK_GAME_DATA = [`${PACK_COPY}text/skill/hero-charms.json`]
+// whose charm rules apply, and who is protected as a battle starts decides whom
+// a skill passes over. A stamp takes it as it takes this repo's files.
+const PACK_GAME_DATA = [
+  `${PACK_COPY}text/skill/hero-charms.json`,
+  `${PACK_COPY}opening/heroes.json`,
+]
 
 // The hero and phantimal data files, which a row reads through the app's
 // `rowInputs`.

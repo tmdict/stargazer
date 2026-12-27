@@ -14,7 +14,8 @@ import {
   type Spared,
 } from '@/lib/opening/engine'
 import { summonOf } from '@/lib/opening/summons'
-import type { Protection, Stop } from '@/lib/opening/table'
+import type { Stop } from '@/lib/opening/table'
+import type { Protection } from '@/lib/skills/utils/check'
 import type { SlotKey } from '@/lib/types/skill'
 import { Team } from '@/lib/types/team'
 import { useGameDataStore } from '@/stores/gameData'
@@ -298,7 +299,8 @@ export function useOpeningWords() {
         return say('out-full')
       }
       // A pick says whom the skill hits.
-      if (event.kind === 'hit' && head?.kind === 'pick') return []
+      if (event.kind === 'hit' && head?.kind === 'pick' && isSame(event.units, head.units))
+        return []
       return action(event, step, head)
     }
     const spared = (event: OpeningEvent): TextPart[][] =>
@@ -359,8 +361,13 @@ export function useOpeningWords() {
         return say(note.for === 'enemy-ultimate' ? 'waits-ultimate' : 'waits-buffs', {
           unit: names([note.unit]),
         })
-      case 'left-out':
-        return say(REASONS[note.reason], { unit: names([note.unit]) })
+      case 'left-out': {
+        const unit = names([note.unit])
+        // Whoever could have been picked says more than that nobody can.
+        return note.passedOver.length
+          ? say('does', { unit, action: joined(sparedLines('passes-over', note.passedOver)) })
+          : say(REASONS[note.reason], { unit })
+      }
       case 'cut-short':
         return say('cut-short', { unit: names([note.unit]), by: names([note.by]) })
     }

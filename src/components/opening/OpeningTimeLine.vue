@@ -84,8 +84,19 @@ const rows = computed(() => {
         const from = place(step.when)
         const start = typeof step.when === 'number' ? step.when : 0
         const until = event.seconds === null ? null : start + event.seconds
+        // What ends a protection early shows only in the boards of later steps.
+        const broken = steps
+          .slice(i + 1)
+          .find(
+            ({ when, board }) =>
+              (until === null || typeof when !== 'number' || when < until) &&
+              !board
+                .find(({ number }) => number === unit.number)
+                ?.protections.some((held) => held.type === event.type && held.until === until),
+          )
         const past = until === null || until > seconds.value
-        const width = (past ? 100 : place(until)) - from
+        const width = (broken ? place(broken.when) : past ? 100 : place(until)) - from
+        if (!width) continue
         // The marks are on the first bar.
         const mark = bars.length ? { at: from, beside: 0 } : nameAfter(from, from + width)
         bars.push({
@@ -93,7 +104,7 @@ const rows = computed(() => {
           name: stateName(event.type),
           from,
           width,
-          end: until === null ? 'unknown' : past ? 'past' : 'here',
+          end: broken ? 'here' : until === null ? 'unknown' : past ? 'past' : 'here',
           lane: bars.length,
           indent: `calc(${mark.at - from}% + ${mark.beside} * var(--mark))`,
         })

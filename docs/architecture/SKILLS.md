@@ -49,7 +49,9 @@ Place, move, swap and remove run their tile changes and skill hooks inside `exec
 
 ### Lookups
 
-A skill that needs data-store facts reads them from `ctx.lookups`, never from the store. `SkillLookups` (`factionOf`, `classOf`, `isMelee`, `seasonalTargeting`) is injected into each `SkillManager` by its board (`UNIT_LOOKUPS` in `src/lib/characters/unitData.ts`), so a test can supply hero facts of its own.
+A skill that needs data-store facts reads them from `ctx.lookups`, never from the store. `SkillLookups` (`factionOf`, `classOf`, `isMelee`, `seasonalTargeting`, `opensWith`) is injected into each `SkillManager` by its board (`BOARD_LOOKUPS`), so a test can supply hero facts of its own.
+
+`opensWith` gives what protects a unit before any unit acts, for the skills that [pass over](./skills/TARGETING.md#units-a-pick-passes-over) whoever cannot be picked.
 
 `seasonalTargeting` reports whether a phantimal's data file sets `"targeting": true`, which gates its Spirit Mark ([Seasonal Content](./SEASONAL.md#spirit-marks-and-the-targeting-switch)).
 
@@ -118,6 +120,8 @@ A mode changes no targeting, only colors: the hero's arrows take the current mod
 Some artifacts act on specific units, such as Enlightening on the rearmost ally, and draw arrows from their slot's host cell (`artifactHostHex`). This is not a Skill. A skill belongs to a placed unit and lives with its placement, while an artifact belongs to board-level slot state and has no hex for the lifecycle to track. Each board instead derives `artifactArrows` as a computed over both slots and the grid, the same way the closest-target arrows are derived, so no place, move or remove path needs wiring.
 
 `ARTIFACT_TARGETING` (`src/lib/skills/artifact.ts`) is keyed by artifact name, which the board looks up from the artifact id in the slot. A rule receives the team whose slot holds the artifact and may pick units on either team, using the same whole-team helpers as hero skills (`frontmostUnit`, `frontmostUnits`, `rearmostUnit` in `src/lib/skills/utils/distance.ts`), so phantimals and companions count the same way. Seasonal ids are reused, so keying by name keeps a rule left over from an old season from drawing for the artifact that takes its id.
+
+An artifact that picks as the battle begins has a check of its own in `ARTIFACT_CHECKS`, so Enlightening and Ironwall pass over an ally nobody can pick, with the same dashed arrow a hero draws. The others first act later, when the protections of the start may be over, so they have none.
 
 `GridArrow` prefixes its SVG marker id with the board id, because marker ids are document-wide and the Teams page renders several boards.
 

@@ -13,6 +13,8 @@ import { getOpposingTeam } from '../characters/character'
 import { artifactHostHex, type Grid } from '../grid'
 import type { Hex } from '../hex'
 import type { Team } from '../types/team'
+import type { SkillManager } from './skill'
+import { pickOnBoard, targetable, type PickCheck } from './utils/check'
 import { frontmostUnit, frontmostUnits, rearmostUnit } from './utils/distance'
 import type { TargetCandidate } from './utils/targeting'
 
@@ -24,6 +26,14 @@ export interface ArtifactArrow {
   team: Team
   fromHex: Hex
   toHex: Hex
+  passedOver: boolean
+}
+
+/* Whom an artifact passes over, for those that pick as the battle begins. One
+ * that first acts later goes by a board nobody can tell here. */
+const ARTIFACT_CHECKS: Readonly<Record<string, PickCheck>> = {
+  enlightening: targetable('ally'),
+  ironwall: targetable('ally'),
 }
 
 // Keyed by artifact name (src/data/artifact, src/data/seasonal/artifact).
@@ -69,11 +79,33 @@ export function artifactTargetArrows(
   grid: Grid,
   team: Team,
   artifactName: string | undefined,
+  skills: SkillManager,
 ): ArtifactArrow[] {
   const rule = artifactName === undefined ? undefined : ARTIFACT_TARGETING.get(artifactName)
   if (!rule) return []
   const fromHex = artifactHostHex(grid, team)
   // Distinct hexes: a lone unit is both the frontmost and the rearmost pick.
-  const hexIds = new Set(rule(grid, team).flatMap((pick) => (pick ? [pick.hexId] : [])))
-  return [...hexIds].map((hexId) => ({ team, fromHex, toHex: grid.getHexById(hexId) }))
+  const pick = (board: Grid) => [
+    ...new Set(rule(board, team).flatMap((one) => (one ? [one.hexId] : []))),
+  ]
+  const check = ARTIFACT_CHECKS[artifactName!]
+  const { answer, passedOver } = check
+    ? pickOnBoard(
+        check,
+        { grid, team },
+        skills.protectionsOn(grid, check),
+        pick,
+        (hexIds) => hexIds,
+      )
+    : { answer: pick(grid), passedOver: [] }
+  const arrow = (hexId: number, passed: boolean): ArtifactArrow => ({
+    team,
+    fromHex,
+    toHex: grid.getHexById(hexId),
+    passedOver: passed,
+  })
+  return [
+    ...passedOver.map((hexId) => arrow(hexId, true)),
+    ...answer.map((hexId) => arrow(hexId, false)),
+  ]
 }

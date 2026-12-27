@@ -8,6 +8,7 @@ import { isCompanionId, toBaseHeroId } from './character'
 import { getMainCharacterId } from './companion'
 import { isMelee } from './melee'
 import { inPhantimalBand, toLocalPhantimalId } from './phantimal'
+import { isPlaceholderId } from './placeholder'
 
 let files:
   { heroes: Map<number, CharacterType>; phantimals: Map<number, PhantimalType> } | undefined
@@ -25,6 +26,13 @@ const phantimalData = (unitId: number) => data().phantimals.get(toLocalPhantimal
 export const unitData = (unitId: number): CharacterType | PhantimalType | undefined =>
   inPhantimalBand(unitId) ? phantimalData(unitId) : data().heroes.get(toBaseHeroId(unitId))
 
+// A hero in its own right, by the name its data file has: the units a skill
+// brings along, phantimals and placeholders have no skills of their own.
+export const heroOf = (id: number): string | null =>
+  inPhantimalBand(id) || isCompanionId(id) || isPlaceholderId(id)
+    ? null
+    : (unitData(id)?.name ?? null)
+
 // A companion's own range, where its owner's skill sets one (Lailah is melee
 // beside a ranged Elijah).
 const companionRange = (unitId: number): number | undefined =>
@@ -41,5 +49,6 @@ export const UNIT_LOOKUPS: SkillLookups = {
     const unit = range === undefined ? unitData(id) : { range }
     return !!unit && isMelee(unit)
   },
+  opensWith: () => [],
   seasonalTargeting: (id) => inPhantimalBand(id) && phantimalData(id)?.targeting === true,
 }

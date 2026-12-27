@@ -1,4 +1,5 @@
 import { decomposeUnitId } from '../characters/unitBand'
+import type { PickCheck } from './utils/check'
 
 // Generic skill interface - Context is parameterized to avoid circular dep with SkillContext in skill.ts
 export interface SkillBase<Context = unknown> {
@@ -16,6 +17,10 @@ export interface SkillBase<Context = unknown> {
   companionRange?: number
   // A skill that only spawns companions, which the Skills dropdown leaves out.
   drawsNothing?: boolean
+  // Whom its pick passes over. Without one it takes anyone.
+  check?: PickCheck
+  // Whom the skill picks on a board, without drawing anything.
+  aim?: (context: Context) => { targetHexId: number | null } | null
   onActivate: (context: Context) => void
   onDeactivate: (context: Context) => void
   onUpdate?: (context: Context) => void

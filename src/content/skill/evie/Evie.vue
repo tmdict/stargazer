@@ -46,6 +46,7 @@ const t = useNoteWords(words)
           <li><NoteText :text="t('quill-ally-team')" /></li>
           <li><NoteText :text="t('quill-enemy-team')" /></li>
         </ul>
+        <p>{{ t('teammate-passed-over') }}</p>
         <p>{{ t('quill-later') }}</p>
         <GridSnippet :grid-style="gridStyles.allyTarget" />
       </SkillSnippet>

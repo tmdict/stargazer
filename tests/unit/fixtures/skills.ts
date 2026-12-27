@@ -22,6 +22,7 @@ export const NO_LOOKUPS: SkillLookups = {
   classOf: () => undefined,
   isMelee: () => false,
   seasonalTargeting: () => false,
+  opensWith: () => [],
 }
 
 export const ID_LOOKUPS: SkillLookups = {

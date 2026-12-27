@@ -3,6 +3,7 @@ import { Team } from '../../types/team'
 import { registerSkill } from '../registry'
 import type { SkillContext, SkillTargetInfo } from '../skill'
 import { createTargetingSkill } from '../utils/builders'
+import { CANNOT_BE_PICKED } from '../utils/check'
 import { SKILL_COLORS } from '../utils/colors'
 import { getCandidates } from '../utils/targeting'
 
@@ -41,6 +42,7 @@ registerSkill(
     id: 'lorsan',
     characterId: 67,
     color: SKILL_COLORS.sky,
+    check: { side: 'enemy', passesOver: CANNOT_BE_PICKED },
     calculateTarget,
   }),
 )

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 /* The Arena tab's Opening list: what each hero does when the battle starts, for
-   the formation on the board, in the order it happens. It loads the opening
-   table, works the steps out again on every change to the formation, and hands
-   them to the board through the store. */
+   the formation on the board, in the order it happens. It works the steps out
+   again on every change to the formation, and hands them to the board through
+   the store. */
 
-import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 
 import OpeningFace from './OpeningFace.vue'
 import OpeningNumber from './OpeningNumber.vue'
@@ -18,8 +18,7 @@ import { getCharacterTeam, toBaseHeroId } from '@/lib/characters/character'
 import { TOTO_SITE_URL } from '@/lib/guide'
 import { gridLayout } from '@/lib/mapLookup'
 import { playOpening, type PlacedUnit } from '@/lib/opening/engine'
-import { loadOpeningTable } from '@/lib/opening/pack'
-import { readOpeningTable, type OpeningTable } from '@/lib/opening/table'
+import { OPENING_TABLE } from '@/lib/opening/pack'
 import { SKILL_MODES } from '@/lib/skills/skillModes'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
@@ -34,12 +33,6 @@ const i18n = useI18nStore()
 const grids = useGrids()
 const store = useOpeningStore()
 const { steps: words, notes, text, whenOf, nameOf, imageOf, unitOf } = useOpeningWords()
-
-const table = shallowRef<OpeningTable | null>(null)
-const failed = ref(false)
-loadOpeningTable()
-  .then((heroes) => (table.value = readOpeningTable(heroes).table))
-  .catch(() => (failed.value = true))
 
 // The skills' names. Without them a step still says what happens.
 watch(
@@ -60,9 +53,9 @@ const formation = computed(() => {
   return { map: gridLayout(ctx.grid).config, units }
 })
 watch(
-  [formation, table, () => store.attacker],
-  ([placed, heroes, attacker]) => {
-    store.opening = placed && heroes ? playOpening({ ...placed, attacker, table: heroes }) : null
+  [formation, () => store.attacker],
+  ([placed, attacker]) => {
+    store.opening = placed && playOpening({ ...placed, attacker, table: OPENING_TABLE })
   },
   { immediate: true },
 )
@@ -113,8 +106,7 @@ watch(
         <OpeningSide />
       </div>
     </div>
-    <p v-if="failed">{{ text('failed') }}</p>
-    <template v-else-if="store.opening?.units.length">
+    <template v-if="store.opening?.units.length">
       <OpeningTimeLine v-if="view === 'time'" @pick="showStep" />
       <template v-else>
         <section v-for="{ when, rows } in groups" :key="when">

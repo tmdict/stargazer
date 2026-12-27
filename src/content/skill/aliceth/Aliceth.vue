@@ -4,6 +4,8 @@ import GridSnippetRow from '@/components/grid/GridSnippetRow.vue'
 import NoteText from '@/components/skill/NoteText.vue'
 import SkillSnippet from '@/components/skill/SkillSnippet.vue'
 import SkillSnippets from '@/components/skill/SkillSnippets.vue'
+import RuleOpeningInvincibility from '@/content/rule/OpeningInvincibility.vue'
+import RuleOpeningOrder from '@/content/rule/OpeningOrder.vue'
 import { useNoteWords } from '@/components/skill/useNoteWords'
 import { gridStyles } from './Aliceth.data'
 import words from './Aliceth.json'
@@ -37,6 +39,9 @@ const t = useNoteWords(words)
           <li><NoteText :text="t('ally-team')" /></li>
           <li><NoteText :text="t('enemy-team')" /></li>
         </ul>
+        <p>{{ t('opponent-passed-over') }}</p>
+        <RuleOpeningInvincibility />
+        <RuleOpeningOrder />
       </SkillSnippet>
     </template>
   </SkillSnippets>

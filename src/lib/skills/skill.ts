@@ -11,8 +11,20 @@ import {
   hasSkill,
   type SkillBase,
 } from './registry'
+import type { PickCheck, Protection } from './utils/check'
 
 export { hasCompanionSkill, hasSkill }
+
+// A protection in place before any unit acts, whichever side attacks: on the
+// hero itself or on whom it picks.
+export interface OpeningProtection {
+  type: Protection
+  on: 'self' | 'target'
+  // Its own team cannot pick it either.
+  everyone: boolean
+  // Only while the hero has somebody to pick.
+  needsTarget: boolean
+}
 
 // Resolvers for data-store facts a skill may need about any grid unit, keyed by
 // characterId (companion -> main character, phantimal -> seasonal). Injected as one
@@ -24,6 +36,7 @@ export interface SkillLookups {
   isMelee: (characterId: number) => boolean
   // Whether a phantimal's skill targeting is switched on in its data file.
   seasonalTargeting: (characterId: number) => boolean
+  opensWith: (characterId: number) => readonly OpeningProtection[]
 }
 
 // SkillContext defined here (not registry.ts) to avoid circular dep, as it references SkillManager
@@ -77,6 +90,9 @@ export interface SkillBadge {
 export interface SkillTargetInfo {
   targetHexId: number | null
   targetCharacterId: number | null
+  // The units the pick came to first and could not take. Never among the arrows,
+  // which stand for the units a skill reaches.
+  passedOver?: number[]
   metadata?: {
     arrows?: Array<{
       fromHexId: number
@@ -105,6 +121,7 @@ export const unitSkillKey = (characterId: number, team: Team): string =>
 export const artifactSkillKey = (artifactId: number, team: Team): string =>
   `artifact-${artifactId}-${team}`
 
+const NOTHING_PROTECTED: ReadonlyMap<number, readonly OpeningProtection[]> = new Map()
 const NOTHING_HIDDEN: ReadonlySet<string> = new Set()
 
 // Concrete skill type for character implementations
@@ -409,6 +426,43 @@ export class SkillManager {
       .filter((badge) => !sources || badge.source === undefined || sources.includes(badge.source))
       .map((badge) => badge.hexId)
     return [...new Set([...painted, ...badged, ...(this.skillZones.get(key) ?? [])])]
+  }
+
+  /* The protections a check asks about that stand before any unit acts, by
+   * tile. A hero that protects whom it picks is asked afresh, so the answer does
+   * not hang on the order skills update in. That pick runs its own check, so a
+   * protection that hangs on a pick must not be one the same pick asks about, or
+   * the two would ask each other without end. */
+  protectionsOn(
+    grid: Grid,
+    { side, passesOver, leavesForLast = [] }: PickCheck,
+  ): ReadonlyMap<number, readonly OpeningProtection[]> {
+    let found: Map<number, OpeningProtection[]> | undefined
+    for (const tile of grid.getAllTiles()) {
+      const { characterId, team } = tile
+      if (characterId === undefined || team === undefined) continue
+      for (const given of this.lookups.opensWith(characterId)) {
+        if (side === 'ally' && !given.everyone) continue
+        if (!passesOver.includes(given.type) && !leavesForLast.includes(given.type)) continue
+        let on: number | null = tile.hex.getId()
+        if (given.needsTarget) {
+          const target =
+            getCharacterSkill(characterId)?.aim?.({
+              grid,
+              hexId: on,
+              team,
+              characterId,
+              skillManager: this,
+              lookups: this.lookups,
+            })?.targetHexId ?? null
+          if (target === null) continue
+          if (given.on === 'target') on = target
+        }
+        found ??= new Map()
+        found.set(on, [...(found.get(on) ?? []), given])
+      }
+    }
+    return found ?? NOTHING_PROTECTED
   }
 
   // Skill targeting methods

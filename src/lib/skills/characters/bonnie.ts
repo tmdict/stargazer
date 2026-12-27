@@ -1,6 +1,7 @@
 import { getOpposingTeam } from '../../characters/character'
 import { registerSkill } from '../registry'
 import { createTargetingSkill } from '../utils/builders'
+import { targetable } from '../utils/check'
 import { SKILL_COLORS } from '../utils/colors'
 import { findRearmostTarget } from '../utils/distance'
 
@@ -11,6 +12,7 @@ registerSkill(
     characterId: 66,
     color: SKILL_COLORS.green,
     arrowType: 'enemy',
+    check: targetable('enemy'),
     calculateTarget: (ctx) => findRearmostTarget(ctx, getOpposingTeam(ctx.team)),
   }),
 )
