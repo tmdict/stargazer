@@ -38,10 +38,13 @@ export function useMechanicPicks(vocabulary: TagVocabulary) {
     picked.value = picked.value.filter((pick) => pick.key !== key)
   }
 
+  /** Picks a mechanic by itself. One picked already keeps its place and loses its
+   * modifiers. */
   function add(key: string): void {
-    if (!picked.value.some((pick) => pick.key === key)) {
-      picked.value = [...picked.value, { key, mods: [] }]
-    }
+    const plain: Picked = { key, mods: [] }
+    picked.value = picked.value.some((pick) => pick.key === key)
+      ? picked.value.map((pick) => (pick.key === key ? plain : pick))
+      : [...picked.value, plain]
   }
 
   function toggle(key: string): void {

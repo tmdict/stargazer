@@ -18,7 +18,7 @@ const props = defineProps<{
   // How many of the heroes on the other side have it.
   counts: ReadonlyMap<string, number>
   picked: ReadonlySet<string>
-  // The mechanics of the hero shown or pointed at; null lights none.
+  // The mechanics of the hero open or pointed at; null lights none.
   lit: ReadonlySet<string> | null
   // The ones a search found, each with the other name it was found by, if any,
   // and the rest left out; null lists all.
@@ -135,8 +135,8 @@ const jumpTo = (group: TagGroup): void => {
   width: 100%;
   min-height: 26px;
   margin: 1px 0;
-  padding: 2px 8px;
-  border: none;
+  padding: 1px 7px;
+  border: 1px solid transparent;
   border-radius: var(--radius-small);
   background: none;
   color: var(--reading-text);
@@ -184,13 +184,41 @@ const jumpTo = (group: TagGroup): void => {
   opacity: 1;
 }
 
-.lighting .row {
-  opacity: 0.28;
+.lighting .row:not(.none) {
+  opacity: 0.5;
 }
 
 .lighting .row.lit {
   opacity: 1;
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  border: 1px dashed var(--color-accent);
+}
+
+/* Lit rows that touch share the line between them. On a phone's two columns the
+   row below is the second one after. */
+@media (min-width: 769px) {
+  .lighting .row.lit:has(+ .lit) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .lighting .row.lit + .lit {
+    border-top-color: transparent;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .lighting .row.lit:has(+ .row + .lit) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .lighting .row.lit + .row + .lit {
+    border-top-color: transparent;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
 }
 
 .jump {

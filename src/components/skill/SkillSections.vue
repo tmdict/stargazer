@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, inject, provide, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, inject, nextTick, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 
 import SkillCharmSection from './SkillCharmSection.vue'
 import SkillDuelLink from './SkillDuelLink.vue'
 import SkillKeywordTooltip from './SkillKeywordTooltip.vue'
 import SkillSection from './SkillSection.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
+import { useNarrowViewport } from '@/composables/useNarrowViewport'
 import { getCharmForHero, loadCharacters } from '@/lib/dataLoader'
 import { guidePath } from '@/lib/guide'
 import { hasDuelPart } from '@/lib/hd/interactions'
@@ -77,12 +78,36 @@ const picks = ref<readonly TagPick[]>(usablePicks(tags, initial))
 
 // A hero can have too many mechanics for one glance, so the page shows those the
 // filter menus offer, and the Mechanics guide holds the rest. A tag the page was
-// opened on shows as well.
+// opened on shows as well. On the guide itself, a link to it would only leave the
+// popup, so all of them show, after the tags picked there. A phone has no room for
+// that above the skills, so there the rest unfold in place.
+const onGuide = useRoute().name === 'guide-mechanics'
 const linked = new Set(initial.map(({ tag }) => tag))
-const shows = (tag: string): boolean => inMenus(tag) || linked.has(tag)
-const shownChips = chips.filter(({ tag }) => shows(tag))
-// Counted as the guide lists them, whatever chips a mechanic's modifiers make.
-const extra = new Set(chips.filter(({ tag }) => !shows(tag)).map(({ tag }) => tag)).size
+const isFirst = ({ tag }: TagPick): boolean =>
+  linked.has(tag) || (inMenus(tag) && !(onGuide && linked.size > 0))
+const ordered = onGuide
+  ? [...chips.filter(({ tag }) => linked.has(tag)), ...chips.filter(({ tag }) => !linked.has(tag))]
+  : chips
+const others = ordered.filter((chip) => !isFirst(chip))
+// The link counts mechanics as the guide lists them, whatever chips their modifiers
+// make, and the button the chips it brings.
+const extra = onGuide ? others.length : new Set(others.map(({ tag }) => tag)).size
+
+const phone = useNarrowViewport()
+const unfolded = ref(false)
+// Settled once, so that turning a tablet never hides a chip that is on.
+onMounted(() => (unfolded.value = onGuide && !phone.value))
+const shows = (pick: TagPick): boolean => unfolded.value || isFirst(pick)
+const shownChips = computed(() => ordered.filter(shows))
+
+const chipsEl = useTemplateRef<HTMLElement>('chipsEl')
+// The button leaves the page, so the focus goes to the first chip it brought.
+async function unfold() {
+  unfolded.value = true
+  await nextTick()
+  const first = chipsEl.value?.querySelectorAll('button')[ordered.indexOf(others[0])]
+  first?.focus({ preventScroll: true })
+}
 
 const chipKey = (chip: TagChip): string => `${chip.tag}:${chip.mods.join(',')}`
 
@@ -102,7 +127,7 @@ function clearChips(event: MouseEvent) {
 function applyChips(pin: TagPin) {
   const filter = usablePicks(tags, picks.value)
   const slotTags = headingTags(tags, vocabulary, pin)
-    .filter(({ tag }) => shows(tag))
+    .filter(shows)
     .map((tag) => tagPickLabel(tag, appLang.value))
   const highlight = pinnedLevels(tags, filter, pin)
   return { slotTags, highlight, visible: filter.length === 0 || highlight.length > 0 }
@@ -224,7 +249,7 @@ provide(
         />
       </div>
 
-      <div v-if="chips.length > 0" class="skill-chips" :lang="appLang">
+      <div v-if="chips.length > 0" ref="chipsEl" class="skill-chips" :lang="appLang">
         <button
           v-for="chip in shownChips"
           :key="chipKey(chip)"
@@ -235,8 +260,17 @@ provide(
         >
           {{ tagPickLabel(chip, appLang) }}
         </button>
+        <button
+          v-if="onGuide && extra > 0 && !unfolded"
+          type="button"
+          class="skill-chip more"
+          :aria-label="interpolate(appLabel('mechanics-more-here', appLang), { n: extra })"
+          @click.stop="unfold"
+        >
+          +{{ extra }}
+        </button>
         <RouterLink
-          v-if="extra > 0"
+          v-else-if="extra > 0 && !onGuide"
           class="skill-chip more"
           :to="{ path: guidePath('mechanics'), query: { hero: slug } }"
           :aria-label="interpolate(appLabel('mechanics-more', appLang), { n: extra })"

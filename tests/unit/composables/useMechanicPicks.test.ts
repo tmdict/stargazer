@@ -23,4 +23,15 @@ describe('useMechanicPicks', () => {
     expect(picks.value[1]).toEqual({ energyAbove: 600 })
     expect(matches(buffer)).toBe(false)
   })
+
+  // The guide shows a tag that a hero has without the picked modifiers as not
+  // picked, and a press on it adds it.
+  it('widens a tag picked with modifiers when it is added again, in its place', () => {
+    const { picks, toggle, toggleModifier, add } = useMechanicPicks(vocabulary)
+    toggle('temp-buff')
+    toggleModifier('temp-buff', 'ally')
+    toggle(ENERGY_KEY)
+    add('temp-buff')
+    expect(picks.value[0]).toEqual({ tag: 'temp-buff', mods: [] })
+  })
 })

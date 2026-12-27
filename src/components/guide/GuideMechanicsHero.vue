@@ -1,15 +1,16 @@
 <script setup lang="ts">
-/* One hero on the Mechanics guide: the mechanics of each skill, each a chip
-   that picks it. */
+/* A hero's card on the Mechanics guide: the mechanics of each skill, each a chip
+   that picks it or takes it off. */
 
 import { computed } from 'vue'
 
-import GuidePortrait from '@/components/guide/GuidePortrait.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
-import { ENERGY_KEY, totalEnergy } from '@/lib/mechanics'
-import { effectTags, TAG_PINS, type TagVocabulary } from '@/lib/tags'
+import IconClose from '@/components/ui/IconClose.vue'
+import { ENERGY_KEY, tagPicksOf, totalEnergy, type MechanicPick } from '@/lib/mechanics'
+import { chipPick, effectTags, pickPins, TAG_PINS, type TagVocabulary } from '@/lib/tags'
 import type { CharacterType } from '@/lib/types/character'
 import type { AppLocale } from '@/lib/types/i18n'
+import type { TagPick, TagPin } from '@/lib/types/skill'
 import {
   appLabel,
   curatedHeroName,
@@ -22,14 +23,13 @@ import {
 const props = defineProps<{
   hero: CharacterType
   vocabulary: TagVocabulary
-  // Whether going back leads to a selection.
-  hasPicks: boolean
+  picks: readonly MechanicPick[]
   lang: AppLocale
 }>()
 
 const emit = defineEmits<{
-  add: [key: string]
-  back: []
+  press: [key: string, lit: boolean]
+  close: []
   read: []
 }>()
 
@@ -43,6 +43,16 @@ const facts = computed(() =>
   ].join(' · '),
 )
 
+// A skill carries a pick only with all of its modifiers. The hero synergies among
+// them have no chip.
+const isPicked = (pin: TagPin, chip: TagPick): boolean =>
+  tagPicksOf(props.picks).some(
+    (pick) =>
+      pick.tag === chip.tag &&
+      pickPins(props.hero.tags, pick).includes(pin) &&
+      chipPick(pick, props.vocabulary).mods.every((mod) => chip.mods.includes(mod)),
+  )
+
 const skills = computed(() =>
   TAG_PINS.map((pin) => ({
     pin,
@@ -52,6 +62,7 @@ const skills = computed(() =>
       note: props.vocabulary.get(tag)?.solo
         ? undefined
         : mods.map((mod) => modifierLabel(mod, tag, props.lang)).join(', '),
+      active: isPicked(pin, { tag, mods }),
     })),
   })).filter(({ tags }) => tags.length > 0),
 )
@@ -60,54 +71,95 @@ const skills = computed(() =>
 <template>
   <div>
     <div class="head">
-      <GuidePortrait :slug="hero.name" :lang :size="60" />
       <div>
-        <h2>{{ curatedHeroName(hero.name, lang) }}</h2>
-        <p class="reading-meta">{{ facts }}</p>
+        <h3>{{ curatedHeroName(hero.name, lang) }}</h3>
+        <p class="facts reading-meta">
+          <span>{{ facts }}</span>
+          <button type="button" class="link-button read" @click="emit('read')">
+            {{ label('mechanics-read-skills') }}
+          </button>
+        </p>
       </div>
+      <button type="button" class="close" :aria-label="label('close')" @click="emit('close')">
+        <IconClose :size="12" />
+      </button>
     </div>
-    <p class="hint">
-      {{ label(skills.length > 0 ? 'mechanics-of-hero' : 'mechanics-of-hero-none') }}
-    </p>
+    <p v-if="skills.length === 0" class="hint">{{ label('mechanics-of-hero-none') }}</p>
     <section v-for="skill in skills" :key="skill.pin" class="skill">
-      <h3>{{ pinLabel(skill.pin, lang) }}</h3>
+      <h4>{{ pinLabel(skill.pin, lang) }}</h4>
       <div class="chips">
         <FilterChip
-          v-for="{ tag, note } in skill.tags"
+          v-for="{ tag, note, active } in skill.tags"
           :key="`${tag}:${note}`"
           dark
           :label="mechanicLabel(tag, lang)"
           :note
-          @click="emit('add', tag)"
+          :active
+          @click="emit('press', tag, active)"
         />
       </div>
     </section>
-    <div class="actions">
-      <button type="button" class="action" @click="emit('back')">
-        {{ label(hasPicks ? 'mechanics-back-picks' : 'mechanics-back-all') }}
-      </button>
-      <button type="button" class="action" @click="emit('read')">
-        {{ label('mechanics-read-skills') }}
-      </button>
-    </div>
   </div>
 </template>
 
 <style scoped>
 .head {
   display: flex;
-  align-items: center;
-  gap: var(--spacing-lg);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin-bottom: 14px;
 }
 
-.head h2,
+.head h3,
 .head p {
   margin: 0;
+}
+
+/* The dot before the link hangs outside its box, so that it is cut off when the
+   link starts a line of its own. */
+.facts {
+  --dot-room: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--dot-room);
+  overflow-x: clip;
+}
+
+.read {
+  position: relative;
+}
+
+.read::before {
+  position: absolute;
+  left: calc(-1 * var(--dot-room));
+  width: var(--dot-room);
+  color: var(--reading-muted);
+  text-align: center;
+  content: '·';
+}
+
+.close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: none;
+  border-radius: 50%;
+  background: none;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
 }
 
 .hint {
+  margin: 0;
   font-size: var(--reading-secondary-size);
 }
 
@@ -119,7 +171,7 @@ const skills = computed(() =>
   border-top: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.skill h3 {
+.skill h4 {
   margin: 0;
   font-size: var(--reading-secondary-size);
 }
@@ -137,30 +189,6 @@ const skills = computed(() =>
   text-align: start;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-sm);
-  margin-top: var(--spacing-lg);
-}
-
-.action {
-  min-height: 36px;
-  padding: 0 15px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
-  border-radius: 999px;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.action:hover {
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-}
-
 @media (max-width: 768px) {
   .skill {
     grid-template-columns: minmax(0, 1fr);
@@ -168,6 +196,18 @@ const skills = computed(() =>
 
   .chips {
     --chip-dark-padding-block: 6px;
+  }
+
+  .close {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Taller to the finger alone. */
+  .read::after {
+    position: absolute;
+    inset: -8px 0;
+    content: '';
   }
 }
 </style>

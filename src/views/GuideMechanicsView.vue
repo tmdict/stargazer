@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /* The Mechanics guide, two sides that answer each other: every mechanic on the
    left, the heroes on the right. A mechanic picked leaves the heroes who have
-   it, and a hero shown lights their mechanics. On a phone one side shows at a
+   it, and an open hero lights their mechanics. On a phone one side shows at a
    time. */
 
 import {
@@ -17,7 +17,6 @@ import {
 import { useRoute, useRouter } from 'vue-router'
 
 import GuideMechanicsHero from '@/components/guide/GuideMechanicsHero.vue'
-import GuideMechanicsHeroes from '@/components/guide/GuideMechanicsHeroes.vue'
 import GuideMechanicsList from '@/components/guide/GuideMechanicsList.vue'
 import GuideMechanicsPick from '@/components/guide/GuideMechanicsPick.vue'
 import GuideMechanicsResults from '@/components/guide/GuideMechanicsResults.vue'
@@ -49,7 +48,7 @@ import { setupGuideContentMeta } from '@/utils/contentMeta'
 import { interpolate } from '@/utils/interpolate'
 import { isComposing } from '@/utils/keyboard'
 import { matchMechanics } from '@/utils/mechanicSearch'
-import { appLabel, curatedHeroName } from '@/utils/skillLabels'
+import { appLabel } from '@/utils/skillLabels'
 import { loadMechanicSides, loadTagVocabulary } from '@/utils/tagData'
 
 import '@/styles/content.css'
@@ -118,7 +117,10 @@ const nothingFound = computed(
   () => !!searched.value && !listed.value && foundHeroes.value.length === 0,
 )
 
-const shownHero = shallowRef<CharacterType | null>(null)
+// The hero whose card is open.
+const openHero = shallowRef<CharacterType | null>(null)
+// The hero a link named, who stands first so that the card is in view.
+const linkedHero = shallowRef<CharacterType | null>(null)
 const pointedHero = shallowRef<CharacterType | null>(null)
 const pointedKey = ref<string | null>(null)
 
@@ -126,11 +128,20 @@ const pointedKey = ref<string | null>(null)
 // mechanic it names.
 const wall = computed(() => {
   if (foundHeroes.value.length > 0) return foundHeroes.value
-  if (!listed.value) return pool.value
+  if (!listed.value) {
+    const linked = linkedHero.value
+    if (!linked || !pool.value.includes(linked)) return pool.value
+    return [linked, ...pool.value.filter((hero) => hero !== linked)]
+  }
   const wanted = [...listed.value.keys()].map(plainPick)
   return pool.value.filter((hero) => wanted.some((pick) => matchesMechanic(hero, pick)))
 })
 const showsWall = computed(() => picks.value.length === 0 || foundHeroes.value.length > 0)
+const shownHeroes = computed(() =>
+  showsWall.value
+    ? wall.value
+    : pool.value.filter((hero) => picks.value.some((pick) => matchesMechanic(hero, pick))),
+)
 
 const litHeroes = computed(() => {
   if (!pointedKey.value) return null
@@ -139,7 +150,7 @@ const litHeroes = computed(() => {
 })
 const litMechanics = computed(() => {
   const onlyFound = !listed.value && foundHeroes.value.length === 1 ? foundHeroes.value[0] : null
-  const hero = shownHero.value ?? pointedHero.value ?? onlyFound
+  const hero = pointedHero.value ?? openHero.value ?? onlyFound
   return hero ? new Set(keys.filter((key) => matchesMechanic(hero, plainPick(key)))) : null
 })
 
@@ -160,9 +171,108 @@ useElementResize(
   () => (heights.value.heroes = heroesEl.value?.offsetHeight ?? 0),
 )
 
-// What was pressed is gone once the other content stands in its place, so the
-// focus goes to that content, and the page to its top when it is above.
-async function turnToHeroes() {
+const cardEl = () => heroesEl.value?.querySelector('.card')
+const heroEl = ({ name }: CharacterType) =>
+  heroesEl.value?.querySelector<HTMLElement>(`[data-hero="${name}"]`)
+const rowEl = (key: string) => listEl.value?.querySelector(`[data-mechanic="${key}"]`)
+
+// Where the heroes' side stands from the opening of a card on: how far down its
+// column, and the highest it stays on the screen.
+const stand = shallowRef<{ drop: number; top: number } | null>(null)
+
+// Moves the heroes up the screen by this much, or down when it is negative: their
+// side as far as its column has room, and the page for the rest. A side that stays
+// in view does not move with the page. Zero stands the side where it is.
+async function moveHeroes(by: number) {
+  const el = heroesEl.value
+  if (!el?.parentElement || phone.value) return window.scrollBy(0, by)
+  const { top } = el.getBoundingClientRect()
+  const drop = top - el.parentElement.getBoundingClientRect().top
+  const edge = parseFloat(getComputedStyle(el).scrollMarginTop)
+  const own = Math.min(Math.max(by, Math.min(0, top - edge)), drop)
+  stand.value = { drop: drop - own, top: top - Math.max(by, 0) }
+  await nextTick()
+  // A side at the window's top edge goes no lower, and scrolling would move the list
+  // alone.
+  if (by > own || drop - own < 1) window.scrollBy(0, by - own)
+}
+
+// The page grows and shrinks above what is being read, so what `held` finds is kept
+// where it is on the screen. It may be another element after the change.
+async function holding(held: () => Element | null | undefined, apply: () => void) {
+  const top = held()?.getBoundingClientRect().top
+  apply()
+  await nextTick()
+  // Where a side stays in view follows from its height.
+  heights.value.heroes = heroesEl.value?.offsetHeight ?? 0
+  await nextTick()
+  const el = held()
+  if (top === undefined || !el) return
+  const moved = el.getBoundingClientRect().top - top
+  if (heroesEl.value?.contains(el)) await moveHeroes(moved)
+  else window.scrollBy(0, moved)
+}
+
+async function showHero(hero: CharacterType) {
+  await moveHeroes(0)
+  await holding(
+    () => heroEl(hero),
+    () => (openHero.value = hero),
+  )
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  cardEl()?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' })
+}
+
+// The focus goes back to the hero the card was opened from.
+function closeCard(hero: CharacterType) {
+  heroEl(hero)?.querySelector<HTMLElement>('[role="button"]')?.focus({ preventScroll: true })
+  void holding(
+    () => heroEl(hero),
+    () => (openHero.value = null),
+  )
+}
+
+const pressHero = (hero: CharacterType) =>
+  hero === openHero.value ? closeCard(hero) : void showHero(hero)
+
+// The heroes' side comes back into view beside the list.
+async function pickFromList(key: string) {
+  await holding(
+    () => rowEl(key),
+    () => {
+      toggle(key)
+      query.value = ''
+      stand.value = null
+    },
+  )
+  if (openHero.value) await moveHeroes(0)
+}
+
+// The card moves with its hero to another group, as a new element, so the chip
+// pressed is found again by its place in it. A press that closes the card leaves
+// the focus with the heroes.
+async function pressInCard(key: string, lit: boolean) {
+  const buttons = () => [...(cardEl()?.querySelectorAll('button') ?? [])]
+  const at = buttons().indexOf(document.activeElement as HTMLButtonElement)
+  await holding(cardEl, () => {
+    if (lit) remove(key)
+    else add(key)
+    query.value = ''
+  })
+  if (at >= 0) (buttons()[at] ?? heroesEl.value)?.focus({ preventScroll: true })
+}
+
+// The button pressed leaves the page with what it takes off, so the focus moves to
+// the heroes.
+function takeOff(change: () => void) {
+  heroesEl.value?.focus({ preventScroll: true })
+  change()
+}
+
+// From a synergy to the heroes who bring what it is about. The chip pressed leaves
+// the page with its pick, so the focus goes to the heroes.
+async function pickGivers(pick: MechanicPick) {
+  open(pick)
   await nextTick()
   const el = heroesEl.value
   if (!el) return
@@ -170,43 +280,24 @@ async function turnToHeroes() {
   if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' })
 }
 
-function showHero(hero: CharacterType | null) {
-  shownHero.value = hero
-  pointedHero.value = null
-  query.value = ''
-  void turnToHeroes()
-}
-
-function pickFromList(key: string) {
-  toggle(key)
-  shownHero.value = null
-  query.value = ''
-}
-
-function pickFromHero(key: string) {
-  add(key)
-  showHero(null)
-}
-
-// From a synergy to the heroes who bring what it is about.
-function pickGivers(pick: MechanicPick) {
-  open(pick)
-  void turnToHeroes()
-}
-
 function showSide(next: 'mechanics' | 'heroes') {
   side.value = next
   window.scrollTo({ top: 0 })
 }
 
-// Enter takes the first thing a search shows.
-function takeFirst(event: KeyboardEvent) {
+// Enter takes the first thing a search shows. The page stays where it is for a
+// mechanic, since the focus stays in the search field.
+async function takeFirst(event: KeyboardEvent) {
   if (isComposing(event)) return
   const [key] = foundMechanics.value.keys()
-  if (key) pickFromList(key)
-  else if (foundHeroes.value[0]) {
+  const [hero] = foundHeroes.value
+  if (key) {
+    toggle(key)
+    query.value = ''
+  } else if (hero) {
     side.value = 'heroes'
-    showHero(foundHeroes.value[0])
+    await nextTick()
+    void showHero(hero)
   }
 }
 
@@ -214,23 +305,48 @@ function clearSearch(event: KeyboardEvent) {
   if (!isComposing(event)) query.value = ''
 }
 
-// A hero shown would hide what a filter or a search changes.
-const hideHero = () => (shownHero.value = null)
-watch([factionFilter, classFilter], hideHero)
-watch(searched, (now) => now && hideHero())
+// A card goes with its hero.
+watch(shownHeroes, (now) => {
+  if (openHero.value && !now.includes(openHero.value)) openHero.value = null
+})
 
+// A hero that leaves the page from under the mouse gives no pointerleave.
+watch([picks, wall], () => (pointedHero.value = null))
+
+// A click on an empty part clears what is picked there, as in the hero pickers'
+// filters. The path is the one the click began with: a row's own handler can take
+// what was clicked off the page. The rows count as a block, so that a press let go
+// on the row beside it clears nothing.
+const isEmptyPart = (event: MouseEvent) =>
+  !event
+    .composedPath()
+    .some((el) => el instanceof Element && el.matches('button, label, nav, .rows'))
+
+function clearFilters(event: MouseEvent) {
+  if (!isEmptyPart(event)) return
+  factionFilter.value = ''
+  classFilter.value = ''
+}
+
+function clearPicks(event: MouseEvent) {
+  if (picks.value.length === 0 || !isEmptyPart(event)) return
+  clear()
+}
+
+// The picks a hero's skills open on, from the card and from a hold on the portrait.
+const chipsFor = (hero: CharacterType) => usablePicks(hero.tags, tagPicksOf(picks.value))
 const { inspect } = useInspect()
 function readSkills(hero: CharacterType) {
-  const target = heroInspectTarget(hero, usablePicks(hero.tags, tagPicksOf(picks.value)))
+  const target = heroInspectTarget(hero, chipsFor(hero))
   if (target) void inspect(target)
 }
 
 // A mechanic link (`?tag=debuff&mods=global` or `?energy=500`, e.g. a guide
 // index tile) picks that mechanic, and a phone opens on its heroes. A hero link
-// (`?hero=nara`, from the hero's skills) shows that hero with nothing picked. A
-// link that names both is a mechanic link, and one that names neither has nothing
-// picked. First applied after mount: the baked page has nothing picked, and the
-// first client render has to match it.
+// (`?hero=nara`, from the hero's skills) opens that hero's card with nothing
+// picked. A link that names both is a mechanic link, and one that names neither
+// has nothing picked. First applied after mount: the baked page has nothing
+// picked, and the first client render has to match it.
 const route = useRoute()
 const applyLink = () => {
   const { tag, mods, energy, hero: slug } = route.query
@@ -239,7 +355,8 @@ const applyLink = () => {
   const hero = named ? undefined : heroes.find(({ name }) => name === slug)
   if (pick) open(pick)
   else clear()
-  shownHero.value = hero ?? null
+  if (hero) factionFilter.value = classFilter.value = query.value = ''
+  openHero.value = linkedHero.value = hero ?? null
   side.value = pick || hero ? 'heroes' : 'mechanics'
   if (side.value === 'mechanics') return
   // The page the link was on may have been scrolled down.
@@ -262,7 +379,11 @@ onScopeDispose(
       <div class="content">
         <h1>{{ label('mechanics') }}</h1>
         <PageControls dark>
-          <div class="toolbar wide-controls">
+          <div
+            class="toolbar wide-controls"
+            :class="{ resettable: factionFilter || classFilter }"
+            @click="clearFilters"
+          >
             <PageControlsItem place="top" grow>
               <label class="search">
                 <IconSearch :size="16" />
@@ -310,7 +431,9 @@ onScopeDispose(
               v-show="!phone || side === 'mechanics'"
               ref="listEl"
               class="half"
+              :class="{ resettable: picks.length > 0 }"
               :style="{ '--half-height': `${heights.list}px` }"
+              @click="clearPicks"
             >
               <GuideMechanicsList
                 :sides
@@ -324,25 +447,18 @@ onScopeDispose(
                 @point="pointedKey = $event"
               />
             </div>
-            <section
+            <div
               v-show="!phone || side === 'heroes'"
-              ref="heroesEl"
-              class="half"
-              :style="{ '--half-height': `${heights.heroes}px` }"
-              tabindex="-1"
-              :aria-label="label('heroes')"
+              :class="{ standing: stand }"
+              :style="{ '--drop': `${stand?.drop}px`, '--stand-top': `${stand?.top}px` }"
             >
-              <GuideMechanicsHero
-                v-if="shownHero"
-                :hero="shownHero"
-                :vocabulary
-                :has-picks="picks.length > 0"
-                :lang
-                @add="pickFromHero"
-                @back="showHero(null)"
-                @read="readSkills(shownHero)"
-              />
-              <template v-else>
+              <section
+                ref="heroesEl"
+                class="half"
+                :style="{ '--half-height': `${heights.heroes}px` }"
+                tabindex="-1"
+                :aria-label="label('heroes')"
+              >
                 <div v-if="picks.length > 0" class="picks">
                   <GuideMechanicsPick
                     v-for="pick in picks"
@@ -354,36 +470,34 @@ onScopeDispose(
                     :lang
                     @toggle-modifier="toggleModifier(pickKey(pick), $event)"
                     @set-energy="setEnergy"
-                    @remove="remove(pickKey(pick))"
+                    @remove="takeOff(() => remove(pickKey(pick)))"
                     @open="pickGivers"
                   />
                 </div>
-                <template v-if="showsWall">
-                  <div class="wall-head">
-                    <h2>
-                      {{ label('heroes') }} <span class="count">{{ wall.length }}</span>
-                    </h2>
-                    <p v-if="!searched">{{ label('mechanics-hint') }}</p>
-                  </div>
-                  <GuideMechanicsHeroes
-                    :heroes="wall"
-                    :lit="litHeroes"
-                    :lang
-                    @show="showHero"
-                    @point="pointedHero = $event"
-                  />
-                </template>
                 <GuideMechanicsResults
-                  v-else
-                  :picks
-                  :heroes="pool"
+                  :picks="showsWall ? [] : picks"
+                  :heroes="shownHeroes"
+                  :lit="showsWall ? litHeroes : null"
+                  :chips-for
+                  :open="openHero"
                   :lang
-                  @show="showHero"
+                  @show="pressHero"
                   @point="pointedHero = $event"
-                  @clear="clear"
-                />
-              </template>
-            </section>
+                  @clear="takeOff(clear)"
+                >
+                  <GuideMechanicsHero
+                    v-if="openHero"
+                    :hero="openHero"
+                    :vocabulary
+                    :picks
+                    :lang
+                    @press="pressInCard"
+                    @close="closeCard(openHero)"
+                    @read="readSkills(openHero)"
+                  />
+                </GuideMechanicsResults>
+              </section>
+            </div>
           </div>
 
           <p class="credit reading-meta">
@@ -398,28 +512,22 @@ onScopeDispose(
                 solid
                 :variant="side === 'mechanics' ? 'primary' : 'secondary'"
                 :pressed="side === 'mechanics'"
-                :label="
-                  picks.length > 0
-                    ? interpolate(label('mechanics-picked'), { n: picks.length })
-                    : label('mechanics')
-                "
+                :label="label('mechanics')"
                 @click="showSide('mechanics')"
-              />
+              >
+                <span v-if="picks.length > 0" class="count">{{ picks.length }}</span>
+              </ControlButton>
             </PageControlsItem>
             <PageControlsItem place="bar">
               <ControlButton
                 solid
                 :variant="side === 'heroes' ? 'primary' : 'secondary'"
                 :pressed="side === 'heroes'"
-                :label="
-                  shownHero
-                    ? curatedHeroName(shownHero.name, lang)
-                    : interpolate(label(picks.length > 0 ? 'mechanics-see' : 'mechanics-heroes'), {
-                        n: matching.length,
-                      })
-                "
+                :label="label('heroes')"
                 @click="showSide('heroes')"
-              />
+              >
+                <span class="count">{{ matching.length }}</span>
+              </ControlButton>
             </PageControlsItem>
           </template>
         </PageControls>
@@ -441,6 +549,13 @@ onScopeDispose(
   align-items: center;
   gap: var(--spacing-sm) var(--spacing-lg);
   margin-bottom: var(--spacing-lg);
+}
+
+/* Only for a mouse: a phone would flash the whole area on every tap in it. */
+@media (hover: hover) {
+  .resettable {
+    cursor: pointer;
+  }
 }
 
 .search {
@@ -494,52 +609,53 @@ onScopeDispose(
 .halves {
   display: grid;
   grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
-  align-items: start;
   gap: var(--spacing-2xl);
 }
 
 .half {
+  --stays-at: min(var(--spacing-md), calc(100vh - var(--half-height) - var(--spacing-md)));
+  align-self: start;
   position: sticky;
-  top: min(var(--spacing-md), calc(100vh - var(--half-height) - var(--spacing-md)));
+  top: var(--stays-at);
   outline: none;
   scroll-margin-top: var(--spacing-md);
+}
+
+/* It stays in view when the page is scrolled either way. */
+.standing::before {
+  display: block;
+  height: var(--drop);
+  content: '';
+}
+
+.standing .half {
+  top: min(var(--stays-at), var(--stand-top));
+  bottom: calc(100vh - var(--half-height) - var(--spacing-md));
 }
 
 .credit {
   margin: var(--spacing-xl) 0 0;
 }
 
+/* The pills' column is as wide as the longest one, up to where a name wraps. */
 .picks {
   display: grid;
-  gap: 8px;
+  grid-template-columns: fit-content(184px) minmax(0, 1fr);
+  gap: 14px;
   margin-bottom: var(--spacing-lg);
 }
 
-.wall-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px var(--spacing-md);
-  margin-bottom: var(--spacing-md);
-}
-
-.wall-head h2,
-.wall-head p {
-  margin: 0;
-  padding: 0;
-  border: none;
-}
-
-.wall-head p {
-  font-size: var(--reading-secondary-size);
-  color: var(--reading-muted);
+@container (max-width: 960px) {
+  .picks {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .count {
   margin-left: 4px;
   font-size: 0.85em;
   font-weight: 400;
-  color: var(--reading-muted);
+  opacity: 0.85;
 }
 
 @media (max-width: 768px) {
@@ -575,6 +691,10 @@ onScopeDispose(
 
   .half {
     position: static;
+  }
+
+  .standing::before {
+    display: none;
   }
 }
 </style>

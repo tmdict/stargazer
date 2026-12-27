@@ -73,73 +73,127 @@ const givers = computed(() => {
 
 <template>
   <section class="pick">
-    <h3>{{ label }}</h3>
-    <CharacterFilterEnergy
-      v-if="isEnergyPick(pick)"
-      dark
-      active
-      :model-value="pick.energyAbove"
-      :lang
-      @update:model-value="emit('setEnergy', $event)"
-    />
-    <FilterChip
-      v-for="chip in chips"
-      :key="chip.mod"
-      dark
-      :label="chip.label"
-      :count="chip.count"
-      :active="chip.active"
-      :disabled="!chip.active && chip.count === 0"
-      @click="emit('toggleModifier', chip.mod)"
-    />
-    <button
-      type="button"
-      class="remove"
-      :aria-label="`${appLabel('clear', lang)}: ${label}`"
-      @click="emit('remove')"
-    >
-      <IconClose :size="11" />
-    </button>
-    <p v-if="!isEnergyPick(pick)" class="meaning">{{ mechanicMeaning(pick.tag, lang) }}</p>
-    <button
-      v-for="giver in givers"
-      :key="giver.pick.tag"
-      type="button"
-      class="givers"
-      @click="emit('open', giver.pick)"
-    >
-      {{
-        interpolate(appLabel('mechanics-givers', lang), {
-          mechanic: mechanicPickLabel(giver.pick, lang),
-          n: giver.count,
-        })
-      }}
-    </button>
+    <div class="pill">
+      <h3>{{ label }}</h3>
+      <button
+        type="button"
+        class="remove"
+        :aria-label="`${appLabel('clear', lang)}: ${label}`"
+        @click="emit('remove')"
+      >
+        <IconClose :size="10" />
+      </button>
+    </div>
+    <div class="body">
+      <p v-if="!isEnergyPick(pick)">{{ mechanicMeaning(pick.tag, lang) }}</p>
+      <CharacterFilterEnergy
+        v-if="isEnergyPick(pick)"
+        dark
+        active
+        :model-value="pick.energyAbove"
+        :lang
+        @update:model-value="emit('setEnergy', $event)"
+      />
+      <div v-if="chips.length > 0" class="chips">
+        <FilterChip
+          v-for="chip in chips"
+          :key="chip.mod"
+          dark
+          :label="chip.label"
+          :count="chip.count"
+          :active="chip.active"
+          :disabled="!chip.active && chip.count === 0"
+          @click="emit('toggleModifier', chip.mod)"
+        />
+      </div>
+      <button
+        v-for="giver in givers"
+        :key="giver.pick.tag"
+        type="button"
+        class="givers"
+        @click="emit('open', giver.pick)"
+      >
+        {{
+          interpolate(appLabel('mechanics-givers', lang), {
+            mechanic: mechanicPickLabel(giver.pick, lang),
+            n: giver.count,
+          })
+        }}
+      </button>
+    </div>
   </section>
 </template>
 
 <style scoped>
+/* The columns are the page's, so that the text beside every pill starts at one
+   line. With one column the text goes under the pill. */
 .pick {
-  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  row-gap: 7px;
+}
+
+/* The corners are half the height of a one-line pill, so a long name wraps in a
+   rounded box. */
+.pill {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 7px 8px;
-  padding: 9px 44px 9px 12px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 38%, transparent);
-  border-radius: var(--radius-medium);
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  justify-self: start;
+  gap: 4px;
+  padding: 3px 5px 3px 13px;
+  border-radius: 14px;
+  background: var(--color-accent-active);
 }
 
-.pick h3 {
-  margin: 0 4px 0 0;
+.pill h3 {
+  margin: 0;
+  color: #fff;
+  font-size: var(--reading-secondary-size);
+  line-height: 1.25;
 }
 
-.meaning {
-  flex-basis: 100%;
+.pill h3:lang(ja) {
+  word-break: auto-phrase;
+}
+
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.body {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+}
+
+.body p {
   margin: 0;
   font-size: var(--reading-secondary-size);
+  line-height: 1.45;
   color: var(--reading-muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 7px;
 }
 
 .givers {
@@ -157,40 +211,24 @@ const givers = computed(() => {
   text-decoration: underline;
 }
 
-.remove {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  color: var(--reading-text);
-  cursor: pointer;
-}
-
-.remove:hover {
-  background: rgba(255, 255, 255, 0.26);
-}
-
 @media (max-width: 768px) {
   .pick {
     --chip-dark-padding-block: 6px;
     --chip-dark-font-size: 0.82rem;
-    padding-right: 52px;
   }
 
-  .givers {
-    min-height: 40px;
+  .pill {
+    padding: 0 0 0 14px;
+    border-radius: 18px;
   }
 
   .remove {
     width: 36px;
     height: 36px;
+  }
+
+  .givers {
+    min-height: 40px;
   }
 }
 </style>

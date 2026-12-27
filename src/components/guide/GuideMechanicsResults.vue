@@ -1,31 +1,34 @@
 <script setup lang="ts">
-/* The heroes a selection on the Mechanics guide leaves: first those who have
-   every pick, each with the skills that carry it, then those who have only
-   some, by which. */
+/* The heroes of the Mechanics guide: with nothing picked all of them, else by
+   which of the picks they have. The skills that carry the picks show under the
+   mouse, and on the hero's own card, the default slot. */
 
 import { computed } from 'vue'
 
-import CharacterIcon from '@/components/CharacterIcon.vue'
 import GuideMechanicsHeroes from '@/components/guide/GuideMechanicsHeroes.vue'
 import {
   isEnergyPick,
   matchesMechanic,
   pickKey,
-  tagPicksOf,
   totalEnergy,
   type MechanicPick,
 } from '@/lib/mechanics'
-import { pickPins, usablePicks } from '@/lib/tags'
+import { pickPins } from '@/lib/tags'
 import type { CharacterType } from '@/lib/types/character'
 import type { AppLocale } from '@/lib/types/i18n'
 import type { TagPick } from '@/lib/types/skill'
-import { interpolate } from '@/utils/interpolate'
-import { appLabel, curatedHeroName, mechanicPickLabel, pinLabel } from '@/utils/skillLabels'
+import { appLabel, mechanicLabel, mechanicPickLabel, pinLabel } from '@/utils/skillLabels'
 
 const props = defineProps<{
   picks: readonly MechanicPick[]
-  // Every hero the faction and class filters leave.
+  // Each has at least one of the picks, if there are any.
   heroes: readonly CharacterType[]
+  // The heroes a mechanic pointed at lights; null lights none.
+  lit: ReadonlySet<CharacterType> | null
+  // The hero whose card is open.
+  open: CharacterType | null
+  // The tags a hero's skills open on.
+  chipsFor: (hero: CharacterType) => TagPick[]
   lang: AppLocale
 }>()
 
@@ -37,37 +40,23 @@ const emit = defineEmits<{
 
 const label = (key: string): string => appLabel(key, props.lang)
 
-const title = computed(() => {
-  const n = props.picks.length
-  if (n === 1) return label('heroes')
-  return n === 2 ? label('mechanics-with-both') : interpolate(label('mechanics-with-all'), { n })
-})
-
-const full = computed(() =>
-  props.heroes.filter((hero) => props.picks.every((pick) => matchesMechanic(hero, pick))),
-)
-
-// The more of the picks, then the more heroes, the higher a part stands.
-const parts = computed(() => {
-  const byPicks = new Map<string, { picks: MechanicPick[]; heroes: CharacterType[] }>()
+// The more of the picks, then the more heroes, the higher a group stands. The
+// one with every pick is there even with no hero in it.
+const groups = computed(() => {
+  const keyOf = (picks: readonly MechanicPick[]): string => picks.map(pickKey).join()
+  const byPicks = new Map<string, { picks: readonly MechanicPick[]; heroes: CharacterType[] }>([
+    [keyOf(props.picks), { picks: props.picks, heroes: [] }],
+  ])
   for (const hero of props.heroes) {
     const picks = props.picks.filter((pick) => matchesMechanic(hero, pick))
-    if (picks.length === 0 || picks.length === props.picks.length) continue
-    const key = picks.map(pickKey).join()
-    const part = byPicks.get(key) ?? { picks, heroes: [] }
-    byPicks.set(key, part)
-    part.heroes.push(hero)
+    const key = keyOf(picks)
+    const group = byPicks.get(key) ?? { picks, heroes: [] }
+    byPicks.set(key, group)
+    group.heroes.push(hero)
   }
   return [...byPicks]
-    .map(([key, { picks, heroes }]) => ({
-      key,
-      heroes,
-      size: picks.length,
-      title: interpolate(label('mechanics-only'), {
-        mechanics: picks.map((pick) => mechanicPickLabel(pick, props.lang)).join(' + '),
-      }),
-    }))
-    .sort((a, b) => b.size - a.size || b.heroes.length - a.heroes.length)
+    .map(([key, group]) => ({ key, ...group }))
+    .sort((a, b) => b.picks.length - a.picks.length || b.heroes.length - a.heroes.length)
 })
 
 const source = (hero: CharacterType, pick: MechanicPick): string =>
@@ -77,61 +66,49 @@ const source = (hero: CharacterType, pick: MechanicPick): string =>
         .map((pin) => pinLabel(pin, props.lang))
         .join(', ')
 
-const chipsFor = (hero: CharacterType): TagPick[] => usablePicks(hero.tags, tagPicksOf(props.picks))
-
-const pointAt = (event: PointerEvent, hero: CharacterType): void => {
-  if (event.pointerType === 'mouse') emit('point', hero)
-}
+const notesFor = (hero: CharacterType): { label: string; value: string }[] =>
+  props.picks
+    .filter((pick) => matchesMechanic(hero, pick))
+    .map((pick) => ({ label: mechanicLabel(pickKey(pick), props.lang), value: source(hero, pick) }))
 </script>
 
 <template>
   <div>
     <div class="head">
-      <h2 aria-live="polite">
-        {{ title }} <span class="count">{{ full.length }}</span>
+      <h2 aria-live="polite" aria-atomic="true">
+        {{ label('heroes') }}
+        <span :class="picks.length > 0 ? 'visually-hidden' : 'count'">{{
+          groups[0]?.heroes.length
+        }}</span>
       </h2>
-      <button type="button" class="link-button" @click="emit('clear')">
+      <button v-if="picks.length > 0" type="button" class="link-button" @click="emit('clear')">
         {{ label('clear') }}
       </button>
     </div>
-    <div class="cards" @pointerleave="emit('point', null)">
-      <!-- The portrait is the button; a click anywhere on the card reaches here. -->
-      <div
-        v-for="hero in full"
-        :key="hero.id"
-        class="card"
-        @click="emit('show', hero)"
-        @pointerenter="pointAt($event, hero)"
-      >
-        <CharacterIcon
-          :character="hero"
-          hide-tooltip
-          inspectable
-          :inspect-chips="chipsFor(hero)"
-          :alt="curatedHeroName(hero.name, lang)"
-        />
-        <div class="text">
-          <span class="name">{{ curatedHeroName(hero.name, lang) }}</span>
-          <span v-for="pick in picks" :key="pickKey(pick)" class="source">
-            <span v-if="picks.length > 1" class="mechanic">{{
-              mechanicPickLabel(pick, lang)
-            }}</span>
-            {{ source(hero, pick) }}
-          </span>
-        </div>
-      </div>
-    </div>
-    <section v-for="part in parts" :key="part.key" class="part">
-      <h3>
-        {{ part.title }} <span class="count">{{ part.heroes.length }}</span>
+    <section v-for="group in groups" :key="group.key" class="group">
+      <h3 v-if="picks.length > 0">
+        <span
+          v-for="pick in picks"
+          :key="pickKey(pick)"
+          class="pick"
+          :class="{ missing: !group.picks.includes(pick) }"
+          :aria-hidden="!group.picks.includes(pick)"
+          >{{ mechanicPickLabel(pick, lang) }}</span
+        >
+        <span class="count">{{ group.heroes.length }}</span>
       </h3>
       <GuideMechanicsHeroes
-        :heroes="part.heroes"
+        :heroes="group.heroes"
+        :lit
         :chips-for
+        :notes-for="picks.length > 0 ? notesFor : undefined"
+        :open
         :lang
         @show="emit('show', $event)"
         @point="emit('point', $event)"
-      />
+      >
+        <slot />
+      </GuideMechanicsHeroes>
     </section>
   </div>
 </template>
@@ -154,64 +131,60 @@ const pointAt = (event: PointerEvent, hero: CharacterType): void => {
   margin-left: auto;
 }
 
-.count {
-  margin-left: 4px;
-  font-size: 0.85em;
-  font-weight: 400;
-  color: var(--reading-muted);
+.group + .group {
+  margin-top: var(--spacing-xl);
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(186px, 1fr));
+.group h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  margin: 0 0 var(--spacing-md);
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: var(--reading-secondary-size);
+}
+
+/* A filled dot for a pick the group has, a hollow one for a pick it lacks. */
+.pick {
+  display: inline-flex;
+  align-items: center;
   gap: 7px;
 }
 
-.card {
-  --hero-icon-size: 38px;
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  align-items: center;
-  gap: 9px;
-  padding: 7px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-medium);
-  background: rgba(255, 255, 255, 0.035);
-  cursor: pointer;
+.pick::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-accent);
+  content: '';
 }
 
-.card:hover {
-  border-color: var(--color-accent);
+.pick.missing {
+  color: rgba(255, 255, 255, 0.38);
+  font-weight: 500;
 }
 
-.card :deep(.character-wrapper) {
-  margin-top: 0;
+.pick.missing::before {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: none;
 }
 
-.card :deep(.character-display) {
-  box-shadow: 0 0 0 2px #fff;
-  cursor: pointer;
+.head .count {
+  margin-left: 4px;
 }
 
-.text {
-  display: grid;
-  font-size: var(--reading-small-size);
-  line-height: 1.35;
+.group .count {
+  margin-left: auto;
+}
+
+.count {
+  font-size: 0.85em;
+  font-weight: 400;
   color: var(--reading-muted);
-}
-
-.name {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--reading-text);
-}
-
-.mechanic {
-  color: var(--color-accent);
-}
-
-.part h3 {
-  margin: var(--spacing-xl) 0 var(--spacing-sm);
 }
 
 @media (max-width: 768px) {

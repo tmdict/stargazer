@@ -306,7 +306,7 @@ Each attachment describes one effect and pins exactly one `{ slot: level }` or `
 
 A buff or a protection says who gets it: `self`, `ally`, or both on one attachment when the hero and an ally get the same effect. The modifiers for its reach (`single`, `aoe`, `global`) and for the heroes who share it describe what allies get, so a buff on the hero alone carries none of them. A stat debuff (`atk-down`) always comes with `debuff` on the same skill, which a test holds, so the small set of the menus finds it too.
 
-`src/lib/mechanicTags.ts` lists every tag a data file may use, with its group on the Mechanics guide and the modifiers it may carry. A test holds the hero, charm, artifact and phantimal files to it. A tag's label is in `src/locales/app/<key>.json`, and one line on what it means, which the guide shows under a pick, in `src/locales/mechanic/<key>.json`. The list also says:
+`src/lib/mechanicTags.ts` lists every tag a data file may use, with its group on the Mechanics guide and the modifiers it may carry. A test holds the hero, charm, artifact and phantimal files to it. A tag's label is in `src/locales/app/<key>.json`, and one line on what it means, which the guide shows with a pick, in `src/locales/mechanic/<key>.json`. The list also says:
 
 - `menu`: the tag is one of the small set that the filter menus, the Charms and Seasonal lists and the Guide page's tiles show. The Mechanics guide shows every tag, and a link can pick any. A menu lists a picked tag outside the set for as long as it is picked, so a list never looks filtered by nothing.
 - `fixed`: the one modifier that every attachment of the tag carries. Its name includes it, "Ult (Opening)", and it has no second layer to choose from.
@@ -327,20 +327,24 @@ A hero modifier stays off the chips and skill headings, except under a tag with 
 
 `tagVocabulary` collects the tags and modifiers in use from the hero data. Shared rules live in `src/lib/tags.ts`, independent of the data loader, for hero lists, skill chips and the Mechanics guide.
 
-A hero's skill page and modal show the chips of the small set, above and beside each skill, and a last chip counts the hero's other mechanics and links to the Mechanics guide. A tag the page was opened on shows as well.
+A hero's skill page and modal show the chips of the small set, above and beside each skill, and a last chip counts the hero's other mechanics and links to the Mechanics guide. A tag the page was opened on shows as well. The modal opened on the guide itself shows all of the hero's mechanics, those picked there first. On a phone it shows the picked ones alone, or the small set when none is picked, and the last chip unfolds the rest in place.
 
 Active chips combine as any-of and show matching slots or charms in full. A tagged upgrade cannot stand alone because its text depends on earlier levels.
 
 ### The Mechanics guide
 
-`GuideMechanicsView` shows two sides that answer each other. The list on the left has every mechanic by group, with the number of heroes on the right who have it. Its order is by how many heroes have a mechanic at all, so a row keeps its place whatever is picked, and the energy filter is the last row under Energy & Ultimate. The right side holds every hero, then with a selection the ones who have every pick, each with the skills that carry it, and below them the ones who have only some.
+`GuideMechanicsView` shows two sides that answer each other. The list on the left has every mechanic by group, with the number of heroes on the right who have it. Its order is by how many heroes have a mechanic at all, so a row keeps its place whatever is picked, and the energy filter is the last row under Energy & Ultimate. The right side holds every hero, then with a selection the ones who have any of the picks, in one group per combination, with the group that has every pick first. A group's heading shows every pick, with a filled dot for one its heroes have and a hollow dot for one they lack. The skills that carry a pick show under the mouse.
+
+A click on a hero opens their card under their row, with the mechanics of each skill and the picks lit on them. One card is open at a time. A press on a mechanic there picks it, or takes a lit one off, and the card stays open where it is on the screen for as long as its hero is in the results. A press in the list keeps the row in place instead, and the card moves with the heroes. A second click on the hero, or the card's own button, closes it.
 
 | Pressed or pointed at | The other side                                                |
 | --------------------- | ------------------------------------------------------------- |
 | a mechanic            | keeps the heroes who have it; pointing at it only lights them |
-| a hero                | lights that hero's mechanics; the hero's skills list them     |
+| a hero                | lights that hero's mechanics; the hero's card lists them      |
 
 `useMechanicPicks` holds the selection, in the order it was made. A search finds mechanics and heroes: the mechanics it names narrow the list, and one that names only heroes leaves the list whole and shows those heroes. A mechanic found by another name shows that name beside its own. On a phone one side shows at a time, with a button for each in the page's bar.
+
+A click on an empty part of the list clears the picks, and one on an empty part of the filter row clears the faction and class.
 
 ### Initial energy filter
 
@@ -377,7 +381,7 @@ The guide also takes a link to one hero, which the "+N" chip on a hero's skills 
 /guide/mechanics?hero=nara
 ```
 
-It opens with that hero shown, their mechanics lit and nothing picked. A link that names nothing the guide knows opens it with nothing picked, and `hero` is ignored in a link that also names a tag, a modifier or an energy value.
+It opens with that hero first and their card open, their mechanics lit and nothing picked. A link that names nothing the guide knows opens it with nothing picked, and `hero` is ignored in a link that also names a tag, a modifier or an energy value.
 
 Unknown tags or modifiers, invalid energy values or spellings (`0500`), repeated parameters, or energy combined with tag parameters apply no filter. Silently narrowing or widening a malformed pick would misrepresent its author's selection. A combined entry writes its modifier (`?tag=ult&mods=opening`), and `?tag=ult` reads identically. Queries apply after mount because pre-rendered HTML has no query state.
 
