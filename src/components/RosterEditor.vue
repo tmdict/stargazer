@@ -82,7 +82,6 @@ const {
   mechanicPool,
   filteredCharacters,
   energyPicked,
-  inspectChips,
 } = useCharacterFilters(computed(() => props.heroes))
 
 const isLocked = (character: CharacterType): boolean => !!props.locked?.ids.has(character.id)
@@ -498,7 +497,6 @@ const onPillClick = (character: CharacterType, event: MouseEvent): void => {
         hide-tooltip
         :show-energy="energyPicked"
         inspectable
-        :inspect-chips
         :tickable="selecting && !!levelsOf(character)"
         :ticked="ticked.has(character.id)"
         :locked-note="isLocked(character) ? locked?.note : undefined"

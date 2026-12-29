@@ -232,12 +232,12 @@ const predictWinner = async (): Promise<void> => {
 <template>
   <main class="tool-page sl-page www-page sheet-page">
     <!-- On the page background, which is dark in both looks. -->
-    <div class="sl-top page-text" data-theme="dark">
+    <div class="sl-top" data-theme="dark">
       <SlHead :title="i18n.t('app.www-title')" :records="heading" @about="aboutOpen = true" />
-      <p v-if="heading?.retired" class="sl-line sl-note">
+      <p v-if="heading?.retired" class="sl-line sl-note page-text">
         {{ i18n.t('app.www-previous-season') }}
       </p>
-      <p v-if="loadFailed" class="sl-line sl-note">
+      <p v-if="loadFailed" class="sl-line sl-note page-text">
         {{ i18n.t('app.sl-load-failed') }}
       </p>
     </div>

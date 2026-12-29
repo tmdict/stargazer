@@ -18,6 +18,7 @@ import {
 } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
+import GuideHead from '@/components/guide/GuideHead.vue'
 import GuidePortrait from '@/components/guide/GuidePortrait.vue'
 import DuelItemDisc from '@/components/hd/DuelItemDisc.vue'
 import DuelItemName from '@/components/hd/DuelItemName.vue'
@@ -165,11 +166,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <main>
+  <main class="tool-page">
+    <GuideHead :title="i18n.t('app.duel-interactions-title')">{{
+      i18n.t('app.by-toto')
+    }}</GuideHead>
     <article class="page-panel guide-panel">
       <div class="content" :style="barHeight ? { '--bar-height': `${barHeight}px` } : undefined">
-        <h1>{{ i18n.t('app.duel-interactions-title') }}</h1>
-        <p class="reading-meta">{{ i18n.t('app.by-toto') }}</p>
         <p><TextParts :parts="intro" /></p>
 
         <section v-for="(part, index) in general" :key="index">

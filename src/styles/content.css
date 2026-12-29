@@ -267,6 +267,21 @@
   }
 }
 
+@media (min-width: 1220px) {
+  .balanced-columns {
+    display: block;
+    column-count: 2;
+    column-gap: var(--reading-column-gap);
+    column-rule: var(--reading-column-rule);
+  }
+}
+
+@media (min-width: 1900px) {
+  .balanced-columns {
+    column-count: 3;
+  }
+}
+
 @media (max-width: 768px) {
   .container {
     max-width: 90% !important;

@@ -54,7 +54,7 @@ const renderedRefinements = computed(() =>
 
 <template>
   <section class="skill-section">
-    <SkillSectionHeader :heading :slot-tags :nested />
+    <SkillSectionHeader :heading :slot-tags :level="nested ? 'h4' : 'h2'" />
     <p v-if="meta.length" class="skill-meta reading-meta">
       <span v-for="item in meta" :key="item.before"
         >{{ item.before

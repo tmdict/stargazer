@@ -1,27 +1,21 @@
 <script setup lang="ts">
-/* A hero's card on the Mechanics guide: the mechanics of each skill, each a chip
-   that picks it or takes it off. */
+/* A hero's or an item's card on the Mechanics guide: the mechanics of each skill, each
+   a chip that picks it or takes it off. */
 
 import { computed } from 'vue'
 
+import SkillName from '@/components/skill/SkillName.vue'
 import FilterChip from '@/components/ui/FilterChip.vue'
 import IconClose from '@/components/ui/IconClose.vue'
-import { ENERGY_KEY, tagPicksOf, totalEnergy, type MechanicPick } from '@/lib/mechanics'
-import { chipPick, effectTags, pickPins, TAG_PINS, type TagVocabulary } from '@/lib/tags'
-import type { CharacterType } from '@/lib/types/character'
+import { tagPicksOf, type MechanicPick } from '@/lib/mechanics'
+import { chipPick, effectTags, pickPins, type Pin, type TagVocabulary } from '@/lib/tags'
 import type { AppLocale } from '@/lib/types/i18n'
-import type { TagPick, TagPin } from '@/lib/types/skill'
-import {
-  appLabel,
-  curatedHeroName,
-  gameLabel,
-  mechanicLabel,
-  modifierLabel,
-  pinLabel,
-} from '@/utils/skillLabels'
+import type { TagPick } from '@/lib/types/skill'
+import { entryFacts, entryName, entrySkills, type MechanicEntry } from '@/utils/mechanicEntries'
+import { appLabel, mechanicLabel, modifierLabel } from '@/utils/skillLabels'
 
 const props = defineProps<{
-  hero: CharacterType
+  entry: MechanicEntry
   vocabulary: TagVocabulary
   picks: readonly MechanicPick[]
   lang: AppLocale
@@ -35,58 +29,59 @@ const emit = defineEmits<{
 
 const label = (key: string): string => appLabel(key, props.lang)
 
-const facts = computed(() =>
-  [
-    gameLabel(props.hero.faction, props.lang),
-    gameLabel(props.hero.class, props.lang),
-    `${label(ENERGY_KEY)} ${totalEnergy(props.hero)}`,
-  ].join(' · '),
-)
+const facts = computed(() => entryFacts(props.entry, props.lang))
 
 // A skill carries a pick only with all of its modifiers. The hero synergies among
 // them have no chip.
-const isPicked = (pin: TagPin, chip: TagPick): boolean =>
+const isPicked = (pin: Pin, chip: TagPick): boolean =>
   tagPicksOf(props.picks).some(
     (pick) =>
       pick.tag === chip.tag &&
-      pickPins(props.hero.tags, pick).includes(pin) &&
+      pickPins(props.entry.tags, pick, [pin]).length > 0 &&
       chipPick(pick, props.vocabulary).mods.every((mod) => chip.mods.includes(mod)),
   )
 
 const skills = computed(() =>
-  TAG_PINS.map((pin) => ({
-    pin,
-    tags: effectTags(props.hero.tags, props.vocabulary, pin).map(({ tag, mods }) => ({
-      tag,
-      // A tag whose name includes its modifier says it once.
-      note: props.vocabulary.get(tag)?.solo
-        ? undefined
-        : mods.map((mod) => modifierLabel(mod, tag, props.lang)).join(', '),
-      active: isPicked(pin, { tag, mods }),
-    })),
-  })).filter(({ tags }) => tags.length > 0),
+  entrySkills(props.entry, props.lang)
+    .map(({ pin, heading }) => ({
+      pin,
+      heading,
+      tags: effectTags(props.entry.tags, props.vocabulary, pin).map(({ tag, mods }) => ({
+        tag,
+        // A tag whose name includes its modifier says it once.
+        note: props.vocabulary.get(tag)?.solo
+          ? undefined
+          : mods.map((mod) => modifierLabel(mod, tag, props.lang)).join(', '),
+        active: isPicked(pin, { tag, mods }),
+      })),
+    }))
+    .filter(({ tags }) => tags.length > 0),
 )
 </script>
 
 <template>
   <div>
     <div class="head">
-      <div>
-        <h3>{{ curatedHeroName(hero.name, lang) }}</h3>
-        <p class="facts reading-meta">
-          <span>{{ facts }}</span>
-          <button type="button" class="link-button read" @click="emit('read')">
-            {{ label('mechanics-read-skills') }}
-          </button>
-        </p>
+      <div class="name">
+        <SkillName :facts>
+          <h3>{{ entryName(entry, lang) }}</h3>
+        </SkillName>
+        <button type="button" class="link-button read reading-meta" @click="emit('read')">
+          {{ label('mechanics-read-skills') }}
+        </button>
       </div>
       <button type="button" class="close" :aria-label="label('close')" @click="emit('close')">
         <IconClose :size="12" />
       </button>
     </div>
     <p v-if="skills.length === 0" class="hint">{{ label('mechanics-of-hero-none') }}</p>
-    <section v-for="skill in skills" :key="skill.pin" class="skill">
-      <h4>{{ pinLabel(skill.pin, lang) }}</h4>
+    <section
+      v-for="skill in skills"
+      :key="skill.pin"
+      class="skill"
+      :class="{ single: skill.pin === 'level' }"
+    >
+      <h4 v-if="skill.pin !== 'level'">{{ skill.heading }}</h4>
       <div class="chips">
         <FilterChip
           v-for="{ tag, note, active } in skill.tags"
@@ -111,32 +106,16 @@ const skills = computed(() =>
   margin-bottom: 14px;
 }
 
-.head h3,
-.head p {
-  margin: 0;
-}
-
-/* The dot before the link hangs outside its box, so that it is cut off when the
-   link starts a line of its own. */
-.facts {
-  --dot-room: 14px;
+.name {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--dot-room);
-  overflow-x: clip;
+  align-items: baseline;
+  gap: 2px 14px;
 }
 
-.read {
+.read.link-button {
   position: relative;
-}
-
-.read::before {
-  position: absolute;
-  left: calc(-1 * var(--dot-room));
-  width: var(--dot-room);
-  color: var(--reading-muted);
-  text-align: center;
-  content: '·';
+  font-size: var(--reading-meta-size, var(--reading-small-size));
 }
 
 .close {
@@ -169,6 +148,10 @@ const skills = computed(() =>
   gap: 8px 12px;
   padding: 10px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.skill.single {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .skill h4 {

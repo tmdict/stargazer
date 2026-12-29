@@ -12,7 +12,7 @@ import CharacterFilterStrip from '@/components/CharacterFilterStrip.vue'
 import CharacterGrid from '@/components/CharacterGrid.vue'
 import CharacterIcon from '@/components/CharacterIcon.vue'
 import PageControls from '@/components/ui/PageControls.vue'
-import { useCharacterFilters } from '@/composables/useCharacterFilters'
+import { useListFilters } from '@/composables/useCharacterFilters'
 import { useDuelUnits } from '@/composables/useDuelUnits'
 import { usePickerPlacement } from '@/composables/usePickerPlacement'
 import { trialPickOf } from '@/lib/characters/trial'
@@ -21,6 +21,7 @@ import { Team } from '@/lib/types/team'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { goodName } from '@/utils/shopGoodNames'
+import { loadCreatureTags } from '@/utils/tagData'
 import { duelPickBackdrop } from '@/utils/tierBackdrop'
 
 const grids = useGrids()
@@ -28,7 +29,17 @@ const i18n = useI18nStore()
 const { targetTile, placedTeam, placeOnTarget, placeOnFirstSide } = usePickerPlacement()
 
 const { heroes, groups, units: listed } = useDuelUnits()
-const { factionFilter, classFilter, filteredCharacters } = useCharacterFilters(listed)
+const tagged = computed(() =>
+  listed.value.map((unit) => ({
+    unit,
+    faction: unit.faction,
+    class: unit.class,
+    energy: unit.energy,
+    tags: unit.creature ? (loadCreatureTags(unit.name) ?? {}) : unit.tags,
+  })),
+)
+const { factionFilter, classFilter, mechanicFilter, mechanicPool, filtered, energyPicked } =
+  useListFilters(tagged)
 
 // The factions of a group's heroes, in the order the group lists them.
 const factionNames = (units: readonly CharacterType[]): string =>
@@ -43,7 +54,7 @@ interface UnitSection {
 }
 
 const sections = computed(() => {
-  const shown = new Set(filteredCharacters.value)
+  const shown = new Set(filtered.value.map(({ unit }) => unit))
   const all: UnitSection[] = [
     { key: 'heroes', title: i18n.t('app.heroes'), units: heroes.value },
     ...groups.value.map(({ card, creatures, units }) => ({
@@ -90,7 +101,11 @@ const handleClick = (character: CharacterType) => {
       <CharacterFilterStrip
         v-model:faction-filter="factionFilter"
         v-model:class-filter="classFilter"
-        :characters="listed"
+        v-model:mechanic-filter="mechanicFilter"
+        :characters="tagged"
+        :mechanic-pool
+        search
+        mixed
       />
 
       <div class="icon-groups">
@@ -107,6 +122,7 @@ const handleClick = (character: CharacterType) => {
               :pressed="placedTeam(character.id) !== null"
               inspectable
               show-outfit
+              :show-energy="energyPicked"
               @character-click="handleClick"
             />
           </CharacterGrid>

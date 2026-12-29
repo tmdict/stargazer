@@ -2,10 +2,12 @@
 import { computed } from 'vue'
 
 import BaseModal from './BaseModal.vue'
-import SkillItemText from '@/components/skill/SkillItemText.vue'
+import SkillItemDetails from '@/components/skill/SkillItemDetails.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
+import { skillItemPath } from '@/lib/skillKinds'
 import type { PhantimalType } from '@/lib/types/phantimal'
+import type { TagPick } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { itemTextParts } from '@/utils/itemText'
 import { phantimalDisplayName } from '@/utils/nameFormatting'
@@ -15,6 +17,7 @@ import { getSkillLanguage } from '@/utils/skillLocale'
 interface Props {
   show: boolean
   phantimal: PhantimalType
+  initialChips?: readonly TagPick[]
 }
 
 const props = defineProps<Props>()
@@ -38,19 +41,31 @@ const title = computed(
 </script>
 
 <template>
-  <BaseModal :show :label="title" :locale-override="selected" @close="emit('close')">
+  <BaseModal
+    :show
+    :label="title"
+    :locale-override="selected"
+    :link="skillItemPath(selected, 'phantimals', phantimal.name)"
+    top-anchor
+    close-on-link
+    @close="emit('close')"
+  >
     <template #header-buttons>
       <SkillLocaleMenu mode="select" :current="selected" @select="apply" />
     </template>
 
     <template #default>
-      <h1 class="detail-title">{{ title }}</h1>
-      <div class="meta-chips" :lang="i18n.currentLocale">
-        <span class="meta-chip">{{ gameLabel(phantimal.faction, i18n.currentLocale) }}</span>
-        <span class="meta-chip">{{ gameLabel(phantimal.class, i18n.currentLocale) }}</span>
-      </div>
-
-      <SkillItemText v-if="applied || failed" :parts="itemTextParts(text)" :failed />
+      <SkillItemDetails
+        :title
+        :slug="phantimal.name"
+        :tags="phantimal.tags"
+        :facts="
+          [phantimal.faction, phantimal.class].map((key) => gameLabel(key, i18n.currentLocale))
+        "
+        :parts="applied ? itemTextParts(text) : null"
+        :failed
+        :initial-chips
+      />
     </template>
   </BaseModal>
 </template>

@@ -155,7 +155,7 @@ watch(
 
 <template>
   <main class="tool-page sl-page shop-page dark-content" data-theme="dark">
-    <div class="sl-top page-text">
+    <div class="sl-top">
       <SlHead
         :title="i18n.t('app.shop-title')"
         :help-label="i18n.t('app.shop-how-to')"

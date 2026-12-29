@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import GuideHead from '@/components/guide/GuideHead.vue'
 import GuideUpgradeSection from '@/components/guide/GuideUpgradeSection.vue'
 import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
@@ -18,7 +19,8 @@ useGameDataStore().initializeContentData()
 </script>
 
 <template>
-  <main>
+  <main class="tool-page">
+    <GuideHead :title="i18n.t('app.guide-upgrades')" />
     <article class="page-panel guide-panel">
       <div class="content">
         <GuideUpgradeSection :lang />

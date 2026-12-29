@@ -6,6 +6,7 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import IconGlobe from '@/components/ui/IconGlobe.vue'
 import { useRecentHeroes } from '@/composables/useRecentHeroes'
 import type { SkillLocale } from '@/lib/types/i18n'
+import type { TagPick } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { hasSkillLocale } from '@/utils/skillLocale'
 
@@ -16,7 +17,9 @@ const props = defineProps<{
   lang: SkillLocale
 }>()
 
-// Tapping the empty placeholder reveals the hero list (the mobile sheet); the
+const picks = defineModel<readonly TagPick[]>('picks', { required: true })
+
+// Tapping the empty placeholder reveals the panel (the mobile sheet); the
 // parent decides what that means.
 const emit = defineEmits<{ emptyClick: [] }>()
 
@@ -39,7 +42,14 @@ const sectionsKey = computed(() => `${visibleSlug.value}:${props.lang}`)
 <template>
   <div class="page-panel">
     <div class="content">
-      <SkillSections v-if="visibleSlug" :key="sectionsKey" :slug="visibleSlug" :lang columns />
+      <SkillSections
+        v-if="visibleSlug"
+        :key="sectionsKey"
+        v-model:picks="picks"
+        :slug="visibleSlug"
+        :lang
+        columns
+      />
       <EmptyState v-else :tip="i18n.t('app.skill-empty-hint')" @click="emit('emptyClick')">
         <!-- States the fact without naming the globe menu, which isn't on
              screen here. -->

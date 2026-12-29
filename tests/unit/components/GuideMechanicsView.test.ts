@@ -1,23 +1,20 @@
 // @vitest-environment jsdom
 import { nextTick } from 'vue'
-import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+import type { Router } from 'vue-router'
 import { createPinia } from 'pinia'
 import { createHead } from '@unhead/vue/client'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 
 import GuideMechanicsView from '@/views/GuideMechanicsView.vue'
 import { HONOR_DUEL_IN_PACK } from '@/lib/hd/pack'
-import { mountInPage, unmountAll } from '../fixtures/mount'
+import { emptyPages, mountInPage, unmountAll } from '../fixtures/mount'
 
 let page: HTMLElement
 let router: Router
 
 beforeEach(async () => {
   window.scrollTo = () => {}
-  router = createRouter({
-    history: createMemoryHistory(),
-    routes: [{ path: '/:page(.*)', component: { render: () => null } }],
-  })
+  router = emptyPages()
   await router.push('/guide/mechanics')
   page = mountInPage(GuideMechanicsView, createPinia(), router, createHead())
   await nextTick()
@@ -38,8 +35,10 @@ it.runIf(HONOR_DUEL_IN_PACK)(
   'shows the heroes of a mechanic a search finds beside the item whose name starts with its word',
   async () => {
     await search('energy')
-    const shelves = [...page.querySelectorAll('.shelf h2')].map((el) => el.firstChild?.textContent)
-    expect(shelves.map((name) => name?.trim())).toEqual(['Heroes', 'Honor Duel'])
+    const texts = (selector: string) =>
+      [...page.querySelectorAll(selector)].map((el) => el.firstChild?.textContent?.trim())
+    expect(texts('.shelf h2')).toContain('Heroes')
+    expect(texts('.entry .name')).toContain('Energy Nexus')
   },
 )
 

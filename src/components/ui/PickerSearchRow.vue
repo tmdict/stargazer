@@ -1,7 +1,6 @@
 <script setup lang="ts">
-/* The row above a hero picker's filters that holds its search trigger (the
-   Arena and Teams picker, the skill pages' hero list), or on a phone the wide
-   control of the page's first row (PageControls). */
+/* The row above a hero picker's filters that holds its search trigger, or on a
+   phone the wide control of the page's first row (PageControls). */
 
 import PageControlsItem from './PageControlsItem.vue'
 </script>

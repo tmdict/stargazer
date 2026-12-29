@@ -1,14 +1,15 @@
 <script setup lang="ts">
 /* The Arena tab's Charms list: the season's charms, then its charm types, with
-   a filter by tag. Names and text come from the skill text, so they show in
+   a filter by mechanic. Names and text come from the skill text, so they show in
    the reader's skill language once the app has fetched it. */
 
-import { computed } from 'vue'
+import { computed, shallowRef } from 'vue'
 
 import CharmChip from './CharmChip.vue'
 import CharmTypeIcon from './CharmTypeIcon.vue'
-import TagFilterChips from '@/components/TagFilterChips.vue'
-import { useTagFilter } from '@/composables/useTagFilter'
+import ItemFilterStrip from '@/components/ItemFilterStrip.vue'
+import PageControls from '@/components/ui/PageControls.vue'
+import { useListFilters } from '@/composables/useCharacterFilters'
 import { loadCharms } from '@/lib/dataLoader'
 import { oldestFirst } from '@/lib/heroAge'
 import { CURRENT_SEASON } from '@/lib/seasonal'
@@ -17,21 +18,27 @@ import { getSkillLanguage } from '@/utils/skillLocale'
 
 const i18n = useI18nStore()
 
-const charms = loadCharms()
-const { picked, toggle, chips, shown } = useTagFilter(() => charms)
+// A charm's file has one entry for each tag, with the tiers that have it.
+const listed = loadCharms().map((charm) => ({
+  charm,
+  tags: Object.fromEntries(
+    Object.entries(charm.tags ?? {}).map(([tag, { mods }]) => [tag, [{ mods }]]),
+  ),
+}))
+const { mechanicFilter, filtered } = useListFilters(shallowRef(listed))
 
 const lang = computed(() => i18n.effectiveSkillLocale)
 const language = computed(() => getSkillLanguage(lang.value))
 
 // A charm type has no tags, so a filter hides them all.
 const types = computed(() =>
-  picked.value.length
+  mechanicFilter.value
     ? []
     : Object.entries(language.value?.charmTypes ?? {}).map(([type, text]) => ({ type, ...text })),
 )
 
 const rows = computed(() =>
-  shown(charms).map((charm) => ({
+  filtered.value.map(({ charm }) => ({
     charm,
     heroes: oldestFirst(charm.heroes),
     text: language.value?.charms?.charms[charm.id]?.at(-1),
@@ -44,7 +51,7 @@ const heading = (label: string): string =>
 
 <template>
   <div class="seasonal-list">
-    <TagFilterChips :chips :picked @toggle="toggle" />
+    <PageControls><ItemFilterStrip v-model="mechanicFilter" :listed /></PageControls>
     <section v-if="rows.length" class="charm-group">
       <h3 class="seasonal-title">{{ heading('app.charms') }}</h3>
       <div class="charm-chips">

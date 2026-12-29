@@ -151,6 +151,22 @@ describe('the units a formation shot misses', () => {
     expect(document.querySelector('[role="alert"]')?.textContent).toContain(String(portraitTile))
   })
 
+  // Guards a bug that happened: the menus over the screenshot opened under a mouse
+  // that only passed the time there.
+  it('opens no menu under a resting mouse', async () => {
+    await mountFormation()
+    vi.useFakeTimers()
+    const triggers = document.querySelectorAll('.dropdown .trigger')
+    expect(triggers.length).toBeGreaterThan(0)
+    for (const trigger of triggers) {
+      trigger.dispatchEvent(new MouseEvent('mouseenter'))
+      vi.runAllTimers()
+    }
+    vi.useRealTimers()
+    await nextTick()
+    expect(document.querySelectorAll('.dropdown .trigger[aria-expanded="true"]')).toHaveLength(0)
+  })
+
   it('offers every unit to place when the screenshot shows no portrait', async () => {
     const { picks } = await mountFormation(false)
     expect(document.querySelectorAll('.cell.missing')).toHaveLength(3)

@@ -10,7 +10,7 @@ import { useGameDataStore } from '@/stores/gameData'
 import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
 import { characterDisplayName } from '@/utils/nameFormatting'
-import { mountInPage, unmountAll } from '../fixtures/mount'
+import { emptyPages, mountInPage, unmountAll } from '../fixtures/mount'
 
 /* Select mode on the Rosters tab: which heroes a level chip reaches. Dragging
  * across heroes: which heroes a stroke changes. */
@@ -35,7 +35,7 @@ const mountPanel = async (): Promise<ReturnType<typeof useRosters>> => {
       ids.flatMap((id, i) => (i % 3 === 2 ? [] : [[id, { [ATTR_PARAGON]: i % 5 }]])),
     ),
   )
-  mountInPage({ render: () => h(RosterPanel, { scrollable: false }) }, pinia)
+  mountInPage({ render: () => h(RosterPanel, { scrollable: false }) }, pinia, emptyPages())
   await nextTick()
   return rosters
 }

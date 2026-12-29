@@ -44,9 +44,11 @@ watch(targetTile, (tile) => {
           <PageControlsItem place="top" grow><DuelMapButtons /></PageControlsItem>
         </div>
       </PageControls>
-      <!-- Kept mounted, so its filters outlast a look at another list. -->
-      <HonorDuelHeroes v-show="list === 'units'" />
-      <HonorDuelSelection v-if="list !== 'units'" :kind="list" />
+      <!-- Kept, so that the filters of a list outlast a look at another. -->
+      <KeepAlive>
+        <HonorDuelHeroes v-if="list === 'units'" />
+        <HonorDuelSelection v-else :key="list" :kind="list" />
+      </KeepAlive>
     </template>
   </div>
 </template>

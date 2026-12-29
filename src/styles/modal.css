@@ -85,6 +85,13 @@
   transform: scale(0.95);
 }
 
+/* The top of a popup without chips, whose row draws this line otherwise. */
+.detail-name {
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 @media (max-width: 768px) {
   .overlay {
     --overlay-pad: 20px;
@@ -92,10 +99,6 @@
 
   .overlay .content {
     padding-top: 60px;
-  }
-
-  .detail-title {
-    text-align: left;
   }
 }
 

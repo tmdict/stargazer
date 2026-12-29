@@ -7,6 +7,11 @@
   border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
+/* The page's title stands above the panel, so its text starts at the panel's edge. */
+.guide-panel > .content > :first-child {
+  margin-top: 0;
+}
+
 .guide-bar {
   position: sticky;
   top: 0;

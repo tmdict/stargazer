@@ -78,7 +78,7 @@ An artifact is in one of the two places, and it keeps its `id` when it moves, so
 
 ### Tags
 
-Creatures, active artifacts and equipment carry hand-written `tags`, in the form of a phantimal's or an artifact's ([Seasonal Content](./SEASONAL.md#phantimal-and-artifact-tags)). They fill the filter chips of their Skills pages and join the Mechanics guide. An entry with no effect that has a tag leaves the field out, and an inactive artifact has none.
+Creatures, active artifacts and equipment carry hand-written `tags`, in the form of a phantimal's or an artifact's ([Seasonal Content](./SEASONAL.md#phantimal-and-artifact-tags)). They fill the filters of the mode's lists and Skills pages and join the Mechanics guide. An entry with no effect that has a tag leaves the field out, and an inactive artifact has none.
 
 | Entry     | Where an effect sits                                              |
 | --------- | ----------------------------------------------------------------- |

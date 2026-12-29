@@ -5,6 +5,7 @@ import BaseModal from './BaseModal.vue'
 import CharmHeroList from '@/components/charm/CharmHeroList.vue'
 import SkillCharmSection from '@/components/skill/SkillCharmSection.vue'
 import SkillKeywordTooltip from '@/components/skill/SkillKeywordTooltip.vue'
+import SkillName from '@/components/skill/SkillName.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
 import { oldestFirst } from '@/lib/heroAge'
@@ -47,7 +48,9 @@ const tiers = computed(() =>
     </template>
 
     <template #default>
-      <h1 class="detail-title" :lang="i18n.currentLocale">{{ title }}</h1>
+      <SkillName class="detail-name">
+        <h1 :lang="i18n.currentLocale">{{ title }}</h1>
+      </SkillName>
       <template v-if="applied || failed">
         <CharmHeroList v-if="applied" class="heroes" :heroes :lang="applied" />
         <div v-if="text && tiers.length" ref="tiersEl">

@@ -10,29 +10,46 @@ import SkillDuelLink from './SkillDuelLink.vue'
 import SkillItemDisc from './SkillItemDisc.vue'
 import SkillItemText from './SkillItemText.vue'
 import SkillKeywordTooltip from './SkillKeywordTooltip.vue'
+import SkillReaderHeader from './SkillReaderHeader.vue'
+import SkillSectionHeader from './SkillSectionHeader.vue'
 import CharacterIcon from '@/components/CharacterIcon.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
-import { isDuelKind, skillKindPath, type SkillKind } from '@/lib/skillKinds'
+import type { HeaderChip } from '@/composables/useTagChips'
+import { guidePath } from '@/lib/guide'
+import { inMenus } from '@/lib/mechanics'
+import {
+  guideTabQuery,
+  isDuelKind,
+  skillGroupOf,
+  skillKindPath,
+  type SkillKind,
+} from '@/lib/skillKinds'
 import { skillPath } from '@/lib/skillPath'
+import { headingTags } from '@/lib/tags'
 import type { SkillLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
 import { setupSkillKindContentMeta } from '@/utils/contentMeta'
 import { itemTextParts } from '@/utils/itemText'
-import { itemName, type SkillItem } from '@/utils/skillItems'
+import { itemName, skillItems, type SkillItem } from '@/utils/skillItems'
 import { duelHeroSources, groupItems, skillPageTitle } from '@/utils/skillKindWords'
-import { heroDisplayName } from '@/utils/skillLabels'
+import { heroDisplayName, tagPickLabel } from '@/utils/skillLabels'
 import { getSkillLanguage } from '@/utils/skillLocale'
+import { itemVocabulary } from '@/utils/tagData'
 
 import '@/styles/content.css'
 
 const props = defineProps<{
   kind: SkillKind
   lang: SkillLocale
-  // The items the panel's filter leaves.
+  // The items the chips leave.
   items: readonly SkillItem[]
   // The item the address links to.
   linked: string
+  chips: readonly HeaderChip[]
+  resettable: boolean
 }>()
+
+const emit = defineEmits<{ toggle: [index: number]; clear: [] }>()
 
 setupSkillKindContentMeta(props.kind, props.lang, (lang) => skillPageTitle(props.kind, lang))
 
@@ -48,21 +65,37 @@ const heroSources = computed(() => (props.kind === 'hd-units' ? duelHeroSources(
 // download failed. Honor Duel's items come with theirs.
 const failed = computed(() => !language.value || (isDuelKind(props.kind) && !props.items.length))
 
+const vocabulary = computed(() => itemVocabulary(skillItems(props.kind)))
+// The page's mechanics without a chip, whatever its filter leaves.
+const more = computed(() => [...vocabulary.value.keys()].filter((tag) => !inMenus(tag)).length)
+const tagLabels = ({ tags }: SkillItem): string[] =>
+  headingTags(tags ?? {}, vocabulary.value)
+    .filter(({ tag }) => inMenus(tag))
+    .map((label) => tagPickLabel(label, i18n.currentLocale))
+
 const articleEl = ref<HTMLElement | null>(null)
 </script>
 
 <template>
   <div class="page-panel">
     <article ref="articleEl" class="content" :lang>
-      <div class="title-row">
-        <h1 class="reading-title">{{ title }}</h1>
-        <SkillLocaleMenu
-          class="locale-menu"
-          mode="links"
-          :current="lang"
-          :link-to="(locale) => skillKindPath(locale, kind) + route.hash"
-        />
-      </div>
+      <SkillReaderHeader
+        :title
+        :chips
+        :resettable
+        :guide="{ path: guidePath('mechanics'), query: guideTabQuery(skillGroupOf(kind)) }"
+        :more
+        @toggle="emit('toggle', $event)"
+        @clear="emit('clear')"
+      >
+        <template #locale>
+          <SkillLocaleMenu
+            mode="links"
+            :current="lang"
+            :link-to="(locale) => skillKindPath(locale, kind) + route.hash"
+          />
+        </template>
+      </SkillReaderHeader>
 
       <p v-if="failed || !items.length" class="details-pending" :lang="i18n.currentLocale">
         {{ i18n.t(failed ? 'app.skill-load-failed' : 'app.phantimals-none') }}
@@ -72,7 +105,7 @@ const articleEl = ref<HTMLElement | null>(null)
         <h2 v-if="group.title">
           {{ group.title }} <small>{{ group.items.length }}</small>
         </h2>
-        <div class="items" :class="{ short: kind === 'hd-equipment' }">
+        <div class="balanced-columns">
           <section
             v-for="item in group.items"
             :id="item.slug"
@@ -80,28 +113,31 @@ const articleEl = ref<HTMLElement | null>(null)
             class="item"
             :class="{ linked: item.slug === linked }"
           >
-            <SkillItemDisc
-              :image="item.image"
-              :backdrop="item.backdrop"
-              :cutout="item.cutout"
-              class="picture"
-            />
-            <div>
-              <h3>
-                <RouterLink :to="{ hash: `#${item.slug}`, query: route.query }">
+            <SkillSectionHeader
+              level="h3"
+              :slot-tags="tagLabels(item)"
+              :facts="item.facts(i18n.currentLocale)"
+            >
+              <template #picture>
+                <SkillItemDisc
+                  :size="36"
+                  :image="item.image"
+                  :backdrop="item.backdrop"
+                  :cutout="item.cutout"
+                />
+              </template>
+              <template #default>
+                <RouterLink class="item-name" :to="{ hash: `#${item.slug}`, query: route.query }">
                   {{ itemName(item, lang, i18n.currentLocale) }}
                 </RouterLink>
-              </h3>
-              <p v-if="item.facts(i18n.currentLocale).length" class="facts reading-meta">
-                <span v-for="fact in item.facts(i18n.currentLocale)" :key="fact">{{ fact }}</span>
-              </p>
-              <SkillItemText :parts="itemTextParts(item.text(lang))" nested />
-              <SkillDuelLink
-                v-if="item.part"
-                :part="item.part"
-                :name="item.name(i18n.currentLocale)"
-              />
-            </div>
+              </template>
+            </SkillSectionHeader>
+            <SkillItemText :parts="itemTextParts(item.text(lang))" nested />
+            <SkillDuelLink
+              v-if="item.part"
+              :part="item.part"
+              :name="item.name(i18n.currentLocale)"
+            />
           </section>
         </div>
       </section>
@@ -134,22 +170,14 @@ const articleEl = ref<HTMLElement | null>(null)
 </template>
 
 <style scoped>
-.title-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--spacing-md);
-}
-
-.locale-menu {
-  flex: none;
-}
-
-/* The first items' own lines run under the heading, one per column. */
+/* A group's name is quieter than its items', whose rows look like a hero's
+   skills. */
 h2 {
-  margin-bottom: var(--spacing-md);
+  margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: none;
+  color: var(--reading-muted);
+  font-size: var(--reading-secondary-size);
 }
 
 h2 small {
@@ -159,50 +187,29 @@ h2 small {
   font-weight: 500;
 }
 
-.items {
-  columns: 560px 2;
-  column-gap: var(--reading-column-gap);
-}
-
-.items.short {
-  columns: 320px 3;
-}
-
 .item {
-  --size: 52px;
-  display: grid;
-  grid-template-columns: var(--size) minmax(0, 1fr);
-  gap: 14px;
   break-inside: avoid;
-  padding: 14px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  scroll-margin-top: var(--spacing-lg);
+  padding: var(--spacing-lg) 0 var(--spacing-xs);
+}
+
+.item .item-name {
+  color: var(--reading-text);
+  font-weight: inherit;
+}
+
+.item .item-name:hover {
+  color: var(--color-accent);
 }
 
 .item.linked {
   margin: 0 -12px;
-  padding: 14px 12px;
+  padding-inline: 12px;
   border-radius: var(--radius-medium);
   background: color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
 
-.item h3 {
-  margin: 0;
-}
-
-.item h3 a {
-  font-weight: inherit;
-}
-
-.item .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 14px;
-  margin: 2px 0 0;
-}
-
 .item :deep(.skill-section) {
-  margin: 8px 0 0;
+  margin: 0 0 var(--spacing-md);
 }
 
 .heroes {
@@ -221,12 +228,5 @@ h2 small {
   color: var(--reading-text);
   font-size: var(--reading-small-size);
   text-align: center;
-}
-
-@media (max-width: 768px) {
-  .item {
-    --size: 44px;
-    gap: 12px;
-  }
 }
 </style>

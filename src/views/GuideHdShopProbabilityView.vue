@@ -5,6 +5,7 @@
 
 import { computed, type Component } from 'vue'
 
+import GuideHead from '@/components/guide/GuideHead.vue'
 import ShopProbabilityEn from '@/content/hd/ShopProbability.en.vue'
 import ShopProbabilityJa from '@/content/hd/ShopProbability.ja.vue'
 import ShopProbabilityKo from '@/content/hd/ShopProbability.ko.vue'
@@ -35,7 +36,8 @@ const content = computed(() => CONTENT[lang.value])
 </script>
 
 <template>
-  <main>
+  <main class="tool-page">
+    <GuideHead :title="i18n.t('app.shop-probability-title')">{{ i18n.t('app.by-toto') }}</GuideHead>
     <article class="page-panel guide-panel">
       <div class="content shop-probability">
         <component :is="content" />

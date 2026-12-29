@@ -73,6 +73,15 @@ export function toMechanicQuery(
   return isEnergyPick(pick) ? { energy: String(pick.energyAbove) } : toTagQuery(pick)
 }
 
+/** An address's query with the pick in place of the mechanic it named. */
+export const withMechanicQuery = <T extends object>(query: T, pick: MechanicPick | null) => ({
+  ...query,
+  tag: undefined,
+  mods: undefined,
+  energy: undefined,
+  ...(pick && toMechanicQuery(pick)),
+})
+
 /** The pick a link names, or null. A link carries a tag or an energy value.
  * One with both, with a value the filter cannot be stepped to, or with the
  * value written any other way than `toMechanicQuery` writes it (`0500`,

@@ -1,18 +1,19 @@
 <script setup lang="ts">
-/* The filters of a hero list: the mechanics menu, after the host's own menus,
-   and the faction and class icons. On a phone (PageControls) the menus go to
-   `menusPlace` and the icons to a row of their own that scrolls sideways,
-   where one All stands for both groups. */
+/* The filters of a list of heroes, units or items: the mechanics menu, after the
+   host's own menus, and the icons of the factions and classes in it. On a phone
+   (PageControls) the menus go to `menusPlace` and the icons to a row of their own
+   that scrolls sideways, where one All stands for both groups. */
 
 import { computed } from 'vue'
 
 import CharacterFilterMechanics from './CharacterFilterMechanics.vue'
+import SearchButton from './search/SearchButton.vue'
 import ControlButton from './ui/ControlButton.vue'
 import FilterIcons from './ui/FilterIcons.vue'
 import PageControlsItem from './ui/PageControlsItem.vue'
+import type { Listed } from '@/composables/useCharacterFilters'
 import { PLACEHOLDER_NONE } from '@/lib/characters/placeholder'
-import type { MechanicPick } from '@/lib/mechanics'
-import type { CharacterType } from '@/lib/types/character'
+import type { MechanicPick, Tagged } from '@/lib/mechanics'
 import { useI18nStore } from '@/stores/i18n'
 
 const factionFilter = defineModel<string>('factionFilter', { default: '' })
@@ -22,19 +23,28 @@ const mechanicFilter = defineModel<MechanicPick | null>('mechanicFilter', { defa
 const {
   characters,
   mechanicPool,
+  mixed = false,
+  search = false,
   menusPlace = 'settings',
 } = defineProps<{
-  characters: readonly CharacterType[]
+  characters: readonly Listed[]
   // `characters` with the icon filters applied: what the mechanics menu counts
   // in. Without it the strip has no mechanics menu.
-  mechanicPool?: readonly CharacterType[]
+  mechanicPool?: readonly Tagged[]
+  // Whether the list holds more than heroes, whose mechanics the menu then takes from
+  // it.
+  mixed?: boolean
+  // Whether the site's search opens from here too.
+  search?: boolean
   menusPlace?: 'top' | 'settings'
 }>()
 
 const i18n = useI18nStore()
 
-const optionsOf = (pick: (c: CharacterType) => string) =>
-  [...new Set(characters.map(pick))].filter((v) => v !== PLACEHOLDER_NONE).sort()
+const optionsOf = (pick: (listed: Listed) => string | undefined): string[] =>
+  [...new Set(characters.map(pick))]
+    .filter((v): v is string => v !== undefined && v !== PLACEHOLDER_NONE)
+    .sort()
 
 const factionOptions = computed(() => optionsOf((c) => c.faction))
 const classOptions = computed(() => optionsOf((c) => c.class))
@@ -59,7 +69,7 @@ const clearIcons = (): void => {
 function handleStripClick(e: MouseEvent) {
   if (!hasActiveFilter.value) return
   if ((e.currentTarget as HTMLElement).querySelector('[aria-expanded="true"]')) return
-  if ((e.target as HTMLElement).closest('button, [role="group"], .above-icons')) return
+  if ((e.target as HTMLElement).closest('a, button, [role="group"], .above-icons')) return
   clearIcons()
   mechanicFilter.value = null
 }
@@ -72,19 +82,23 @@ function handleStripClick(e: MouseEvent) {
     @click="handleStripClick"
   >
     <div v-if="$slots.menus || mechanicPool" class="menus-row">
+      <PageControlsItem v-if="search" :place="menusPlace" :order="1"
+        ><SearchButton
+      /></PageControlsItem>
       <PageControlsItem :place="menusPlace">
         <slot name="menus" />
         <CharacterFilterMechanics
           v-if="mechanicPool"
           v-model="mechanicFilter"
           :pool="mechanicPool"
+          :listed="mixed ? characters : undefined"
         />
       </PageControlsItem>
     </div>
     <div v-if="$slots['above-icons']" class="above-icons picker-strip-row">
       <PageControlsItem place="settings"><slot name="above-icons" /></PageControlsItem>
     </div>
-    <div class="icons-row">
+    <div v-if="factionOptions.length > 0" class="icons-row">
       <PageControlsItem place="filters" v-slot="{ placed }">
         <ControlButton
           v-if="placed"

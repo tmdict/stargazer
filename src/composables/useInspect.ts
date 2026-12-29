@@ -18,8 +18,8 @@ const target = shallowRef<InspectTarget | null>(null)
 const open = ref(false)
 
 // A hero has a skill page unless it is a placeholder or has no skill text, and
-// without a page there is nothing to inspect. An Honor Duel creature has no
-// page: its skills are in the data pack's creature text, when the pack holds it.
+// without a page there is nothing to inspect. An Honor Duel creature's skills are
+// in the data pack's creature text, when the pack holds it.
 export const heroInspectTarget = (
   hero: CharacterType,
   chips?: readonly TagPick[],

@@ -85,7 +85,7 @@ The Format menu's Non-Seasonal switch keeps phantimals and the season's artifact
 
 ## Phantimal and artifact tags
 
-Phantimal and artifact data files, the six pre-season artifacts included, carry hand-written `tags` in the form a hero's take ([Mechanic tags](./SKILLS.md#mechanic-tags)), with places of their own. The Mechanics guide shows them all. The Seasonal list and the Skills pages filter by the ones the filter menus offer.
+Phantimal and artifact data files, the six pre-season artifacts included, carry hand-written `tags` in the form a hero's take ([Mechanic tags](./SKILLS.md#mechanic-tags)), with places of their own. The Mechanics guide shows them all. The Seasonal list and the Skills pages filter by them as a hero list does ([The mechanic filter](./SKILLS.md#the-mechanic-filter)).
 
 ```json
 {
@@ -140,7 +140,7 @@ Which hero holds which charm comes from the data pack, in `text/skill/hero-charm
 
 A charm type is a named pair of stat bonuses for Mythic charms; a hero can use some of the types, and the game recommends one of them. Each language's skill text folder names the types in `_charm-types.json`, keyed by type in the order the list shows them, each with a `name` and its `bonus` lines, and `images/seasonal/charm/<type>.png` holds a type's symbol. A build stops when a named type has no picture.
 
-The Arena tab's Charms list shows both (`src/components/charm/CharmSelection.vue`), with a filter over the charms' tags. A copy of the site with no charms has no Charms list. Names and text follow the reader's skill-text language, so the types appear once that language has loaded. Neither goes on a board, so a click opens the details as a right-click or a hold does ([Board Input](./DRAG_AND_DROP.md)).
+The Arena tab's Charms list shows both (`src/components/charm/CharmSelection.vue`), with the filter of every list over the charms' tags. A copy of the site with no charms has no Charms list. Names and text follow the reader's skill-text language, so the types appear once that language has loaded. Neither goes on a board, so a click opens the details as a right-click or a hold does ([Board Input](./DRAG_AND_DROP.md)).
 
 What is written by hand about a charm sits in `src/data/seasonal/charm/<id>.json`, a file that exists only for a charm with tags or rules:
 

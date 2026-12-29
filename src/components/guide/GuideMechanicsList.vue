@@ -83,7 +83,11 @@ const jumpTo = (group: TagGroup): void => {
               :key
               type="button"
               class="row"
-              :class="{ none: !counts.get(key), lit: lit?.has(key) }"
+              :class="{
+                none: !counts.get(key),
+                lit: lit?.has(key),
+                outlined: lit?.has(key) && !picked.has(key),
+              }"
               :data-mechanic="key"
               :aria-pressed="picked.has(key)"
               @click="emit('toggle', key)"
@@ -190,18 +194,21 @@ const jumpTo = (group: TagGroup): void => {
 
 .lighting .row.lit {
   opacity: 1;
+}
+
+.row.outlined {
   border: 1px dashed var(--color-accent);
 }
 
-/* Lit rows that touch share the line between them. On a phone's two columns the
+/* Outlined rows that touch share the line between them. On a phone's two columns the
    row below is the second one after. */
 @media (min-width: 769px) {
-  .lighting .row.lit:has(+ .lit) {
+  .row.outlined:has(+ .outlined) {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
 
-  .lighting .row.lit + .lit {
+  .row.outlined + .outlined {
     border-top-color: transparent;
     border-top-left-radius: 0;
     border-top-right-radius: 0;
@@ -209,12 +216,12 @@ const jumpTo = (group: TagGroup): void => {
 }
 
 @media (max-width: 768px) {
-  .lighting .row.lit:has(+ .row + .lit) {
+  .row.outlined:has(+ .row + .outlined) {
     border-bottom-left-radius: 0;
     border-bottom-right-radius: 0;
   }
 
-  .lighting .row.lit + .row + .lit {
+  .row.outlined + .row + .outlined {
     border-top-color: transparent;
     border-top-left-radius: 0;
     border-top-right-radius: 0;

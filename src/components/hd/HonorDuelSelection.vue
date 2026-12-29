@@ -9,7 +9,10 @@
 import { computed } from 'vue'
 
 import HonorDuelTooltip from './HonorDuelTooltip.vue'
+import ItemFilterStrip from '@/components/ItemFilterStrip.vue'
 import HoldRing from '@/components/ui/HoldRing.vue'
+import PageControls from '@/components/ui/PageControls.vue'
+import { useListFilters } from '@/composables/useCharacterFilters'
 import { useDuelPieceDrag } from '@/composables/useDuelPieceDrag'
 import { useDuelText } from '@/composables/useDuelText'
 import { useHoverTooltip } from '@/composables/useHoverTooltip'
@@ -34,6 +37,13 @@ import { tierBackdrop } from '@/utils/tierBackdrop'
 const { kind } = defineProps<{ kind: HonorDuelItem['kind'] }>()
 
 const i18n = useI18nStore()
+const listed = computed(() =>
+  (kind === 'artifact'
+    ? duelArtifacts.map((item): HonorDuelItem => ({ kind: 'artifact', item }))
+    : duelEquipment.map((item): HonorDuelItem => ({ kind: 'equipment', item }))
+  ).map((entry) => ({ entry, tags: entry.item.tags ?? {} })),
+)
+const { mechanicFilter, filtered } = useListFilters(listed)
 const grids = useGrids()
 const { fillOrder, placeOrder } = useSelectionState()
 const { inspect } = useInspect()
@@ -94,23 +104,16 @@ const hoveredText = computed(() => {
 // The artifacts are one group, which the tab's control already names.
 const groups = computed(() => {
   const locale = i18n.currentLocale
-  const listed =
+  const items = filtered.value.map(({ entry }) => entry)
+  const all =
     kind === 'artifact'
-      ? [
-          {
-            key: 'artifact',
-            title: undefined,
-            items: duelArtifacts.map((item): HonorDuelItem => ({ kind: 'artifact', item })),
-          },
-        ]
+      ? [{ key: 'artifact', title: undefined, items }]
       : EQUIPMENT_TIERS.map((tier) => ({
           key: tier,
           title: equipmentTierLabel(tier, locale),
-          items: duelEquipment
-            .filter((item) => item.tier === tier)
-            .map((item): HonorDuelItem => ({ kind: 'equipment', item })),
+          items: items.filter((entry) => entry.kind === 'equipment' && entry.item.tier === tier),
         }))
-  return listed
+  return all
     .filter((group) => group.items.length > 0)
     .map((group) => ({
       ...group,
@@ -126,6 +129,7 @@ const groups = computed(() => {
 
 <template>
   <div class="honor-duel-selection icon-groups">
+    <PageControls><ItemFilterStrip v-model="mechanicFilter" :listed /></PageControls>
     <section v-for="group in groups" :key="group.key" class="icon-group">
       <h3 v-if="group.title" class="seasonal-title">{{ group.title }}</h3>
       <div class="seasonal-cells">

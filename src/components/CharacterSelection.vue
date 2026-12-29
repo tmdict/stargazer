@@ -5,19 +5,15 @@ import CharacterFilterStrip from './CharacterFilterStrip.vue'
 import CharacterGrid from './CharacterGrid.vue'
 import CharacterIcon from './CharacterIcon.vue'
 import RosterMenu from './RosterMenu.vue'
-import SkillSearchTrigger from '@/components/search/SkillSearchTrigger.vue'
 import PageControls from '@/components/ui/PageControls.vue'
-import PickerSearchRow from '@/components/ui/PickerSearchRow.vue'
 import UpgradePill from '@/components/ui/UpgradePill.vue'
 import { useCharacterFilters } from '@/composables/useCharacterFilters'
 import { usePickerPlacement } from '@/composables/usePickerPlacement'
 import { useSelectionState } from '@/composables/useSelectionState'
-import { useToast } from '@/composables/useToast'
 import { ATTR_PARAGON, ATTR_REFINEMENT } from '@/lib/characters/attributes'
 import { isCharacterOnTeam, synergySlotFree } from '@/lib/characters/character'
 import type { CharacterType } from '@/lib/types/character'
 import { useGrids } from '@/stores/grids'
-import { useI18nStore } from '@/stores/i18n'
 import { useRosters } from '@/stores/rosters'
 
 const { characters, isDraggable } = defineProps<{
@@ -26,15 +22,10 @@ const { characters, isDraggable } = defineProps<{
 }>()
 
 const { requestTab } = useSelectionState()
-const { targetTile, clearTargetHex, placedTeam, placeOnTarget, placeOnFirstSide } =
-  usePickerPlacement()
+const { targetTile, placedTeam, placeOnTarget, placeOnFirstSide } = usePickerPlacement()
 const grids = useGrids()
-const i18n = useI18nStore()
-const toast = useToast()
 const rosters = useRosters()
 
-// Text search lives in the search overlay (select mode: a picked hero is placed,
-// not navigated to); the panel keeps only the icon filters.
 const {
   factionFilter,
   classFilter,
@@ -42,7 +33,6 @@ const {
   mechanicPool,
   filteredCharacters,
   energyPicked,
-  inspectChips,
 } = useCharacterFilters(computed(() => characters.filter(rosters.isPickable)))
 
 // While Syn is armed and the placed hero's own team still has a free assist
@@ -84,42 +74,18 @@ const handleCharacterClick = (character: CharacterType) => {
   }
   placeOnFirstSide(character.id)
 }
-
-// A search result places its hero like a picker-icon click, minus the
-// click's remove-toggle: the picker is hidden behind the overlay, so
-// "select" must never act as removal. Targeted-tile placement still applies.
-const handleResultSelect = (slug: string) => {
-  const character = characters.find((c) => c.name === slug)
-  if (!character) return
-  // The overlay has already closed, so each no-op below gets a toast; without
-  // one it reads as a bug. Search finds every hero, the roster offers fewer.
-  if (!rosters.isPickable(character)) {
-    toast.show(i18n.t('app.no-available-heroes'), 'info')
-    return
-  }
-  if (isDimmed(character)) {
-    const message = targetTile.value ? 'app.search-cannot-place' : 'app.search-already-placed'
-    toast.show(i18n.t(message), 'info')
-    clearTargetHex()
-    return
-  }
-  handleCharacterClick(character)
-}
 </script>
 
 <template>
   <div class="character-selection">
     <PageControls>
-      <PickerSearchRow>
-        <SkillSearchTrigger :select="handleResultSelect" />
-      </PickerSearchRow>
-
       <CharacterFilterStrip
         v-model:faction-filter="factionFilter"
         v-model:class-filter="classFilter"
         v-model:mechanic-filter="mechanicFilter"
         :characters
         :mechanic-pool
+        search
       >
         <template #menus>
           <RosterMenu manage large @manage="requestTab('rosters')" />
@@ -139,7 +105,6 @@ const handleResultSelect = (slug: string) => {
           :pressed="!character.placeholder && placedTeam(character.id) !== null"
           :show-energy="energyPicked"
           inspectable
-          :inspect-chips
           show-outfit
           @character-click="handleCharacterClick"
         >

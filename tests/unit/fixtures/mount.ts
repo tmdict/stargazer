@@ -1,4 +1,5 @@
 import { createApp, defineComponent, h, type Component, type Plugin } from 'vue'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 
 const mounted: (() => void)[] = []
 
@@ -26,6 +27,14 @@ export function mountInPage(root: Component, ...plugins: Plugin[]): HTMLElement 
   })
   return host
 }
+
+// A router whose every address is an empty page, for a component that only links
+// or reads the address.
+export const emptyPages = (): Router =>
+  createRouter({
+    history: createMemoryHistory(),
+    routes: [{ path: '/:page(.*)', component: { render: () => null } }],
+  })
 
 // Runs a composable in a mounted component, so its lifecycle hooks run, and
 // returns what it gave. The tree is synchronous: onMounted has run on return.

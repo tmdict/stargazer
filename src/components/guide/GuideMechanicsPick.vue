@@ -85,47 +85,50 @@ const givers = computed(() => {
     </div>
     <div class="body">
       <p v-if="!isEnergyPick(pick)">{{ mechanicMeaning(pick.tag, lang) }}</p>
-      <CharacterFilterEnergy
-        v-if="isEnergyPick(pick)"
-        dark
-        active
-        :model-value="pick.energyAbove"
-        :lang
-        @update:model-value="emit('setEnergy', $event)"
-      />
-      <div v-if="chips.length > 0" class="chips">
-        <FilterChip
-          v-for="chip in chips"
-          :key="chip.mod"
+      <div v-if="isEnergyPick(pick) || chips.length > 0 || givers.length > 0" class="controls">
+        <CharacterFilterEnergy
+          v-if="isEnergyPick(pick)"
           dark
-          :label="chip.label"
-          :count="chip.count"
-          :active="chip.active"
-          :disabled="!chip.active && chip.count === 0"
-          @click="emit('toggleModifier', chip.mod)"
+          active
+          :model-value="pick.energyAbove"
+          :lang
+          @update:model-value="emit('setEnergy', $event)"
         />
+        <div v-if="chips.length > 0" class="chips">
+          <FilterChip
+            v-for="chip in chips"
+            :key="chip.mod"
+            dark
+            :label="chip.label"
+            :count="chip.count"
+            :active="chip.active"
+            :disabled="!chip.active && chip.count === 0"
+            @click="emit('toggleModifier', chip.mod)"
+          />
+        </div>
+        <button
+          v-for="giver in givers"
+          :key="giver.pick.tag"
+          type="button"
+          class="givers"
+          @click="emit('open', giver.pick)"
+        >
+          {{
+            interpolate(appLabel('mechanics-givers', lang), {
+              mechanic: mechanicPickLabel(giver.pick, lang),
+              n: giver.count,
+            })
+          }}
+        </button>
       </div>
-      <button
-        v-for="giver in givers"
-        :key="giver.pick.tag"
-        type="button"
-        class="givers"
-        @click="emit('open', giver.pick)"
-      >
-        {{
-          interpolate(appLabel('mechanics-givers', lang), {
-            mechanic: mechanicPickLabel(giver.pick, lang),
-            n: giver.count,
-          })
-        }}
-      </button>
     </div>
   </section>
 </template>
 
 <style scoped>
-/* The columns are the page's, so that the text beside every pill starts at one
-   line. With one column the text goes under the pill. */
+/* The columns are the page's, so that the texts beside the pills start at one line,
+   and so do the modifiers. Where the page has fewer, what has no column goes under
+   what comes before it. */
 .pick {
   display: grid;
   grid-column: 1 / -1;
@@ -134,22 +137,22 @@ const givers = computed(() => {
   row-gap: 7px;
 }
 
-/* The corners are half the height of a one-line pill, so a long name wraps in a
-   rounded box. */
+/* As tall as the modifiers' chips. The corners are half the height of a one-line
+   pill, so a long name wraps in a rounded box. */
 .pill {
   display: flex;
   align-items: center;
   justify-self: start;
-  gap: 4px;
-  padding: 3px 5px 3px 13px;
-  border-radius: 14px;
+  gap: 2px;
+  padding: 1px 3px 1px 10px;
+  border-radius: 11px;
   background: var(--color-accent-active);
 }
 
 .pill h3 {
   margin: 0;
   color: #fff;
-  font-size: var(--reading-secondary-size);
+  font-size: var(--reading-small-size);
   line-height: 1.25;
 }
 
@@ -177,6 +180,17 @@ const givers = computed(() => {
 }
 
 .body {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+.body > :only-child {
+  grid-column: 1 / -1;
+}
+
+.controls {
   display: grid;
   justify-items: start;
   gap: 7px;
@@ -210,20 +224,31 @@ const givers = computed(() => {
   text-decoration: underline;
 }
 
+@container (max-width: 960px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+}
+
 @media (max-width: 768px) {
+  .body {
+    grid-column: 1;
+  }
+
   .pick {
     --chip-dark-padding-block: 6px;
     --chip-dark-font-size: 0.82rem;
   }
 
   .pill {
-    padding: 0 0 0 14px;
-    border-radius: 18px;
+    padding: 0 0 0 12px;
+    border-radius: 16px;
   }
 
   .remove {
     width: 36px;
-    height: 36px;
+    height: 32px;
   }
 
   .givers {

@@ -8,6 +8,7 @@
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import GuideHead from '@/components/guide/GuideHead.vue'
 import RulesHow from '@/components/guide/rules/RulesHow.vue'
 import RulesLeans from '@/components/guide/rules/RulesLeans.vue'
 import RulesListChip from '@/components/guide/rules/RulesListChip.vue'
@@ -101,9 +102,7 @@ function go(id: string): void {
 
 <template>
   <main class="tool-page columns-page">
-    <header class="page-text">
-      <h1 class="reading-title">{{ t('rules-title') }}</h1>
-    </header>
+    <GuideHead :title="t('rules-title')" />
 
     <div class="columns-layout">
       <button

@@ -5,9 +5,10 @@
 import { compareCharacters } from '@/lib/filterOrder'
 import { ENERGY_KEY, mechanicKeys, totalEnergy, type Tagged } from '@/lib/mechanics'
 import { MECHANIC_TAGS, type TagGroup } from '@/lib/mechanicTags'
-import { tagVocabulary, type ModifierKind, type TagVocabulary } from '@/lib/tags'
+import { tagVocabulary, type ModifierKind, type Tags, type TagVocabulary } from '@/lib/tags'
 import type { CharacterType } from '@/lib/types/character'
-import { loadCharacters } from '../lib/dataLoader'
+import type { ItemTags } from '@/lib/types/skill'
+import { loadCharacters, loadCreatureFiles } from '../lib/dataLoader'
 
 let vocabulary: TagVocabulary | null = null
 
@@ -15,6 +16,18 @@ export function loadTagVocabulary(): TagVocabulary {
   vocabulary ??= tagVocabulary(loadCharacters(), modifierKind)
   return vocabulary
 }
+
+/** The vocabulary of units or items that are no heroes. Absent tags = none. */
+export const itemVocabulary = (items: readonly { readonly tags?: Tags }[]): TagVocabulary =>
+  tagVocabulary(
+    items.map(({ tags }) => ({ tags: tags ?? {} })),
+    modifierKind,
+  )
+
+/** A creature's tags. Its skills go by their place, so they are apart from the unit
+ * it is on the board, whose tags would name a hero's. */
+export const loadCreatureTags = (name: string): ItemTags | undefined =>
+  loadCreatureFiles().find((file) => file.name === name)?.tags
 
 export function modifierKind(mod: string): ModifierKind {
   if (MECHANIC_TAGS.has(mod)) return 'tag'

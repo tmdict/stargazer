@@ -113,12 +113,12 @@ export function installRouterGuards(router: Router): void {
 // win even on hash-bearing URLs); fresh hash links (search-overlay deep
 // links to a skill section) scroll to their anchor. Everything else is left
 // alone: a page that wants another position on a change of content sets it
-// itself, as the skills page does when a hero or a tab is picked (SkillsBrowser).
+// itself, as the skills page does when it opens another hero or kind (SkillsBrowser).
 // Shared by both entries like the routes and the warm-up guard.
 export const scrollBehavior: RouterScrollBehavior = (to, from, savedPosition) => {
   if (savedPosition) return savedPosition
-  // A change of language keeps the address's hash, and the reader's place.
-  if (to.path === from.path && to.hash === from.hash && to.query.lang !== from.query.lang) {
+  // A change of the query alone (the language, a chip) keeps the reader's place.
+  if (to.path === from.path && to.hash === from.hash && to.fullPath !== from.fullPath) {
     return false
   }
   if (to.hash) return anchorPosition(to.hash)

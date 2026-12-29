@@ -2,12 +2,25 @@ import { computed, readonly, ref, type Ref } from 'vue'
 
 import { useEnergyValue } from '@/composables/useEnergyValue'
 import { compareCharacters } from '@/lib/filterOrder'
-import { isEnergyPick, matchesMechanic, type MechanicPick } from '@/lib/mechanics'
+import { isEnergyPick, matchesMechanic, type MechanicPick, type Tagged } from '@/lib/mechanics'
 import type { CharacterType } from '@/lib/types/character'
 import type { TagPick } from '@/lib/types/skill'
 
-/** Filter state + filtered list. UI lives in CharacterFilterStrip. */
+/** What the filters read of an entry. */
+export interface Listed extends Tagged {
+  readonly faction?: string
+  readonly class?: string
+}
+
+/** A hero list's filters, with the heroes in the order every hero list uses. */
 export function useCharacterFilters(characters: Ref<readonly CharacterType[]>) {
+  const filters = useListFilters(characters)
+  const filteredCharacters = computed(() => [...filters.filtered.value].sort(compareCharacters))
+  return { ...filters, filteredCharacters }
+}
+
+/** Filter state + filtered list. UI lives in CharacterFilterStrip. */
+export function useListFilters<T extends Listed>(listed: Ref<readonly T[]>) {
   const factionFilter = ref('')
   const classFilter = ref('')
 
@@ -37,17 +50,12 @@ export function useCharacterFilters(characters: Ref<readonly CharacterType[]>) {
 
   // Every filter but the mechanic one applied: the list the mechanics menu
   // counts in, so each count is what picking that entry would leave.
-  const mechanicPool = computed(() => characters.value.filter(passesFilters))
+  const mechanicPool = computed(() => listed.value.filter(passesFilters))
 
-  const filteredCharacters = computed(() => {
+  const filtered = computed(() => {
     const pick = mechanicFilter.value
-    const filtered = pick
-      ? mechanicPool.value.filter((c) => matchesMechanic(c, pick))
-      : mechanicPool.value
-    return [...filtered].sort(compareCharacters)
+    return pick ? mechanicPool.value.filter((c) => matchesMechanic(c, pick)) : mechanicPool.value
   })
-
-  const inspectChips = computed(() => (tagFilter.value ? [tagFilter.value] : undefined))
 
   return {
     factionFilter,
@@ -55,8 +63,7 @@ export function useCharacterFilters(characters: Ref<readonly CharacterType[]>) {
     passesFilters,
     mechanicFilter,
     mechanicPool,
-    filteredCharacters,
+    filtered,
     energyPicked: readonly(energyPicked),
-    inspectChips,
   }
 }

@@ -62,3 +62,22 @@ export const SKILL_GROUPS: readonly SkillGroup[] = [
 
 export const skillKindPath = (locale: SkillLocale, kind: SkillKind): string =>
   `/${locale}/skills/${skillKindPage(kind).path}`
+
+/** An item's place on the page of its kind. */
+export const skillItemPath = (locale: SkillLocale, kind: SkillKind, slug: string): string =>
+  `${skillKindPath(locale, kind)}#${slug}`
+
+/** The Mechanics guide's tabs as an address names them (`?tab=`), Honor Duel's as the
+ * Arena's does. */
+const GUIDE_TABS = {
+  heroes: 'heroes',
+  phantimals: 'phantimals',
+  artifacts: 'artifacts',
+  'honor-duel': 'honorDuel',
+} as const satisfies Record<'heroes' | SkillGroup, string>
+type GuideTab = keyof typeof GUIDE_TABS
+
+export const guideTabQuery = (tab: GuideTab): { tab: string } => ({ tab: GUIDE_TABS[tab] })
+
+export const fromGuideTabQuery = ({ tab }: { tab?: unknown }): GuideTab | null =>
+  (Object.keys(GUIDE_TABS) as GuideTab[]).find((key) => GUIDE_TABS[key] === tab) ?? null

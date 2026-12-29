@@ -163,33 +163,38 @@ const {
 <template>
   <section v-if="sorted.length" class="phantimal-section">
     <h3 class="seasonal-title">{{ heading }}</h3>
-    <div class="phantimals">
-      <div v-for="phantimal in sorted" :key="phantimal.id" class="phantimal-profile">
-        <div
-          class="phantimal round-icon inspectable"
-          :class="{ draggable: isDraggable, 'greyed-out': isDimmed(phantimal) }"
-          :draggable="isDraggable"
-          role="button"
-          tabindex="0"
-          :aria-pressed="isPlaced(phantimal)"
-          @keydown="clickOnKey"
-          @dragstart="handleDragStart($event, phantimal)"
-          @dragend="handleDragEnd"
-          @click="handlePhantimalClick(phantimal)"
-          @pointerdown="startHold($event, phantimal)"
-          @contextmenu="onContextMenu($event, phantimal)"
-          @mouseenter="onPortraitEnter($event, phantimal)"
-          @mouseleave="onPortraitLeave"
-        >
-          <img
-            :src="gameDataStore.getCharacterImage(phantimal.name)"
-            :alt="phantimalDisplayName(i18n.currentLocale, phantimal.name)"
-            class="portrait"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
-        <HoldRing v-if="pressing === phantimal" />
+    <div class="seasonal-cells">
+      <div v-for="phantimal in sorted" :key="phantimal.id" class="seasonal-cell">
+        <span class="phantimal-profile">
+          <div
+            class="phantimal round-icon inspectable"
+            :class="{ draggable: isDraggable, 'greyed-out': isDimmed(phantimal) }"
+            :draggable="isDraggable"
+            role="button"
+            tabindex="0"
+            :aria-pressed="isPlaced(phantimal)"
+            @keydown="clickOnKey"
+            @dragstart="handleDragStart($event, phantimal)"
+            @dragend="handleDragEnd"
+            @click="handlePhantimalClick(phantimal)"
+            @pointerdown="startHold($event, phantimal)"
+            @contextmenu="onContextMenu($event, phantimal)"
+            @mouseenter="onPortraitEnter($event, phantimal)"
+            @mouseleave="onPortraitLeave"
+          >
+            <img
+              :src="gameDataStore.getCharacterImage(phantimal.name)"
+              :alt="phantimalDisplayName(i18n.currentLocale, phantimal.name)"
+              class="portrait"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <HoldRing v-if="pressing === phantimal" />
+        </span>
+        <span class="seasonal-cell-name">{{
+          phantimalDisplayName(i18n.currentLocale, phantimal.name)
+        }}</span>
       </div>
     </div>
 

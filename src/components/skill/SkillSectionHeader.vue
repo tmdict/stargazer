@@ -1,12 +1,18 @@
 <script setup lang="ts">
+/* The heading row of a skill, or of an item on a page that lists several: its
+   name, or a link given in its place, with an item's picture before it and the
+   tags after it. */
+
+import SkillName from './SkillName.vue'
 import { useI18nStore } from '@/stores/i18n'
 
-defineProps<{
+const { level = 'h2' } = defineProps<{
   heading?: string
   slotTags?: string[]
-  // The skill belongs to one of several items on a page, under a heading that
-  // names the item: this one is a level below it.
-  nested?: boolean
+  facts?: readonly string[]
+  // An item's name is an h3, under its group's. The skills under that name are
+  // h4 and take a quieter look.
+  level?: 'h2' | 'h3' | 'h4'
 }>()
 
 // Tag labels are in the app locale, whatever language the heading is in.
@@ -14,10 +20,19 @@ const i18n = useI18nStore()
 </script>
 
 <template>
-  <header v-if="heading || slotTags?.length" class="skill-section-header" :class="{ nested }">
-    <component :is="nested ? 'h4' : 'h2'" v-if="heading" class="skill-section-heading">
-      {{ heading }}
-    </component>
+  <header
+    v-if="heading || slotTags?.length || $slots.default"
+    class="skill-section-header"
+    :class="{ nested: level === 'h4' }"
+  >
+    <div v-if="heading || $slots.default" class="skill-section-name">
+      <slot name="picture" />
+      <SkillName :facts>
+        <component :is="level" class="skill-section-heading">
+          <slot>{{ heading }}</slot>
+        </component>
+      </SkillName>
+    </div>
     <span v-if="slotTags?.length" class="skill-section-tags" :lang="i18n.currentLocale">
       <span v-for="label in slotTags" :key="label" class="skill-section-tag">{{ label }}</span>
     </span>
@@ -35,10 +50,17 @@ const i18n = useI18nStore()
   border-bottom: 2px solid var(--color-border-primary);
 }
 
+/* Facts too long for the row wrap under the name, beside the picture. */
+.skill-section-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .skill-section-heading {
-  margin: 0;
   padding: 0;
   border-bottom: none;
+  font-size: var(--reading-heading-size);
 }
 
 .skill-section-header.nested {

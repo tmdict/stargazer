@@ -10,8 +10,6 @@ const f = useShopFigures()
 </script>
 
 <template>
-  <h1>グローリーマッチのショップでの出現確率</h1>
-  <p class="reading-meta">作成：Toto</p>
   <p>
     「目標の英雄は出るのか」から「栄誉勲章は何個かかるのか」まで、栄耀ショップに関する疑問はどれも、いくつかの短い式で答えを出せます。このページでは、Totoが{{
       f.records.toLocaleString('en')

@@ -5,6 +5,7 @@
 
 import { computed } from 'vue'
 
+import GuideHead from '@/components/guide/GuideHead.vue'
 import TextParts from '@/components/ui/TextParts.vue'
 import { DAMAGE_RULES, DAMAGE_TYPES, type DamageType } from '@/lib/damageTypes'
 import { glossaryTermPath } from '@/lib/guide'
@@ -61,10 +62,10 @@ const CARDS: readonly TypeCard[] = [
 </script>
 
 <template>
-  <main>
+  <main class="tool-page">
+    <GuideHead :title="label('damage-types')" />
     <article class="page-panel guide-panel">
       <div class="content">
-        <h1>{{ label('damage-types') }}</h1>
         <p>{{ label('damage-intro') }}</p>
 
         <h2>{{ label('damage-tell-title') }}</h2>

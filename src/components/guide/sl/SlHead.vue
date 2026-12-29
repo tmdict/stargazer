@@ -5,6 +5,7 @@
    calculator's holds its links alone. */
 
 import SlBeta from './SlBeta.vue'
+import GuideHead from '@/components/guide/GuideHead.vue'
 import { SL_RULES_PATH } from '@/lib/guide'
 import { useI18nStore } from '@/stores/i18n'
 
@@ -35,9 +36,9 @@ const i18n = useI18nStore()
 </script>
 
 <template>
-  <header class="sl-head">
-    <h1 class="reading-title">{{ title }}<SlBeta v-if="beta" /></h1>
-    <p v-if="records || aboutLabel">
+  <GuideHead :title>
+    <template v-if="beta" #mark><SlBeta /></template>
+    <template v-if="records || aboutLabel" #default>
       <template v-if="records">
         {{ i18n.t('app.sl-records', { season: records.season, date: records.date }) }}
         <span aria-hidden="true">·</span>
@@ -59,25 +60,11 @@ const i18n = useI18nStore()
         <span aria-hidden="true"> ·</span>
         <RouterLink :to="guide.to" class="sl-about-link">{{ guide.label }}</RouterLink>
       </template>
-    </p>
-  </header>
+    </template>
+  </GuideHead>
 </template>
 
 <style scoped>
-.sl-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-
-.sl-head p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--color-text-secondary);
-}
-
 .sl-about-link {
   margin-left: 0.35em;
   padding: 0;

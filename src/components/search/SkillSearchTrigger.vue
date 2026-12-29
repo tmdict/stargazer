@@ -1,31 +1,22 @@
 <script setup lang="ts">
 import IconSearch from '@/components/ui/IconSearch.vue'
-import { useSearchOverlay, useShortcutLabel } from '@/composables/useSearchOverlay'
+import { useSearchOverlay } from '@/composables/useSearchOverlay'
 import { useI18nStore } from '@/stores/i18n'
 
-// With `select`, the overlay opens in select mode and hands the chosen slug
-// to this handler instead of navigating (the arena picker placing a hero).
+// Opens the overlay in select mode, which hands the chosen slug to `select`
+// instead of navigating. A list whose search only navigates has a SearchButton.
 const { select } = defineProps<{
-  select?: (slug: string) => void
+  select: (slug: string) => void
 }>()
 
-const { open, openSelect } = useSearchOverlay()
+const { openSelect } = useSearchOverlay()
 const i18n = useI18nStore()
-const shortcut = useShortcutLabel()
-
-const onClick = () => {
-  if (select) openSelect(select)
-  else open()
-}
 </script>
 
 <template>
-  <button type="button" class="search-trigger" aria-haspopup="dialog" @click="onClick">
+  <button type="button" class="search-trigger" aria-haspopup="dialog" @click="openSelect(select)">
     <IconSearch :size="17" class="trigger-icon" />
     <span class="trigger-label">{{ i18n.t('app.search-placeholder') }}</span>
-    <!-- The keyboard shortcut opens the navigate flavor, so a select-mode
-         trigger must not advertise it. -->
-    <kbd v-if="!select" class="trigger-kbd">{{ shortcut }}</kbd>
   </button>
 </template>
 
@@ -73,24 +64,5 @@ const onClick = () => {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.trigger-kbd {
-  flex-shrink: 0;
-  min-width: 46px;
-  text-align: center;
-  font-family: inherit;
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  color: #857f72;
-  background: color-mix(in srgb, var(--color-contrast) 8%, transparent);
-  border-radius: 5px;
-  padding: 2px 7px;
-}
-
-@media (hover: none) {
-  .trigger-kbd {
-    display: none;
-  }
 }
 </style>

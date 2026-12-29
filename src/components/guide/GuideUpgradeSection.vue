@@ -163,7 +163,6 @@ const intro = computed((): string => {
 
 <template>
   <section class="upgrade-section">
-    <h1 class="section-title">{{ label('guide-upgrades') }}</h1>
     <p class="intro"><UpgradeIconText :text="intro" /></p>
 
     <!-- Wide panels: one matrix, bands side by side. -->
@@ -297,14 +296,6 @@ const intro = computed((): string => {
   container-type: inline-size;
 }
 
-.section-title {
-  margin: 0;
-  padding-bottom: var(--spacing-sm);
-  border-bottom: 2px solid var(--color-border-primary);
-  font-size: var(--reading-heading-size);
-  font-weight: 600;
-  text-align: left;
-}
 .intro {
   margin: var(--spacing-sm) 0 0;
   font-size: 13px;

@@ -5,6 +5,7 @@
 
 import { computed } from 'vue'
 
+import GuideHead from '@/components/guide/GuideHead.vue'
 import {
   FACTION_BONUS_STEPS,
   stepTeam,
@@ -130,10 +131,10 @@ const bonusBlocks = computed(() => [
 </script>
 
 <template>
-  <main>
+  <main class="tool-page">
+    <GuideHead :title="label('faction-bonus')" />
     <article class="page-panel guide-panel">
       <div class="content">
-        <h1>{{ label('faction-bonus') }}</h1>
         <p>{{ label('faction-bonus-intro') }}</p>
 
         <div class="bonus">

@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /* The Arena tab's Seasonal list: the season's phantimals and artifacts, with a
-   filter by tag. */
+   filter by mechanic. */
 
 import { computed } from 'vue'
 
 import ArtifactSelection from './ArtifactSelection.vue'
+import ItemFilterStrip from './ItemFilterStrip.vue'
 import PhantimalSelection from './PhantimalSelection.vue'
-import TagFilterChips from './TagFilterChips.vue'
-import { useTagFilter } from '@/composables/useTagFilter'
+import PageControls from './ui/PageControls.vue'
+import { useListFilters } from '@/composables/useCharacterFilters'
 import type { ArtifactType } from '@/lib/types/artifact'
 import type { PhantimalType } from '@/lib/types/phantimal'
 
@@ -17,16 +18,22 @@ const { artifacts, phantimals, isDraggable } = defineProps<{
   isDraggable?: boolean
 }>()
 
-const { picked, toggle, chips, shown } = useTagFilter(() => [...phantimals, ...artifacts])
+const listed = computed(() =>
+  [...phantimals, ...artifacts].map((item) => ({ item, tags: item.tags ?? {} })),
+)
+const { mechanicFilter, filtered } = useListFilters(listed)
 
-const shownPhantimals = computed(() => shown(phantimals))
-const shownArtifacts = computed(() => shown(artifacts))
+const left = computed(() => new Set<unknown>(filtered.value.map(({ item }) => item)))
+const shownPhantimals = computed(() => phantimals.filter((item) => left.value.has(item)))
+const shownArtifacts = computed(() => artifacts.filter((item) => left.value.has(item)))
 </script>
 
 <template>
   <div class="seasonal-list">
-    <TagFilterChips :chips :picked @toggle="toggle" />
-    <PhantimalSelection :phantimals="shownPhantimals" :is-draggable />
-    <ArtifactSelection :artifacts="shownArtifacts" />
+    <PageControls>
+      <ItemFilterStrip v-model="mechanicFilter" :listed />
+      <PhantimalSelection :phantimals="shownPhantimals" :is-draggable />
+      <ArtifactSelection :artifacts="shownArtifacts" />
+    </PageControls>
   </div>
 </template>

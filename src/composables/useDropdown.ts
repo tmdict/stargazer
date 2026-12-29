@@ -1,4 +1,4 @@
-import { onScopeDispose, onUnmounted, readonly, ref, watch, type Ref } from 'vue'
+import { onDeactivated, onScopeDispose, onUnmounted, readonly, ref, watch, type Ref } from 'vue'
 
 import { isTouchHover } from '@/utils/pointer'
 import { useOverlay } from './useOverlay'
@@ -143,6 +143,8 @@ export function useDropdown({
     capture: true,
   })
 
+  // A floating panel would stay on the screen without its trigger.
+  onDeactivated(hide)
   onUnmounted(() => {
     stopWaiting()
     clearTimeout(closeTimer)

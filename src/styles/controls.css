@@ -228,3 +228,25 @@
     display: none !important;
   }
 }
+
+/* A button beside large dropdown pills, in their look. */
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--pill-large-height);
+  padding: 0 var(--pill-large-padding);
+  border: var(--pill-large-border) solid var(--color-border-primary);
+  border-radius: 999px;
+  background: var(--color-bg-raised);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
+  cursor: pointer;
+}
+
+.pill-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}

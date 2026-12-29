@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, toRef, watch } from 'vue'
+import { ref, toRef, watch } from 'vue'
 
 import IconClose from '@/components/ui/IconClose.vue'
 import IconLink from '@/components/ui/IconLink.vue'
@@ -7,7 +7,6 @@ import { closeDropdowns } from '@/composables/useDropdown'
 import { useFocusTrap } from '@/composables/useFocusTrap'
 import { useOverlay } from '@/composables/useOverlay'
 import { useScrollLock } from '@/composables/useScrollLock'
-import { skillPath } from '@/lib/skillPath'
 import type { SkillLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
 import { opensElsewhere } from '@/utils/linkClicks'
@@ -19,11 +18,10 @@ interface Props {
   show: boolean
   // Announced as the dialog's name.
   label: string
-  // Hero slug for the permalink button; omit to hide the button (e.g. the
-  // about modal, which has no standalone page).
-  linkParam?: string
-  // The language of the content, for a popup with its own language menu; the
-  // permalink follows it.
+  // The address of the content's own page, for the link button; omit to hide the
+  // button (e.g. the about modal, which has no standalone page).
+  link?: string
+  // The language of the content, for a popup with its own language menu.
   localeOverride?: SkillLocale
   // Anchor to viewport top instead of centering. Use when content height can
   // change at runtime so the top edge stays put.
@@ -38,7 +36,7 @@ interface Props {
 
 const {
   show,
-  linkParam,
+  link,
   localeOverride,
   topAnchor = false,
   closeOnLink = false,
@@ -51,11 +49,6 @@ const emit = defineEmits<{
 
 const modalRef = ref<HTMLElement>()
 const i18n = useI18nStore()
-
-// Permalink to the hero's skill page (modal-local locale override wins over global).
-const linkHref = computed(
-  () => linkParam && skillPath(localeOverride ?? i18n.currentLocale, linkParam),
-)
 
 const isOpen = toRef(() => show)
 useOverlay({ elementRef: modalRef, onClose: () => emit('close'), isOpen, modal: true })
@@ -100,8 +93,8 @@ watch(isOpen, (open) => open && closeDropdowns(), { immediate: true })
           <div class="buttons">
             <slot name="header-buttons" />
             <RouterLink
-              v-if="linkHref"
-              :to="linkHref"
+              v-if="link"
+              :to="link"
               class="button"
               :aria-label="i18n.t('app.link')"
               :title="i18n.t('app.link')"

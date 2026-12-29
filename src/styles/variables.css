@@ -337,6 +337,8 @@
 
   --hero-icon-size: 60px;
   --hero-icon-ring: #fff;
+  /* The ring of an icon that is open or picked, from the picture's edge. */
+  --picked-ring-width: 5px;
 
   --skill-popup-width: 960px;
 

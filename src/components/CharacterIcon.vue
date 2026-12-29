@@ -42,8 +42,8 @@ const props = withDefaults(
     // would fight the host: the Skills hero list's icons are links, and the
     // empty-tile popup closes when the pointer leaves it.
     inspectable?: boolean
-    // Tag chips the skills open on (a host's tag filter, the Mechanics guide's
-    // picks). Unset opens the full page.
+    // Tag chips the skills open on (the Mechanics guide's picks). Unset opens
+    // the full text.
     inspectChips?: readonly TagPick[]
     showEnergy?: boolean
     // The Rosters tab while selecting: an empty tick circle, filled and with the
@@ -313,12 +313,9 @@ span.portrait {
   cursor: grabbing;
 }
 
-.character-display.selected {
-  box-shadow: 0 0 0 5px #c05b4d;
-}
-
+.character-display.selected,
 .character-display.ticked {
-  box-shadow: 0 0 0 5px var(--color-primary);
+  box-shadow: 0 0 0 var(--picked-ring-width) var(--color-primary);
 }
 
 .tick {

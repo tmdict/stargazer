@@ -6,7 +6,7 @@ import { afterEach, expect, it } from 'vitest'
 import CharacterFilterMechanics from '@/components/CharacterFilterMechanics.vue'
 import { loadCharacters } from '@/lib/dataLoader'
 import { inMenus, type MechanicPick } from '@/lib/mechanics'
-import { mountInPage, unmountAll } from '../fixtures/mount'
+import { emptyPages, mountInPage, unmountAll } from '../fixtures/mount'
 
 afterEach(unmountAll)
 
@@ -25,6 +25,7 @@ it('shows a picked mechanic the menu leaves out, as chips and as a menu', async 
         }),
     },
     createPinia(),
+    emptyPages(),
   )
   const chip = () =>
     [...page.querySelectorAll<HTMLButtonElement>('.tray button')].find((button) =>

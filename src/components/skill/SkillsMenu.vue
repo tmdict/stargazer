@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /* The top bar's Skills tab: the owner's link to the hero list, with a list of
    each Skills page that opens on mouse hover. Touch screens keep the plain
-   link, and reach the pages by the tabs in the page's panel. */
+   link, and reach the pages by a pick in the page's panel. */
 
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'

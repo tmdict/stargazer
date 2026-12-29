@@ -138,6 +138,10 @@ export const duelLevelText = (text: DuelArtifactText, level: number): string | u
 export const equipmentTierLabel = (tier: EquipmentTier, locale: AppLocale): string =>
   [gameLabel(tier, locale), gameLabel('equipment', locale)].join(textGap(locale))
 
+/** What stands beside the item's name: "Epic Equipment". */
+export const duelItemKind = ({ kind, item }: HonorDuelItem, locale: AppLocale): string =>
+  kind === 'equipment' ? equipmentTierLabel(item.tier, locale) : gameLabel('duel-artifact', locale)
+
 /** The item's picture, or undefined where the data pack holds none. */
 export const duelItemImage = ({ kind, item }: HonorDuelItem): string | undefined =>
   images[kind][item.name]

@@ -5,6 +5,7 @@
 import { computed, nextTick, onMounted, ref, watch, type Component } from 'vue'
 import { useRoute } from 'vue-router'
 
+import GuideHead from '@/components/guide/GuideHead.vue'
 import GuideSearch from '@/components/guide/GuideSearch.vue'
 import { GLOSSARY_GROUP_LABEL } from '@/lib/glossary'
 import type { SkillGlossary } from '@/lib/types/skill'
@@ -97,11 +98,10 @@ watch(linked, (key) => {
 </script>
 
 <template>
-  <main>
+  <main class="tool-page">
+    <GuideHead :title="label('glossary')" />
     <article class="page-panel guide-panel">
       <div class="content">
-        <h1>{{ label('glossary') }}</h1>
-
         <div class="guide-bar tools">
           <GuideSearch v-model="query" class="find" label="app.find-a-term" />
           <nav class="jump" :aria-label="label('glossary')">

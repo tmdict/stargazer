@@ -8,7 +8,7 @@ import { useI18nStore } from '@/stores/i18n'
 import type { ItemTextPart } from '@/utils/itemText'
 
 defineProps<{
-  parts: readonly ItemTextPart[]
+  parts: readonly (ItemTextPart & { slotTags?: string[]; highlight?: number[] })[]
   // Whether the text could not be downloaded.
   failed?: boolean
   // The item is one of several on a page (SkillSectionHeader).
@@ -24,6 +24,8 @@ const i18n = useI18nStore()
     :key="i"
     :heading="part.heading"
     :levels="part.levels"
+    :slot-tags="part.slotTags"
+    :highlight-levels="part.highlight"
     :nested
   />
   <p v-if="!parts.length" class="details-pending" :lang="i18n.currentLocale">

@@ -3,7 +3,7 @@ import { h } from 'vue'
 import { createPinia } from 'pinia'
 import { afterEach, expect, it } from 'vitest'
 
-import GuideMechanicsHero from '@/components/guide/GuideMechanicsHero.vue'
+import GuideMechanicsCard from '@/components/guide/GuideMechanicsCard.vue'
 import { loadCharacters } from '@/lib/dataLoader'
 import { tagVocabulary } from '@/lib/tags'
 import { mountInPage, unmountAll } from '../fixtures/mount'
@@ -26,8 +26,8 @@ it('lights only the skills that carry a pick with all its modifiers', () => {
   const page = mountInPage(
     {
       render: () =>
-        h(GuideMechanicsHero, {
-          hero,
+        h(GuideMechanicsCard, {
+          entry: hero,
           vocabulary,
           picks: [{ tag: 'debuff', mods: ['eryndor', 'global'] }],
           lang: 'en',

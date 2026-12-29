@@ -6,12 +6,11 @@ import type { CharmData, TagPick } from './skill'
 
 /** What the details popup opens on. */
 export type InspectTarget =
-  // `chips` opens the skill page with those chips on (a hero list's tag filter,
-  // the Mechanics guide's picks).
+  // `chips` opens the popup with those chips on (the Mechanics guide's picks).
   | { kind: 'hero'; slug: string; chips?: readonly TagPick[] }
-  | { kind: 'phantimal'; phantimal: PhantimalType }
-  | { kind: 'creature'; creature: CharacterType }
-  | { kind: 'artifact'; artifact: ArtifactType }
-  | { kind: 'honorDuel'; item: HonorDuelItem }
+  | { kind: 'phantimal'; phantimal: PhantimalType; chips?: readonly TagPick[] }
+  | { kind: 'creature'; creature: CharacterType; chips?: readonly TagPick[] }
+  | { kind: 'artifact'; artifact: ArtifactType; chips?: readonly TagPick[] }
+  | { kind: 'honorDuel'; item: HonorDuelItem; chips?: readonly TagPick[] }
   | { kind: 'charm'; charm: CharmData }
   | { kind: 'charm-type'; type: string }

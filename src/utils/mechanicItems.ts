@@ -5,7 +5,7 @@ import { isDuelKind, skillGroupOf, type SkillGroup, type SkillKind } from '@/lib
 import { pickPlaces } from '@/lib/tags'
 import type { AppLocale } from '@/lib/types/i18n'
 import type { ItemTags, TagPick } from '@/lib/types/skill'
-import { itemTextParts } from './itemText'
+import { itemTextParts, partAt } from './itemText'
 import { offeredSkillKinds, skillItems, type SkillItem } from './skillItems'
 import { duelSkillItems } from './skillItemsDuel'
 
@@ -33,7 +33,7 @@ export function placeLabels(item: MechanicItem, pick: TagPick, lang: AppLocale):
   const parts = itemTextParts(item.text(lang))
   return pickPlaces(item.tags, pick)
     .map(({ pin, level }) => {
-      const part = parts[pin === 'level' ? 0 : Number(pin.slice('skill'.length)) - 1]
+      const part = partAt(parts, pin)
       return [part?.heading, part && part.levels.length > 1 && `LV ${level}`]
         .filter(Boolean)
         .join(' ')

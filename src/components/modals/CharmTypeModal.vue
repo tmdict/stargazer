@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import BaseModal from './BaseModal.vue'
 import CharmHeroList from '@/components/charm/CharmHeroList.vue'
+import SkillName from '@/components/skill/SkillName.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
 import { loadHeroCharms } from '@/lib/dataLoader'
@@ -45,14 +46,11 @@ const recommended = computed(() =>
     </template>
 
     <template #default>
-      <h1 class="detail-title">{{ title }}</h1>
+      <SkillName class="detail-name" :facts="text?.bonus" :facts-lang="applied ?? undefined">
+        <h1>{{ title }}</h1>
+      </SkillName>
       <template v-if="applied || failed">
-        <template v-if="applied && text">
-          <div class="bonuses meta-chips">
-            <span v-for="line in text.bonus" :key="line" class="meta-chip">{{ line }}</span>
-          </div>
-          <CharmHeroList v-if="heroes.length" class="heroes" :heroes :recommended :lang="applied" />
-        </template>
+        <CharmHeroList v-if="applied && text" :heroes :recommended :lang="applied" />
         <p v-else class="details-pending" :lang="i18n.currentLocale">
           {{ i18n.t(failed ? 'app.skill-load-failed' : 'app.skill-details-pending') }}
         </p>
@@ -60,14 +58,3 @@ const recommended = computed(() =>
     </template>
   </BaseModal>
 </template>
-
-<style scoped>
-.bonuses {
-  padding-bottom: 16px;
-  border-bottom: 2px solid var(--color-border-primary);
-}
-
-.heroes {
-  padding-top: 16px;
-}
-</style>

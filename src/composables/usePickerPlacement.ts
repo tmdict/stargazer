@@ -34,5 +34,5 @@ export function usePickerPlacement() {
     }
   }
 
-  return { targetTile, clearTargetHex, placedTeam, placeOnTarget, placeOnFirstSide }
+  return { targetTile, placedTeam, placeOnTarget, placeOnFirstSide }
 }

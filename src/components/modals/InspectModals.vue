@@ -44,24 +44,28 @@ watch(
     v-else-if="target?.kind === 'phantimal'"
     :show="open"
     :phantimal="target.phantimal"
+    :initial-chips="target.chips"
     @close="close"
   />
   <CreatureModal
     v-else-if="target?.kind === 'creature'"
     :show="open"
     :creature="target.creature"
+    :initial-chips="target.chips"
     @close="close"
   />
   <ArtifactModal
     v-else-if="target?.kind === 'artifact'"
     :show="open"
     :artifact="target.artifact"
+    :initial-chips="target.chips"
     @close="close"
   />
   <HonorDuelModal
     v-else-if="target?.kind === 'honorDuel'"
     :show="open"
     :item="target.item"
+    :initial-chips="target.chips"
     @close="close"
   />
   <CharmModal

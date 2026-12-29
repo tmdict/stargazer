@@ -123,7 +123,10 @@ const SKILL = {
         <p>
           Pick an effect in <b>Mechanics</b>, above the hero list, like <b>Summon</b> or
           <b>Energy Denial</b>. Some narrow further, like <b>Temp Buff</b> to <b>Opening</b>.
-          <span class="help-mouse"><b>+</b> lays every mechanic out as buttons.</span>
+          <span class="help-mouse"
+            ><b>+</b> lays the main mechanics out as buttons, and the last button leads to the
+            rest.</span
+          >
         </p>
       </li>
     </ol>
@@ -882,7 +885,7 @@ const SKILL = {
           The <b>Guide</b> has a
           <RouterLink :to="guidePath('mechanics')">Mechanics page</RouterLink> with every hero,
           phantimal, artifact and Honor Duel item for each mechanic. Pick two or more to see who has
-          them all, or pick a hero to see their mechanics.
+          them all, or pick a hero or an item to see its mechanics.
         </span>
       </li>
       <li>

@@ -5,6 +5,7 @@ import BaseModal from './BaseModal.vue'
 import SkillSections from '@/components/skill/SkillSections.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
+import { skillPath } from '@/lib/skillPath'
 import type { TagPick } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { ContentInModalKey } from '@/utils/contentMeta'
@@ -42,7 +43,7 @@ const label = computed(() => heroDisplayName(props.skillName, selected.value))
   <BaseModal
     :show
     :label
-    :link-param="skillName"
+    :link="skillPath(selected, skillName)"
     :locale-override="selected"
     :top-anchor="true"
     close-on-link

@@ -2,11 +2,14 @@
 /* A toggle chip with a count, or with a `note` in its place. `large` is the size
    of the dropdown pills it sits beside; `dark` is for the guide's panels. With
    `join` it is one part of a pill made of several chips, square on the sides
-   where the pill goes on. */
+   where the pill goes on. With `to` it is a link, dashed. */
+
+import { computed, type Component } from 'vue'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
 import type { PillJoin } from '@/composables/usePillJoins'
 
-defineProps<{
+const { to } = defineProps<{
   label: string
   count?: number
   note?: string
@@ -14,12 +17,16 @@ defineProps<{
   large?: boolean
   dark?: boolean
   join?: PillJoin
+  to?: RouteLocationRaw
 }>()
+
+const tag = computed((): Component | string => (to ? RouterLink : 'button'))
 </script>
 
 <template>
-  <button
-    type="button"
+  <component
+    :is="tag"
+    v-bind="to ? { to } : { type: 'button', 'aria-pressed': active }"
     class="chip"
     :class="{
       active,
@@ -28,12 +35,12 @@ defineProps<{
       joined: join,
       'joins-left': join?.left,
       'joins-right': join?.right,
+      link: to,
     }"
-    :aria-pressed="active"
   >
     <span>{{ label }}</span>
     <span v-if="note || count !== undefined" class="count">{{ note || count }}</span>
-  </button>
+  </component>
 </template>
 
 <style scoped>
@@ -57,6 +64,12 @@ defineProps<{
 
 .count {
   opacity: var(--chip-count-opacity);
+}
+
+.link {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--color-text-secondary) 55%, transparent);
+  text-decoration: none;
 }
 
 .chip:hover {

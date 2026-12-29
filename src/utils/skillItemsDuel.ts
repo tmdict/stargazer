@@ -1,10 +1,11 @@
 /* Honor Duel's part of skillItems.ts, apart from it so that the mode's catalog
  * loads only for the pages that show it. */
 
-import { loadCreatureFiles, loadCreatures } from '@/lib/dataLoader'
+import { loadCreatures } from '@/lib/dataLoader'
 import { duelItemPart } from '@/lib/hd/interactions'
 import type { SkillKind } from '@/lib/skillKinds'
 import { EQUIPMENT_TIERS, type HonorDuelItem } from '@/lib/types/honorDuel'
+import { loadCreatureTags } from '@/utils/tagData'
 import {
   duelArtifacts,
   duelEquipment,
@@ -22,7 +23,6 @@ import { tierBackdrop } from './tierBackdrop'
 export { getHonorDuelText, loadHonorDuelText } from './duelCatalog'
 
 const creatureItems = (): SkillItem[] => {
-  const tags = new Map(loadCreatureFiles().map((file) => [file.name, file.tags]))
   return loadCreatures().map((creature) => {
     const { name: slug, faction } = creature
     return {
@@ -30,7 +30,8 @@ const creatureItems = (): SkillItem[] => {
       slug,
       group: 'creatures',
       image: loadCharacterImages()[slug],
-      tags: tags.get(slug),
+      tags: loadCreatureTags(slug),
+      faction,
       name: (lang) => loadCreatureLocales()[slug]?.[lang] || formatDisplayName(slug),
       text: (lang) => getHonorDuelText(lang)?.creatures[slug],
       facts: (lang) => [gameLabel(faction, lang)],

@@ -1,6 +1,8 @@
 /* The skill text of a phantimal, an artifact, a piece of Honor Duel equipment
  * or a creature as the rows it is read in, for its popup and its page. */
 
+import type { ItemPin } from '@/lib/types/skill'
+
 type EffectText = { levels: readonly string[] } | { description: string }
 
 export type ItemText = { name: string } & (
@@ -30,3 +32,7 @@ export function itemTextParts(text: ItemText | undefined): ItemTextPart[] {
   const levels = levelRows(text)
   return levels.length > 0 ? [{ levels }] : []
 }
+
+/** The part of the text a tag's place is in. */
+export const partAt = (parts: readonly ItemTextPart[], pin: ItemPin): ItemTextPart | undefined =>
+  parts[pin === 'level' ? 0 : Number(pin.slice('skill'.length)) - 1]
