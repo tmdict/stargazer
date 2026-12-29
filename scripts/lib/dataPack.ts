@@ -228,11 +228,11 @@ const hasFile = (pack: string, path: string): boolean => {
 /** What the app's own code says about the pack. Its modules use import.meta.glob
  * and the @ alias, so they load through Vite. */
 export interface AppReading {
-  // The pictures the skill code draws units with on a board: the companions'
-  // and owners' drawn with one of their own (Elijah alone).
+  // The pictures the skill code draws units with on a board: the companions',
+  // and an owner's that has one of its own.
   boardPictures: string[]
-  // The heroes whose entry in the opening table the app cannot play.
-  unreadOpenings: string[]
+  // What the app cannot use of what heroes do as a battle starts.
+  openingProblems: string[]
 }
 
 export async function readThroughApp(pack: string, root: string): Promise<AppReading> {
@@ -250,15 +250,29 @@ export async function readThroughApp(pack: string, root: string): Promise<AppRea
     const { companionImages, ownerImages } = (await vite.ssrLoadModule(
       '/src/lib/characters/companion.ts',
     )) as { companionImages: Pictures; ownerImages: Pictures }
+    type Reader = (part: unknown) => { unread: string[] }
     const { readOpeningTable } = (await vite.ssrLoadModule('/src/lib/opening/table.ts')) as {
-      readOpeningTable: (heroes: unknown) => { unread: string[] }
+      readOpeningTable: Reader
     }
-    const table = join(pack, OPENING)
+    const { readAttackRules } = (await vite.ssrLoadModule('/src/lib/opening/attackRules.ts')) as {
+      readAttackRules: Reader
+    }
+    const file = join(pack, OPENING)
+    const table = existsSync(file) ? readJson<Record<string, unknown>>(file) : {}
+    const known = new Set(jsonNames(join(root, 'src/data/character')))
     return {
       boardPictures: [...companionImages(), ...ownerImages()].map(({ image }) => image),
-      unreadOpenings: existsSync(table)
-        ? readOpeningTable(readJson<{ heroes: unknown }>(table).heroes).unread
-        : [],
+      openingProblems: (
+        [
+          ['what a hero does as a battle starts', table.heroes, readOpeningTable],
+          ['whom a normal attack goes for', table.attacks, readAttackRules],
+        ] as const
+      ).flatMap(([what, part, read]) => {
+        const names = Object.keys(part ?? {})
+        if (!names.length) return [`the pack does not say ${what}`]
+        const unread = [...read(part).unread, ...names.filter((name) => !known.has(name))]
+        return unread.length ? [`the app cannot use ${what}, for ${unread.join(', ')}`] : []
+      }),
     }
   } finally {
     await vite.close()
@@ -379,7 +393,7 @@ function glossaryProblems(pack: string, root: string): { problems: string[]; not
 export function packProblems(
   pack: string,
   root: string,
-  { boardPictures, unreadOpenings }: AppReading,
+  { boardPictures, openingProblems }: AppReading,
 ): { problems: string[]; notes: string[] } {
   const problems: string[] = []
   const notes: string[] = []
@@ -471,9 +485,8 @@ export function packProblems(
   const oddsProblem = shopOddsProblem(pack, root)
   if (oddsProblem) problems.push(oddsProblem)
 
-  if (unreadOpenings.length > 0) {
-    notes.push(`the Opening list cannot play the pack's entries for ${unreadOpenings.join(', ')}`)
-  }
+  // A board's arrows would point at the wrong units without a word of it.
+  problems.push(...openingProblems)
 
   const heroes = jsonNames(join(root, 'src/data/character'))
   const known = new Set(heroes)
@@ -570,9 +583,8 @@ export const dropMarker = (pack: string): void => rmSync(join(pack, MARKER), { f
 /** A download failure whose message is safe for a public build log. */
 export class DownloadError extends Error {}
 
-/** Downloads the pinned snapshot of the repo that holds the pack and replaces
- * the copy with the folder at `path` inside it. The copy changes only once
- * the new one is complete. */
+/** Downloads the pinned version of the pack and replaces the copy with it. The
+ * copy changes only once the new one is complete. */
 export async function download(
   url: string,
   token: string,

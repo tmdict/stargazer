@@ -32,11 +32,12 @@ function calculateTarget(ctx: SkillContext): SkillTargetInfo | null {
   }
 }
 
-registerSkill(
-  createTargetingSkill({
+registerSkill({
+  ...createTargetingSkill({
     id: 'saida',
     characterId: 87,
     color: SKILL_COLORS.purple,
     calculateTarget,
   }),
-)
+  picks: SEEDS,
+})

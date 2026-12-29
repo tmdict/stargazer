@@ -11,8 +11,8 @@ import { OPENING_PUBLIC } from '@/lib/opening/pack'
 import { Team } from '@/lib/types/team'
 
 export const useOpeningStore = defineStore('opening', () => {
-  // In the Arena's row of lists. Once opened by its address it stays there
-  // until the page is loaded again.
+  // In the Arena's row of lists. Once opened it stays there until the page is
+  // loaded again.
   const listed = ref(OPENING_PUBLIC)
   const open = ref(false)
   const attacker = ref<Team>(Team.ALLY)

@@ -27,7 +27,7 @@ Three things make it hard:
 └─────────┬──────────┘   └─────────┬──────────┘   └─────────┬──────────┘
           ▼                        ▼                        ▼
      src/data/hd      src/data/hd, src/locales/hd   src/data/hd/shop
-                      data pack: pictures, text     data pack: odds
+                      data pack: pictures, text
 ```
 
 Arrows run from a part to what it reads. The tab's lists place their picks on the board, and the shop page and its worker exchange messages.
@@ -50,28 +50,17 @@ An entry's `id` is Stargazer's own number, counted from 1 in the game's listing 
 
 ### Inactive artifacts
 
-The game switches an artifact off for the mode and can switch it on again. One that is off sits in a folder named `inactive` beside the active ones, in this repo and in the pack, with files of the same shape:
+The game switches an artifact off for the mode and can switch it on again. One that is off sits in a folder named `inactive` beside the active ones, with files of the same shape:
 
-| Active                                | Inactive                                       | Holds                                       |
-| ------------------------------------- | ---------------------------------------------- | ------------------------------------------- |
-| `src/data/hd/artifact/<name>.json`    | `src/data/hd/artifact/inactive/<name>.json`    | `id`, `name` and, when active, `tags`       |
-| `src/locales/hd/artifact/<name>.json` | `src/locales/hd/artifact/inactive/<name>.json` | the name in `en`, `ja`, `ko` and `zh`       |
-| pack `images/hd/artifact/<name>.png`  | pack `images/hd/artifact/inactive/<name>.png`  | the picture                                 |
-| pack `text/hd/<lang>/artifacts.json`  | pack `text/hd/<lang>/inactive/artifacts.json`  | an entry for each name: `name` and `levels` |
+| Active                                | Inactive                                       | Holds                                 |
+| ------------------------------------- | ---------------------------------------------- | ------------------------------------- |
+| `src/data/hd/artifact/<name>.json`    | `src/data/hd/artifact/inactive/<name>.json`    | `id`, `name` and, when active, `tags` |
+| `src/locales/hd/artifact/<name>.json` | `src/locales/hd/artifact/inactive/<name>.json` | the name in `en`, `ja`, `ko` and `zh` |
 
-`src/data/hd/artifact/inactive/essail-tome.json` and the pack's `text/hd/en/inactive/artifacts.json`:
+`src/data/hd/artifact/inactive/essail-tome.json`:
 
 ```json
 { "id": 37, "name": "essail-tome" }
-```
-
-```json
-{
-  "essail-tome": {
-    "name": "Essail Tome",
-    "levels": ["The effect at level 1.", "The effect at level 2.", "The effect at level 3."]
-  }
-}
 ```
 
 An artifact is in one of the two places, and it keeps its `id` when it moves, so ids are unique across both. `duelCatalog` reads the names, pictures and text of both alike and lists the inactive ones apart (`duelInactiveArtifacts`). The tab's list and the board's picker offer the active ones, a board link that names an inactive one shows no artifact, and the interactions page names either.
@@ -136,7 +125,7 @@ On equipment and creatures, `self` is the wearer or the creature. An artifact be
 
 The board's rules need none of the catalog. They read only the Trial list, the map list and the shop's facts (`src/lib/hd/`), a few small files that load with the Arena page. The board asks for the catalog when it first draws a piece of equipment (`useDuelItems`).
 
-`npm run data` writes an index file into each language's folder of the text, which joins the folder's files into one chunk. The text loads one language at a time, and `loadHonorDuelText` fails only when a download does, so a caller can tell a failed download from text the pack lacks. The pack can lack it, since it is pinned apart from this repo, and `npm run build` then prints a note for each list with missing entries and carries on. A pack with no Honor Duel text at all leaves the tab and the mode's Skills pages out (`HONOR_DUEL_IN_PACK`), and an entry the pack lacks is listed by name without its details.
+`npm run data` joins each language's text into one chunk. The text loads one language at a time, and `loadHonorDuelText` fails only when a download does, so a caller can tell a failed download from text the pack lacks. The pack can lack it, since it is pinned apart from this repo, and `npm run build` then prints a note for each list with missing entries and carries on. A pack with no Honor Duel text at all leaves the tab and the mode's Skills pages out (`HONOR_DUEL_IN_PACK`), and an entry the pack lacks is listed by name without its details.
 
 ## The board
 
@@ -219,7 +208,7 @@ The page stores nothing. What a player enters lasts for the visit, and the table
 
 ### Rules
 
-- The worker is the one place that chooses the odds table: the data pack's when the pack has one, else the measured table in this repo. Everything on the page reads the repo's table: the odds view, an example shop, the checks on a shop as it is entered and the probability guide's figures. `npm run build` stops unless both tables list the same products for every source (`oddsMismatch`), so a shop the page accepts can come up under either.
+- The worker is the one place that chooses the odds table it calculates with. Everything on the page reads this repo's table: the odds view, an example shop, the checks on a shop as it is entered and the probability guide's figures. `npm run build` stops unless the worker's table lists the same products for every source as this one (`oddsMismatch`), so the worker can answer for every shop the page accepts.
 - Each answer carries its request's number, and the page drops an answer whose number is not the newest. Every set of answers a stage sends is whole and replaces the last.
 - `SHOP_LIMITS` bounds a request: the badges, the copies of a hero, and the wanted items. A request's time and memory grow with each, so a higher limit needs the heaviest request measured again. A goal whose tables would still be too large is left out and named with the answers (`MAX_SPAN_SIZE`, `MAX_NEXT_SPAN_SIZE`, `MAX_OWN_ROWS`).
 

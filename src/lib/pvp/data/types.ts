@@ -1,6 +1,5 @@
-/* The PvP data file, as codec.ts reads it: the fields of its format that
- * Stargazer reads. Every season's games count at their season's weight, and
- * every artifact and phantimal id is the live season's. */
+/* The PvP data once codec.ts has read it. Every season's games count at their
+ * season's weight, and every artifact and phantimal id is the live season's. */
 
 import type { PlacementData } from '@/lib/placement/types'
 
@@ -165,9 +164,8 @@ export interface SlFitSet {
   refused: [row: number, map: number][]
 }
 
-// The fit table (pvp/fits.bin in the data pack), as codec.ts reads it: what
-// the generator's fit checks find on the preset maps, worked out by npm run
-// fits (docs/architecture/PLACEMENT.md).
+// What the generator's fit checks find on the preset maps, worked out beforehand
+// by npm run fits (docs/architecture/PLACEMENT.md).
 export interface SlFitTable {
   // What the table was made from: the data file and the code and game data
   // the fit check loads.

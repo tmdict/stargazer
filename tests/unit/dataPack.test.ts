@@ -62,7 +62,7 @@ describe('mirror', () => {
 })
 
 describe('build checks', () => {
-  const APP = { boardPictures: [], unreadOpenings: [] }
+  const APP = { boardPictures: [], openingProblems: [] }
   const TERMS = Object.values(GLOSSARY).flat()
   const glossary = (keywords: object[]): string => JSON.stringify({ stats: [], keywords })
 
@@ -170,8 +170,7 @@ describe('pin', () => {
   const git = (cwd: string, ...args: string[]) =>
     execFileSync('git', ['-C', cwd, ...args], { stdio: 'ignore' })
 
-  // A repo with the pack in export/ beside another project's folder, pushed
-  // to a bare remote.
+  // A repo that holds the pack in one of its folders, pushed to a bare remote.
   function repo(): { work: string; pack: string } {
     const work = join(dir, 'work')
     execFileSync('git', ['init', '--bare', '-q', join(dir, 'remote.git')])
@@ -181,7 +180,7 @@ describe('pin', () => {
     git(work, 'config', 'commit.gpgsign', 'false')
     git(work, 'remote', 'add', 'origin', join(dir, 'remote.git'))
     put('work/export/text/skill/en/odie.json')
-    put('work/other/notes.txt', 'a')
+    put('work/notes.txt', 'a')
     git(work, 'add', '-A')
     git(work, 'commit', '-q', '-m', 'first')
     git(work, 'push', '-q', '-u', 'origin', 'main')
@@ -205,8 +204,8 @@ describe('pin', () => {
     const pin = packCommit(pack)
     expect(pinNotice(pack, pin)).toBeNull()
 
-    put('work/other/notes.txt', 'b')
-    git(work, 'commit', '-q', '-am', 'other project')
+    put('work/notes.txt', 'b')
+    git(work, 'commit', '-q', '-am', 'outside the folder')
     expect(pinNotice(pack, pin)).toBeNull()
 
     put('work/export/text/skill/en/eironn.json')

@@ -1,0 +1,6 @@
+{
+  "en": "{unit}: a teammate is within {tiles} tile",
+  "ja": "{unit}：{tiles}マス以内に味方がいる",
+  "ko": "{unit}: {tiles}칸 이내에 아군이 있음",
+  "zh": "{unit}：{tiles}格范围内有友方单位"
+}

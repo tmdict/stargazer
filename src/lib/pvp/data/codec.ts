@@ -1,5 +1,5 @@
-/* Reads the PvP data file (pvp/pvp.bin in the data pack) and the fit table
- * beside it (pvp/fits.bin), and writes the table for npm run fits. */
+/* Reads the PvP data and the generator's fit table, and writes the table for
+ * npm run fits. */
 
 import { ATTR_PARAGON, ATTR_REFINEMENT, attrMax } from '@/lib/characters/attributes'
 import { CLASS_ORDER } from '@/lib/filterOrder'

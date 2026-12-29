@@ -1,7 +1,7 @@
-// npm run fits makes the data pack's fit table (pvp/fits.bin) in the
-// DATA_PACK_DIR folder: every lineup of the PvP data file placed on every
-// preset map, with and without its phantimal, so the generator has each fit
-// check's answer and runs none on those maps.
+// npm run fits makes the generator's fit table in the DATA_PACK_DIR folder:
+// every lineup of the PvP data placed on every preset map, with and without its
+// phantimal, so the generator has each fit check's answer and runs none on
+// those maps.
 //
 // A row is a lineup on every map. The rows are made side by side, on all the
 // computer's cores but one. A row is kept in node_modules/.cache/fits however
@@ -132,8 +132,8 @@ const keyOf = (index: number, plain: boolean, reads: unknown): string => {
 
 // Both digests are taken beside the build, so files saved during the run
 // leave the table stamped with what its rows were made from.
-const common = rowCode(ROOT, built)
-const stamp = fitStamp(ROOT, files, dataFile)
+const common = rowCode(ROOT, built, code)
+const stamp = fitStamp(ROOT, files, code, dataFile)
 const kept = new Map<string, Kept[]>()
 if (existsSync(KEPT)) {
   try {

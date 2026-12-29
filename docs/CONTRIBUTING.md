@@ -31,7 +31,7 @@ npm run type-check    # vue-tsc
 npm run test          # all tests (test:unit, test:it, test:watch)
 npm run data          # copy the data pack into src/pack/ (dev, test and check run it first)
 npm run data:pin      # record in data.lock the data pack version the build uses
-npm run fits          # make the data pack's fit table in the DATA_PACK_DIR folder
+npm run fits          # work out the team generator's fits, into the DATA_PACK_DIR folder
 npm run notes         # list where a skill note's translations differ from its English
 ```
 
@@ -69,7 +69,7 @@ Placement, moves, swaps and removal live in `src/lib/characters/` and run inside
 
 A unit's placement rule is in `rules` in its data file, and its words are defined in `src/lib/types/rule.ts` ([Placement](/docs/architecture/PLACEMENT.md)). After a change, run `npx vitest run tests/unit/rules.test.ts tests/unit/placement`. A new goal word or field also goes in the scorer (`src/lib/placement/score.ts`) and in a unit test of its own, and a new goal word in the goal table in [Placement](/docs/architecture/PLACEMENT.md#scoring).
 
-To see how a change moves real teams, run the measuring test, `tests/placement/engine.test.ts`, whose header lists its settings. The lists, leans and weights come in the PvP data file, so a change to them arrives with the next copy of it.
+To see how a change moves real teams, run the measuring test, `tests/placement/engine.test.ts`, whose header lists its settings. The lists, leans and weights come with the PvP data, so a change to them arrives with its next update.
 
 ### Styles
 

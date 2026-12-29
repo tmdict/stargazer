@@ -65,11 +65,11 @@ A companion's id is `N × COMPANION_ID_OFFSET + characterId`, so lookups resolve
 
 ### Paint channels and lines
 
-A tile has two paint channels, `tileColorModifiers` for the border and `tileFillModifiers` for the fill. Each maps a hex to its colors with a refcount per color, so independent skills can paint the same color on one tile and one skill's cleanup never removes another's paint. Kulu depends on this, since its two teams' zones overlap. `paintTiles` takes off everything the instance painted last time and paints the new set, and `TilePaint.fill` picks the channel for both the add and the remove, so a tile always leaves the channel it entered.
+A tile has two paint channels, `tileColorModifiers` for the border and `tileFillModifiers` for the fill. Each maps a hex to its colors with a refcount per color, so independent skills can paint the same color on one tile and one skill's cleanup never removes another's paint. The zones one skill paints for both teams can overlap, for example. `paintTiles` takes off everything the instance painted last time and paints the new set, and `TilePaint.fill` picks the channel for both the add and the remove, so a tile always leaves the channel it entered.
 
 Lines are not shared between skills, so `setSkillLines` replaces the instance's set outright, and the renderer draws the flattened list. A `SkillLine` runs between hex centers by default, or between hex corners with `fromCorner` and `toCorner`, which is how tile edges, zone outlines and lane boundaries are drawn. A tile edge is drawn as an outline just inside its tile, or with `edge` as a dashed border on the edge at a border's width, for a tile that continues the skill's bordered area.
 
-A skill that acts on a group of tiles it does not paint, such as the band Zandrok outlines or the three lanes Thane duels in, also returns those tiles from `withEffects`' `calculate` as its `zone`. Nothing draws a zone. `getMarkedTiles` gives the tiles a skill instance acts on, those it paints, those of the units it badges and its zone, each once, which the placement engine reads ([Placement](./PLACEMENT.md)).
+A skill that acts on a group of tiles it does not paint, such as a band it only outlines or the lanes it picks from, also returns those tiles from `withEffects`' `calculate` as its `zone`. Nothing draws a zone. `getMarkedTiles` gives the tiles a skill instance acts on, those it paints, those of the units it badges and its zone, each once, which the placement engine reads ([Placement](./PLACEMENT.md)).
 
 Every effect color comes from `SKILL_COLORS` (`utils/colors.ts`), referenced by name, so a hue shared across heroes changes in one place. Each entry is a CSS variable with a value for each look (`src/styles/variables.css`), so an effect sets its color through `style`, never an SVG attribute.
 
@@ -181,30 +181,17 @@ A copy of the site whose data pack holds no Honor Duel text has none of that mod
 
 ### Skill text
 
-Skill text comes from the data pack, one folder per language. `SKILL_LOCALES` is the one list of text languages, and the build stops while the pack lacks one's folder. The type check fails while a [skill note](#commentary-snippets) lacks its words in one of them.
+Skill text comes from the data pack. `SKILL_LOCALES` is the one list of text languages, and the build stops while the pack lacks one of them. The type check fails while a [skill note](#commentary-snippets) lacks its words in one of them.
 
-Each hero's file, named by its slug, stores the localized name in `_hero.name` and entries for the hero's slots in `SLOT_ORDER`. A slot has a name `n`, descriptions `d` where `d[i]` is level i+1, and optional EX refinement tiers `r`. `SLOT_ORDER` also defines render order and the slots commentary can fill.
+`SLOT_ORDER` is the one list of a hero's skill slots. It sets the order they are drawn in and the slots commentary can fill.
 
-Files whose names start with an underscore hold shared language data: the terms file for panel labels, the glossary, every artifact's name and effects, and the [seasonal text](./SEASONAL.md) of charms and phantimals. `splitSkillDict` excludes them from hero dictionaries, and the pre-render route walk must exclude them too.
+Beside the heroes' own text, each language has words that every page shares: the panel labels, the glossary, every artifact's name and effects, and the [seasonal text](./SEASONAL.md) of charms and phantimals. `splitSkillDict` keeps these out of the hero dictionaries, and the pre-render route walk must leave them out too.
 
-In the terms file, `ultimate` and `ex` prefix slot headings. The remaining fields are panel templates, with `{cooldown}`, `{initialCooldown}`, `{range}` and `{energy}` replaced by values:
-
-```json
-{
-  "ultimate": "Ultimate",
-  "ex": "Exclusive Equipment",
-  "cooldown": "Cooldown: {cooldown}\nInitial Cooldown: {initialCooldown}",
-  "range": "Range: {range}",
-  "rangeGlobal": "Global",
-  "initialEnergy": "Initial Energy: {energy}"
-}
-```
-
-`hasSkillLocale` reads the English skill file names, without loading any language, to gate links and inspect gestures.
+`hasSkillLocale` tells which heroes have skill text without loading any language, to gate links and inspect gestures.
 
 ### Cooldowns and range
 
-The data pack carries one language-independent file of skill numbers, which holds each slot's level-one values and only later changes, so a page listing every level can show a value chain. These are base values; changes from other skills remain in those skills' text.
+A skill's cooldown and range are the same in every language, and a page listing every level shows them as a chain of values. These are base values; changes from other skills remain in those skills' text.
 
 Initial energy has a separate source: the hero data file's first `energy` number. The ultimate displays that base value, while tooltips and filters also count subsequent numbers added by skills.
 
@@ -223,7 +210,7 @@ Initial energy has a separate source: the hero data file's first `energy` number
                  synchronous getters ──▶ SkillSections, search
 ```
 
-For every language in `SKILL_LOCALES` that the pack holds, `npm run data` writes an index file that eagerly imports the language's folder into one lazy chunk. `loadSkillLocale` shares a promise per language and drops rejected promises for retry. `SkillSections` reads synchronously and takes heroes, terms, glossary and charms from one loaded language, falling back together to English if available.
+`npm run data` joins the text of each language in `SKILL_LOCALES` into one lazy chunk. `loadSkillLocale` shares a promise per language and drops rejected promises for retry. `SkillSections` reads synchronously and takes heroes, terms, glossary and charms from one loaded language, falling back together to English if available.
 
 `warmSkillPage` in `src/router/routes.ts` awaits the chunk before rendering a page of skill text, which is a route with `skillText` in its `meta`, and on the page of another kind its items too (`loadSkillItems`). Without it, vite-ssg's single pass would bake missing text and descriptions. It uses global `beforeResolve` because `beforeEnter` skips language switches that change only route parameters. A failed mid-session load hard-navigates to fresh HTML; an initial-load failure allows the reader's fallback or load-error message.
 
@@ -237,40 +224,11 @@ Pre-rendered pages of skill text preload the chunks they wait for: their languag
 
 Chrome names live in `src/locales/character/<slug>.json`. English and Chinese are curated; a pack update fills in the Korean and Japanese ones, the game's own.
 
-`heroDisplayName` falls back from `_hero.name` in the text locale to the curated English name, then the slug. Chrome names also serve as search aliases.
+`heroDisplayName` falls back from the hero's name in the text locale to the curated English name, then the slug. Chrome names also serve as search aliases.
 
 ### Glossary
 
-The game defines its stats and most of the keywords in its skill text, in every language. Those words come with the data pack, so nothing on the site restates them. Each language folder holds a `_glossary.json`:
-
-```json
-{
-  "stats": [
-    {
-      "key": "crit-resist",
-      "n": "Crit Resist",
-      "d": "When receiving damage, the crit rate is calculated based on the difference between the attacker's Crit and the unit's Crit Resist."
-    }
-  ],
-  "keywords": [
-    { "key": "weakest", "d": "Living unit that currently has the lowest HP ratio." },
-    {
-      "key": "silence",
-      "n": "Silenced",
-      "d": "An abnormal status. Silenced units can only use normal attacks."
-    },
-    { "key": "symmetrical" }
-  ]
-}
-```
-
-| Field      | Meaning                                                                                                            |
-| ---------- | ------------------------------------------------------------------------------------------------------------------ |
-| `stats`    | One entry for each stat the game describes, in the game's order.                                                   |
-| `keywords` | One entry for each general keyword of the game, in the game's order, whether or not any skill text uses it yet.    |
-| `key`      | The term's fixed name. A keyword's is the key its tokens in skill text carry and the file name of its picture.     |
-| `n`        | The game's name for the term in that language. Every stat has one; a keyword has one only where the game names it. |
-| `d`        | The game's description in that language. A keyword the game explains with a picture alone has none.                |
+The game defines its stats and most of the keywords in its skill text, in every language. Those words come with the data pack, so nothing on the site restates them. Every term has a key, its fixed name in all languages.
 
 The game leaves gaps: most keywords have no name of their own, a few have only a picture, and some words its skill text uses are defined nowhere. The site's own words fill these, one file per term in `src/locales/glossary/`, with a `name`, a `description` or both in each site language. A term's file may also hold a `note`, a line of the site's own for the languages that need one: the Glossary page shows it under the game's description, which stays as the game wrote it. A longer explanation of a term is a file per site language in `src/content/glossary/` named after the term's key. Its root is a `SkillRule` carrying its title, so it shows closed, and the Glossary page draws it under the description.
 
@@ -300,7 +258,7 @@ A note's words never come from `src/locales/`, which holds the site's own labels
 
 ### Words in a note's translations
 
-Names of heroes, skills, states and stats are always the game's own, read from the skill text of that language (`src/pack/text/skill/<lang>/`). When the game's text for a skill uses a word of its own, a note on that skill uses it too: Galahad's hold is 禁錮 in Traditional Chinese, although the state is 定身 elsewhere. Every other word is the one the existing notes use, so that the same thing has the same name on every page. A search of the words files for the English word shows its translations beside it.
+Names of heroes, skills, states and stats are always the game's own, read from the skill text of that language. When the game's text for a skill uses a word of its own, a note on that skill uses it too, as with the hold that one skill's Traditional Chinese text calls 禁錮 and every other one 定身. Every other word is the one the existing notes use, so that the same thing has the same name on every page. A search of the words files for the English word shows its translations beside it.
 
 The skill text has no words for these, so they are the site's choice in every language: tile numbers, rings, the 180° rotation, the drawings, the maps, the attacking and defending team, a teammate as apart from an ally, the frontline, the first action, the level of a skill, the Dimensional faction, and the artifact a team carries. Outside Chinese, Japanese and Korean, that artifact shares its word with the Honor Duel one, as in English.
 

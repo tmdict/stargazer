@@ -103,11 +103,11 @@ export function slotLabel(slot: SlotKey, lang: AppLocale): string {
 export const pinLabel = (pin: TagPin, lang: AppLocale): string =>
   pin === 'charm' ? appLabel(pin, lang) : slotLabel(pin, lang)
 
-/** Hero display name in a skill-text language: the data pack's `_hero.name` in
- * every language (falling back to the curated en name, then the slug). The
- * single copy of this fallback chain, shared by the skill header, the Skills
- * hero list, search index, and page meta. Curated character-locale names stay
- * on chrome surfaces (pickers, search-result cards) and as search aliases. */
+/** Hero display name in a skill-text language: the one its skill text has
+ * (falling back to the curated en name, then the slug). The single copy of this
+ * fallback chain, shared by the skill header, the Skills hero list, search
+ * index, and page meta. Curated character-locale names stay on chrome surfaces
+ * (pickers, search-result cards) and as search aliases. */
 export function heroDisplayName(slug: string, lang: SkillLocale): string {
   return getSkillFile(lang, slug)?._hero?.name ?? loadCharacterLocales()[slug]?.en ?? slug
 }
@@ -178,7 +178,7 @@ function valueChain<K extends keyof SlotValues>(
 }
 
 /** Cooldown and range items for a skill, in the game's skill-panel wording
- * from `_terms.json`. The cooldown template has one line per value
+ * (SkillTerms). The cooldown template has one line per value
  * (`{cooldown}`, `{initialCooldown}`), and a line whose value is absent is
  * dropped. Values are bare numbers, as the game shows them, and a value that a
  * later level changes carries its whole chain. A global range fills the range

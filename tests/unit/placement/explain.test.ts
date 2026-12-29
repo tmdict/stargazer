@@ -31,7 +31,7 @@ const MAP = presetLayout('arena2')!
 const DATA: PlacementData = {
   lists: { damage: [ORION, SYLPHIRA, DIONEL], ravion: [ORION, SYLPHIRA, DIONEL] },
   leans: { front: [], back: [] },
-  weights: { aim: 10, buff: 3, lean: 0.2, margin: 1 },
+  weights: { aim: 12, buff: 4, lean: 0.3, margin: 2 },
   pickRates: {},
 }
 
@@ -139,7 +139,7 @@ describe('placement explanation', () => {
       ...DATA,
       lists: { ...DATA.lists, 'wedge-of-matter': [ORION], haste: [SYLPHIRA] },
       leans: { front: [], back: [ORION] },
-      weights: { ...DATA.weights, mark: 8 },
+      weights: { ...DATA.weights, mark: 9 },
     }
     const team = { heroes: [ORION, SYLPHIRA, PERSEUS, DIONEL, SENEA], phantimal: WEDGE_OF_MATTER }
     const at: Record<number, number> = {

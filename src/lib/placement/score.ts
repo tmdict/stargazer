@@ -648,7 +648,7 @@ export class PlacementScorer {
       // With nobody above the line on the team, nobody is worth guarding.
       if (!above) return null
       // The tiles a skill marks beside its picks are where it looks for them,
-      // as Thane's columns are, so a unit it passes over there is safe.
+      // such as the lanes it picks from, so a unit it passes over there is safe.
       const struck = this.hit(effect, { landed, marked: landed.length ? [] : marked }, settled)
       return struck.has(order[0]!) ? 0 : 1
     }

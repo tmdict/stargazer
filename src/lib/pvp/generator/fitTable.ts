@@ -1,8 +1,7 @@
-/* Makes the fit table (pvp/fits.bin in the data pack) for npm run fits
- * (scripts/fits.ts), which loads this module through Vite. A row is one
- * lineup of the data file's rows of every map, placed on every preset map by
- * a fit store of its own (fit.ts), so the table holds what a visit's store
- * would come to hold.
+/* Makes the fit table for npm run fits (scripts/fits.ts), which loads this
+ * module through Vite. A row is one lineup of the PvP data, placed on every
+ * preset map by a fit store of its own (fit.ts), so the table holds what a
+ * visit's store would come to hold.
  *
  * A row is made again only when what it was made from changes: the code and
  * the maps, which the command reads itself, and `rowInputs`. That rests on a
@@ -12,6 +11,7 @@
 
 import { unitData } from '@/lib/characters/unitData'
 import { MAPS } from '@/lib/maps'
+import { protections } from '@/lib/opening/before'
 import { isStrikeGoal } from '@/lib/placement/goals'
 import { PLACEMENT_LOOKUPS } from '@/lib/placement/lookups'
 import { teamLeans } from '@/lib/placement/score'
@@ -21,6 +21,11 @@ import { slBoards } from './setType'
 import { strikesOf } from './strikes'
 
 export { decodeSlData, decodeSlFits, encodeSlFits } from '../data/codec'
+
+/* What a placement reads of what heroes do as a battle starts, so that only a
+ * change to this much of it makes a table out of date. */
+export const boardProtections = (): unknown =>
+  [...protections].filter(([, given]) => given.length > 0).sort(([a], [b]) => (a < b ? -1 : 1))
 
 // Every preset, one per column of a row.
 const fitMaps = (): string[] => Object.keys(MAPS)

@@ -61,9 +61,9 @@ The hero table cuts every portrait over a grid of crop windows, because the in-g
 
 ## Face examples
 
-Three sources feed the hero table, assembled by `buildImportHeroTable` (`src/lib/import/references.ts`) for the worker and the tests alike. Portraits and outfits give general coverage. A file of approved face examples from the data pack, bundled into the site, covers cards the portraits cannot match; the page fetches it once per opening and hands the list to every reader with the hero part. Browser learning adds examples private to that browser. Ranking and confidence do not depend on which source a row came from.
+Three sources feed the hero table, assembled by `buildImportHeroTable` (`src/lib/import/references.ts`) for the worker and the tests alike. Portraits and outfits give general coverage. Approved face examples that ship with the site cover cards the portraits cannot match; the page fetches them once per opening and hands them to every reader with the hero part. Browser learning adds examples private to that browser. Ranking and confidence do not depend on which source a row came from.
 
-The bundled file and browser storage (`stargazer.import.learned`) share one shape, validated by `readLearnedIcons`:
+Browser storage (`stargazer.import.learned`) has this shape, validated by `readLearnedIcons`:
 
 ```json
 {
@@ -94,7 +94,7 @@ The bundled file and browser storage (`stargazer.import.learned`) share one shap
 
 A hero correction teaches the face when the reader was unsure of the hero, or named it from a face example, and the card's frame was placed surely. A doubtful frame means the crop may be off the face, and storing it would teach noise. Picking the reader's own top candidate, or no hero, takes back an earlier lesson for that face. A card named from a face example is the exception, since its top candidate is the lesson: every pick of a hero there is a lesson of its own, so a wrong one can be put right. Every import teaches the one store, in every open tab, and each reader takes the store's new list into its table before its next read.
 
-Each descriptor appears once. A local lesson for identical descriptor bytes overrides the bundled label. Different crops of one hero stay separate examples, and nothing is averaged or voted. No correction ever edits the bundled file.
+Each descriptor appears once. A local lesson for identical descriptor bytes overrides the bundled label. Different crops of one hero stay separate examples, and nothing is averaged or voted. No correction ever changes the examples that ship with the site.
 
 ## Reference pictures
 

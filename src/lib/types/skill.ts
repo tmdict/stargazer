@@ -40,12 +40,11 @@ export interface TagPick {
   readonly mods: readonly string[]
 }
 
-// On-disk shape of src/pack/text/skill/<lang>/<slug>.json, written by a pack
-// update. Every slot carries `n`. `r` carries EX refinement tiers (Refine 2,
-// Refine 4) and is present only on the `ex` slot of a hero that has them.
+// A hero's skill text in one language. Only an Exclusive Equipment that can be
+// refined has `r`.
 export interface SkillRefineEntry {
-  t: number // tier: 2 or 4 in current data
-  d: string // pre-rendered body text in the entry's locale
+  t: number // tier
+  d: string
 }
 
 export interface SkillLocaleSlot {
@@ -54,19 +53,15 @@ export interface SkillLocaleSlot {
   r?: SkillRefineEntry[]
 }
 
-// `_hero` is the data pack's localized hero display name: skill pages and the
-// search index read it in every language (curated character locales stay on
-// chrome surfaces and as search aliases).
+// `_hero` names the hero on skill pages and in the search index, in every
+// language (curated character locales stay on chrome surfaces and as search
+// aliases).
 export type SkillLocaleFile = {
   _hero?: { name: string }
 } & Partial<Record<SlotKey, SkillLocaleSlot>>
 
-// On-disk shape of src/pack/text/skill/<lang>/_terms.json (written by the data
-// export): the game's official "Ultimate" / "Exclusive Equipment" labels in
-// that language, used as heading prefixes for those slots, and its skill-panel
-// templates: cooldown ("Cooldown: {cooldown}\nInitial Cooldown: {initialCooldown}"),
-// range ("Range: {range}"), the word a global range shows as, and initial
-// energy ("Initial Energy: {energy}").
+// The game's own words round skill text, in one language: heading prefixes for
+// two slots, and the templates of the numbers shown with a skill.
 export interface SkillTerms {
   ultimate: string
   ex: string
@@ -76,30 +71,24 @@ export interface SkillTerms {
   initialEnergy: string
 }
 
-// On-disk shape of src/pack/text/skill/numbers.json (written by a pack update):
-// hero slug → slot → the numbers shown with that skill. Only displayable
-// values are written, so the app renders whatever is present. Cooldowns are
-// seconds, range is tiles.
+// The numbers shown with a skill. The app renders whatever is present. Cooldowns
+// are seconds, range is tiles.
 export interface SlotValues {
   cooldown?: number
   initialCooldown?: number
   range?: number | 'global'
 }
 
-// The Lv1 values, plus per later level only the values that level changes.
+// The first level's values, plus per later level only the values it changes.
 export interface SlotNumbers extends SlotValues {
   levels?: Record<number, SlotValues>
 }
 
 export type SkillNumbers = Record<string, Partial<Record<SlotKey, SlotNumbers>>>
 
-// On-disk shape of src/pack/text/skill/<lang>/_glossary.json (written by a
-// pack update): the game's own words for its stats and for the keywords in
-// slot text (the `[[label|key]]` tokens), each list in the game's order. `n`
-// is the name and `d` the description in that language. A keyword has `n`
-// only where the game names it, and no `d` when the game shows a picture
-// alone. Lives beside the hero files so each language chunk carries its own
-// glossary; the underscore keeps it out of the hero-slug namespace.
+// The game's own words for its stats and for the keywords in skill text, in one
+// language and in the game's order. A keyword the game doesn't name has no `n`,
+// and one it only shows a picture for has no `d`.
 export interface GlossaryStat {
   key: string
   n: string
@@ -117,37 +106,29 @@ export interface SkillGlossary {
   keywords: GlossaryKeyword[]
 }
 
-// On-disk shape of src/pack/text/skill/<lang>/_charms.json (written by the data
-// export): the current season's charm text, stored once per charm because one
-// charm is shared by several heroes. `tiers` carries the localized tier labels
-// in Elite → Mythic order; each charm id maps to its four tier descriptions in
-// the same order. Rides the locale chunks like `_glossary.json`.
+// The current season's charm text in one language, once per charm because several
+// heroes share one. A charm's descriptions are in the order of `tiers`.
 export interface SkillCharms {
   tiers: string[]
   charms: Record<string, string[]>
 }
 
-// On-disk shape of src/pack/text/skill/<lang>/_charm-types.json (written by a
-// pack update): the season's charm types in the game's order, each with its
-// name and its bonus lines. Absent once the season's charms are retired.
+// The season's charm types in the game's order, each with its name and its bonus
+// lines.
 export type SkillCharmTypes = Record<string, { name: string; bonus: string[] }>
 
-// On-disk shape of src/pack/text/skill/<lang>/_artifacts.json (written by a
-// pack update): artifact name → its name and effect text in that language,
-// `levels[i]` being level i+1. Covers the permanent and the seasonal set.
+// The permanent and the seasonal artifacts' text in one language, `levels[i]`
+// being level i+1.
 export type SkillArtifacts = Record<string, { name: string; levels: string[] }>
 
-// On-disk shape of src/pack/text/skill/<lang>/_phantimals.json (written by a
-// pack update): phantimal name → its name and skills in that language, each
-// skill's `levels[i]` being level i+1. Absent once the season is retired.
+// The phantimals' text in one language, each skill's `levels[i]` being level i+1.
 export type SkillPhantimals = Record<
   string,
   { name: string; skills: { name: string; levels: string[] }[] }
 >
 
-// One language's chunk once loaded: its hero files by slug, and the
-// per-language files beside them. `charms` is null while charms are retired;
-// an absent charm type, artifact or phantimal file reads as empty.
+// All of one language's skill text once loaded. `charms` is null while no season
+// has any.
 export interface SkillLanguage {
   heroes: Record<string, SkillLocaleFile>
   terms: SkillTerms
@@ -158,11 +139,8 @@ export interface SkillLanguage {
   phantimals: SkillPhantimals
 }
 
-// On-disk shape of src/pack/text/skill/hero-charms.json (written by a pack
-// update), one file for every language: each hero's season charm, the id its
-// text is filed under in _charms.json. `types` is the hero's charm types in the
-// game's order and `recommended` the one the game marks; a hero with no types
-// has neither.
+// Each hero's season charm, with its charm types in the game's order and the one
+// the game recommends.
 export interface HeroCharm {
   charm: string
   types?: string[]

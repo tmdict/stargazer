@@ -1,8 +1,6 @@
 /* A season's PvP summary: what the guide index shows for that season's
- * report, its title and its team groups. Generated with the season's report
- * and kept beside its template in the data pack, renewed with each export
- * while the season is played: a copy of the report's figures, not something the
- * app derives. */
+ * report, its title and its team groups. The app shows its figures as they are
+ * and derives none of them. */
 
 import type { AppLocale } from './i18n'
 

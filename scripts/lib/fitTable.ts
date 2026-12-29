@@ -1,9 +1,9 @@
-// The data pack's fit table (pvp/fits.bin) as npm run data and npm run fits
-// handle it: the app's code for it, built by Vite so its imports resolve, and
-// the stamp that says what a table was made from. The app uses a table only
-// while its stamp is the one this code and data file give, so a change to a
-// rule, a list, the engine or the records leaves the fit checks to the browser
-// until npm run fits makes the table again.
+// The generator's fit table as npm run data and npm run fits handle it: the
+// app's code for it, built by Vite so its imports resolve, and the stamp that
+// says what a table was made from. The app uses a table only while its stamp is
+// the one this code and data file give, so a change to a rule, a list, the
+// engine or the PvP data leaves the fit checks to the browser until npm run fits
+// makes the table again.
 
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -21,21 +21,22 @@ const KEY_FILE = 'pvp/pvp.key'
 
 // These pack files stay out of a stamp's file list: a stamp takes the data
 // file by itself, the key changes only with it, and the table's address is in
-// the build or not by the stamp. Any pack file in the fit code that is neither
-// one of these nor PACK_GAME_DATA would change a table's rows without changing
-// its stamp.
+// the build or not by the stamp. Any pack file in the fit code that is none of
+// these, PACK_GAME_DATA or PACK_READ_BY_CODE would change a table's rows without
+// changing its stamp.
 const PACK_COPY = 'src/pack/'
 const PACK_FILES = [DATA_FILE, KEY_FILE, FITS_FILE, FITS_MODULE].map(
   (file) => `${PACK_COPY}${file}`,
 )
 
 // Game data the fit check reads from the pack: who holds which charm decides
-// whose charm rules apply, and who is protected as a battle starts decides whom
-// a skill passes over. A stamp takes it as it takes this repo's files.
-const PACK_GAME_DATA = [
-  `${PACK_COPY}text/skill/hero-charms.json`,
-  `${PACK_COPY}opening/heroes.json`,
-]
+// whose charm rules apply. A stamp takes it as it takes this repo's files.
+const PACK_GAME_DATA = [`${PACK_COPY}text/skill/hero-charms.json`]
+
+// The check reads one thing of this file, who is protected as a battle starts,
+// which decides whom a skill passes over. A stamp takes that much of it, as the
+// fit code answers it (`boardProtections`).
+const PACK_READ_BY_CODE = [`${PACK_COPY}opening/heroes.json`]
 
 // The hero and phantimal data files, which a row reads through the app's
 // `rowInputs`.
@@ -61,6 +62,7 @@ export interface FitCode {
   rowInputs(data: SlFile, team: SlFile['everyMap'][number], plain: boolean, reads: unknown): unknown
   rowUnits(data: SlFile, team: SlFile['everyMap'][number], plain: boolean): string[]
   fitTable(stamp: string, seasonal: unknown[], plain: unknown[]): unknown
+  boardProtections(): unknown
 }
 
 export const digest = (...parts: (string | Uint8Array)[]): string => {
@@ -124,7 +126,8 @@ export async function buildFitCode(root: string): Promise<BuiltFitCode> {
     const ids = code.moduleIds.map(fileOf)
     const other = ids.find(
       (file) =>
-        file.startsWith(PACK_COPY) && !PACK_FILES.includes(file) && !PACK_GAME_DATA.includes(file),
+        file.startsWith(PACK_COPY) &&
+        ![...PACK_FILES, ...PACK_GAME_DATA, ...PACK_READ_BY_CODE].includes(file),
     )
     if (other) throw new Error(`The fit code reads ${other}, which no stamp covers`)
     const files = ids.filter(
@@ -171,23 +174,33 @@ const digestFiles = (root: string, files: readonly string[]): string =>
     ]),
   )
 
-/** What a table is made from, as its stamp: the data file and the files the
- * fit code is built of. */
-export const fitStamp = (root: string, files: readonly string[], dataFile: Uint8Array): string =>
-  digest(digest(dataFile), digestFiles(root, files)).slice(0, 12)
+const digestOwn = (code: FitCode): string => digest(JSON.stringify(code.boardProtections()))
+
+/** What a table is made from, as its stamp: the data file, the files the fit
+ * code is built of, and what that code reads of a file for itself. */
+export const fitStamp = (
+  root: string,
+  files: readonly string[],
+  code: FitCode,
+  dataFile: Uint8Array,
+): string => digest(digest(dataFile), digestFiles(root, files), digestOwn(code)).slice(0, 12)
 
 /** What every row is made from: the files the fit code is built of, without
  * those that count for some rows alone. */
 export const rowCode = (
   root: string,
   { files, heroFiles }: Pick<BuiltFitCode, 'files' | 'heroFiles'>,
+  code: FitCode,
 ): string =>
-  digestFiles(
-    root,
-    files.filter(
-      (file) =>
-        !UNIT_FOLDERS.some((folder) => file.startsWith(folder)) && !heroFiles.includes(file),
+  digest(
+    digestFiles(
+      root,
+      files.filter(
+        (file) =>
+          !UNIT_FOLDERS.some((folder) => file.startsWith(folder)) && !heroFiles.includes(file),
+      ),
     ),
+    digestOwn(code),
   )
 
 /** The digest of each hero's own skill file, by the hero's name. */
@@ -222,15 +235,16 @@ export async function syncFitTable(
   if (!built) return use(false, `the fit table's code does not build, ${without}`)
   try {
     const dataFile = readDataFile(pack)
-    let stamp: string | null = null
+    let current = false
     try {
       const code = await loadFitCode(built.file)
       const data = await code.decodeSlData(dataFile)
-      stamp = (await code.decodeSlFits(readFileSync(table), data)).stamp
+      const { stamp } = await code.decodeSlFits(readFileSync(table), data)
+      current = stamp === fitStamp(root, built.files, code, dataFile)
     } catch {
       // A table made for another data file, or fit code that does not load here.
     }
-    if (stamp === fitStamp(root, built.files, dataFile)) return use(true)
+    if (current) return use(true)
     return use(
       false,
       `the fit table is out of date with the rules, the engine or the PvP data, ${without}; npm run fits makes it again`,

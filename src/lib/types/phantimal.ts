@@ -2,8 +2,8 @@ import type { Rule } from './rule'
 import type { ItemTags } from './skill'
 
 // Seasonal Phantimals. Structural data (src/data/seasonal/phantimal/<name>.json);
-// names in src/locales/seasonal/phantimal/<name>.json, skill text in each skill
-// language's _phantimals.json (SkillPhantimals).
+// names in src/locales/seasonal/phantimal/<name>.json, skill text in
+// SkillPhantimals.
 export interface PhantimalType {
   id: number
   name: string

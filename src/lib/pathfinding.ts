@@ -1,21 +1,10 @@
-import { decomposeUnitId } from './characters/unitBand'
 import type { GridTile } from './grid'
 import type { Hex } from './hex'
+import { attackRuleOf } from './opening/pack'
 import { isWall, State } from './types/state'
 import { Team } from './types/team'
 
 type GetTile = (hex: Hex) => GridTile | undefined
-
-const PICKS = new Map<
-  number,
-  { pick: 'nearest' | 'farthest'; range?: number; wallsBlock?: boolean }
->([
-  [21, { pick: 'farthest', wallsBlock: true }],
-  [29, { pick: 'nearest' }],
-  [32, { pick: 'nearest' }],
-  [41, { pick: 'farthest', range: Infinity }],
-  [95, { pick: 'nearest' }],
-])
 
 const isFree = (tile: GridTile): boolean => tile.characterId === undefined
 const isSolid = (tile: GridTile): boolean => tile.state === State.BLOCKED
@@ -74,8 +63,8 @@ export function findClosestTarget(
 ): number | null {
   if (!targets.length) return null
 
-  const own = PICKS.get(decomposeUnitId(source.characterId ?? 0).localId)
-  const reach = own?.range ?? range
+  const own = attackRuleOf(source.characterId ?? 0)
+  const reach = own?.anywhere ? Infinity : range
   const isOpen = (from: Hex, to: Hex) =>
     !from.getNeighbors().some((hex) => {
       const tile = getTile(hex)

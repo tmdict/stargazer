@@ -15,7 +15,6 @@ import TextParts from '@/components/ui/TextParts.vue'
 import { useOpeningWords } from '@/composables/useOpeningWords'
 import { ATTR_SKILL_MODE } from '@/lib/characters/attributes'
 import { getCharacterTeam, toBaseHeroId } from '@/lib/characters/character'
-import { TOTO_SITE_URL } from '@/lib/guide'
 import { gridLayout } from '@/lib/mapLookup'
 import { playOpening, type PlacedUnit } from '@/lib/opening/engine'
 import { OPENING_TABLE } from '@/lib/opening/pack'
@@ -133,11 +132,6 @@ watch(
         <li v-for="(note, i) in notes" :key="i"><TextParts :parts="note" /></li>
       </ul>
     </template>
-    <p class="credit">
-      <a :href="TOTO_SITE_URL" target="_blank" rel="noopener noreferrer">{{
-        i18n.t('app.hd-lab-credit')
-      }}</a>
-    </p>
   </div>
 </template>
 
@@ -225,15 +219,6 @@ small {
 .notes li {
   margin: 4px 0;
   font-size: inherit;
-}
-
-.credit {
-  margin: var(--spacing-lg) 0 0;
-  font-size: 0.8rem;
-}
-
-.credit a {
-  color: var(--color-text-secondary);
 }
 
 @media (max-width: 768px) {

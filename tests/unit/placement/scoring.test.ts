@@ -60,7 +60,7 @@ const DATA: PlacementData = {
     save: [ORION],
   },
   leans: { front: [], back: [] },
-  weights: { aim: 10, mark: 8, threat: 6, buff: 3, lean: 0.2, margin: 1 },
+  weights: { aim: 12, mark: 9, threat: 7, buff: 4, lean: 0.3, margin: 2 },
   pickRates: {},
 }
 
@@ -169,7 +169,7 @@ describe('placement scoring', () => {
     const scorer = scoredAt(back, data)
     const met = metOf(scorer, ALICETH)!
     expect(met).toBeLessThan(1)
-    expect(scorer.threats()).toBeCloseTo(6 * 0.5 * met)
+    expect(scorer.threats()).toBeCloseTo(DATA.weights.threat! * 0.5 * met)
     expect(scorer.score()).toEqual(scoredAt(back).score())
     const front = { [ORION]: 13, [SYLPHIRA]: 5, [ALNA]: 6, [PERSEUS]: 8, [DIONEL]: 1 }
     expect(metOf(scoredAt(front, data), ALICETH)).toBe(1)
@@ -370,9 +370,9 @@ describe('placement scoring', () => {
     expect(scoreAt(marked, { [ALNA]: 4, [WEDGE_OF_MATTER]: 5 }).kept).toBe(0)
   })
 
-  // Tephesia's ultimate cuts the range of the hero in front of her, tile 8 for
-  // tile 3, to 1 tile. Her list names Zorya and takes every melee hero below
-  // its line, Orion among them; Dionel is ranged and on the damage list.
+  // Tephesia's rule is about the hero in front of her, on tile 8 for tile 3. The
+  // list made up here names Zorya and takes every melee hero below its line, Orion
+  // among them; Dionel is ranged and on the damage list.
   it('keeps a listed hard rule on a hero of its list alone, with no other list to fall back on', () => {
     const tephesia = [ZORYA, { line: true as const }, { every: { range: 'melee' as const } }]
     const data = { ...DATA, lists: { ...DATA.lists, tephesia } }
@@ -453,8 +453,8 @@ describe('placement search', () => {
   })
 
   // Frieren's magic, the Wedge of Matter's mark and Candleflame all want Gunnar
-  // frontmost, 41 points with nobody behind him and no Hero Party; keeping
-  // both hard rules earns 38.
+  // frontmost, 44 points with nobody behind him and no Hero Party; keeping
+  // both hard rules earns 41.
   const HARD: PlacementData = {
     ...DATA,
     lists: {
@@ -482,15 +482,15 @@ describe('placement search', () => {
       [WEDGE_OF_MATTER, 4],
     ])
     board.place(board.units.map((unit) => byPoints.get(unit) ?? 11))
-    expect(scorer.score()).toMatchObject({ kept: 1, goals: 41 })
+    expect(scorer.score()).toMatchObject({ kept: 1, goals: 44 })
 
     const searched = placeTeam(team, map, HARD, PLACEMENT_LOOKUPS)
-    expect(searched.best).toMatchObject({ kept: 2, goals: 38 })
+    expect(searched.best).toMatchObject({ kept: 2, goals: 41 })
   })
 
   // Frieren's magic and Isabella's companion both go to the frontmost ally,
-  // best a tank: Sylphira there, with Rolan alone between the twins, earns 20
-  // points; Sylphira and Rolan both between them earn the twins' 10.
+  // best a tank: Sylphira there, with Rolan alone between the twins, earns 24
+  // points; Sylphira and Rolan both between them earn the twins' 12.
   it('puts two heroes of one faction between the twins ahead of the points', () => {
     const team = { heroes: [FRIEREN, ISABELLA, SYLPHIRA, ROLAN, TWINS] }
     const data = { ...HARD, lists: { tank: [SYLPHIRA], damage: [FRIEREN] } }
@@ -505,10 +505,10 @@ describe('placement search', () => {
       [TWINS + COMPANION_ID_OFFSET, 8],
     ])
     board.place(board.units.map((unit) => byPoints.get(unit)!))
-    expect(scorer.score()).toMatchObject({ kept: 1, whole: 0, goals: 20 })
+    expect(scorer.score()).toMatchObject({ kept: 1, whole: 0, goals: 24 })
 
     const searched = placeTeam(team, MAP, data, PLACEMENT_LOOKUPS)
-    expect(searched.best).toMatchObject({ kept: 1, whole: 1, goals: 10 })
+    expect(searched.best).toMatchObject({ kept: 1, whole: 1, goals: 12 })
   })
 
   // On arena2, with Contess behind Gunnar, only two of Aliceth's Brightfeather
@@ -558,11 +558,11 @@ describe('placement search', () => {
     expect(placed.positions[placed.units.indexOf(WEDGE_OF_MATTER)]).toBe(13)
   })
 
-  // preset-sr2, Saida leaning front. The search rates 777 placements the same,
-  // 38 points: it counts no Mark on Frieren, whom the Wedge of Matter's list
+  // preset-sr2, Saida leaning front. The search rates hundreds of placements the
+  // same, 41 points: it counts no Mark on Frieren, whom the Wedge of Matter's list
   // does not rank first. With Frieren in front of the Wedge its Mark lands on
-  // her for half, 42 points as the Marks land. Both Marks land in full, for
-  // 46, only with Saida in the back half.
+  // her for half, 45.5 points as the Marks land. Both Marks land in full, for
+  // 50, only with Saida in the back half.
   it('picks, among placements the search rates the same, one a Spirit Mark lands on with no hero off its side', () => {
     const team = { heroes: [SAIDA, GUNNAR, FRIEREN, CONTESS], phantimal: WEDGE_OF_MATTER }
     const data = { ...HARD, leans: { front: [SAIDA], back: [] } }
@@ -570,7 +570,7 @@ describe('placement search', () => {
     const board = new PlacementBoard(team, map, PLACEMENT_LOOKUPS)
     const scorer = new PlacementScorer(board, team, data)
     board.place(placeTeam(team, map, data, PLACEMENT_LOOKUPS).positions)
-    expect(scorer.score(true).goals).toBe(42)
+    expect(scorer.score(true).goals).toBe(45.5)
   })
 
   // On preset-sr1 a hero behind Gunnar and Himmel's Hero Party each have a

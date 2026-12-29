@@ -13,7 +13,7 @@ The PvP team generator is its main caller. It draws a board in the engine's form
 | Input     | From                                                                                            | Holds                                                                                                                                        |
 | --------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Rules     | `rules` in each hero's, phantimal's, artifact's and charm's data file (`src/lib/types/rule.ts`) | What the engine wants from one effect: who it should land on, or what it should reach.                                                       |
-| `data`    | `placement` in the PvP data file (`PlacementData`), with what its callers add to it             | The lists the rules name, the heroes who lean to the front or the back, the weights, pick rates, and what a `strike` goal reads.             |
+| `data`    | `PlacementData`, from the PvP data, with what its callers add to it                             | The lists the rules name, the heroes who lean to the front or the back, the weights, pick rates, and what a `strike` goal reads.             |
 | `lookups` | `PLACEMENT_LOOKUPS` (`lookups.ts`), over the data files                                         | Each unit's faction, class and rules, whether it is melee, what protects it as a battle starts, each hero's charm and each artifact's rules. |
 
 The engine imports from `src/lib` alone, so its tests run it without a page. It reads the map's tiles and buff tiles from `layout` (`MapLayout`, `src/lib/maps.ts`), never from `data`. The layout's key seeds the search and picks the enemies' pick rates in `data`. Buff tiles come from the board's mode list ([Teams](./TEAMS.md#modes-and-types)), or on the Arena from the board itself ([Grid](./GRID.md)), and fit checks place both maps without them, so a lineup's share measures its own effects alone and does not depend on the mode that asked.
@@ -24,7 +24,7 @@ The engine imports from `src/lib` alone, so its tests run it without a page. It 
 
 ## Scoring
 
-`PlacementScorer` (`score.ts`) scores the board as it stands. Each rule reads where its effect lands from the unit's skill: the skill's target and arrows, and the tiles it marks (`getMarkedTiles`, [Skills](./SKILLS.md)). A rule for an effect Stargazer draws no skill for, such as every charm's, names its tile instead (`tile`), and an artifact's rule reads the artifact's arrows (`reach.ts`). A unit a pick [passes over](./skills/TARGETING.md#units-a-pick-passes-over) is not reached. A rule for an effect the battle aims names its tiles too: Reinier's swap takes any teammate next to him whose tile an enemy tile mirrors, so his rule names those tiles.
+`PlacementScorer` (`score.ts`) scores the board as it stands. Each rule reads where its effect lands from the unit's skill: the skill's target and arrows, and the tiles it marks (`getMarkedTiles`, [Skills](./SKILLS.md)). A rule for an effect Stargazer draws no skill for, such as every charm's, names its tile instead (`tile`), and an artifact's rule reads the artifact's arrows (`reach.ts`). A unit a pick [passes over](./skills/TARGETING.md#units-a-pick-passes-over) is not reached. A rule for an effect the battle aims, such as a swap of whoever stands on certain tiles, names those tiles too.
 
 A list names heroes best first and can bring in another list's heroes at that point. It can hold one line: below it order stops mattering, and an `every` entry adds each hero whose class, range or damage type matches.
 
@@ -40,7 +40,7 @@ A list names heroes best first and can bring in another list's heroes at that po
 | `back`, `front`          | The holder stands in the back half of the ally tiles, or in the front half. It reads no effect, so a unit with no skill can hold it.                       |
 | `strike`                 | How often the effect lands on an enemy hero above the list's line from the holder's tile, as a share of the same from its best tile on that map.           |
 
-A `strike` goal is the one goal about the enemy's heroes, whom the engine never places. It reads `strikes` in `data`: for a map, a unit and a list, the share of the formations the PvP data file records on that map in which the unit's skill lands on a hero above the list's line, from each of the unit's tiles (`strikesOf`, `src/lib/pvp/generator/strikes.ts`). Each recorded formation stands as the enemy, half a turn round the board from its own tiles, and the unit's own skill finds its target there, so the numbers follow the skill code. A map with no recorded formation takes a default for a skill that lands across the board from its holder, as Aneva's does. A tile whose mirror tile is an enemy tile counts above every tile whose mirror tile is not, since only the first aims the skill at a tile an enemy stands on: such tiles take the upper half of the default's values and the others stop short of one half, before each is taken as a share of the best tile's. Within each half the enemy's strongest heroes are taken to stand on its buff tiles and at the far end of its side, so a tile whose mirror tile is an enemy buff tile counts as the best, and the others fall off toward the middle of the map.
+A `strike` goal is the one goal about the enemy's heroes, whom the engine never places. It reads `strikes` in `data`: for a map, a unit and a list, the share of the recorded formations on that map in which the unit's skill lands on a hero above the list's line, from each of the unit's tiles (`strikesOf`, `src/lib/pvp/generator/strikes.ts`). Each recorded formation stands as the enemy, half a turn round the board from its own tiles, and the unit's own skill finds its target there, so the numbers follow the skill code. A map with no recorded formation takes a default for a skill that lands across the board from its holder. A tile whose mirror tile is an enemy tile counts above every tile whose mirror tile is not, since only the first aims the skill at a tile an enemy stands on: such tiles take the upper half of the default's values and the others stop short of one half, before each is taken as a share of the best tile's. Within each half the enemy's strongest heroes are taken to stand on its buff tiles and at the far end of its side, so a tile whose mirror tile is an enemy buff tile counts as the best, and the others fall off toward the middle of the map.
 
 A placement's score has four parts, compared in this order. `kept` and `whole` count the team's hard rules, below. `goals` adds each rule's weight times how much of its goal is met, plus the buff weight for each hero on an ally buff tile, less the `walled` weight for each melee hero on a tile with no way to the enemy. `total` adds to the goals how far toward the side it leans each hero stands, times the `lean` weight. How far forward a tile stands is its place among the ally tiles in hex id order, the order frontmost and rearmost targets go by, from the lowest id at the back to the highest at the front.
 
@@ -97,22 +97,18 @@ The Hero lists page (`/guide/pvp/generator/rules/lists`) lets a visitor change t
 ```json
 {
   "lists": {
-    "temp-buff": {
-      "entries": [120, 92, 128, 105],
-      "site": [120, 92, 128, 13, 105]
+    "first-list": {
+      "entries": [3, 1, 2],
+      "site": [1, 2, 3]
     },
-    "taichi": {
+    "second-list": {
       "entries": [
-        { "list": "temp-buff" },
-        115,
+        { "list": "first-list" },
+        4,
         { "line": true },
-        { "every": { "class": ["warrior", "rogue", "mage", "marksman", "support"] } }
+        { "every": { "class": ["mage"] } }
       ],
-      "site": [
-        { "list": "temp-buff" },
-        { "line": true },
-        { "every": { "class": ["warrior", "rogue", "mage", "marksman", "support"] } }
-      ]
+      "site": [{ "list": "first-list" }, { "line": true }, { "every": { "class": ["mage"] } }]
     }
   }
 }
@@ -132,7 +128,7 @@ Export writes the changed lists the rules can read, entries only, to a file, and
   "kind": "placement-lists",
   "exportedAt": "2026-11-08T10:00:00.000Z",
   "lists": {
-    "temp-buff": [120, 92, 128, 105]
+    "first-list": [3, 1, 2]
   }
 }
 ```
@@ -144,47 +140,15 @@ Export writes the changed lists the rules can read, entries only, to a file, and
 | `exportedAt` | string | When the file was made, ISO 8601.                          |
 | `lists`      | object | List name to entries, each under the stored value's rules. |
 
-## The fit table
+## Fits worked out beforehand
 
-The data pack's fit table holds what the generator's fit checks find for every lineup of the PvP data file on every preset map, so a visit runs a fit check only on a Map Editor map. `npm run fits` makes it with the app's own fit check (`src/lib/pvp/generator/fitTable.ts`) and writes it into the pack folder. The Supreme League worker loads the table beside the data file and hands it to its fit stores, which read a placement from it before placing a lineup. The development server uses no table, since its code changes under one.
+What the fit checks find on the preset maps is worked out before the site is built, so a visit runs a fit check only on a Map Editor map. `npm run fits` does it with the app's own fit check (`src/lib/pvp/generator/fitTable.ts`). The Supreme League worker hands these fits to its fit stores, which read a placement from them before placing a lineup. The development server uses none, since its code changes under them.
 
-A table is used only while its `stamp` is the one the build works out: a digest of the data file, of the repo's files the fit check is built of, its code and game data alike, and of the data pack's list of each hero's charms (`scripts/lib/fitTable.ts`). A file counts by its code without comments, types and layout, or by its JSON values without the mechanic tags, which no placement reads, so an edit to those alone leaves the table in use. The one piece of layout that counts is whether an object or array is written on one line or several. The fit check loads the map files but not the mode lists (`src/data/maps.json`), so a rotation leaves it in use too. `npm run data` compares the two each time it fills `src/pack/`. Where they differ, or the pack has no table, it prints a line and the app is built without one, so the generator checks fits in the browser until `npm run fits` has run again.
-
-```json
-{
-  "stamp": "3f9c1a7e52b0",
-  "maps": ["arena1", "arena2", "preset-sr1"],
-  "seasonal": {
-    "points": [
-      [21.5, 16.125, null],
-      [33, 30, 23]
-    ],
-    "refused": [[1, 2]]
-  },
-  "plain": {
-    "points": [
-      [18, 16.125, null],
-      [33, 30, 23]
-    ],
-    "refused": []
-  }
-}
-```
-
-| Field      | Type   | Rule                                                                                                                                                                                                                                        |
-| ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `stamp`    | string | What the table was made from. A table with another stamp than the build's own is left out of the build.                                                                                                                                     |
-| `maps`     | array  | The preset maps by key, one per column of a row.                                                                                                                                                                                            |
-| `seasonal` | object | Every lineup placed with the phantimal it summons.                                                                                                                                                                                          |
-| `plain`    | object | Every lineup placed without a phantimal, for Non-Seasonal boards.                                                                                                                                                                           |
-| `points`   | array  | One row per lineup, in the order of the data file's lineups over every map. A row holds, per map, the points the lineup's own goals earn in the fit check's placement there, at full precision, or `null` where the lineup is never placed. |
-| `refused`  | array  | `[row, map]` pairs, both as indexes into `points`, whose placement breaks a hard rule of the lineup. Its points stay in `points`, since a lineup's main map measures its other maps.                                                        |
-
-A table whose rows are not one per lineup of the data file, or that does not decode, is not used, and the fit checks run in the browser.
+They are used only while everything they were made from is the same (`scripts/lib/fitTable.ts`): the pack's data, and the repo's files the fit check is built of, its code and game data alike. A file counts by its code without comments, types and layout, or by its JSON values without the mechanic tags, which no placement reads, so an edit to those alone leaves the fits in use. The one piece of layout that counts is whether an object or array is written on one line or several. The fit check loads the map files but not the mode lists (`src/data/maps.json`), so a rotation leaves them in use too. Where something else has changed, or there are none, `npm run data` prints a line and the app is built without them, so the generator checks fits in the browser until `npm run fits` has run again.
 
 ## Fits kept between visits
 
-The browser keeps the points fit checks find under `stargazer.fits`, so a later visit checks only the fits it has not met; with a fit table in the build those are the fits on Map Editor maps. The page hands the stored value to the Supreme League worker with the worker's first press, and the worker uses it only when its `build` is the worker's own file name, whose hash changes with the code and the data file. Each press answers with the points it measured, stamped with that name, and the page adds them and saves (`src/lib/pvp/generator/storedFits.ts`). A save over a value of another build replaces it, and a value that does not parse is removed when read. Past 2,000 entries a save removes whole maps, the one that gained points longest ago first; the map that gained points last always stays. A save the browser refuses removes the value. The development server's worker has no hash in its file name, so nothing is kept there. The points of a placement that breaks a hard rule stay with the worker for the visit and are never saved, so a later visit checks that fit again. The same holds for a Non-Seasonal press: its boards field no phantimal, so its fit checks place every lineup without one and keep their points apart.
+The browser keeps the points fit checks find under `stargazer.fits`, so a later visit checks only the fits it has not met; with fits worked out beforehand in the build those are the fits on Map Editor maps. The page hands the stored value to the Supreme League worker with the worker's first press, and the worker uses it only when its `build` is the worker's own file name, whose hash changes with the code and the data file. Each press answers with the points it measured, stamped with that name, and the page adds them and saves (`src/lib/pvp/generator/storedFits.ts`). A save over a value of another build replaces it, and a value that does not parse is removed when read. Past 2,000 entries a save removes whole maps, the one that gained points longest ago first; the map that gained points last always stays. A save the browser refuses removes the value. The development server's worker has no hash in its file name, so nothing is kept there. The points of a placement that breaks a hard rule stay with the worker for the visit and are never saved, so a later visit checks that fit again. The same holds for a Non-Seasonal press: its boards field no phantimal, so its fit checks place every lineup without one and keep their points apart.
 
 ```json
 {

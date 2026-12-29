@@ -34,7 +34,6 @@ import { matchItemNames } from '@/composables/useItemSearch'
 import { useMechanicPicks } from '@/composables/useMechanicPicks'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
 import { matchCharacterNames } from '@/composables/useSkillSearch'
-import { TOTO_SITE_URL } from '@/lib/guide'
 import {
   fromMechanicQuery,
   matchesMechanic,
@@ -629,12 +628,6 @@ onScopeDispose(
             </div>
           </div>
 
-          <p class="credit reading-meta">
-            <a :href="TOTO_SITE_URL" target="_blank" rel="noopener noreferrer">{{
-              label('hd-lab-credit')
-            }}</a>
-          </p>
-
           <template v-if="phone">
             <PageControlsItem place="bar">
               <ControlButton
@@ -772,10 +765,6 @@ onScopeDispose(
 .standing .half {
   top: min(var(--stays-at), var(--stand-top));
   bottom: calc(100vh - var(--half-height) - var(--spacing-md));
-}
-
-.credit {
-  margin: var(--spacing-xl) 0 0;
 }
 
 /* In view while the page scrolls. Picks taller than the most they may cover stay

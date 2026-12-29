@@ -20,7 +20,7 @@ Organize by idea, not by file. A heading names a concept ("Reused ids", "Storage
 Leave out:
 
 - Lists of files, components, types, fields or functions, and one-line summaries of what each does
-- Code excerpts, except for an external format that has no better home
+- Code excerpts, except for an external format that has no better home. A data pack file's format is never described
 - Walkthroughs of what the UI shows or what a function plainly computes
 - Generic claims ("efficient", "type-safe", "simple API") and testing sections
 - Counts that drift with data (heroes, pages, files); state the rule instead

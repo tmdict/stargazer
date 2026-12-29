@@ -73,12 +73,12 @@ const STOPS: Readonly<Record<Stop, Does>> = {
 const doesOf = (event: Reaching): Does =>
   event.kind === 'stop' ? STOPS[event.type] : DOES[event.kind]
 
-const REASONS: Readonly<Record<Extract<OpeningNote, { kind: 'left-out' }>['reason'], string>> = {
+type LeftOut = Extract<OpeningNote, { kind: 'left-out' }>['reason']
+const REASONS: Readonly<Record<Exclude<LeftOut, 'alone'>, string>> = {
   target: 'no-target',
   reach: 'out-of-reach',
   'no-reach': 'in-reach',
   'no-ultimate': 'ultimate-first',
-  alone: 'not-alone',
   energy: 'low-energy',
   banned: 'banned',
   later: 'depends',
@@ -169,7 +169,7 @@ export function useOpeningWords() {
   // whose step it is sees it.
   const namesOn = (step: OpeningStep, numbers: readonly number[]): TextPart[] => {
     const whole = [Team.ALLY, Team.ENEMY].filter((team) => {
-      const side = step.board.filter((unit) => unit.team === team && !summonOf(unit.id)?.untouched)
+      const side = step.board.filter((unit) => unit.team === team && !unit.untouched)
       return side.length > 2 && side.every((unit) => numbers.includes(unit.number))
     })
     return listed([
@@ -276,8 +276,8 @@ export function useOpeningWords() {
     }
   }
 
-  // An ally's stop, such as Pandora's box, which is told by what its unit
-  // cannot do and never stands first.
+  // An ally's stop, such as a box, which is told by what its unit cannot do and
+  // never stands first.
   const boxOf = (step: OpeningStep): Control | undefined =>
     step.events.find(
       (event): event is Control =>
@@ -364,10 +364,17 @@ export function useOpeningWords() {
       case 'left-out': {
         const unit = names([note.unit])
         // Whoever could have been picked says more than that nobody can.
-        return note.passedOver.length
-          ? say('does', { unit, action: joined(sparedLines('passes-over', note.passedOver)) })
-          : say(REASONS[note.reason], { unit })
+        if (note.passedOver.length) {
+          return say('does', { unit, action: joined(sparedLines('passes-over', note.passedOver)) })
+        }
+        if (note.reason === 'alone') {
+          const tiles = plain(note.within ?? 0)
+          return say(note.within === 1 ? 'not-alone-one' : 'not-alone', { unit, tiles })
+        }
+        return say(REASONS[note.reason], { unit })
       }
+      case 'pushed':
+        return say('acts-after-push', { unit: names([note.unit]) })
       case 'cut-short':
         return say('cut-short', { unit: names([note.unit]), by: names([note.by]) })
     }

@@ -98,8 +98,8 @@ export function getSkillNumbers(slug: string): SkillNumbers[string] {
   return (skillNumbers as SkillNumbers)[slug] ?? {}
 }
 
-/** Sync read of a language's seasonal charm text (`_charms.json`); null until
- * the locale is warmed, and always null once charms are retired. */
+/** Sync read of a language's seasonal charm text; null until the locale is
+ * warmed, and always null once charms are retired. */
 export function getSkillCharms(lang: SkillLocale): SkillCharms | null {
   return getSkillLanguage(lang)?.charms ?? null
 }
