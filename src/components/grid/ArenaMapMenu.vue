@@ -20,5 +20,5 @@ const maps = computed(() =>
 </script>
 
 <template>
-  <MapMenu :label="held ? rowLabel(held) : i18n.t('app.arena')" :maps @select="select" />
+  <MapMenu :label="held ? rowLabel(held) : i18n.t('app.map')" :maps @select="select" />
 </template>

@@ -3,9 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useNarrowViewport } from '@/composables/useNarrowViewport'
 import { dynamicViewportHeight } from '@/utils/viewport'
 
-/** Collapsed (peek) visible height, in px: `--sheet-peek` in variables.css, the
- * handle and one row of tabs. */
-export const SHEET_PEEK_PX = 73
+/** Collapsed (peek) visible height, in px: `--sheet-peek` in variables.css. */
+export const SHEET_PEEK_PX = 50
 /** Height of the page's bar, in px: `--page-bar-height` in variables.css, with
  * its value over a floating toolbar (index.html). */
 export const PAGE_BAR_PX =

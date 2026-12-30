@@ -32,11 +32,7 @@ const {
 
 <template>
   <div v-scroll-chain class="arena-lists panel-min-height" :class="{ 'panel-fill': scrollable }">
-    <CharacterSelection v-show="list === 'characters'" :characters is-draggable>
-      <template v-if="$slots['phone-settings']" #phone-settings>
-        <slot name="phone-settings" />
-      </template>
-    </CharacterSelection>
+    <CharacterSelection v-show="list === 'characters'" :characters is-draggable />
     <SeasonalSelection v-show="list === 'seasonal'" :artifacts :phantimals is-draggable />
     <CharmSelection v-show="list === 'charms'" />
     <div v-show="list === 'maps'">

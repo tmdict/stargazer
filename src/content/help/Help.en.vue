@@ -27,6 +27,7 @@ import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
 import IconTiles from '@/components/ui/IconTiles.vue'
+import IconTrash from '@/components/ui/IconTrash.vue'
 import UpgradeDock from '@/components/ui/UpgradeDock.vue'
 import UpgradeIcon from '@/components/ui/UpgradeIcon.vue'
 import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
@@ -103,7 +104,7 @@ const SKILL = {
           With <b>Skills</b> on, arrows show which enemy each hero goes after, and skill ranges show
           up on the map. Its menu turns these off for one hero or artifact at a time, or for all of
           Ally or Enemy. A faint dashed arrow points at a hero who is passed over because they can't
-          be targeted as the battle starts, like Damian.
+          be targeted as the battle starts.
         </p>
       </li>
       <li>
@@ -916,7 +917,7 @@ const SKILL = {
         <span>
           <b>Clear</b
           ><span class="help-phone"
-            >, under <span class="help-inline-btn"><IconMore :size="13" /></span>,</span
+            >, <span class="help-inline-btn"><IconTrash :size="13" /></span>,</span
           >
           empties the grids but keeps the team you loaded, so <b>Save</b> still updates it.
         </span>

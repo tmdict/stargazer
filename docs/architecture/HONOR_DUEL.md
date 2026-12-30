@@ -230,6 +230,6 @@ An item's part is `src/content/hd/item/<name>/<NameCamelCase>.<lang>.vue`, and `
 
 ## Related documentation
 
-- [Grid](./GRID.md): unit ids, Trial copies, hero attributes and the map controls
+- [Grid](./GRID.md): unit ids, Trial copies, hero attributes and the map editor
 - [URL Serialization](./URL_SERIALIZATION.md): the bit and text helpers the board link shares, and how a page reads `?hd=`
 - [Board Input](./DRAG_AND_DROP.md): dragging a piece of equipment onto a unit

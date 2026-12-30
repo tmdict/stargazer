@@ -17,8 +17,8 @@ import {
 /* `top`: what the page works on, or its search, then one or two frequent
  * actions. `settings`: the choices, most used first. `filters`: the icons above
  * a hero list. `bar`: the page's main action and its icon buttons, pinned to
- * the bottom. The rest are the "more" menu: its actions, then what deletes or
- * clears, then what explains the page. */
+ * the bottom. The rest are the "more" menu: its actions, then what else
+ * deletes or clears, then what explains the page. */
 export type ControlPlace = 'top' | 'settings' | 'filters' | 'bar' | MenuPlace
 type MenuPlace = 'more' | 'danger' | 'note'
 

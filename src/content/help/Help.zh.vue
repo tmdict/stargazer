@@ -27,6 +27,7 @@ import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
 import IconTiles from '@/components/ui/IconTiles.vue'
+import IconTrash from '@/components/ui/IconTrash.vue'
 import UpgradeDock from '@/components/ui/UpgradeDock.vue'
 import UpgradeIcon from '@/components/ui/UpgradeIcon.vue'
 import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
@@ -95,7 +96,7 @@ const SKILL = {
         <h3>技能目标</h3>
         <p>
           <b>技能</b
-          >开启时，箭头会显示每个英雄的攻击目标，技能范围也会标在地图上。在它的菜单里可以单独关闭某个英雄或神器的显示，也可以关闭友方或敌方全部的显示。淡色虚线箭头指向因战斗开始时无法被选中而被跳过的英雄，例如达米安。
+          >开启时，箭头会显示每个英雄的攻击目标，技能范围也会标在地图上。在它的菜单里可以单独关闭某个英雄或神器的显示，也可以关闭友方或敌方全部的显示。淡色虚线箭头指向因战斗开始时无法被选中而被跳过的英雄。
         </p>
       </li>
       <li>
@@ -772,9 +773,10 @@ const SKILL = {
       <li><IconDownload :size="18" /><span>阵容页面的每个棋盘都有自己的复制和下载按钮。</span></li>
       <li>
         <IconSave :size="18" /><span
+          ><b>清除</b
           ><span class="help-phone"
-            ><span class="help-inline-btn"><IconMore :size="13" /></span> 菜单里的</span
-          ><b>清除</b>会清空棋盘，但仍关联到你载入的阵容，<b>保存</b>依旧会更新它。</span
+            >（<span class="help-inline-btn"><IconTrash :size="13" /></span>）</span
+          >会清空棋盘，但仍关联到你载入的阵容，<b>保存</b>依旧会更新它。</span
         >
       </li>
     </ul>

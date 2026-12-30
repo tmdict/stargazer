@@ -461,9 +461,6 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team', caption: step
                 :artifacts="gameDataStore.artifacts"
                 :phantimals="gameDataStore.phantimals"
               >
-                <template #phone-settings>
-                  <ArenaMapMenu />
-                </template>
                 <template #maps>
                   <MapEditor v-model:enabled="editorEnabled" @arena-selected="handleMapChange" />
                 </template>

@@ -352,7 +352,7 @@
   --panel-inset: var(--spacing-lg);
 
   --board-gutter: var(--spacing-md);
-  --sheet-peek: 73px;
+  --sheet-peek: 50px;
   --page-bar-height: 61px;
   --page-bar-pad-bottom: var(--spacing-md);
 

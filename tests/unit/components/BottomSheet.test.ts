@@ -123,7 +123,7 @@ describe('BottomSheet', () => {
     )
     await nextTick()
     const field = host.querySelector('input')!
-    field.getBoundingClientRect = () => new DOMRect(0, viewportHeight() - PAGE_BAR_PX, 100, 30)
+    field.getBoundingClientRect = () => new DOMRect(0, viewportHeight() - PAGE_BAR_PX - 10, 100, 30)
     field.focus()
     await nextTick()
     expect(expanded.value).toBe(true)

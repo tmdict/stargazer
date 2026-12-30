@@ -11,7 +11,7 @@
 //   1599        portrait and control sizes a step under those of wider screens
 //   1600        the board's wide size
 //
-// Other widths (374, 420, 520, 640, 700, 720, 920, 1100, 1900) are local
+// Other widths (359, 374, 420, 520, 640, 700, 720, 920, 1100, 1900) are local
 // to the layouts that use them and are written there. GuideSlRulesView's 1101
 // query pairs with the 1100 rule of its own layout.
 export const MOBILE_MAX_WIDTH = 480

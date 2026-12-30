@@ -27,6 +27,7 @@ import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
 import IconTiles from '@/components/ui/IconTiles.vue'
+import IconTrash from '@/components/ui/IconTrash.vue'
 import UpgradeDock from '@/components/ui/UpgradeDock.vue'
 import UpgradeIcon from '@/components/ui/UpgradeIcon.vue'
 import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
@@ -100,7 +101,7 @@ const SKILL = {
         <HelpBasicsPicture kind="target" />
         <h3>スキルのターゲット</h3>
         <p>
-          「<b>スキル</b>」がオンのときは、各英雄がどの敵を狙うかが矢印で示され、スキル範囲がマップ上に表示されます。「スキル」のメニューでは、英雄や残響ごとに表示をオフにできます。味方全体または敵全体の表示をまとめてオフにすることもできます。薄い破線の矢印は、ダミアンのように戦闘開始時に対象に選べないため飛ばされる英雄を指します。
+          「<b>スキル</b>」がオンのときは、各英雄がどの敵を狙うかが矢印で示され、スキル範囲がマップ上に表示されます。「スキル」のメニューでは、英雄や残響ごとに表示をオフにできます。味方全体または敵全体の表示をまとめてオフにすることもできます。薄い破線の矢印は、戦闘開始時に対象に選べないため飛ばされる英雄を指します。
         </p>
       </li>
       <li>
@@ -871,9 +872,9 @@ const SKILL = {
       <li>
         <IconSave :size="18" />
         <span
-          ><span class="help-phone"
-            ><span class="help-inline-btn"><IconMore :size="13" /></span>メニューの</span
-          >「<b>クリア</b>」で盤面を空にしても、読み込んだ編成は選択されたままです。「<b>保存</b>」を押すと、その編成が更新されます。</span
+          >「<b>クリア</b>」<span class="help-phone"
+            ><span class="help-inline-btn"><IconTrash :size="13" /></span></span
+          >で盤面を空にしても、読み込んだ編成は選択されたままです。「<b>保存</b>」を押すと、その編成が更新されます。</span
         >
       </li>
     </ul>

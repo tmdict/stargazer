@@ -79,6 +79,7 @@ onScopeDispose(() => {
         compact,
         solid: solid || pressed,
         'with-text': withText,
+        'with-icon': withText && withIcon && !iconOnly,
         'confirm-armed': armed,
         'drive-dot-host': dot,
       },

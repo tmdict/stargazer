@@ -192,7 +192,8 @@ watch(sheetExpanded, (open) => {
 const onContentFocus = (e: FocusEvent) => {
   const target = e.target as HTMLElement
   if (!narrow.value || sheetExpanded.value || !target.matches(':focus-visible')) return
-  if (target.getBoundingClientRect().top >= viewportHeight() - standsOn) sheetExpanded.value = true
+  if (target.getBoundingClientRect().bottom > viewportHeight() - standsOn)
+    sheetExpanded.value = true
 }
 
 // Imperative open for "tap the empty content to reveal the panel": a no-op on
@@ -213,7 +214,7 @@ defineExpose({ expand })
 // the peek branch — so the justToggled branch swallows it.
 const onSheetClickCapture = (e: MouseEvent) => {
   if (!narrow.value) return
-  if (justToggled()) {
+  if (justToggled() && !isKeyClick(e)) {
     e.stopPropagation()
     e.preventDefault()
     return

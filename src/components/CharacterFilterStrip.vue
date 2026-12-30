@@ -94,9 +94,6 @@ function handleStripClick(e: MouseEvent) {
         />
       </PageControlsItem>
     </div>
-    <PageControlsItem v-if="$slots['phone-settings']" place="settings" v-slot="{ placed }">
-      <slot v-if="placed" name="phone-settings" />
-    </PageControlsItem>
     <div v-if="factionOptions.length > 0" class="icons-row">
       <PageControlsItem place="filters" v-slot="{ placed }">
         <ControlButton

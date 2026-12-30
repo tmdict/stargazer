@@ -6,10 +6,7 @@
 
 import { ref, watch } from 'vue'
 
-import DuelMapMenu from './DuelMapMenu.vue'
 import HonorDuelHeroes from './HonorDuelHeroes.vue'
-import PageControls from '@/components/ui/PageControls.vue'
-import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import { useSelectionState } from '@/composables/useSelectionState'
 import type { DuelList } from '@/utils/duelLists'
 import { defineLazyComponent } from '@/utils/lazyComponent'
@@ -36,27 +33,11 @@ watch(targetTile, (tile) => {
 </script>
 
 <template>
-  <div v-scroll-chain class="duel-pane panel-min-height panel-fill">
-    <template v-if="opened">
-      <PageControls>
-        <!-- In the wide layout the tab row holds it. -->
-        <PageControlsItem place="top" grow v-slot="{ placed }">
-          <DuelMapMenu v-if="placed" />
-        </PageControlsItem>
-      </PageControls>
-      <!-- Kept, so that the filters of a list outlast a look at another. -->
-      <KeepAlive>
-        <HonorDuelHeroes v-if="list === 'units'" />
-        <HonorDuelSelection v-else :key="list" :kind="list" />
-      </KeepAlive>
-    </template>
+  <div v-scroll-chain class="panel-min-height panel-fill">
+    <!-- Kept, so that the filters of a list outlast a look at another. -->
+    <KeepAlive v-if="opened">
+      <HonorDuelHeroes v-if="list === 'units'" />
+      <HonorDuelSelection v-else :key="list" :kind="list" />
+    </KeepAlive>
   </div>
 </template>
-
-<style scoped>
-.duel-pane {
-  display: flex;
-  flex-direction: column;
-  gap: var(--picker-row-gap);
-}
-</style>

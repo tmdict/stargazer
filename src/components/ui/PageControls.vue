@@ -238,6 +238,12 @@ const onMenuClick = async (event: MouseEvent, close: () => void): Promise<void> 
   border-top: 1px solid var(--color-border-primary);
 }
 
+@media (max-width: 359px) {
+  .bar {
+    gap: var(--spacing-xs);
+  }
+}
+
 .sheet-page .bar {
   position: fixed;
   right: 0;
@@ -259,6 +265,21 @@ const onMenuClick = async (event: MouseEvent, close: () => void): Promise<void> 
 /* The filled controls are the page's main actions, and share the bar. */
 .bar :deep(.control-btn.solid) {
   flex: 1;
+}
+
+/* Two of them and four icons have to fit a phone 360px wide. */
+.bar :deep(.control-btn.solid.with-text) {
+  padding: 0 var(--spacing-xs);
+}
+
+/* An icon and its word need more room than a word alone. */
+.bar:has(.solid.with-icon) :deep(.control-btn.solid) {
+  flex-basis: auto;
+}
+
+/* Centered exactly, an icon and its word look too far right. */
+.bar :deep(.control-btn.solid.with-icon) {
+  padding: 0 var(--spacing-sm) 0 0;
 }
 
 .phone-controls :deep(:is(.control-btn, .toggle-chip, .pill)),

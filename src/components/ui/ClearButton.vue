@@ -17,7 +17,6 @@ export interface ClearSide {
 }
 
 const { confirmFirst = false, sides = [] } = defineProps<{
-  // Two-step confirm before firing (the Teams page; the Arena clears instantly).
   confirmFirst?: boolean
   // One-side clears offered in a tray while the confirm is armed.
   sides?: readonly ClearSide[]
@@ -75,7 +74,7 @@ const onTrayFocusOut = (e: FocusEvent): void => {
   <span
     ref="rootRef"
     class="clear-control"
-    :class="{ 'in-menu': inMenu }"
+    :class="{ 'in-menu': inMenu, 'in-bar': place === 'bar' }"
     @mouseenter="onMouseEnter"
     @mouseleave="hovered = false"
     @keydown.esc="disarm"
@@ -134,6 +133,10 @@ const onTrayFocusOut = (e: FocusEvent): void => {
   display: block;
 }
 
+.in-bar .control-btn:not(.confirm-armed) {
+  color: var(--color-danger-text);
+}
+
 .side-tray {
   position: absolute;
   top: calc(100% + var(--spacing-sm));
@@ -147,6 +150,11 @@ const onTrayFocusOut = (e: FocusEvent): void => {
   border: 1.5px solid var(--color-border-primary);
   border-radius: var(--radius-large);
   box-shadow: var(--shadow-float);
+}
+
+.in-bar .side-tray {
+  top: auto;
+  bottom: calc(100% + var(--spacing-sm));
 }
 
 .side-choice {

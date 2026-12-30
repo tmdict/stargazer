@@ -27,6 +27,7 @@ import IconSave from '@/components/ui/IconSave.vue'
 import IconSearch from '@/components/ui/IconSearch.vue'
 import IconSwap from '@/components/ui/IconSwap.vue'
 import IconTiles from '@/components/ui/IconTiles.vue'
+import IconTrash from '@/components/ui/IconTrash.vue'
 import UpgradeDock from '@/components/ui/UpgradeDock.vue'
 import UpgradeIcon from '@/components/ui/UpgradeIcon.vue'
 import UpgradeLayerChips from '@/components/ui/UpgradeLayerChips.vue'
@@ -104,7 +105,7 @@ const SKILL = {
         <p>
           <b>스킬</b>이 켜져 있으면 각 영웅이 어느 적을 노리는지 화살표로 표시되고, 스킬 범위가 맵에
           나타납니다. 메뉴에서 영웅이나 메아리별로, 또는 아군이나 적군 전체의 표시를 끌 수 있습니다.
-          흐린 점선 화살표는 다미안처럼 전투 시작 시 대상이 될 수 없어 제외되는 영웅을 가리킵니다.
+          흐린 점선 화살표는 전투 시작 시 대상이 될 수 없어 제외되는 영웅을 가리킵니다.
         </p>
       </li>
       <li>
@@ -896,10 +897,10 @@ const SKILL = {
       <li>
         <IconSave :size="18" />
         <span>
-          <span class="help-phone"
-            ><span class="help-inline-btn"><IconMore :size="13" /></span> 메뉴의 </span
-          ><b>지우기</b>는 맵을 비우지만 불러온 진형은 유지하므로, <b>저장</b>하면 그 진형이
-          갱신됩니다.
+          <b>지우기</b
+          ><span class="help-phone"
+            >(<span class="help-inline-btn"><IconTrash :size="13" /></span>)</span
+          >는 맵을 비우지만 불러온 진형은 유지하므로, <b>저장</b>하면 그 진형이 갱신됩니다.
         </span>
       </li>
     </ul>
