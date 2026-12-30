@@ -1,4 +1,4 @@
-import type { Grid } from '../../grid'
+import { placeInOrder, type Grid } from '../../grid'
 import { Team } from '../../types/team'
 import type { SkillContext, SkillTargetInfo } from '../skill'
 
@@ -9,6 +9,7 @@ import type { SkillContext, SkillTargetInfo } from '../skill'
 export interface TargetCandidate {
   hexId: number
   characterId: number
+  order: number // its place in its team's order, the lowest first
   distances: Map<number, number> // hexId -> distance
 }
 
@@ -23,6 +24,7 @@ export function getTeamTargetCandidates(grid: Grid, team: Team): TargetCandidate
       characters.push({
         hexId: tile.hex.getId(),
         characterId: tile.characterId,
+        order: placeInOrder(tile),
         distances: new Map(),
       })
     }

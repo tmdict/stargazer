@@ -33,10 +33,15 @@ const PACK_FILES = [DATA_FILE, KEY_FILE, FITS_FILE, FITS_MODULE].map(
 // whose charm rules apply. A stamp takes it as it takes this repo's files.
 const PACK_GAME_DATA = [`${PACK_COPY}text/skill/hero-charms.json`]
 
-// The check reads one thing of this file, who is protected as a battle starts,
-// which decides whom a skill passes over. A stamp takes that much of it, as the
-// fit code answers it (`boardProtections`).
-const PACK_READ_BY_CODE = [`${PACK_COPY}opening/heroes.json`]
+// The check reads one thing of the opening table, who is protected as a battle
+// starts, which decides whom a skill passes over. A stamp takes that much of it,
+// as the fit code answers it (`boardProtections`), in place of the table and of
+// the files that read it.
+const PACK_READ_BY_CODE = [`${PACK_COPY}opening/table.ts`]
+const OPENING_FOLDER = 'src/lib/opening/'
+const OPENING_ANSWER = `${OPENING_FOLDER}before.ts`
+const readsOpening = (file: string): boolean =>
+  file.startsWith(OPENING_FOLDER) && file !== OPENING_ANSWER
 
 // The hero and phantimal data files, which a row reads through the app's
 // `rowInputs`.
@@ -94,6 +99,7 @@ export async function buildFitCode(root: string): Promise<BuiltFitCode> {
   const fileOf = (id: string): string =>
     relative(root, id.replace(/\?.*$/, '')).split(sep).join('/')
   const heroFiles: string[] = []
+  const usersOfOpening = new Set<string>()
   try {
     const built = await build({
       configFile: false,
@@ -103,15 +109,18 @@ export async function buildFitCode(root: string): Promise<BuiltFitCode> {
       build: { ssr: ENTRY, outDir, minify: false, copyPublicDir: false },
       plugins: [
         {
-          name: 'hero-files',
+          name: 'importers',
           buildEnd() {
             for (const id of this.getModuleIds()) {
-              const importers = this.getModuleInfo(id)?.importers ?? []
+              const file = fileOf(id)
+              const importers = (this.getModuleInfo(id)?.importers ?? []).map(fileOf)
               if (
-                fileOf(id).startsWith(SKILL_FOLDER) &&
-                importers.every((importer) => fileOf(importer) === SKILL_REGISTRAR)
+                file.startsWith(SKILL_FOLDER) &&
+                importers.every((importer) => importer === SKILL_REGISTRAR)
               )
-                heroFiles.push(fileOf(id))
+                heroFiles.push(file)
+              if (readsOpening(file) || PACK_READ_BY_CODE.includes(file))
+                for (const importer of importers) usersOfOpening.add(importer)
             }
           },
         },
@@ -130,9 +139,13 @@ export async function buildFitCode(root: string): Promise<BuiltFitCode> {
         ![...PACK_FILES, ...PACK_GAME_DATA, ...PACK_READ_BY_CODE].includes(file),
     )
     if (other) throw new Error(`The fit code reads ${other}, which no stamp covers`)
+    const user = ids.find((file) => usersOfOpening.has(file) && !file.startsWith(OPENING_FOLDER))
+    if (user) throw new Error(`${user} reads more of the opening table than a stamp covers`)
     const files = ids.filter(
       (file) =>
-        file.startsWith('src/') && (!file.startsWith(PACK_COPY) || PACK_GAME_DATA.includes(file)),
+        file.startsWith('src/') &&
+        !readsOpening(file) &&
+        (!file.startsWith(PACK_COPY) || PACK_GAME_DATA.includes(file)),
     )
     return {
       file: join(outDir, code.fileName),
@@ -230,9 +243,11 @@ export async function syncFitTable(
   if (!existsSync(table)) {
     return use(false, `the pack has no fit table, ${without}; npm run fits makes one`)
   }
-  // Code that does not build stops the build itself, with its own message.
-  const built = await buildFitCode(root).catch(() => null)
-  if (!built) return use(false, `the fit table's code does not build, ${without}`)
+  const built = await buildFitCode(root).catch((error: unknown) => {
+    const [why] = String(error instanceof Error ? error.message : error).split('\n')
+    return `the fit table's code does not build, ${without}: ${why}`
+  })
+  if (typeof built === 'string') return use(false, built)
   try {
     const dataFile = readDataFile(pack)
     let current = false

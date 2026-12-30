@@ -9,15 +9,25 @@ import { heroOf, unitData, unitRange } from '@/lib/characters/unitData'
 import { COMPANION_ID_OFFSET } from '@/lib/characters/unitIds'
 import { Grid } from '@/lib/grid'
 import type { MapConfig } from '@/lib/maps'
-import { CANNOT_BE_PICKED, pickChecked, type Protection } from '@/lib/skills/utils/check'
+import {
+  CANNOT_BE_PICKED,
+  pickChecked,
+  targetable,
+  type Protection,
+} from '@/lib/skills/utils/check'
 import { FULL_GRID } from '@/lib/types/grid'
 import type { SlotKey } from '@/lib/types/skill'
 import { Team } from '@/lib/types/team'
-import { arrivalTile, besideTarget, landingTile, wallsOf } from './landing'
+import { arrivalTile, besideTarget, isBestTileTied, landingTile, wallsOf } from './landing'
 import { openingOrder } from './order'
-import { checkOf, groupOf, peopledGrid, picksOf } from './picks'
-import { CANNOT_BE_CONTROLLED, CANNOT_BE_HURT, CANNOT_BE_MOVED } from './protection'
-import { canStop, isOffTile, setSecondHalf, walkHalf, type Slide } from './slide'
+import { checkOf, foughtBy, groupOf, peopledGrid, picksOf } from './picks'
+import {
+  CANNOT_BE_CONTROLLED,
+  CANNOT_BE_COUNTED,
+  CANNOT_BE_HURT,
+  CANNOT_BE_MOVED,
+} from './protection'
+import { cutSlide, planStep, slidePath, walkStep, type Slide } from './slide'
 import { summonOf } from './summons'
 import {
   STAGES,
@@ -63,7 +73,7 @@ interface Reached {
   spared: Spared[]
 }
 
-export type OpeningEvent =
+type Happening =
   | { kind: 'pick'; units: number[] }
   | { kind: 'move'; beside: number | null; tile: number }
   | { kind: 'protect'; units: number[]; type: Protection; seconds: number | null }
@@ -75,6 +85,13 @@ export type OpeningEvent =
   | { kind: 'energy'; units: number[]; amount: number }
   | { kind: 'summon'; units: number[] }
   | { kind: 'area' | 'seal'; seconds: number | null }
+
+export type OpeningEvent = Happening & {
+  // The skill it comes from, when that is not the step's own.
+  slot?: SlotKey
+  // The level of that skill, when not the first.
+  level?: number
+}
 
 export interface OpeningStep {
   // Before anyone's first turn, on the first turns, or seconds into the battle.
@@ -93,9 +110,13 @@ type Reason = Need | 'energy' | 'banned' | 'later'
 
 export type OpeningNote =
   | { kind: 'nothing'; units: number[] }
+  // Those whose skills went ahead and reached nobody.
+  | { kind: 'missed'; units: number[] }
   | { kind: 'unread'; units: number[] }
   | { kind: 'waits'; unit: number; slot: SlotKey; for: OpeningWait['waits'] }
   | { kind: 'pushed'; unit: number }
+  // Its spot is one of several as good.
+  | { kind: 'tied'; unit: number }
   | {
       kind: 'left-out'
       unit: number
@@ -115,7 +136,13 @@ export interface Opening {
 
 interface Playing extends OpeningUnit {
   hero: string | null
-  protections: { type: Protection; until: number | null; by: Cast; everyone: boolean }[]
+  protections: {
+    type: Protection
+    since: number
+    until: number | null
+    by: Cast
+    everyone: boolean
+  }[]
   energy: number
   range: number
   banned: boolean
@@ -130,8 +157,18 @@ interface Playing extends OpeningUnit {
   sliding: number
   // It shares its tile with others.
   passable?: true
-  // The push it is in. The steps show it where that began until it is over.
-  slide?: Slide
+  // The number of the enemy it has been fighting since its first turn.
+  fights?: number
+  // The push or pull it is in. The steps show it where that began until they tell
+  // of it.
+  slide?: Carried
+}
+
+interface Carried extends Slide {
+  by: Cast
+  told: boolean
+  // The one it took over from, while the steps have still to tell of that.
+  earlier?: Carried
 }
 
 interface Reach {
@@ -144,8 +181,8 @@ interface Cast {
   entry: OpeningCast
   picks: Playing[]
   passedOver: Spared[]
-  // Whom a push from before the battle has already taken hold of.
-  pushed?: Reach
+  // Whom its push or pull has taken hold of, until they have landed.
+  slid?: Reach
   // Where the hero lands, or its pull gathers, when that was settled as the cast
   // began.
   landing?: number
@@ -192,6 +229,12 @@ const effectOf = <W extends OpeningEffect['effect']>({ effects }: OpeningCast, w
   effects.find((one): one is Extract<OpeningEffect, { effect: W }> => one.effect === word)
 const moveOf = (entry: OpeningCast) => effectOf(entry, 'move')
 const pushOf = (entry: OpeningCast) => effectOf(entry, 'push')
+type Carrying = Extract<OpeningEffect, { effect: 'push' | 'pull' }>
+type Sliding = Carrying & Required<Pick<Carrying, 'slides'>>
+const isSliding = (effect: Carrying): effect is Sliding => effect.slides !== undefined
+
+const shownTile = ({ tile, slide }: Pick<Playing, 'tile' | 'slide'>): number =>
+  slide ? (slide.told ? slide.to : slide.from) : tile
 
 // What an effect says of its own measures, for the rule that finds its tile.
 const measuresOf = (effect: OpeningEffect) => ({
@@ -202,7 +245,7 @@ const measuresOf = (effect: OpeningEffect) => ({
 })
 
 // Whether the unit's own protection comes at the very end of its first turn, when
-// the second half of a slide can no longer be stopped.
+// the next step of a slide can no longer be stopped.
 const isProtectedLast = (entries: readonly (OpeningCast | OpeningWait)[] = []): boolean =>
   entries.some(
     (entry) =>
@@ -252,7 +295,7 @@ export function playOpening({
     units.map(({ id, team, tile, slide, mode, number, start, protections, untouched }) => ({
       id,
       team,
-      tile: slide?.from ?? tile,
+      tile: shownTile({ tile, slide }),
       mode,
       number,
       start,
@@ -291,8 +334,8 @@ export function playOpening({
 
   // The units a pick or an effect can fall on.
   const around = (): Playing[] => units.filter((unit) => !unit.untouched)
-  const takenTiles = (): Set<number> =>
-    new Set(units.filter((unit) => !unit.passable).map((unit) => unit.tile))
+  const inTheWay = (): Playing[] => units.filter((unit) => !unit.passable)
+  const takenTiles = (): Set<number> => new Set(inTheWay().map((unit) => unit.tile))
 
   const enemyInReach = (unit: Playing): boolean => {
     const hex = grid.getHexById(unit.tile)
@@ -326,7 +369,7 @@ export function playOpening({
     if (entry.energy !== undefined && unit.energy < entry.energy) return 'energy'
     const needs = entry.needs ?? []
     if (heldBack && (needs.includes('reach') || needs.includes('no-reach'))) return 'later'
-    return needs.find((need) => {
+    const failed = needs.find((need) => {
       switch (need) {
         case 'target':
           return picks.length === 0
@@ -340,6 +383,12 @@ export function playOpening({
           return !isAlone(unit, entry.within)
       }
     })
+    // One the others close in goes for somebody as soon as one of them moves.
+    const isClosedIn =
+      entry.picks?.by === 'attack-target' &&
+      unit.fights === undefined &&
+      around().some((other) => other.team !== unit.team)
+    return failed === 'target' && isClosedIn ? 'later' : failed
   }
 
   const ruleOfPick = (hero: string, slot: SlotKey): PickRule =>
@@ -356,6 +405,23 @@ export function playOpening({
       (other) => other !== unit && keptFrom(unit.team, other, CANNOT_BE_PICKED, time) === undefined,
     )
 
+  // The same as they stand, with whom an area counts among them.
+  const seenBy = (unit: Playing, time: number) =>
+    pickable(unit, time).map((other) => ({
+      ...other,
+      uncounted: keptFrom(unit.team, other, CANNOT_BE_COUNTED, time) !== undefined,
+    }))
+
+  // The enemy a unit goes for on the board as it stands, by its number.
+  const foe = (unit: Playing, time: number): number | undefined =>
+    pickChecked(
+      targetable('enemy'),
+      around(),
+      (other, types) => keptFrom(unit.team, other, types, time) !== undefined,
+      (from) => foughtBy(ground, unit, from, { blocking: inTheWay() }),
+      (number) => units.filter((other) => other.number === number),
+    ).answer
+
   // The units a hero picks at `time`, and those it passed over for them.
   const pick = (
     unit: Playing,
@@ -364,21 +430,36 @@ export function playOpening({
   ): { picks: Playing[]; passedOver: Spared[] } => {
     const rule = entry.picks ?? {}
     const all = around().filter((other) => !rule.noSummons || !summonOf(other.id))
-    const choose = (from: readonly Playing[]) => picksOf(ground, unit, from, rule)
+    const keeps = (other: Playing, types: readonly Protection[]): boolean =>
+      keptFrom(unit.team, other, types, time) !== undefined
+    const board = { blocking: inTheWay(), keeps }
+    const before = rule.another
+      ? casts.flatMap((cast) => (cast.unit === unit && cast.entry !== entry ? cast.picks : []))
+      : []
+    const choose = (from: readonly Playing[]) => {
+      const picks = picksOf(
+        ground,
+        unit,
+        from.filter((other) => !before.includes(other)),
+        rule,
+        board,
+      )
+      return picks.length || !before.length ? picks : picksOf(ground, unit, from, rule, board)
+    }
+    const orSelf = (picks: Playing[]) => (picks.length || !rule.orSelf ? picks : [unit])
     const check = checkOf(unit.id, rule)
-    if (!check) return { picks: choose(all), passedOver: [] }
+    if (!check) return { picks: orSelf(choose(all)), passedOver: [] }
     const own = check.side === 'ally'
     const checks = [...check.passesOver, ...(check.leavesForLast ?? [])]
     const { answer, passedOver } = pickChecked(
       check,
       all,
-      (other, types) =>
-        (other.team === unit.team) === own && keptFrom(unit.team, other, types, time) !== undefined,
+      (other, types) => (other.team === unit.team) === own && keeps(other, types),
       choose,
       (picks) => picks,
     )
     return {
-      picks: answer,
+      picks: orSelf(answer),
       passedOver: passedOver.flatMap((other) => {
         const type = keptFrom(unit.team, other, checks, time)
         return type ? [{ unit: other.number, type }] : []
@@ -419,18 +500,26 @@ export function playOpening({
     return { hit, reached: { units: hit.map((other) => other.number), spared } }
   }
 
-  // Gives a unit a protection. One against control effects ends a slide halfway,
-  // so a unit that still counts as on its own tile stays there.
+  // Gives a unit a protection. One against control effects ends a slide with the
+  // step that is planned.
   const shield = (unit: Playing, protection: Playing['protections'][number]): void => {
     unit.protections.push(protection)
     const { type } = protection
-    if (!CANNOT_BE_CONTROLLED.includes(type) || !canStop(unit)) return
-    unit.slide = undefined
-    for (const { pushed } of casts) {
-      if (!pushed?.hit.includes(unit)) continue
-      pushed.hit = pushed.hit.filter((other) => other !== unit)
-      pushed.reached.spared.push({ unit: unit.number, type })
+    const { slide } = unit
+    if (!CANNOT_BE_CONTROLLED.includes(type) || !slide) return
+    cutSlide(slide)
+    const { by, earlier } = slide
+    const { slid } = by
+    if (slide.path.length || !slid) return
+    if (earlier) cutSlide(earlier)
+    // Without one it is told as moved as far as it had come.
+    else if (unit.tile !== slide.from) {
+      slide.to = unit.tile
+      return
     }
+    unit.slide = earlier
+    slid.hit = slid.hit.filter((other) => other !== unit)
+    slid.reached.spared.push({ unit: unit.number, type })
   }
 
   // Shields a unit from a hit of the first turns that comes before the turn its
@@ -448,6 +537,7 @@ export function playOpening({
         if (!receivers(cast, effect).includes(unit)) continue
         shield(unit, {
           type: effect.type,
+          since: 0,
           until: effect.seconds,
           by: cast,
           everyone: effect.from === 'everyone',
@@ -471,6 +561,24 @@ export function playOpening({
       .slice(0, 1)
   }
 
+  // Where a push or a pull takes a unit.
+  const tileFor = (
+    { unit, landing }: Cast,
+    effect: Carrying,
+    target: Playing,
+    others: readonly Playing[],
+    board: Grid = grid,
+  ): number | undefined =>
+    (effect.effect === 'pull' ? landing : undefined) ??
+    landingTile(effect.to, {
+      ...measuresOf(effect),
+      grid: board,
+      unit,
+      target,
+      taken: takenTiles(),
+      others,
+    })
+
   // Lands the effects of one moment of a cast as one step.
   const land = (cast: Cast, effects: readonly OpeningEffect[], when: OpeningStep['when']): void => {
     const { unit, entry } = cast
@@ -482,7 +590,7 @@ export function playOpening({
         effects.some((effect) => 'on' in effect && effect.on === 'target' && !effect.at))
     // A pick made later goes by the board of its own moment.
     if (picking?.at !== undefined) Object.assign(cast, pick(unit, entry, time))
-    const others = pickable(unit, time).map((other) => ({ ...other }))
+    const others = seenBy(unit, time)
     const ends = (seconds: number | null): number | null =>
       seconds === null ? null : time + seconds
     const events: OpeningEvent[] = []
@@ -490,13 +598,14 @@ export function playOpening({
     // Whatever moves a unit ends the slide it was in, also a move onto its own tile.
     const moveTo = (moved: Playing, to: number | undefined): void => {
       if (to === undefined) return
-      const from = moved.slide?.from ?? moved.tile
+      const from = shownTile(moved)
       moved.slide = undefined
       moved.tile = to
       if (from !== to) moves.push({ unit: moved.number, from, to })
     }
 
     for (const effect of effects) {
+      const before = events.length
       switch (effect.effect) {
         case 'pick':
           if (cast.picks.length) {
@@ -525,23 +634,26 @@ export function playOpening({
         }
         case 'pull':
         case 'push': {
-          const { hit, reached } = cast.pushed ?? reach(cast, effect, CANNOT_BE_MOVED, time)
+          if (isSliding(effect) && !cast.slid) {
+            cast.slid = reach(cast, effect, CANNOT_BE_MOVED, time)
+            aim(cast, effect, others)
+            // Before the battle the slides start together, once everyone's is known.
+            if (when !== 'before') slideByTurns(cast, effect, time)
+            break
+          }
+          const { hit, reached } = cast.slid ?? reach(cast, effect, CANNOT_BE_MOVED, time)
           for (const target of hit) {
-            if (cast.pushed) {
-              moveTo(target, target.slide?.to)
+            if (cast.slid) {
+              const { slide } = target
+              if (slide?.earlier?.by === cast) slide.earlier = undefined
+              if (slide?.by !== cast) continue
+              if (slide.from !== slide.to) {
+                moves.push({ unit: target.number, from: slide.from, to: slide.to })
+              }
+              slide.told = true
               continue
             }
-            const taken = takenTiles()
-            const to =
-              (effect.effect === 'pull' ? cast.landing : undefined) ??
-              landingTile(effect.to, {
-                ...measuresOf(effect),
-                grid,
-                unit,
-                target,
-                taken,
-                others,
-              })
+            const to = tileFor(cast, effect, target, others)
             moveTo(target, to)
           }
           // One that had nowhere to go was not moved.
@@ -602,6 +714,7 @@ export function playOpening({
           for (const other of protectedUnits) {
             shield(other, {
               type,
+              since: time,
               until: ends(seconds),
               by: cast,
               everyone: effect.from === 'everyone',
@@ -689,6 +802,9 @@ export function playOpening({
           events.push({ kind: 'seal', seconds: effect.seconds })
           break
       }
+      const { slot, level } = effect
+      if (slot || level)
+        for (const event of events.slice(before)) Object.assign(event, { slot, level })
     }
 
     const shown = joinAlike(events).filter(
@@ -708,10 +824,9 @@ export function playOpening({
   }
 
   // What an Ultimate has set going with the hit its freeze ends on carries on
-  // without its hero, and so does a push from before the battle. A skill that
-  // follows an Ultimate does not.
-  const carriesOn = ({ entry, pushed }: Cast, { effect, slot }: OpeningEffect): boolean =>
-    (isUltimate(entry) && slot === undefined) || (pushed !== undefined && effect === 'push')
+  // without its hero. A skill that follows an Ultimate does not.
+  const carriesOn = ({ entry }: Cast, { slot }: OpeningEffect): boolean =>
+    isUltimate(entry) && slot === undefined
 
   const cutShort = (unit: Playing, by: Playing): void => {
     for (const cast of casts) {
@@ -746,7 +861,7 @@ export function playOpening({
   // Where a hero's own move takes it, on the board as it stands.
   const ownLanding = ({ unit, entry, picks: [target] }: Cast, time: number): number | undefined => {
     const firm = target && protectionOf(target, CANNOT_BE_CONTROLLED, time) !== undefined
-    const others = pickable(unit, time)
+    const others = seenBy(unit, time)
     const move = moveOf(entry)
     if (!move) return undefined
     return landingTile(move.to, {
@@ -777,17 +892,21 @@ export function playOpening({
     const nth = Math.floor(unit / COMPANION_ID_OFFSET)
     const id = nth * COMPANION_ID_OFFSET + owner.id
     if (units.some((other) => other.id === id && other.team === owner.team)) return undefined
-    const tile = arrivalTile(to, {
+    const landing = {
       grid: peopledGrid(ground, [...units, owner]),
-      unit: owner,
+      // Its skill may have started before its first turn and kept it from a target.
+      unit: { ...owner, fights: foe(owner, time) },
       target: picks[0],
       taken: takenTiles(),
-      others: pickable(owner, time),
+      others: seenBy(owner, time),
       within,
       places,
       else: other,
-    })
+    }
+    const tile = arrivalTile(to, landing)
     if (tile === undefined) return undefined
+    if (to === 'densest' && isBestTileTied(landing))
+      notes.push({ kind: 'tied', unit: owner.number })
     const joined: Playing = {
       id,
       team: owner.team,
@@ -836,8 +955,7 @@ export function playOpening({
     for (const { at, effects, firm } of moments) {
       queue.push({
         time: from + at,
-        // A slide ends before anybody acts at that moment.
-        place: cast.pushed ? 0 : cast.unit.number,
+        place: cast.unit.number,
         run: (time) => {
           if (!firm) waiting.set(cast, waiting.get(cast)! - 1)
           const left = cast.cancelled
@@ -870,13 +988,15 @@ export function playOpening({
   // gave. The hero goes on with what is left of it afterwards.
   const answer = (unit: Playing, when: OpeningStep['when']): void => {
     const time = typeof when === 'number' ? when : 0
-    const { slot, type, seconds, resumes } = answerOf(unit)!
+    const { slot, type, seconds, resumes, skips } = answerOf(unit)!
     answered.add(unit)
     const turns = casts.filter((cast) => cast.unit === unit && cast.entry.stage === 'turn')
     const broken = turns.flatMap((cast) => {
       const rest = unit.protections
         .filter(({ by, until }) => by === cast && (until === null || until > time))
-        .map(({ type, until }) => protectSelf(type, until === null ? null : until - time))
+        .map(({ type, since, until }) =>
+          protectSelf(type, until === null ? null : Math.min(until - time, until - since - skips)),
+        )
       return rest.length ? [{ cast, rest }] : []
     })
     for (const cast of turns) cast.cancelled = true
@@ -895,56 +1015,107 @@ export function playOpening({
     }
   }
 
-  // Sends those a push took hold of on their slide. `boardFor` is the board as the
-  // push finds it at a tile.
+  // Sends those a push or a pull took hold of on their slide. `boardFor` is the
+  // board as it finds it at a tile.
   const aim = (
-    { unit, entry, pushed }: Cast,
+    cast: Cast,
+    effect: Sliding,
+    others: readonly Playing[] = [],
     boardFor: (tile: number) => Grid = () => grid,
   ): void => {
-    const push = pushOf(entry)
-    if (!push || !pushed) return
-    const length = push.at ?? 0
-    for (const target of pushed.hit) {
+    for (const target of cast.slid?.hit ?? []) {
       const board = boardFor(target.tile)
-      const landing = {
-        ...measuresOf(push),
-        grid: board,
-        unit,
-        target,
-        taken: takenTiles(),
-        others: [],
-      }
-      const to = landingTile(push.to, landing)
-      if (to === undefined || to === target.tile) continue
-      const offHalfway = isOffTile(board.getHexById(target.tile), board.getHexById(to))
-      target.slide = { from: target.tile, to, offHalfway, half: 1, walked: 0 }
-      target.sliding = offHalfway ? length : 0
+      const to = tileFor(cast, effect, target, others, board)
+      if (to === undefined) continue
+      const { slide: before } = target
+      // One that is there already is still stopped in the slide it is in.
+      if (to === target.tile && !before) continue
+      // A step off the board leaves it on the tile it had come to.
+      let at = target.tile
+      const path = slidePath(
+        board.getHexById(target.tile),
+        board.getHexById(to),
+        effect.slides.steps,
+        effect.effect === 'pull' && cast.landing !== undefined,
+      ).map((hex) => (at = board.getTileOrUndefined(hex)?.hex.getId() ?? at))
+      const from = shownTile(target)
+      const earlier = before?.told === false && before.by !== cast ? before : undefined
+      const slide = { from, to, path, walked: 0, planned: false }
+      target.slide = { ...slide, by: cast, told: false, earlier }
     }
   }
 
-  // The clock an Ultimate stops doesn't stop the half of a slide that is set. The
-  // hero whose Ultimate it is goes on to its second.
+  // Those who have had this moment's turn plan their first step at once, except
+  // after an Ultimate: they stood still for that one.
+  const isStepBehind = ({ unit, entry }: Cast, target: Playing): boolean =>
+    isUltimate(entry) && target.number < unit.number
+
+  // Has those `cast` took hold of slide by turns of their own, from `time` on, and
+  // tells of it once they are there. A push from before the battle starts a turn
+  // ahead of the first turns.
+  const slideByTurns = (cast: Cast, effect: Sliding, time: number): void => {
+    const { unit, slid } = cast
+    const { seconds, steps } = effect.slides
+    const turn = seconds / steps
+    for (const target of slid?.hit ?? []) {
+      const { slide } = target
+      if (slide?.by !== cast) continue
+      const step = (at: number, place: number, run: (unit: Playing) => void) =>
+        queue.push({
+          time: at,
+          place: target.number + place,
+          run: () => {
+            if (target.slide === slide) run(target)
+          },
+        })
+      if (time < 0 || target.number <= unit.number) {
+        if (!isStepBehind(cast, target)) planStep(target)
+      } else step(time, 0.5, planStep)
+      for (let i = 1; i <= steps + 1; i++) {
+        const at = time + i * turn
+        // Each walks and plans on its own first turn.
+        if (at <= 0) continue
+        step(at, -0.5, walkStep)
+        step(at, 0.5, planStep)
+      }
+    }
+    // Told before anybody acts at that moment, or once nothing can stop those who
+    // are a step behind.
+    const behind = (slid?.hit ?? []).filter((target) => isStepBehind(cast, target))
+    queue.push({
+      time: time + seconds,
+      place: Math.max(0, ...behind.map((target) => target.number + 0.6)),
+      run: (now) => land(cast, [effect], now),
+    })
+  }
+
+  // The clock an Ultimate stops doesn't stop the step of a slide that is planned.
+  // The hero whose Ultimate it is goes on to the last.
   const slideOn = (caster: Playing): void => {
-    setSecondHalf(caster)
-    for (const unit of units) walkHalf(unit)
+    for (const unit of units) walkStep(unit)
+    while (caster.slide && caster.slide.walked < caster.slide.path.length) {
+      planStep(caster)
+      walkStep(caster)
+    }
   }
 
   // An Ultimate stops the clock as it begins. A pull that comes with it goes to the
   // tile picked at that moment, and catches whoever is near that tile when it lands.
-  const stopClock = (cast: Cast, time: number, when: OpeningStep['when']): void => {
+  const stopClock = (cast: Cast, time: number): void => {
     const { unit, entry } = cast
     const others = pickable(unit, time)
     const pull = effectOf(entry, 'pull')
-    const to = pull
-      ? landingTile(pull.to, {
-          ...measuresOf(pull),
-          grid: peopledGrid(ground, [...units, unit]),
-          unit,
-          taken: takenTiles(),
-          others,
-        })
-      : undefined
-    if (when === 'turn') slideOn(unit)
+    const landing = {
+      ...(pull && measuresOf(pull)),
+      grid: peopledGrid(ground, [...units, unit]),
+      unit,
+      taken: takenTiles(),
+      others: seenBy(unit, time),
+    }
+    const to = pull && landingTile(pull.to, landing)
+    if (pull?.to === 'densest' && isBestTileTied({ ...landing, taken: new Set() }))
+      notes.push({ kind: 'tied', unit: unit.number })
+    slideOn(unit)
     if (!pull || to === undefined) return
     const hex = grid.getHexById(to)
     cast.landing = to
@@ -982,22 +1153,15 @@ export function playOpening({
     if (by) {
       notes.push({ kind: 'cut-short', unit: unit.number, slot: entry.slot, by: by.number })
       answer(by, when)
-      if (when === 'turn') slideOn(unit)
+      slideOn(unit)
       return undefined
     }
     if (moveOf(entry)?.settled) cast.landing = ownLanding(cast, time)
     casts.push(cast)
     const atOnce = entry.effects.filter((effect) => effect.at === undefined)
     if (atOnce.length) land(cast, atOnce, when)
-    if (isUltimate(entry)) stopClock(cast, time, when)
+    if (isUltimate(entry)) stopClock(cast, time)
     for (const { effects } of momentsOf(entry).frozen) land(cast, effects, when)
-    // A push that belongs before the battle takes hold as it starts, and its `at`
-    // is how long the slide takes.
-    const push = entry.stage === 'turn' ? undefined : pushOf(entry)
-    if (push) {
-      cast.pushed = reach(cast, push, CANNOT_BE_MOVED, time)
-      aim(cast)
-    }
     return cast
   }
 
@@ -1033,14 +1197,21 @@ export function playOpening({
   // Where both sides drop rocks, the ally side's fall first. Each throws a unit off
   // as it falls, so those that fall later turn nobody aside.
   const firstRocks = early
-    .filter(({ unit, pushed }) => pushed && unit.team === Team.ALLY)
+    .filter(({ unit, slid }) => slid && unit.team === Team.ALLY)
     .flatMap(({ unit, entry }) => wallsOf(effectOf(entry, 'area')?.rocks === true, unit.team))
   const firstBoard = new Grid(FULL_GRID, { ...map, grid: [...map.grid, ...firstRocks] })
   const isFirst = (tile: number) => firstRocks.some(({ hex }) => hex.includes(tile))
-  for (const cast of early) aim(cast, (tile) => (isFirst(tile) ? firstBoard : grid))
-  // The first turns come halfway through a slide.
   for (const cast of early) {
-    later(cast, cast.pushed ? -(pushOf(cast.entry)?.at ?? 0) / 2 : cast.unit.stopped)
+    later(cast, cast.unit.stopped)
+    const push = pushOf(cast.entry)
+    if (!push || !isSliding(push) || !cast.slid) continue
+    const { seconds, steps } = push.slides
+    aim(cast, push, [], (tile) => (isFirst(tile) ? firstBoard : grid))
+    for (const target of cast.slid.hit) {
+      const { slide } = target
+      if (slide?.by === cast && slide.path[0] !== slide.from) target.sliding = seconds
+    }
+    slideByTurns(cast, push, -seconds / steps)
   }
 
   const freeFrom = (unit: Playing): number => Math.max(unit.stopped, unit.silenced, unit.answering)
@@ -1051,6 +1222,7 @@ export function playOpening({
       queue.push({ time: from, place: unit.number, run: (now) => takeTurn(unit, now, entries) })
       return
     }
+    unit.fights ??= foe(unit, time)
     // Only on its first turn can a unit use a skill with no enemy in reach, and
     // it loses that by being on another tile by then.
     const held = entries.filter(
@@ -1081,10 +1253,10 @@ export function playOpening({
   for (const unit of order) {
     // The first turns come one by one: those before a pushed unit's own find it
     // on its old tile, those after on its new one.
-    walkHalf(unit)
-    if (isProtectedLast(entriesOf(unit))) setSecondHalf(unit)
+    walkStep(unit)
+    if (isProtectedLast(entriesOf(unit))) planStep(unit)
     takeTurn(unit, 0)
-    setSecondHalf(unit)
+    planStep(unit)
   }
 
   while (queue.length) {
@@ -1094,13 +1266,23 @@ export function playOpening({
     run(time)
   }
 
-  const spokenFor = new Set([
-    ...steps.map((step) => step.unit),
-    ...notes.flatMap((note) => ('unit' in note ? note.unit : [])),
-  ])
+  const noted = notes.flatMap((note) => ('unit' in note ? note.unit : []))
+  const spokenFor = new Set([...steps.map((step) => step.unit), ...noted])
   const silent = order.filter((unit) => unit.hero && !spokenFor.has(unit.number))
   const numbersOf = (list: readonly Playing[]): number[] => list.map((unit) => unit.number)
-  const nothing = numbersOf(silent.filter((unit) => entriesOf(unit)))
+  // A pick alone reaches nobody yet.
+  const reached = new Set([
+    ...steps.flatMap(({ unit, events }) =>
+      events.some(({ kind }) => kind !== 'pick') ? unit : [],
+    ),
+    ...noted,
+  ])
+  const hasMissed = (unit: Playing) =>
+    !reached.has(unit.number) &&
+    casts.some((cast) => cast.unit === unit && cast.entry.effects.some((effect) => 'on' in effect))
+  const missed = numbersOf(order.filter((unit) => unit.hero && hasMissed(unit)))
+  const nothing = numbersOf(silent.filter((unit) => entriesOf(unit) && !hasMissed(unit)))
+  if (missed.length) notes.unshift({ kind: 'missed', units: missed })
   const unread = numbersOf(silent.filter((unit) => !entriesOf(unit)))
   if (nothing.length) notes.unshift({ kind: 'nothing', units: nothing })
   if (unread.length) notes.push({ kind: 'unread', units: unread })

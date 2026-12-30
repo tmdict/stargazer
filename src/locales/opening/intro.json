@@ -1,6 +1,6 @@
 {
-  "en": "What each hero does at the start of the battle, in order, with every skill at its highest level. Times are in seconds, without Haste.",
-  "ja": "戦闘開始時に各英雄がとる行動を、順番に表示します。すべてのスキルが最大レベルの場合です。時間は秒単位で、速度は考慮していません。",
-  "ko": "모든 스킬이 최고 레벨일 때, 전투 시작 시 각 영웅의 행동을 순서대로 보여줍니다. 시간은 초 단위이며, 급속은 반영하지 않습니다.",
-  "zh": "按顺序列出所有技能均为最高等级时，每位英雄在战斗开始时的行动。时间以秒为单位，不计入急速。"
+  "en": "What each hero does at the start of the battle, in order, with every skill at its highest level. Haste is not counted.",
+  "ja": "戦闘開始時に各英雄がとる行動を、順番に表示します。すべてのスキルが最大レベルの場合です。速度は考慮していません。",
+  "ko": "모든 스킬이 최고 레벨일 때, 전투 시작 시 각 영웅의 행동을 순서대로 보여줍니다. 급속은 반영하지 않습니다.",
+  "zh": "按顺序列出所有技能均为最高等级时，每位英雄在战斗开始时的行动。不计入急速。"
 }

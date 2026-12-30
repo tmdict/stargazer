@@ -1,6 +1,0 @@
-{
-  "en": "gives {targets} {amount} Energy",
-  "ja": "{targets}のSPを{amount}回復する",
-  "ko": "{targets}에게 에너지 {amount} 부여",
-  "zh": "使{targets}获得{amount}点能量"
-}

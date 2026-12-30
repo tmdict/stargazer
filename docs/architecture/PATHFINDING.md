@@ -2,11 +2,11 @@
 
 Pathfinding answers one question for every unit on a board: which enemy would it attack first? The answer draws the attack arrows (`GridArrows`). The hard parts are resolving ties the same way every time and giving each kind of unit its own range.
 
-`src/lib/pathfinding.ts` is pure and knows nothing about `Grid`. It reads tiles through a `getTile` callback and caches nothing.
+`src/lib/pathfinding.ts` is pure and needs no `Grid`. It reads tiles through a `getTile` callback and caches nothing.
 
 ## Closest target
 
-`findClosestTarget` asks how many moves a unit needs before some target is within its range. A target already in range costs zero moves. Otherwise a breadth-first search expands one move at a time, and the first level from which any target is within range wins. Every target reachable at that level stays a candidate for tie-breaking.
+`closestTarget` asks how many moves a unit needs before some target is within its range. A target already in range costs zero moves. Otherwise a breadth-first search expands one move at a time, and the first level from which any target is within range wins. Every target reachable at that level stays a candidate for tie-breaking.
 
 Two details decide the results:
 
@@ -17,7 +17,7 @@ A unit with range 1 therefore has to reach an adjacent tile, and one with a long
 
 ## Tie-breaking
 
-Between targets already in range, the nearest in a straight line wins. Any other tie goes by hex id: an ally source prefers the higher one, an enemy source the lower. The preference depends on the source's team, so the same layout can resolve differently for the two sides, which mirrors the board's 180° symmetry.
+Between targets already in range, the nearest in a straight line wins. Any other tie goes to the one furthest back in its team's order (`placeInOrder`, `src/lib/grid.ts`), which is the higher hex id for an ally source and the lower for an enemy one. The preference depends on the source's team, so the same layout can resolve differently for the two sides, which mirrors the board's 180° symmetry.
 
 The arrows show the start of a battle. They leave out protection, taunts, range from upgrades and whatever changes once units move.
 
@@ -31,7 +31,7 @@ Each board computes two maps, ally to enemy and enemy to ally, as Vue computeds 
 
 ## Skill targeting is separate
 
-Skill targeting (`src/lib/skills/utils/distance.ts`) does not use these maps. Its furthest-unit picks break distance ties with the opposite hex-id preference (an ally caster prefers the lower id, an enemy the higher). See [Targeting Skills](./skills/TARGETING.md).
+Skill targeting (`src/lib/skills/utils/distance.ts`) does not use these maps. Its furthest-unit picks break distance ties the other way round: the enemy nearer its own front wins, where an attack goes for the one nearer the back. See [Targeting Skills](./skills/TARGETING.md).
 
 ## Related documentation
 

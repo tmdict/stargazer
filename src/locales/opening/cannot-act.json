@@ -1,6 +1,6 @@
 {
-  "en": "{targets} cannot act",
-  "ja": "{targets}は行動できない",
-  "ko": "{targets} 행동 불가",
-  "zh": "{targets}无法行动"
+  "en": "Cannot Act",
+  "ja": "行動不能",
+  "ko": "행동 불가",
+  "zh": "无法行动"
 }

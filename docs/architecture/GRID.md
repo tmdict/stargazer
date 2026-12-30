@@ -36,7 +36,7 @@ Two things make it hard. Many kinds of unit share one tile slot (heroes, placeho
 
 Every hex is a cube coordinate `(q, r, s)` with `q + r + s = 0`, which the `Hex` constructor enforces. The game's tile number is a separate id. Every map paints its tile states over the same fixed preset (`FULL_GRID`, whose rows are in `src/data/grid.json`), so all maps share one hex id space.
 
-A tile (`GridTile`) has its `characterId` and `team` fields from the moment it is made, undefined while it is empty, and emptying a tile sets them back to undefined instead of deleting them. JavaScript engines read objects whose fields come and go on a slow path, and every skill update reads the board's tiles.
+A tile (`GridTile`) has its `characterId`, `team` and `order` fields from the moment it is made, undefined while it is empty, and emptying a tile sets them back to undefined instead of deleting them. JavaScript engines read objects whose fields come and go on a slow path, and every skill update reads the board's tiles.
 
 ## Boards
 

@@ -2,7 +2,7 @@ import { getOpposingTeam } from '@/lib/characters/character'
 import { Team } from '@/lib/types/team'
 
 // A team's units from its front to its back.
-export const frontToBack = <T extends { team: Team; tile: number }>(
+const frontToBack = <T extends { team: Team; tile: number }>(
   units: readonly T[],
   team: Team,
 ): T[] =>

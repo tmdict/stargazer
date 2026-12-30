@@ -6,7 +6,7 @@ import SkillSections from '@/components/skill/SkillSections.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
 import { skillPath } from '@/lib/skillPath'
-import type { TagPick } from '@/lib/types/skill'
+import type { SlotKey, TagPick } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { ContentInModalKey } from '@/utils/contentMeta'
 import { heroDisplayName } from '@/utils/skillLabels'
@@ -16,6 +16,7 @@ interface Props {
   show: boolean
   skillName: string
   initialChips?: readonly TagPick[]
+  linked?: SlotKey
 }
 
 const props = defineProps<Props>()
@@ -58,6 +59,7 @@ const label = computed(() => heroDisplayName(props.skillName, selected.value))
         :slug="skillName"
         :lang="applied ?? selected"
         :initial-chips
+        :linked
       />
       <div v-else-if="!hasLocaleData">{{ i18n.t('app.skill-not-found', { name: skillName }) }}</div>
     </template>

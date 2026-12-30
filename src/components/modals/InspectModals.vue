@@ -38,6 +38,7 @@ watch(
     :show="open"
     :skill-name="target.slug"
     :initial-chips="target.chips"
+    :linked="target.linked"
     @close="close"
   />
   <PhantimalModal

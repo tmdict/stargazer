@@ -1,6 +1,6 @@
 {
-  "en": "{unit}: depends on who is in reach by then",
-  "ja": "{unit}：その時点で射程内に誰がいるかによって変わる",
-  "ko": "{unit}: 그 시점에 사거리 안에 누가 있는지에 따라 다름",
-  "zh": "{unit}：取决于届时攻击距离内有谁"
+  "en": "Depends on who is in reach",
+  "ja": "射程内の相手による",
+  "ko": "사거리 안의 대상에 따라 다름",
+  "zh": "取决于攻击距离内的目标"
 }

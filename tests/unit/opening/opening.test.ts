@@ -176,6 +176,16 @@ test('a hero whose entry this version cannot play counts as not worked out', () 
   const { notes, of } = play({ one: [8, ALLY], two: [40, ENEMY] }, { one: [], two: [{}] })
   expect(notes).toContainEqual({ kind: 'unread', units: [of('two')] })
 
+  // Before the battle a push says how long it takes. A time of its own would land it
+  // after the first turns.
+  const slides = { seconds: 1, steps: 5 }
+  const push = { effect: 'push', on: 'group', to: 'own-side', who: 'everyone' }
+  const early = (...effects: object[]) => cannotRead({ stage: 'prepare', slot: 'ex', effects })
+  expect(early({ ...push, slides })).toBe(false)
+  expect(early({ ...push, slides, at: 1 })).toBe(true)
+  expect(early({ ...push, at: 1 })).toBe(true)
+  expect(early({ ...push, slides }, { ...push, slides })).toBe(true)
+
   // A measure that is forgotten, or that nothing goes by, would play as if the
   // rule had none.
   expect(cannotRead({ ...pull, picks: { by: 'nearest' } })).toBe(true)
@@ -371,8 +381,8 @@ test('a push to its own side throws a unit straight back, and past a wall round 
   const thrown = (team: Team, tile: number) =>
     landingTile('own-side', {
       grid,
-      unit: { team: ALLY, tile: 9, range: 5 },
-      target: { team, tile, range: 1 },
+      unit: { team: ALLY, tile: 9, number: 1, range: 5 },
+      target: { team, tile, number: 2, range: 1 },
       taken: new Set([tile]),
       others: [],
     })
@@ -380,7 +390,12 @@ test('a push to its own side throws a unit straight back, and past a wall round 
   expect([25, 27, 28].map((tile) => thrown(ENEMY, tile))).toEqual([32, 30, 38])
 })
 
-const PUSH = { effect: 'push', on: 'group', to: 'own-side', at: 0.5 }
+const PUSH = {
+  effect: 'push',
+  on: 'group',
+  to: 'own-side',
+  slides: { seconds: 0.5, steps: 2 },
+}
 const EARLY_PUSH = [{ stage: 'prepare', slot: 'skill2', effects: [PUSH] }]
 
 // Guards against a push that moved the pusher's own protected teammates.
@@ -480,14 +495,14 @@ test('a slide from before the battle goes on without its hero, and ends for a un
   expect(tileOf('two')).toBe(pulled)
 
   // One that would be off its tile by its own first turn. The first is the nearest
-  // enemy to the 20 it is pulled to, and the second to the 14 it was sliding to.
+  // enemy to the 13 it is pulled to, and the second to the 14 it was sliding to.
   const off = play(
     {
       [PUSHER]: [9, ALLY],
       picker: [21, ALLY],
       caster: [44, ENEMY],
-      one: [27, ENEMY],
-      two: [10, ENEMY],
+      one: [16, ENEMY],
+      two: [5, ENEMY],
     },
     {
       [PUSHER]: EARLY_PUSH,
@@ -497,6 +512,180 @@ test('a slide from before the battle goes on without its hero, and ends for a un
     ENEMY,
   )
   expect(off.steps.at(-1)).toMatchObject({ unit: 'picker', events: [{ units: ['one'] }] })
+})
+
+// Guards against a first turn taken with those a pull carries already on its tile.
+test('a unit that acts while a pull carries others finds them on their old tiles', () => {
+  const pull = { effect: 'pull', on: 'target', to: 'densest', within: 2, at: 3 }
+  const { steps, tileOf } = play(
+    { caster: [30, ENEMY], picker: [35, ENEMY], one: [13, ALLY], two: [22, ALLY] },
+    {
+      caster: [
+        turn([{ ...pull, slides: { seconds: 1, steps: 5 } }], {
+          freeze: 3,
+          picks: { by: 'densest', within: 2 },
+        }),
+      ],
+      picker: [turn([{ effect: 'pick' }], { picks: NEAREST })],
+    },
+    ENEMY,
+  )
+  expect(steps).toMatchObject([
+    { when: 'turn', unit: 'picker', events: [{ units: ['one'] }] },
+    { when: 1, unit: 'caster', events: [{ kind: 'pull' }] },
+  ])
+  expect(tileOf('two')).toBe(tileOf('one'))
+})
+
+// Guards against a unit that a push took off the tile where a pull was holding it.
+test('a pull stops the slide of a unit that already stands where it gathers', () => {
+  const pull = { effect: 'pull', on: 'target', to: 'densest', within: 1, at: 3 }
+  const { steps } = play(
+    { [PUSHER]: [2, ALLY], caster: [3, ALLY], one: [23, ENEMY] },
+    {
+      [PUSHER]: EARLY_PUSH,
+      caster: [
+        turn([{ ...pull, slides: { seconds: 1, steps: 5 } }], {
+          freeze: 3,
+          picks: { by: 'densest', within: 1 },
+        }),
+      ],
+    },
+  )
+  expect(steps).toEqual([])
+})
+
+// Guards against a unit that stood on another tile with no step to say so.
+test('a push that a pull took over is told as far as it went when the unit then stops the pull', () => {
+  const pull = { effect: 'pull', on: 'target', to: 'densest', within: 2, at: 3 }
+  const { steps, tileOf } = play(
+    { [PUSHER]: [9, ALLY], one: [21, ALLY], caster: [44, ENEMY] },
+    {
+      [PUSHER]: EARLY_PUSH,
+      one: [turn([protect('unaffected')], { byItself: true })],
+      caster: [
+        turn([{ ...pull, slides: { seconds: 1, steps: 5 } }], {
+          freeze: 3,
+          picks: { by: 'densest', within: 2 },
+        }),
+      ],
+    },
+    ENEMY,
+  )
+  expect(steps).toMatchObject([
+    { unit: 'one' },
+    { when: 0.25, events: [{ kind: 'push', units: ['one'] }] },
+    { when: 1, events: [{ kind: 'pull', spared: ['one'] }] },
+  ])
+  expect([0, 1, 2].map((step) => tileOf('one', step))).toEqual([21, 14, 14])
+})
+
+// Guards against later effects of a skill that slides others, which went ahead of
+// everyone who acts at that moment.
+test("what follows a slide comes on its hero's own turn", () => {
+  const hold = { effect: 'hold', on: 'group', who: 'enemies', at: 6, seconds: 1 }
+  const { steps } = play(
+    { one: [21, ALLY], caster: [30, ENEMY] },
+    {
+      one: [turn([{ ...protect('unaffected'), at: 3 }])],
+      caster: [
+        turn(
+          [
+            {
+              effect: 'pull',
+              on: 'target',
+              to: 'densest',
+              within: 3,
+              at: 3,
+              slides: { seconds: 1, steps: 5 },
+            },
+            hold,
+          ],
+          { freeze: 3, picks: { by: 'densest', within: 3 } },
+        ),
+      ],
+    },
+  )
+  expect(steps.at(-1)).toMatchObject({
+    when: 3,
+    unit: 'caster',
+    events: [{ kind: 'hold', units: [], spared: ['one'] }],
+  })
+})
+
+// Guards against a hero shown going for an enemy it had no way to yet.
+test('a hero the others close in picks nobody, or the nearest where its skill does', () => {
+  const first = (orNearest?: true) =>
+    play(
+      {
+        picker: [1, ALLY],
+        one: [3, ALLY],
+        two: [4, ALLY],
+        giver: [6, ALLY],
+        striker: [40, ENEMY],
+        stopper: [25, ENEMY],
+      },
+      {
+        picker: [
+          turn([{ effect: 'pick' }], {
+            needs: ['target'],
+            picks: { by: 'attack-target', ...(orNearest && { orNearest }) },
+          }),
+        ],
+      },
+    )
+  expect(first().steps).toEqual([])
+  expect(first().notes).toContainEqual(expect.objectContaining({ reason: 'later' }))
+  expect(first(true).steps[0]!.events[0]!.units).toEqual(['stopper'])
+})
+
+// Guards against a row of enemies that turns round with the hero's side.
+test('a pick of one out of each third counts from the same end of the board on either side', () => {
+  const picks = (team: Team, other: Team) =>
+    play(
+      { picker: [23, team], one: [16, other], two: [30, other], three: [26, other] },
+      { picker: [turn([{ effect: 'pick' }], { picks: { by: 'thirds' } })] },
+    ).steps[0]!.events[0]!.units
+  expect([picks(ALLY, ENEMY), picks(ENEMY, ALLY)]).toEqual([
+    ['two', 'one', 'three'],
+    ['two', 'one', 'three'],
+  ])
+
+  // Two on one line are equal in the row, and a sort that keeps their order puts
+  // another of them in the last third.
+  const spots: Spots = {
+    picker: [4, ALLY],
+    one: [33, ENEMY],
+    two: [37, ENEMY],
+    three: [39, ENEMY],
+    giver: [42, ENEMY],
+    striker: [44, ENEMY],
+  }
+  const tied = play(
+    spots,
+    { picker: [turn([{ effect: 'pick' }], { picks: { by: 'thirds' } })] },
+    ENEMY,
+  )
+  expect(tied.steps[0]!.events[0]!.units).toEqual(['giver', 'one', 'two'])
+})
+
+// Guards against a second pick that names the first target again: as the nearest, or
+// as the second nearest once its push has made it that.
+test('a hero who picks another passes over its first target, wherever that is by then', () => {
+  const push = { effect: 'push', on: 'target', to: 'thrown-back', tiles: 3, within: 9, angle: 9 }
+  const second = (...pushes: object[]) =>
+    play(
+      { picker: [2, ALLY], one: [9, ENEMY], two: [16, ENEMY], three: [44, ENEMY] },
+      {
+        picker: [
+          turn([{ effect: 'pick' }, ...pushes], { picks: NEAREST }),
+          turn([{ effect: 'pick', at: 2 }], { slot: 'ex', picks: { ...NEAREST, another: true } }),
+        ],
+      },
+    ).steps.at(-1)
+  const two = { when: 2, events: [{ kind: 'pick', units: ['two'] }] }
+  expect(second()).toMatchObject(two)
+  expect(second({ ...push, at: 1 })).toMatchObject(two)
 })
 
 const ROCKS = [
@@ -513,7 +702,7 @@ const gathered = (map: string, spots: Spots, entries: Entries) => {
 // unit within the pull's reach.
 test("a slide goes on while an Ultimate stops the clock, and can take a unit out of its pull's reach", () => {
   // The pusher slides from 21 to 14, and the pull gathers on 27.
-  const spots: Spots = { [PUSHER]: [21, ALLY], caster: [42, ENEMY], one: [16, ALLY] }
+  const spots: Spots = { [PUSHER]: [21, ALLY], caster: [42, ENEMY], one: [26, ALLY] }
   expect(gathered('arena3', spots, { [PUSHER]: ROCKS })).toEqual([14, 42, 27])
 })
 
@@ -530,7 +719,7 @@ test('a pull gathers those it picked on a tile that is near them all', () => {
 })
 
 // Guards against a pick that named everyone on a shared tile, the hero itself
-// included.
+// included, and one that found a single unit there.
 test('of the units a pull has gathered on one tile, a skill picks only as many as it should', () => {
   const picks = [turn([{ effect: 'pick' }], { needs: ['target'] })]
   const { steps, tileOf } = play(
@@ -541,8 +730,17 @@ test('of the units a pull has gathered on one tile, a skill picks only as many a
       niru: [2, ALLY],
       caster: [37, ENEMY],
       vala: [45, ENEMY],
+      lorsan: [44, ENEMY],
+      picker: [43, ENEMY],
     },
-    { caster: GATHER, saida: picks, niru: picks, vala: picks },
+    {
+      caster: GATHER,
+      saida: picks,
+      niru: picks,
+      vala: picks,
+      lorsan: picks,
+      picker: [turn([{ effect: 'pick' }], { picks: REARMOST })],
+    },
     ENEMY,
   )
   expect(new Set(['one', 'two', 'saida', 'niru'].map((name) => tileOf(name))).size).toBe(1)
@@ -550,6 +748,35 @@ test('of the units a pull has gathered on one tile, a skill picks only as many a
   expect(picked('vala')).toEqual(['one'])
   expect(picked('saida')).toEqual(['one', 'two'])
   expect(picked('niru')).toEqual(['one'])
+  expect(picked('lorsan')).toEqual(['niru', 'one'])
+  expect(picked('picker')).toEqual(['one'])
+})
+
+// Guards against a tie settled by the tiles units were pulled to.
+test('of units equally far after a pull, the first to act is picked', () => {
+  const { steps, tileOf } = play(
+    {
+      caster: [12, ALLY],
+      vala: [1, ALLY],
+      one: [23, ENEMY],
+      two: [24, ENEMY],
+      three: [25, ENEMY],
+    },
+    { caster: GATHER, vala: [turn([{ effect: 'pick' }], { needs: ['target'] })] },
+  )
+  expect(tileOf('one')).toBeGreaterThan(tileOf('two'))
+  expect(steps.at(-1)).toMatchObject({ unit: 'vala', events: [{ units: ['one'] }] })
+})
+
+// Guards against a hero who acted being listed with those who do nothing.
+test('a hero whose skill reaches nobody is told apart from one with nothing to do', () => {
+  const strike = [turn([{ effect: 'hit', on: 'group', who: 'around', within: 1 }])]
+  const { notes, of } = play(
+    { striker: [1, ALLY], picker: [4, ALLY], one: [40, ENEMY] },
+    { striker: strike, picker: [] },
+  )
+  expect(notes).toContainEqual({ kind: 'missed', units: [of('striker')] })
+  expect(notes).toContainEqual({ kind: 'nothing', units: [of('picker')] })
 })
 
 test('nobody lands on rocks', () => {
@@ -636,6 +863,26 @@ test('rocks fall once their hero is out of its box, or at once when the other si
   ])
 })
 
+// Guards against a slide whose second half could still be stopped, and whose first
+// could not be before it was set.
+test('a push that waited for its hero to leave a box moves a unit by halves too', () => {
+  const guard = (at: number) => [turn([{ ...protect('unaffected'), at }])]
+  const enemy = (at: number) =>
+    play(
+      { [PUSHER]: [8, ALLY], boxer: [1, ALLY], one: [23, ENEMY] },
+      { [PUSHER]: ROCKS, boxer: BOX, one: guard(at) },
+    ).tileOf('one')
+  expect([3.25, 3.375].map(enemy)).toEqual([23, 30])
+
+  // One that is off its tile halfway.
+  const ally = (at: number) =>
+    play(
+      { [PUSHER]: [37, ENEMY], boxer: [45, ENEMY], one: [22, ALLY] },
+      { [PUSHER]: ROCKS, boxer: BOX, one: guard(at) },
+    ).tileOf('one')
+  expect([3, 3.125].map(ally)).toEqual([22, 15])
+})
+
 test("a Synergy hero's companion is known by the hero's own", () => {
   const companion = 47 + COMPANION_ID_OFFSET
   expect(summonOf(toSynergyId(47) + COMPANION_ID_OFFSET)).toBe(summonOf(companion))
@@ -712,6 +959,7 @@ const ANSWER = {
   type: 'unaffected',
   seconds: 4,
   resumes: 2,
+  skips: 1,
 }
 const ultimate = (slot = 'ultimate') => [
   turn([{ effect: 'area', seconds: 5 }], { slot, freeze: 0 }),
@@ -840,7 +1088,7 @@ test('a mark to the far side and a unit that comes in behind settle a tie as the
   const beside = (team: Team, tile: number, behind: number) =>
     arrivalTile('nearest-behind', {
       grid: new Grid(undefined, MAPS.arena1),
-      unit: { team, tile, range: 3 },
+      unit: { team, tile, number: 1, range: 3 },
       taken: new Set([tile, behind]),
       others: [],
     })
@@ -866,8 +1114,13 @@ test.runIf(OPENING_IN_PACK)('a hero lands beside its target in the order its not
     for (let i = 0; i < 6; i++) {
       const tile = landingTile('beside-target', {
         grid,
-        unit: { team: name.includes('Enemy') ? ENEMY : ALLY, tile: character.thane, range: 1 },
-        target: { team: ALLY, tile: character.rowan, range: 5 },
+        unit: {
+          team: name.includes('Enemy') ? ENEMY : ALLY,
+          tile: character.thane,
+          number: 1,
+          range: 1,
+        },
+        target: { team: ALLY, tile: character.rowan, number: 2, range: 5 },
         taken,
         others: [],
         round,

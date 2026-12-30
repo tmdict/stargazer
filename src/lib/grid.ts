@@ -13,7 +13,15 @@ export interface GridTile {
   state: State
   characterId: number | undefined
   team: Team | undefined
+  // The unit's place among those who act in the battle, on a board where units
+  // have moved since it began.
+  order?: number
 }
+
+/* Where a unit comes in its side's order, the lowest first: from the front to the
+ * back by tile, unless the board says otherwise. */
+export const placeInOrder = ({ hex, team, order }: GridTile): number =>
+  order ?? hex.getId() * (team === Team.ALLY ? -1 : 1)
 
 export class Grid {
   private storage: Map<string, GridTile>
@@ -35,7 +43,13 @@ export class Grid {
   constructor(layout = FULL_GRID, map: MapConfig = DEFAULT_MAP) {
     this.storage = new Map()
     presetHexes(layout).forEach((hex) => {
-      const tile: GridTile = { hex, state: State.DEFAULT, characterId: undefined, team: undefined }
+      const tile: GridTile = {
+        hex,
+        state: State.DEFAULT,
+        characterId: undefined,
+        team: undefined,
+        order: undefined,
+      }
       this.storage.set(Grid.key(hex), tile)
       this.hexById.set(hex.getId(), hex)
       this.tileById.set(hex.getId(), tile)

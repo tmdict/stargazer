@@ -1,6 +1,7 @@
 <script setup lang="ts">
-/* The steps of the Opening list on a clock: one row per unit in the order they
-   act, a numbered mark per step and a bar for as long as a protection lasts. */
+/* The steps of the Opening list from left to right: one row per unit in the order they
+   act, a numbered mark per step and a bar for as long as a protection or a control
+   effect lasts. */
 
 import { computed } from 'vue'
 
@@ -12,105 +13,95 @@ import { useOpeningStore } from '@/stores/opening'
 const emit = defineEmits<{ pick: [step: number] }>()
 
 const store = useOpeningStore()
-const { text, whenOf, nameOf, imageOf, stateName } = useOpeningWords()
+const { text, whenOf, nameOf, imageOf, stateName, effectName } = useOpeningWords()
 
-// Where the three parts of the start stand, in percent of the row: before the
-// battle, the first turns, then the clock, as far as the last step needs.
-const BEFORE = 4
-const TURNS = 20
-const CLOCK = 34
-const LAST_SECOND = 5
-// The room a bar's name takes up at most.
-const NAME = 18
+const steps = computed(() => store.opening?.steps ?? [])
 
-const seconds = computed(() =>
-  Math.max(
-    LAST_SECOND,
-    ...(store.opening?.steps ?? []).map(({ when }) =>
-      typeof when === 'number' ? Math.floor(when) + 1 : 0,
-    ),
-  ),
-)
-const second = computed(() => (100 - CLOCK) / seconds.value)
-const place = (when: OpeningStep['when']): number =>
-  when === 'before' ? BEFORE : when === 'turn' ? TURNS : CLOCK + when * second.value
+// The middle of a step's column, in percent of the row.
+const place = (step: number): number => ((step + 0.5) / steps.value.length) * 100
 
-const ticks = computed(() => [
-  { at: BEFORE, label: text('before-short') },
-  { at: TURNS, label: text('turns') },
-  ...Array.from({ length: seconds.value }, (_, i) => ({
-    at: place(i),
-    label: text('seconds', { seconds: i }),
-  })),
-])
+const parts = computed(() => {
+  const found: { label: string; from: number }[] = []
+  steps.value.forEach((step, i) => {
+    const label = whenOf(step)
+    if (found[found.length - 1]?.label !== label) {
+      found.push({ label, from: (i / steps.value.length) * 100 })
+    }
+  })
+  return found
+})
+
+// From where on a bar has no room for its name, in percent of the row.
+const LATE = 78
+
+type Effect = 'protection' | 'control'
 
 interface Bar {
   key: string
   name: string
+  effect: Effect
   from: number
   width: number
-  // How it ends within the row: at its time, past the row, or not known.
-  end: 'here' | 'past' | 'unknown'
+  // Still there after the last step.
+  stays: boolean
+  // Too near the end of the row for its name, which stands before it.
+  late: boolean
   lane: number
-  // How far in its name starts, clear of the marks on it.
-  indent: string
 }
 
+const timeOf = ({ when }: OpeningStep): number => (typeof when === 'number' ? when : 0)
+
+// What keeps units from acting, moving or casting, and until when.
+const controls = computed(() =>
+  steps.value.flatMap((step, i) =>
+    step.events.flatMap((event) => {
+      if (!('spared' in event || event.kind === 'ban') || !('seconds' in event)) return []
+      const until = event.seconds === null ? Infinity : timeOf(step) + event.seconds
+      return [{ units: event.units, name: effectName(event, step), step: i, until }]
+    }),
+  ),
+)
+
 const rows = computed(() => {
-  const steps = store.opening?.steps ?? []
   const units = [...(store.opening?.units ?? [])]
-  for (const unit of steps[steps.length - 1]?.board ?? []) {
+  for (const unit of steps.value[steps.value.length - 1]?.board ?? []) {
     if (unit.number > units.length) units.push(unit)
   }
   return units.map((unit) => {
-    const bars: Bar[] = []
-    // Marks of one moment stand side by side.
-    const marks: { number: number; at: number; when: string; beside: number }[] = []
-    steps.forEach((step, i) => {
-      if (step.unit !== unit.number) return
-      const at = place(step.when)
-      const beside = marks.filter((mark) => mark.at === at).length
-      marks.push({ number: i + 1, at, when: whenOf(step), beside })
+    const marks = steps.value.flatMap((step, i) =>
+      step.unit === unit.number ? [{ number: i + 1, at: place(i), when: whenOf(step) }] : [],
+    )
+    // What is on the unit at each step, by its name.
+    const held = steps.value.map((step, i) => {
+      const own = step.board.find(({ number }) => number === unit.number)
+      return new Map<string, Effect>([
+        ...(own?.protections ?? []).map(({ type }) => [stateName(type), 'protection'] as const),
+        ...controls.value
+          .filter((control) => control.units.includes(unit.number))
+          .filter((control) => control.step <= i && control.until > timeOf(step))
+          .map(({ name }) => [name, 'control'] as const),
+      ])
     })
-    // The last mark a bar's name would run into, or else the bar's own start.
-    const nameAfter = (from: number, to: number) =>
-      marks.reduce(
-        (last, mark) => (mark.at >= from && mark.at < to && mark.at - last.at < NAME ? mark : last),
-        { at: from, beside: 0 },
-      )
-    steps.forEach((step, i) => {
-      for (const event of step.events) {
-        if (event.kind !== 'protect' || !event.units.includes(unit.number)) continue
-        const from = place(step.when)
-        const start = typeof step.when === 'number' ? step.when : 0
-        const until = event.seconds === null ? null : start + event.seconds
-        // What ends a protection early shows only in the boards of later steps.
-        const broken = steps
-          .slice(i + 1)
-          .find(
-            ({ when, board }) =>
-              (until === null || typeof when !== 'number' || when < until) &&
-              !board
-                .find(({ number }) => number === unit.number)
-                ?.protections.some((held) => held.type === event.type && held.until === until),
-          )
-        const past = until === null || until > seconds.value
-        const width = (broken ? place(broken.when) : past ? 100 : place(until)) - from
-        if (!width) continue
-        // The marks are on the first bar.
-        const mark = bars.length ? { at: from, beside: 0 } : nameAfter(from, from + width)
+    const bars: Bar[] = []
+    held.forEach((effects, i) => {
+      for (const [name, effect] of effects) {
+        if (held[i - 1]?.has(name)) continue
+        const over = held.findIndex((later, at) => at > i && !later.has(name))
+        const until = over < 0 ? steps.value.length : over
+        const from = place(i)
         bars.push({
-          key: `${i}-${event.type}`,
-          name: stateName(event.type),
+          key: `${i}-${name}`,
+          name,
+          effect,
           from,
-          width,
-          end: broken ? 'here' : until === null ? 'unknown' : past ? 'past' : 'here',
-          lane: bars.length,
-          indent: `calc(${mark.at - from}% + ${mark.beside} * var(--mark))`,
+          width: (until / steps.value.length) * 100 - from,
+          stays: over < 0,
+          late: from > LATE,
+          lane: bars.length + Math.min(marks.length, 1),
         })
       }
     })
-    return { unit, bars, lanes: Math.max(1, bars.length), marks }
+    return { unit, bars, lanes: Math.max(bars.length + Math.min(marks.length, 1), 1), marks }
   })
 })
 </script>
@@ -118,40 +109,36 @@ const rows = computed(() => {
 <template>
   <div class="time-line">
     <div class="axis" aria-hidden="true">
-      <span v-for="{ at, label } in ticks" :key="at" :style="{ left: `${at}%` }">{{ label }}</span>
+      <span v-for="{ label, from } in parts" :key="label" :style="{ left: `${from}%` }">{{
+        label
+      }}</span>
     </div>
     <div v-for="{ unit, bars, lanes, marks } in rows" :key="unit.number" class="row">
       <OpeningFace :src="imageOf(unit.id)" :name="nameOf(unit.id)" :team="unit.team" />
       <div class="track" :style="{ '--lanes': lanes }">
         <i
-          v-for="{ at } in ticks.slice(2)"
-          :key="at"
+          v-for="{ label, from } in parts"
+          :key="label"
           class="tick"
-          :class="{ zero: at === CLOCK }"
-          :style="{ left: `${at}%` }"
+          :style="{ left: `${from}%` }"
         />
         <span
           v-for="bar in bars"
           :key="bar.key"
           class="bar"
-          :class="bar.end"
-          :style="{
-            left: `${bar.from}%`,
-            width: `${bar.width}%`,
-            '--lane': bar.lane,
-            '--indent': bar.indent,
-          }"
-          >{{ bar.name }}</span
+          :class="[bar.effect, { stays: bar.stays, late: bar.late }]"
+          :style="{ left: `${bar.from}%`, width: `${bar.width}%`, '--lane': bar.lane }"
+          ><span>{{ bar.name }}</span></span
         >
         <button
-          v-for="{ number, at, when, beside } in marks"
+          v-for="{ number, at, when } in marks"
           :key="number"
           type="button"
           class="mark"
           :class="{ on: store.at === number }"
           :aria-label="`${number} · ${when}`"
           :aria-current="store.at === number ? 'step' : undefined"
-          :style="{ left: `${at}%`, '--beside': beside }"
+          :style="{ left: `${at}%` }"
           @click="emit('pick', number)"
         >
           {{ number }}
@@ -160,8 +147,8 @@ const rows = computed(() => {
     </div>
     <p class="key">
       <span><i class="mark sample">1</i>{{ text('key-step') }}</span>
-      <span><i class="bar sample here" />{{ text('key-protection') }}</span>
-      <span><i class="bar sample unknown" />{{ text('key-open-end') }}</span>
+      <span><i class="bar sample" />{{ text('key-protection') }}</span>
+      <span><i class="bar sample control" />{{ text('key-control') }}</span>
     </p>
   </div>
 </template>
@@ -183,7 +170,7 @@ const rows = computed(() => {
 
 .axis span {
   position: absolute;
-  transform: translateX(-50%);
+  padding-left: 4px;
   white-space: nowrap;
 }
 
@@ -210,20 +197,14 @@ const rows = computed(() => {
   background: var(--color-border-primary);
 }
 
-.tick.zero {
-  width: 2px;
-  background: color-mix(in srgb, var(--color-text-secondary) 60%, transparent);
-}
-
 .bar {
   --fill: color-mix(in srgb, var(--skill-steel) 58%, transparent);
   position: absolute;
   top: calc(8px + var(--lane, 0) * 26px);
   height: var(--mark);
   box-sizing: border-box;
-  /* A percentage here is one of the track, as the places on it are. */
-  padding-left: calc(18px + var(--indent, 0px));
-  border-radius: 11px 0 0 11px;
+  padding-left: 10px;
+  border-radius: 11px;
   background: var(--fill);
   color: var(--color-text-primary);
   font-size: 0.75rem;
@@ -232,12 +213,17 @@ const rows = computed(() => {
   white-space: nowrap;
 }
 
-.bar.here {
-  border-radius: 11px;
+.bar.control {
+  --fill: color-mix(in srgb, var(--skill-rust) 58%, transparent);
 }
 
-.bar.unknown {
-  background: linear-gradient(90deg, var(--fill) 45%, transparent);
+.bar.late span {
+  position: absolute;
+  right: calc(100% + 6px);
+}
+
+.bar.stays {
+  border-radius: 11px 0 0 11px;
 }
 
 .mark {
@@ -249,7 +235,7 @@ const rows = computed(() => {
   box-sizing: border-box;
   width: var(--mark);
   height: var(--mark);
-  margin-left: calc(var(--mark) * (var(--beside, 0) - 0.5));
+  margin-left: calc(var(--mark) * -0.5);
   padding: 0;
   border: 2px solid var(--color-bg-primary);
   border-radius: 50%;

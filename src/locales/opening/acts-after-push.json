@@ -1,6 +1,6 @@
 {
-  "en": "{unit}: acts after the push, later if no enemy is in reach",
-  "ja": "{unit}：押しのけられた後に行動し、射程内に敵がいなければさらに遅れる",
-  "ko": "{unit}: 밀려난 뒤에 행동하며, 사거리 안에 적군이 없으면 더 늦어짐",
-  "zh": "{unit}：被推开后才行动，攻击距离内没有敌人时会更晚"
+  "en": "Acts after the push",
+  "ja": "押しのけられた後に行動",
+  "ko": "밀려난 뒤 행동",
+  "zh": "被推开后行动"
 }

@@ -111,7 +111,7 @@ const articleEl = ref<HTMLElement | null>(null)
             :id="item.slug"
             :key="item.slug"
             class="item"
-            :class="{ linked: item.slug === linked }"
+            :class="{ 'linked-place': item.slug === linked }"
           >
             <SkillSectionHeader
               level="h3"
@@ -189,7 +189,7 @@ h2 small {
 
 .item {
   break-inside: avoid;
-  padding: var(--spacing-lg) 0 var(--spacing-xs);
+  padding-block: var(--spacing-lg) var(--spacing-xs);
 }
 
 .item .item-name {
@@ -199,13 +199,6 @@ h2 small {
 
 .item .item-name:hover {
   color: var(--color-accent);
-}
-
-.item.linked {
-  margin: 0 -12px;
-  padding-inline: 12px;
-  border-radius: var(--radius-medium);
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
 
 .item :deep(.skill-section) {

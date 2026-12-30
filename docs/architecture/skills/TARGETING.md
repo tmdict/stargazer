@@ -8,7 +8,7 @@ The engine never rotates the board ([Grid & Characters](../GRID.md#invert)). All
 
 Formation ends belong to the team being searched. The frontmost unit of an ally team is its highest id and of an enemy team its lowest, whoever is asking. That is why artifact targeting, which has no caster, can call the same code (`rearmostUnit`) and get the same answer a hero would.
 
-Every sort key runs down to hex id, so a tie always has a written rule. The furthest-unit pick breaks equal distances by the caster's team: an ally caster prefers the lower id, an enemy caster the higher. Formation ends cannot tie, because ids are unique.
+Every sort key runs down to the order of a team's units, so a tie always has a written rule. That order runs from the team's front to its back by hex id, unless a tile carries an `order` of its own (`placeInOrder`, `src/lib/grid.ts`). The furthest-unit pick breaks equal distances by it: of the other team the first wins, of the caster's own the last. Formation ends cannot tie, because ids are unique.
 
 ## Candidates
 

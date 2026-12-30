@@ -86,7 +86,7 @@ watch(
   () => store.at,
   async () => {
     await nextTick()
-    const row = root.value?.querySelector('[aria-current]')?.getBoundingClientRect()
+    const row = root.value?.querySelector('.step.on')?.getBoundingClientRect()
     const pane = root.value?.closest('.panel-fill')
     if (!row || !pane) return
     const { top, bottom } = pane.getBoundingClientRect()
@@ -110,22 +110,26 @@ watch(
       <template v-else>
         <section v-for="{ when, rows } in groups" :key="when">
           <h3>{{ when }}</h3>
-          <button
+          <div
             v-for="{ number, unit } in rows"
             :key="number"
-            type="button"
             class="step"
             :class="{ on: store.at === number }"
-            :aria-current="store.at === number ? 'step' : undefined"
-            @click="showStep(number)"
           >
             <OpeningNumber :number="unit.number" :team="unit.team" />
             <OpeningFace :src="imageOf(unit.id)" :name="nameOf(unit.id)" :team="unit.team" />
             <span class="says">
-              <span><TextParts :parts="words[number - 1]!.says" /></span>
+              <button
+                type="button"
+                class="open"
+                :aria-current="store.at === number ? 'step' : undefined"
+                @click="showStep(number)"
+              >
+                <TextParts :parts="words[number - 1]!.says" />
+              </button>
               <small><TextParts :parts="words[number - 1]!.under" /></small>
             </span>
-          </button>
+          </div>
         </section>
       </template>
       <ul v-if="notes.length" class="notes quiet">
@@ -172,18 +176,30 @@ h3 {
 }
 
 .step {
+  position: relative;
   display: flex;
   gap: var(--spacing-md);
   align-items: center;
-  width: 100%;
   padding: 6px 8px;
   border: 1.5px solid transparent;
   border-radius: 8px;
+}
+
+.open {
+  padding: 0;
+  border: 0;
   background: none;
-  color: var(--color-text-primary);
+  color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+/* All of the row opens its step, but for the skills named in it. */
+.open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
 }
 
 .step.on {

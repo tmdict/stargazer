@@ -19,9 +19,6 @@ export interface SkillBase<Context = unknown> {
   drawsNothing?: boolean
   // Whom its pick passes over. Without one it takes anyone.
   check?: PickCheck
-  // How many units it picks, where it can pick several that share a tile once a
-  // battle starts.
-  picks?: number
   // Whom the skill picks on a board, without drawing anything.
   aim?: (context: Context) => { targetHexId: number | null } | null
   onActivate: (context: Context) => void

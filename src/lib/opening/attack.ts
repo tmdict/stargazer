@@ -1,23 +1,33 @@
-import type { Grid } from '@/lib/grid'
-import { findClosestTarget } from '@/lib/pathfinding'
+import type { Grid, GridTile } from '@/lib/grid'
+import { closestTarget } from '@/lib/pathfinding'
 import type { Team } from '@/lib/types/team'
 
 interface Fighter {
   team: Team
   tile: number
-  range: number
+  number: number
 }
 
-/* The enemy a unit's normal attack goes for, among `units`. */
-export function attacked<T extends { team: Team; tile: number }>(
+/* The enemy a unit's normal attack goes for, among `units`. One the others close in
+ * has none yet. */
+export function attacked<T extends Fighter>(
   grid: Grid,
-  unit: Fighter,
+  unit: Fighter & { range: number },
   units: readonly T[],
 ): T | undefined {
-  const tileOf = (other: { tile: number }) => grid.getTileById(other.tile)
   const foes = units.filter((other) => other.team !== unit.team)
-  const at = findClosestTarget(tileOf(unit), foes.map(tileOf), unit.range, (hex) =>
-    grid.getTileOrUndefined(hex),
+  // Several can stand on one tile, so each foe comes with a tile of its own.
+  const tiles: GridTile[] = foes.map(({ tile, team, number }) => ({
+    ...grid.getTileById(tile),
+    team,
+    order: number,
+  }))
+  const target = closestTarget(
+    grid.getTileById(unit.tile),
+    tiles,
+    unit.range,
+    (hex) => grid.getTileOrUndefined(hex),
+    true,
   )
-  return foes.find((other) => other.tile === at)
+  return target && foes[tiles.indexOf(target)]
 }

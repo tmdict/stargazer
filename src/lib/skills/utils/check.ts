@@ -20,7 +20,7 @@ export type Protection = (typeof PROTECTIONS)[number]
 
 export const CANNOT_BE_PICKED: readonly Protection[] = ['invincible', 'untargetable']
 // Picked only when nobody else is left.
-const PICKED_LAST: readonly Protection[] = ['low-priority']
+export const PICKED_LAST: readonly Protection[] = ['low-priority']
 
 export interface PickCheck {
   side: 'ally' | 'enemy'

@@ -1,6 +1,6 @@
 {
-  "en": "{unit}: an enemy is already in reach",
-  "ja": "{unit}：すでに射程内に敵がいる",
-  "ko": "{unit}: 이미 사거리 안에 적군이 있음",
-  "zh": "{unit}：攻击距离内已有敌人"
+  "en": "Enemy already in reach",
+  "ja": "すでに射程内に敵がいる",
+  "ko": "이미 사거리 안에 적군이 있음",
+  "zh": "攻击距离内已有敌人"
 }

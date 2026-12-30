@@ -309,3 +309,12 @@
     padding: var(--spacing-md);
   }
 }
+
+/* The skill or the item a link leads to. */
+.linked-place {
+  margin-inline: -12px;
+  padding-inline: 12px;
+  border-radius: var(--radius-medium);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  scroll-margin-top: var(--spacing-2xl);
+}

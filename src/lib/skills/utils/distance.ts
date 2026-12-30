@@ -34,13 +34,12 @@ function sortFurthestFirst(
 }
 
 /**
- * Apply team-aware hex ID tie-breaking when multiple candidates are at the same distance
- * - Ally team prefers lower hex IDs
- * - Enemy team prefers higher hex IDs (180° rotation symmetry)
+ * Of candidates at the same distance, the first in the order of an opposing team
+ * wins, and the last in the order of the caster's own.
  */
-function applyHexIdTieBreaker(
+function applyOrderTieBreaker(
   sortedCandidates: TargetCandidate[],
-  casterTeam: Team,
+  isOwnTeam: boolean,
   referenceHexId: number,
 ): TargetCandidate | null {
   if (sortedCandidates.length === 0) return null
@@ -62,20 +61,14 @@ function applyHexIdTieBreaker(
     return first ?? null
   }
 
-  const sorted = tiedCandidates.sort((a, b) => {
-    if (casterTeam === Team.ALLY) {
-      return a.hexId - b.hexId
-    } else {
-      return b.hexId - a.hexId
-    }
-  })
+  const sorted = tiedCandidates.sort((a, b) => (isOwnTeam ? b.order - a.order : a.order - b.order))
   return sorted[0] ?? null
 }
 
 /**
  * One entry point for the three methods: REARMOST and FRONTMOST are hex-id
  * picks, FURTHEST is the distance search below (furthest from the caster's
- * hex, ties broken by team-aware hex id).
+ * hex, ties broken by the targeted team's order).
  */
 export function findTarget(
   context: SkillContext,
@@ -102,7 +95,7 @@ export function findTarget(
   calculateDistances(candidates, [hexId], grid)
 
   const sorted = sortFurthestFirst(candidates, hexId)
-  const winner = applyHexIdTieBreaker(sorted, team, hexId)
+  const winner = applyOrderTieBreaker(sorted, options.targetTeam === team, hexId)
 
   if (!winner) return null
 

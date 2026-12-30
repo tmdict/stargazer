@@ -103,7 +103,7 @@ const renderedRefinements = computed(() =>
 
 <style scoped>
 .skill-section {
-  margin: var(--spacing-lg) 0;
+  margin-block: var(--spacing-lg);
 }
 
 .skill-meta {

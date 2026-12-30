@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, provide, ref, watch } from 'vue'
+import { computed, inject, onMounted, provide, ref, watch } from 'vue'
 
 import SkillCharmSection from './SkillCharmSection.vue'
 import SkillDuelLink from './SkillDuelLink.vue'
@@ -14,7 +14,7 @@ import { hasDuelPart } from '@/lib/hd/interactions'
 import { ownEnergy } from '@/lib/mechanics'
 import { skillPath } from '@/lib/skillPath'
 import type { AppLocale, SkillLocale } from '@/lib/types/i18n'
-import { SLOT_ORDER, type TagPick, type TagPin } from '@/lib/types/skill'
+import { SLOT_ORDER, type SlotKey, type TagPick, type TagPin } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { isChunkLoadError, reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
 import { ContentInModalKey, setupSkillContentMeta } from '@/utils/contentMeta'
@@ -37,6 +37,8 @@ const props = defineProps<{
   lang: SkillLocale
   // Chips to open on: the Mechanics guide's picks.
   initialChips?: readonly TagPick[]
+  // The skill a popup opens on.
+  linked?: SlotKey
   // The skill page on a wide window sets the skills in columns.
   columns?: boolean
 }>()
@@ -74,6 +76,11 @@ const guide = onGuide ? undefined : { path: guidePath('mechanics'), hash: `#${pr
 // Delegation root for the glossary-keyword tooltips: the [data-kw] spans sit
 // in SkillSection's v-html output, so the host listens on the article.
 const rootEl = ref<HTMLElement | null>(null)
+
+// The page under the popup can hold the same skills, with the same ids.
+onMounted(() => {
+  if (props.linked) rootEl.value?.querySelector(`#${props.linked}`)?.scrollIntoView()
+})
 
 const sections = computed(() => {
   const terms = language.value?.terms
@@ -206,6 +213,7 @@ provide(
             <!-- id anchors the search overlay's deep links (#ultimate, #ex, …). -->
             <SkillSection
               :id="section.slotKey"
+              :class="{ 'linked-place': section.slotKey === linked }"
               :heading="section.heading"
               :numbers="section.numbers"
               :initial-energy="section.initialEnergy"

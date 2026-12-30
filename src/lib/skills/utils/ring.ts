@@ -129,6 +129,9 @@ interface ScannedUnit {
   characterId: number
   distance: number
   diagonal: number
+  // Its place along that row, which rises with the hex id.
+  column: number
+  order: number
 }
 
 /**
@@ -144,6 +147,8 @@ interface ScannedUnit {
  * ordering within each distance ring reduces to a plain hex-id sort (distance
  * still ranks first); only a mixed pair (e.g. rear rows but the front of each
  * row) needs the diagonal ordering to be explicit.
+ *
+ * Units that share a tile come in their team's order, whichever the directions.
  */
 export function rowScanOrder(ctx: SkillContext, options: RowScanOptions): ScannedUnit[] {
   const { grid, hexId, characterId } = ctx
@@ -160,6 +165,8 @@ export function rowScanOrder(ctx: SkillContext, options: RowScanOptions): Scanne
         characterId: c.characterId,
         distance: center.distance(hex),
         diagonal: hex.getDiagonal(),
+        column: hex.s,
+        order: c.order,
       }
     })
     .filter((c) => options.maxDistance === undefined || c.distance <= options.maxDistance)
@@ -172,7 +179,8 @@ export function rowScanOrder(ctx: SkillContext, options: RowScanOptions): Scanne
     if (a.distance !== b.distance) return a.distance - b.distance
     if (a.diagonal !== b.diagonal)
       return rowAscending ? a.diagonal - b.diagonal : b.diagonal - a.diagonal
-    return idAscending ? a.hexId - b.hexId : b.hexId - a.hexId
+    if (a.column !== b.column) return idAscending ? a.column - b.column : b.column - a.column
+    return a.order - b.order
   })
 }
 

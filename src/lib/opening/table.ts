@@ -86,6 +86,17 @@ export type Need = (typeof NEEDS)[number]
 export type Receiver = (typeof RECEIVERS)[number]
 export type Stop = (typeof STOPS)[number]
 
+// What moves units along the board.
+interface Carries {
+  to: LandingWord
+  on: Receiver
+  tiles?: number
+  angle?: number
+  // How long the units slide, in seconds, and in how many steps. Without it they are
+  // there at once.
+  slides?: { seconds: number; steps: number }
+}
+
 // `within` is how near, in tiles, whoever the effect looks for or reaches is, and
 // `tiles` how far it moves somebody. `places` count clockwise from straight ahead,
 // and `round` names the board's own directions round a target, the same for both
@@ -93,6 +104,8 @@ export type Stop = (typeof STOPS)[number]
 export type OpeningEffect = {
   at?: number
   slot?: SlotKey
+  // The level of its skill it comes with, when not the first.
+  level?: number
   within?: number
   // Whom `on: group` means, else the units on the tiles the skill marks.
   who?: GroupWord
@@ -111,8 +124,8 @@ export type OpeningEffect = {
       // Strikes another once its target can't be picked any more.
       strikesNext?: true
     }
-  | { effect: 'push'; to: LandingWord; on: Receiver; tiles?: number; angle?: number }
-  | { effect: 'pull'; to: LandingWord; on: Receiver }
+  | ({ effect: 'push' } & Carries)
+  | ({ effect: 'pull' } & Carries)
   | { effect: 'swap'; on: Receiver; round: readonly number[] }
   | { effect: 'hit'; on: Receiver }
   | {
@@ -149,15 +162,20 @@ export interface PickRule {
   // The rule it goes by, else what the skill file names.
   by?: PickWord
   places?: readonly (readonly number[])[]
-  nth?: number
+  // Picks somebody the hero has not picked yet, where there is one.
+  another?: true
+  // Picks the nearest enemy where the hero cannot get to any.
+  orNearest?: true
   partner?: string
   // Picks by where units stood before the battle.
   start?: true
   // Never picks a unit that a skill summoned.
   noSummons?: true
+  // Picks the hero itself where there is nobody else.
+  orSelf?: true
   // The one side to keep, for a skill file that names somebody on both.
   side?: 'ally' | 'enemy'
-  // Of several on one tile, picks the one furthest back instead of the frontmost.
+  // Picks from the back instead of the front.
   rearmost?: true
   // Whom it passes over, when not those who cannot be picked.
   passesOver?: 'nobody' | 'unmovable'
@@ -195,6 +213,8 @@ export interface OpeningAnswer {
   // one the answer broke off.
   seconds: number
   resumes: number
+  // How much of the start of that turn's skill it leaves out as it goes on.
+  skips: number
 }
 
 export type OpeningWait = OpeningAnswer | { waits: 'ally-buffs'; slot: SlotKey }
@@ -228,10 +248,14 @@ const WITHIN: Checks = { within: isNumber }
 const TILES: Checks = { tiles: isNumber }
 const ROUND: Checks = { round: isRound }
 
+const SLIDES: Checks = {
+  slides: (value) => fits(value, { seconds: isNumber, steps: isCount }),
+}
+
 const PICKS: Readonly<Record<PickWord, Measures>> = {
   order: { takes: { rearmost: isTrue, side: isSide } },
-  'attack-target': { takes: WITHIN },
-  nearest: { needs: WITHIN, takes: { nth: isCount } },
+  'attack-target': { takes: { ...WITHIN, orNearest: isTrue } },
+  nearest: { needs: WITHIN, takes: { another: isTrue } },
   lane: { takes: { rearmost: isTrue } },
   places: { needs: { places: listOf(listOf(isStep)) } },
   densest: { needs: WITHIN },
@@ -277,7 +301,7 @@ const isElse: Check = (value) =>
 const ARRIVALS: Readonly<Record<ArrivalWord, Measures>> = {
   'target-tile': {},
   front: {},
-  'front-or-flank': { needs: { ...WITHIN, ...PLACES } },
+  'front-or-flank': { needs: WITHIN },
   'short-of-target': {},
   'own-tile': {},
   'nearest-ahead': {},
@@ -294,8 +318,8 @@ const EFFECTS: Readonly<Record<OpeningEffect['effect'], Measures>> = {
     needs: { to: oneOf(LANDING_WORDS) },
     takes: { settled: isTrue, strikesNext: isTrue },
   },
-  pull: { needs: { on, to: oneOf(LANDING_WORDS) } },
-  push: { needs: { on, to: oneOf(LANDING_WORDS) } },
+  pull: { needs: { on, to: oneOf(LANDING_WORDS) }, takes: SLIDES },
+  push: { needs: { on, to: oneOf(LANDING_WORDS) }, takes: SLIDES },
   swap: { needs: { on, ...ROUND } },
   hit: { needs: { on } },
   protect: {
@@ -320,7 +344,12 @@ const EFFECTS: Readonly<Record<OpeningEffect['effect'], Measures>> = {
 }
 
 const WAITS: Readonly<Record<OpeningWait['waits'], Checks>> = {
-  'enemy-ultimate': { type: oneOf(PROTECTIONS), seconds: isNumber, resumes: isNumber },
+  'enemy-ultimate': {
+    type: oneOf(PROTECTIONS),
+    seconds: isNumber,
+    resumes: isNumber,
+    skips: isNumber,
+  },
   'ally-buffs': {},
 }
 
@@ -341,7 +370,7 @@ const isEffect: Check = (value) => {
   const own = measuresOf(EFFECTS, effect)
   if (!own) return false
   return fitsAll(value, [
-    { needs: { effect: isText }, takes: { at: isNumber, slot: isSlot } },
+    { needs: { effect: isText }, takes: { at: isNumber, slot: isSlot, level: isNumber } },
     own,
     effect === 'summon' ? measuresOf(ARRIVALS, to) : measuresOf(LANDINGS, to),
     on === 'group' ? { takes: GROUP } : undefined,
@@ -357,13 +386,23 @@ const isPickRule: Check = (value) =>
         by: oneOf(PICK_WORDS),
         start: isTrue,
         noSummons: isTrue,
+        orSelf: isTrue,
       },
     },
     // A skill file that names the pick also says whom it passes over.
     ...(value.by === undefined
-      ? [{ takes: { rearmost: isTrue, side: isSide } }]
+      ? [{ takes: { side: isSide } }]
       : [{ takes: { passesOver: oneOf(['nobody', 'unmovable']) } }, measuresOf(PICKS, value.by)]),
   ])
+
+// A cast carries units off once. Before the battle they are on their way by the
+// first turns, so such a push says how long it takes and has no time of its own.
+const carriesWell = ({ stage, effects }: OpeningCast): boolean => {
+  const carrying = effects.filter(({ effect }) => effect === 'push' || effect === 'pull')
+  const slides = carrying.filter((effect) => 'slides' in effect)
+  if (slides.length > 1) return false
+  return stage === 'turn' || (carrying.length === slides.length && slides.every((e) => !e.at))
+}
 
 const isEntry = (value: unknown): value is OpeningEntry => {
   if (!isRecord(value)) return false
@@ -372,7 +411,7 @@ const isEntry = (value: unknown): value is OpeningEntry => {
     return fits(value, { ...waits, ...WAITS[value.waits as OpeningWait['waits']] })
   }
   const alone = Array.isArray(value.needs) && value.needs.includes('alone')
-  return fits(
+  const isCast = fits(
     value,
     {
       stage: oneOf(STAGES),
@@ -390,6 +429,7 @@ const isEntry = (value: unknown): value is OpeningEntry => {
       freeze: isNumber,
     },
   )
+  return isCast && carriesWell(value as unknown as OpeningCast)
 }
 
 /* The heroes this version can play, and the names of those it cannot. */

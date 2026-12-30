@@ -6,7 +6,6 @@ import { computed } from 'vue'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import { unitData } from '@/lib/characters/unitData'
 import {
-  FULL_ENERGY,
   type OpeningEvent,
   type OpeningNote,
   type OpeningStep,
@@ -14,7 +13,6 @@ import {
   type Spared,
 } from '@/lib/opening/engine'
 import { summonOf } from '@/lib/opening/summons'
-import type { Stop } from '@/lib/opening/table'
 import type { Protection } from '@/lib/skills/utils/check'
 import type { SlotKey } from '@/lib/types/skill'
 import { Team } from '@/lib/types/team'
@@ -24,11 +22,8 @@ import { useOpeningStore } from '@/stores/opening'
 import { glossaryTerm } from '@/utils/glossary'
 import { interpolateParts, type TextPart } from '@/utils/interpolate'
 import { openingText } from '@/utils/openingText'
-import { appLabel } from '@/utils/skillLabels'
-import { getSkillFile, getSkillLanguage } from '@/utils/skillLocale'
-
-type Reaching = Extract<OpeningEvent, { spared: Spared[] }>
-type Control = Extract<Reaching, { seconds: number | null }>
+import { appLabel, slotLabel, textGap } from '@/utils/skillLabels'
+import { getSkillLanguage } from '@/utils/skillLocale'
 
 // What a step is about, when it holds several events: the first of these.
 const ORDER: readonly OpeningEvent['kind'][] = [
@@ -50,39 +45,16 @@ const ORDER: readonly OpeningEvent['kind'][] = [
   'energy',
 ]
 
-interface Does {
-  reached: string
-  spared: string
-}
-
-const DOES: Readonly<Record<Exclude<Reaching['kind'], 'stop'>, Does>> = {
-  pull: { reached: 'pulls', spared: 'cannot-move' },
-  push: { reached: 'pushes', spared: 'cannot-move' },
-  swap: { reached: 'swaps', spared: 'cannot-move' },
-  hit: { reached: 'hits', spared: 'cannot-hurt' },
-  hold: { reached: 'holds', spared: 'cannot-hold' },
-  silence: { reached: 'silences', spared: 'cannot-silence' },
-}
-
-const STOPS: Readonly<Record<Stop, Does>> = {
-  stun: { reached: 'stuns', spared: 'cannot-stun' },
-  knockdown: { reached: 'knocks-down', spared: 'cannot-affect' },
-  bewitch: { reached: 'bewitches', spared: 'cannot-affect' },
-}
-
-const doesOf = (event: Reaching): Does =>
-  event.kind === 'stop' ? STOPS[event.type] : DOES[event.kind]
-
-type LeftOut = Extract<OpeningNote, { kind: 'left-out' }>['reason']
-const REASONS: Readonly<Record<Exclude<LeftOut, 'alone'>, string>> = {
-  target: 'no-target',
-  reach: 'out-of-reach',
-  'no-reach': 'in-reach',
-  'no-ultimate': 'ultimate-first',
-  energy: 'low-energy',
-  banned: 'banned',
-  later: 'depends',
-}
+// The mechanics whose names the site has already.
+const MECHANIC = {
+  move: 'reposition',
+  pull: 'displacement',
+  push: 'knockback',
+  summon: 'summon',
+  hold: 'immobilize',
+  silence: 'silence',
+  ban: 'ult-denial',
+} as const
 
 // The states the glossary names, each with the mechanic whose label stands in
 // until the skill text has loaded.
@@ -92,15 +64,23 @@ const IN_GLOSSARY: Partial<Record<Protection, string>> = {
   steadfast: 'steadfast',
 }
 
+type LeftOut = Extract<OpeningNote, { kind: 'left-out' }>['reason']
+const REASONS: Readonly<Record<Exclude<LeftOut, 'banned'>, string>> = {
+  target: 'no-target',
+  reach: 'out-of-reach',
+  'no-reach': 'in-reach',
+  'no-ultimate': 'ultimate-first',
+  energy: 'low-energy',
+  alone: 'not-alone',
+  later: 'depends',
+}
+
 const isSame = (a: readonly number[], b: readonly number[]): boolean =>
   a.length === b.length && a.every((unit) => b.includes(unit))
 
-const isForOthers = (event: OpeningEvent, unit: number): boolean =>
-  event.kind === 'protect' && event.units.some((other) => other !== unit)
-
 interface StepWords {
   says: TextPart[]
-  // The skill's name, then what else the step does.
+  // The skill, then what else the step does.
   under: TextPart[]
 }
 
@@ -114,14 +94,9 @@ export function useOpeningWords() {
   const text = (key: string, vars?: Record<string, string | number>): string =>
     openingText(key, lang.value, vars)
 
-  const plain = (value: string | number): TextPart[] => [{ text: String(value) }]
-  const say = (key: string, vars: Record<string, readonly TextPart[]> = {}): TextPart[] =>
+  const plain = (value: string): TextPart[] => [{ text: value }]
+  const say = (key: string, vars: Record<string, readonly TextPart[]>): TextPart[] =>
     interpolateParts(text(key), vars)
-  const lasting = (action: TextPart[], seconds: number | null): TextPart[] =>
-    seconds === null ? action : say('for', { action, seconds: plain(time(seconds)) })
-
-  const time = (seconds: number): string =>
-    new Intl.NumberFormat(lang.value, { maximumFractionDigits: 2 }).format(seconds)
 
   const byNumber = computed(() => {
     const steps = store.opening?.steps ?? []
@@ -182,6 +157,7 @@ export function useOpeningWords() {
   }
 
   const stateName = (type: Protection): string => {
+    if (type === 'low-priority') return appLabel(type, lang.value)
     const mechanic = IN_GLOSSARY[type]
     if (!mechanic) return text(type)
     const pack = getSkillLanguage(lang.value)
@@ -190,133 +166,111 @@ export function useOpeningWords() {
       : appLabel(mechanic, lang.value)
   }
 
-  const skillName = (unit: number, slot: SlotKey): string => {
-    const hero = unitData(unitOf(unit).id)?.name
-    return (hero && getSkillFile(lang.value, hero)?.[slot]?.n) || ''
+  // An ally's stop, such as a box, which is told by what its unit cannot do.
+  const isBox = (event: OpeningEvent, step: OpeningStep): boolean =>
+    event.kind === 'stop' &&
+    event.units.some((unit) => unitOf(unit).team === unitOf(step.unit).team)
+
+  const effectName = (event: OpeningEvent, step: OpeningStep): string => {
+    switch (event.kind) {
+      case 'protect':
+        return stateName(event.type)
+      case 'energy':
+        return text('energy', { amount: event.amount })
+      case 'stop':
+        return isBox(event, step) ? text('cannot-act') : appLabel(event.type, lang.value)
+      case 'range':
+        return appLabel(event.amount < 0 ? 'range-down' : 'range-up', lang.value)
+      case 'pick':
+      case 'swap':
+      case 'hit':
+      case 'area':
+      case 'seal':
+        return text(event.kind)
+      default:
+        return appLabel(MECHANIC[event.kind], lang.value)
+    }
   }
 
-  const sparedLines = (key: string, spared: readonly Spared[]): TextPart[][] => {
+  const comma = computed(() => (textGap(lang.value) ? ', ' : '、'))
+
+  const onto = (what: readonly TextPart[], targets: TextPart[]): TextPart[] =>
+    targets.length ? [...what, { text: what.length ? ' → ' : '→ ' }, ...targets] : [...what]
+
+  const isOwn = (event: OpeningEvent, step: OpeningStep): boolean =>
+    !event.slot || event.slot === step.slot
+
+  // The first level at which the step does anything.
+  const levelOf = (step: OpeningStep): number => {
+    const own = step.events.filter((event) => isOwn(event, step))
+    return own.length ? Math.min(...own.map(({ level = 1 }) => level)) : 1
+  }
+
+  // A skill by its place, which opens it.
+  const skillOf = (unit: number, slot: SlotKey, level: number): TextPart => {
+    const slug = unitData(unitOf(unit).id)?.name
+    const name = slotLabel(slot, lang.value)
+    return {
+      text: level > 1 ? `${name} LV ${level}` : name,
+      inspect: slug ? { kind: 'hero', slug, linked: slot } : undefined,
+    }
+  }
+
+  // An effect names its skill and level where those are not the step's own.
+  const effectOf = (event: OpeningEvent, step: OpeningStep): TextPart[] => {
+    const name = plain(effectName(event, step))
+    const { slot = step.slot, level = 1 } = event
+    if (!isOwn(event, step)) {
+      return say('with-state', { name, state: [skillOf(step.unit, slot, level)] })
+    }
+    return level > levelOf(step) ? say('with-state', { name, state: plain(`LV ${level}`) }) : name
+  }
+
+  const sparedLines = (what: string, spared: readonly Spared[]): TextPart[][] => {
     const byState = new Map<Protection, number[]>()
     for (const { unit, type } of spared) byState.set(type, [...(byState.get(type) ?? []), unit])
     return [...byState].map(([type, units]) =>
-      say(key, { targets: names(units), state: plain(stateName(type)) }),
+      onto(plain(what), say('with-state', { name: names(units), state: plain(stateName(type)) })),
     )
   }
 
-  // What the unit does, without naming it. `head` is what the step's sentence
-  // has said before, which names the units that both reach.
-  const action = (event: OpeningEvent, step: OpeningStep, head?: OpeningEvent): TextPart[] => {
-    const self = step.unit
-    const units = 'units' in event ? event.units : []
-    const named =
-      head && 'units' in head && units.length > 1 && isSame(units, head.units)
-        ? say('them')
-        : undefined
-    const targets = named ?? namesOn(step, units)
-    switch (event.kind) {
-      case 'pick':
-        return say('picks', { targets })
-      case 'move':
-        return event.beside === null
-          ? say('moves-to-tile', { tile: plain(event.tile) })
-          : say('moves-beside', { targets: names([event.beside]) })
-      case 'summon':
-        return say('summons', { targets: names(event.units) })
-      case 'pull':
-      case 'push':
-      case 'hit':
-        return say(doesOf(event).reached, { targets })
-      case 'swap':
-        return event.spared.length
-          ? say('brings', {
-              units: names(event.units),
-              targets: names(event.spared.map(({ unit }) => unit)),
-            })
-          : say(doesOf(event).reached, { targets })
-      case 'stop':
-      case 'hold':
-      case 'silence':
-        return lasting(say(doesOf(event).reached, { targets }), event.seconds)
-      case 'ban':
-        return lasting(say('bans', { targets }), event.seconds)
-      case 'range':
-        if (event.amount > 0 && event.units.every((unit) => unit === self)) {
-          return say('reaches-further')
-        }
-        return say(event.amount < 0 ? 'shortens' : 'lengthens', { targets })
-      case 'area':
-        return say('marks')
-      case 'seal':
-        return say('seals')
-      case 'energy':
-        return event.units.every((unit) => unit === self)
-          ? say('gains', { amount: plain(event.amount) })
-          : say('charges', { targets, amount: plain(event.amount) })
-      case 'protect': {
-        if (event.type === 'low-priority') return lasting(say('picked-last'), event.seconds)
-        const state = plain(stateName(event.type))
-        const alone = event.units.every((unit) => unit === self)
-        const key = !head
-          ? alone
-            ? 'is'
-            : 'makes'
-          : alone
-            ? 'becomes'
-            : event.units.length > 1
-              ? 'they-become'
-              : 'it-becomes'
-        const line = say(key, { state, targets: namesOn(step, units) })
-        // After a line about somebody else, "becomes" alone would read as theirs.
-        const named = head && alone && step.events.some((other) => isForOthers(other, self))
-        return lasting(
-          named ? say('does', { unit: names([self]), action: line }) : line,
-          event.seconds,
+  // Whom an event reaches, with nobody where that is the unit itself.
+  const reachedBy = (event: OpeningEvent, step: OpeningStep): readonly number[] => {
+    const units =
+      'units' in event ? event.units : event.kind === 'move' && event.beside ? [event.beside] : []
+    return units.every((unit) => unit === step.unit) ? [] : units
+  }
+
+  // What the step does, a line for each group of units it reaches. A pick is
+  // told by the arrow alone.
+  const linesOf = (step: OpeningStep): TextPart[][] => {
+    const first = (event: OpeningEvent): number =>
+      isBox(event, step) ? ORDER.length : ORDER.indexOf(event.kind)
+    const groups: { units: readonly number[]; effects: TextPart[][] }[] = []
+    const blocked: TextPart[][] = []
+    for (const event of [...step.events].sort((a, b) => first(a) - first(b))) {
+      const what = event.kind === 'pick' ? [] : [effectOf(event, step)]
+      const units = reachedBy(event, step)
+      if ('spared' in event) {
+        blocked.push(
+          ...sparedLines(text('blocked', { effect: effectName(event, step) }), event.spared),
         )
+        if (!event.units.length) continue
       }
+      const group = groups.find((other) => isSame(other.units, units))
+      if (group) group.effects.push(...what)
+      else groups.push({ units, effects: what })
     }
+    return [
+      ...groups.map(({ units, effects }) =>
+        onto(
+          effects.flatMap((effect, i) => (i ? [{ text: comma.value }, ...effect] : effect)),
+          namesOn(step, units),
+        ),
+      ),
+      ...blocked,
+    ]
   }
-
-  // An ally's stop, such as a box, which is told by what its unit cannot do and
-  // never stands first.
-  const boxOf = (step: OpeningStep): Control | undefined =>
-    step.events.find(
-      (event): event is Control =>
-        event.kind === 'stop' &&
-        event.units.some((unit) => unitOf(unit).team === unitOf(step.unit).team),
-    )
-
-  const alsoLines = (step: OpeningStep, head: OpeningEvent | undefined): TextPart[][] => {
-    const box = boxOf(step)
-    const line = (event: OpeningEvent): TextPart[] => {
-      if (event === head || ('units' in event && !event.units.length)) return []
-      if (box && event === box) {
-        const targets = names(box.units)
-        return head?.kind === 'protect' && head.seconds === box.seconds
-          ? say('cannot-act-then', { targets })
-          : lasting(say('cannot-act', { targets }), box.seconds)
-      }
-      if (box && event.kind === 'energy' && event.amount >= FULL_ENERGY) {
-        return say('out-full')
-      }
-      // A pick says whom the skill hits.
-      if (event.kind === 'hit' && head?.kind === 'pick' && isSame(event.units, head.units))
-        return []
-      return action(event, step, head)
-    }
-    const spared = (event: OpeningEvent): TextPart[][] =>
-      'spared' in event && (event !== head || event.units.length)
-        ? sparedLines(doesOf(event).spared, event.spared)
-        : []
-    return step.events.flatMap((event) => [line(event), ...spared(event)])
-  }
-
-  // A sentence of its own starts with a capital where the language has them.
-  const capital = (line: TextPart[]): TextPart[] =>
-    line.map((part, i) =>
-      i || part.team !== undefined
-        ? part
-        : { ...part, text: part.text.charAt(0).toLocaleUpperCase(lang.value) + part.text.slice(1) },
-    )
 
   const joined = (lines: readonly TextPart[][]): TextPart[] =>
     lines
@@ -324,64 +278,73 @@ export function useOpeningWords() {
       .flatMap((line, i) => (i ? [{ text: ' · ' }, ...line] : line))
 
   const wordsOf = (step: OpeningStep): StepWords => {
-    const box = boxOf(step)
-    const [head] = step.events
-      .filter((event) => event !== box)
-      .sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind))
-    const does =
-      head && 'spared' in head && !head.units.length
-        ? joined(sparedLines(doesOf(head).spared, head.spared))
-        : head
-          ? action(head, step)
-          : []
-    const skill = skillName(step.unit, step.slot)
+    const [main = [], ...rest] = linesOf(step)
+    const unit = names([step.unit])
     return {
-      says: say('does', { unit: names([step.unit]), action: does }),
+      // The arrow of a pick follows the name.
+      says: main[0]?.text.startsWith('→')
+        ? [...unit, { text: ' ' }, ...main]
+        : say('line', { name: unit, what: main }),
       under: joined([
-        skill ? plain(skill) : [],
-        ...sparedLines('passes-over', step.passedOver).map(capital),
-        ...alsoLines(step, head).map(capital),
+        [skillOf(step.unit, step.slot, levelOf(step))],
+        ...sparedLines(text('skipped'), step.passedOver),
+        ...rest,
       ]),
     }
   }
 
   const whenOf = ({ when }: OpeningStep): string =>
-    when === 'before'
-      ? text('before')
-      : when === 'turn'
-        ? text('turns')
-        : text('seconds', { seconds: time(when) })
+    text(when === 'before' ? 'before' : when === 'turn' ? 'turns' : 'after')
 
-  const noteOf = (note: OpeningNote): TextPart[] => {
+  // What a note says, and of whom.
+  const noteOf = (note: OpeningNote): { what: string; units: number[] } => {
     switch (note.kind) {
       case 'nothing':
+      case 'missed':
       case 'unread':
-        return say(note.kind, { units: names(note.units) })
+        return { what: text(note.kind), units: note.units }
       case 'waits':
-        return say(note.for === 'enemy-ultimate' ? 'waits-ultimate' : 'waits-buffs', {
-          unit: names([note.unit]),
-        })
-      case 'left-out': {
-        const unit = names([note.unit])
-        // Whoever could have been picked says more than that nobody can.
-        if (note.passedOver.length) {
-          return say('does', { unit, action: joined(sparedLines('passes-over', note.passedOver)) })
+        return {
+          what: text(note.for === 'enemy-ultimate' ? 'waits-ultimate' : 'waits-buffs'),
+          units: [note.unit],
         }
-        if (note.reason === 'alone') {
-          const tiles = plain(note.within ?? 0)
-          return say(note.within === 1 ? 'not-alone-one' : 'not-alone', { unit, tiles })
+      case 'left-out':
+        return {
+          what:
+            note.reason === 'banned'
+              ? appLabel(MECHANIC.ban, lang.value)
+              : text(REASONS[note.reason]),
+          units: [note.unit],
         }
-        return say(REASONS[note.reason], { unit })
-      }
       case 'pushed':
-        return say('acts-after-push', { unit: names([note.unit]) })
+        return { what: text('acts-after-push'), units: [note.unit] }
+      case 'tied':
       case 'cut-short':
-        return say('cut-short', { unit: names([note.unit]), by: names([note.by]) })
+        return { what: text(note.kind), units: [note.unit] }
     }
   }
 
   const steps = computed(() => (store.opening?.steps ?? []).map(wordsOf))
-  const notes = computed(() => (store.opening?.notes ?? []).map(noteOf))
 
-  return { steps, notes, text, whenOf, nameOf, imageOf, stateName, unitOf }
+  // A line for each thing said, with everyone it is said of.
+  const notes = computed(() => {
+    const said = new Map<string, number[]>()
+    const lines: TextPart[][] = []
+    for (const note of store.opening?.notes ?? []) {
+      // Whoever could have been picked says more than that nobody can.
+      if (note.kind === 'left-out' && note.passedOver.length) {
+        const what = joined(sparedLines(text('skipped'), note.passedOver))
+        lines.push(say('line', { name: names([note.unit]), what }))
+        continue
+      }
+      const { what, units } = noteOf(note)
+      said.set(what, [...(said.get(what) ?? []), ...units])
+    }
+    return [
+      ...[...said].map(([what, units]) => say('line', { name: plain(what), what: names(units) })),
+      ...lines,
+    ]
+  })
+
+  return { steps, notes, text, whenOf, nameOf, imageOf, stateName, effectName, unitOf }
 }

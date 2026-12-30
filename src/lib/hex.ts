@@ -75,3 +75,13 @@ export class Hex {
     return neighbors
   }
 }
+
+/** The hex whose centre is nearest to a point given in hex coordinates. The order of
+ * the checks decides a point halfway between two. */
+export function nearestHex(q: number, r: number, s: number): Hex {
+  const [nearQ, nearR, nearS] = [Math.round(q), Math.round(r), Math.round(s)]
+  const [offQ, offR, offS] = [Math.abs(nearQ - q), Math.abs(nearR - r), Math.abs(nearS - s)]
+  if (offS > offR && offS > offQ) return new Hex(nearQ, nearR, -nearQ - nearR)
+  if (offR > offQ) return new Hex(nearQ, -nearQ - nearS, nearS)
+  return new Hex(-nearR - nearS, nearR, nearS)
+}

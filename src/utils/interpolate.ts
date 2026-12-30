@@ -1,3 +1,4 @@
+import type { InspectTarget } from '@/lib/types/inspect'
 import type { Team } from '@/lib/types/team'
 
 // Unknown or typo'd `{key}` tokens are left as-is so they render visibly instead
@@ -7,12 +8,13 @@ export function interpolate(text: string, vars: Record<string, string | number>)
 }
 
 // A piece of a line: `marked` where the caller sets it apart, such as a name, a
-// link where `to` names a page, and a unit's name in its side's colour where
-// `team` names the side.
+// link where `to` names a page or `inspect` what a popup opens on, and a unit's
+// name in its side's colour where `team` names the side.
 export interface TextPart {
   text: string
   marked?: boolean
   to?: string
+  inspect?: InspectTarget
   team?: Team
 }
 

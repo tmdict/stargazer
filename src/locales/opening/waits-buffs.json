@@ -1,6 +1,6 @@
 {
-  "en": "{unit} waits for buffs from allies",
-  "ja": "{unit}は味方からのステータスバフを待つ",
-  "ko": "{unit}: 아군에게 받는 버프를 기다림",
-  "zh": "{unit}等待友军给予增益"
+  "en": "Waits for ally buffs",
+  "ja": "味方のバフを待つ",
+  "ko": "아군의 버프를 기다림",
+  "zh": "等待友军增益"
 }

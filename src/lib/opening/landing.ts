@@ -2,19 +2,24 @@
  * rule is one a player sees in battle, so it reads tiles and units only. */
 
 import type { Grid } from '@/lib/grid'
-import { Hex } from '@/lib/hex'
+import { Hex, nearestHex } from '@/lib/hex'
 import type { MapConfig } from '@/lib/maps'
 import { rocksOf } from '@/lib/skills/characters/kulu'
 import { mirrorHex } from '@/lib/skills/utils/symmetry'
 import { isWall, State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
-import { attacked } from './attack'
 import type { ArrivalWord, LandingWord } from './table'
 
 interface Standing {
   team: Team
   tile: number
+  // Its place in the order units act in.
+  number: number
   range: number
+  // The number of the enemy it is fighting.
+  fights?: number
+  // An area doesn't count it.
+  uncounted?: boolean
 }
 
 interface Landing {
@@ -49,7 +54,8 @@ const enemiesOf = (unit: Standing, others: readonly Standing[]): Standing[] =>
   others.filter((other) => other.team !== unit.team)
 
 // How far ahead of the other a tile lies, the way `team` faces.
-const depth = (hex: Hex, team: Team): number => hex.getDiagonal() * (team === Team.ALLY ? 1 : -1)
+export const depth = (hex: Hex, team: Team): number =>
+  hex.getDiagonal() * (team === Team.ALLY ? 1 : -1)
 const straight = (a: Hex, b: Hex): number => (a.q - b.q) ** 2 + (a.r - b.r) ** 2 + (a.s - b.s) ** 2
 
 // The tile at `hex`, wall or not, unless it is off the board.
@@ -69,16 +75,6 @@ const firstFree = (
 
 const firstGround = (tiles: readonly (number | undefined)[]): number | undefined =>
   tiles.find((tile) => tile !== undefined)
-
-// The tile whose centre is nearest to a point given in tile coordinates. The
-// order of the checks decides a point halfway between two tiles.
-function nearestHex(q: number, r: number, s: number): Hex {
-  const [nearQ, nearR, nearS] = [Math.round(q), Math.round(r), Math.round(s)]
-  const [offQ, offR, offS] = [Math.abs(nearQ - q), Math.abs(nearR - r), Math.abs(nearS - s)]
-  if (offS > offR && offS > offQ) return new Hex(nearQ, nearR, -nearQ - nearR)
-  if (offR > offQ) return new Hex(nearQ, -nearQ - nearS, nearS)
-  return new Hex(-nearR - nearS, nearR, nearS)
-}
 
 // Beside the target, on the free tile the fewest tiles away. Equally near ones
 // go in the order of `round`. With every tile taken, the nearest one all the same.
@@ -273,39 +269,55 @@ const backToOwnSide: LandingRule = ({ grid, target }) => {
   return undefined
 }
 
-/* The tile not in `taken` with the most enemies within `reach` tiles: of those
- * one that has the enemy the unit is fighting among them, then the tile of a
- * lone enemy, then the one most straight ahead. */
-export function bestTile(
+/* The tiles not in `taken` with the most of `foes` within `reach` tiles: of those
+ * those that have the enemy the unit is fighting among them, then the tile of a
+ * lone enemy, then those at the smallest angle from straight ahead. */
+function bestTiles(
   grid: Grid,
   unit: Standing,
   foes: readonly Standing[],
   reach: number,
   taken: ReadonlySet<number> = new Set(),
-): number | undefined {
-  const fighting = attacked(grid, unit, foes)
+): number[] {
   const from = grid.getHexById(unit.tile)
   const spots = foes.map((foe) => grid.getHexById(foe.tile))
-  const target = fighting && grid.getHexById(fighting.tile)
+  const fighting = foes.findIndex((foe) => foe.number === unit.fights)
+  const target = spots[fighting]
   const score = (hex: Hex): number[] => {
     const caught = spots.filter((spot) => spot.distance(hex) <= reach)
     const catches = target !== undefined && target.distance(hex) <= reach
     const lone = caught.length === 1 && caught[0]!.equals(hex)
-    return [caught.length, Number(catches), Number(lone), -Math.abs(hex.s - from.s)]
+    const ahead = (depth(hex, unit.team) - depth(from, unit.team)) / (hex.distance(from) || 1)
+    return [caught.length, Number(catches), Number(lone), ahead]
   }
-  const [best] = grid
+  const compare = (a: number[], b: number[]): number => {
+    const at = a.findIndex((value, i) => value !== b[i])
+    return at < 0 ? 0 : b[at]! - a[at]!
+  }
+  const ranked = grid
     .getAllTiles()
     .filter((tile) => !isWall(tile.state) && !taken.has(tile.hex.getId()))
     .map(({ hex }) => ({ hex, score: score(hex) }))
-    .sort((a, b) => {
-      const at = a.score.findIndex((value, i) => value !== b.score[i])
-      return at < 0 ? 0 : b.score[at]! - a.score[at]!
-    })
-  return best && best.score[0]! > 0 ? best.hex.getId() : undefined
+    .filter((spot) => spot.score[0]! > 0)
+    .sort((a, b) => compare(a.score, b.score))
+  return ranked
+    .filter((spot) => compare(ranked[0]!.score, spot.score) === 0)
+    .map(({ hex }) => hex.getId())
 }
 
-const intoBestTile: LandingRule = ({ grid, unit, others, within = -1 }) =>
-  bestTile(grid, unit, enemiesOf(unit, others), within)
+export const bestTile = (...spot: Parameters<typeof bestTiles>): number | undefined =>
+  bestTiles(...spot)[0]
+
+// Whether several tiles are the best alike.
+export const isBestTileTied = (landing: Landing): boolean =>
+  bestTiles(landing.grid, landing.unit, counted(landing), landing.within ?? -1, landing.taken)
+    .length > 1
+
+const counted = ({ unit, others }: Landing): Standing[] =>
+  enemiesOf(unit, others).filter((foe) => !foe.uncounted)
+
+const intoBestTile: LandingRule = (landing) =>
+  bestTile(landing.grid, landing.unit, counted(landing), landing.within ?? -1)
 
 const LANDINGS: Readonly<Record<LandingWord, LandingRule>> = {
   'beside-target': besideTarget,
@@ -362,22 +374,19 @@ const straightInFront = ({ grid, unit }: Landing): number =>
 
 const ownTile = ({ unit }: Landing): number => unit.tile
 
-const amongEnemies = ({ grid, unit, others, taken, within = -1 }: Landing): number | undefined =>
-  bestTile(grid, unit, enemiesOf(unit, others), within, taken)
+const amongEnemies = (landing: Landing): number | undefined =>
+  bestTile(landing.grid, landing.unit, counted(landing), landing.within ?? -1, landing.taken)
 
-// In front of the hero while an enemy is next to that tile, else round behind the
-// enemy it fights.
+// In front of the hero while the enemy it fights is next to that tile, else round
+// behind that enemy.
 const frontOrFlank = (landing: Landing): number | undefined => {
-  const { grid, unit, others, taken, within = -1 } = landing
+  const { grid, unit, others, within = -1 } = landing
   const front = straightInFront(landing)
-  const target = attacked(grid, unit, others)
+  const target = others.find((other) => other.number === unit.fights)
   if (!target) return front
-  const hex = grid.getHexById(front)
-  const besideEnemy = enemiesOf(unit, others).some(
-    (foe) => grid.getHexById(foe.tile).distance(hex) <= within,
-  )
-  if (besideEnemy) return front
-  return firstFree(placesRound({ ...landing, unit: { ...unit, tile: target.tile } }), taken)
+  const { tile } = target
+  const isBeside = grid.getHexById(tile).distance(grid.getHexById(front)) <= within
+  return isBeside ? front : nearestFree('ahead')({ ...landing, unit: { ...unit, tile } })
 }
 
 const shortOfTarget = ({ grid, unit, target }: Landing): number | undefined => {
