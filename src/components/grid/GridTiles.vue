@@ -6,6 +6,7 @@ import TileBevel from './TileBevel.vue'
 import TileHatch from './TileHatch.vue'
 import TileHatchPatterns from './TileHatchPatterns.vue'
 import SkillCornerLines from '@/components/SkillCornerLines.vue'
+import SkillLaneLines from '@/components/SkillLaneLines.vue'
 import { useArrowStyle } from '@/composables/useArrowLayer'
 import { useDragDrop } from '@/composables/useDragDrop'
 import { useGridContext } from '@/composables/useGridContext'
@@ -507,8 +508,10 @@ defineExpose({ svgEl, unitEnter, unitLeave })
           />
         </template>
 
-        <!-- Skill zone outlines and lane boundaries: on the tiles, so under the portraits -->
-        <SkillCornerLines v-if="showSkills" :corner-mark-tiles="buffMarkTiles" />
+        <template v-if="showSkills">
+          <SkillCornerLines :corner-mark-tiles="buffMarkTiles" />
+          <SkillLaneLines v-if="ctx.perspective" />
+        </template>
 
         <!-- Board information like the tile numbers, so it stays in exported images. -->
         <BuffTileMarks :tiles="buffMarks" :hex-size="ctx.hexScale * BASE_HEX_RADIUS" />

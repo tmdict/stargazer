@@ -11,7 +11,7 @@ export const protections: ReadonlyMap<string, readonly OpeningProtection[]> = ne
   [...OPENING_TABLE].map(([hero, entries]) => [
     hero,
     entries.flatMap((entry) =>
-      // Of the conditions an entry can have, a board can tell only a target.
+      // Of a skill's conditions, a board can tell only a target.
       !('stage' in entry) ||
       entry.stage === 'turn' ||
       entry.mode !== undefined ||

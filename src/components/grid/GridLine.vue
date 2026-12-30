@@ -39,8 +39,8 @@ const pathData = computed(() =>
 
 // A corner line is dashed in tile edges, as a tile outline is, starting on half a
 // dash; the round line ends lengthen and shorten dash and gap by the line's width.
-// Only the colored core is dashed: the edge under it stays whole, so the tile
-// border never shows through a gap.
+// The edge takes the same dashes, as GridArrow's does: left whole, it would fill
+// the gaps and run as a stripe over the portraits.
 const dash = computed(() => {
   if (startCorner === undefined || endCorner === undefined) return {}
   const from = ctx.layout.polygonCorners(startHex)[startCorner]
@@ -61,6 +61,7 @@ const dash = computed(() => {
       class="line-edge"
       :d="pathData"
       :stroke-width="strokeWidth + 4"
+      v-bind="dash"
       fill="none"
       opacity="0.8"
       stroke-linecap="round"

@@ -8,15 +8,13 @@ export function interpolate(text: string, vars: Record<string, string | number>)
 }
 
 // A piece of a line: `marked` where the caller sets it apart, such as a name, a
-// link where `to` names a page or `inspect` what a popup opens on, and a unit's
-// name in its side's colour where `team` names the side.
-export interface TextPart {
+// link where `to` names a page, and a unit's name in its side's colour where
+// `team` names the side. `inspect` is what a popup shows of the page `to` names.
+export type TextPart = {
   text: string
   marked?: boolean
-  to?: string
-  inspect?: InspectTarget
   team?: Team
-}
+} & ({ to?: string; inspect?: undefined } | { to: string; inspect: InspectTarget })
 
 // `text` in parts, with what stands between a pair of `**` marked.
 export function boldParts(text: string): TextPart[] {

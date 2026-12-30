@@ -1,9 +1,7 @@
-/* Plays the start of a battle: turns the opening table's entries into steps, on
- * a copy of the board. It changes nothing it is given, and words nothing: a
- * step says who did what to whom, and the board as it stands after it.
- *
- * Entries go by stage, then by the order units act in, then by their place in
- * the hero's list. What an entry does later waits in a queue by its time. */
+/* Plays the start of a battle in steps, on a copy of the board. It changes
+ * nothing it is given, and words nothing: a step says who did what to whom, and
+ * the board as it stands after it. What a skill does later waits in a queue by
+ * its time. */
 
 import { heroOf, unitData, unitRange } from '@/lib/characters/unitData'
 import { COMPANION_ID_OFFSET } from '@/lib/characters/unitIds'
@@ -52,12 +50,18 @@ export interface PlacedUnit {
   mode?: string
 }
 
+/* What keeps a unit from acting, moving or using a skill. `box`: its own side's
+ * stop. */
+export type Hindrance =
+  { kind: 'hold' | 'silence' | 'ban' } | { kind: 'stop'; type: Stop; box: boolean }
+
 /* A unit during the opening, named by its number in the order, since the same
  * id can stand on the board more than once. */
 export interface OpeningUnit extends PlacedUnit {
   number: number
   start: number
   protections: readonly { type: Protection; until: number | null }[]
+  hindrances: readonly Hindrance[]
   // Nobody can pick, hurt or move it.
   untouched?: true
 }
@@ -75,7 +79,7 @@ interface Reached {
 
 type Happening =
   | { kind: 'pick'; units: number[] }
-  | { kind: 'move'; beside: number | null; tile: number }
+  | { kind: 'move'; beside: number | null }
   | { kind: 'protect'; units: number[]; type: Protection; seconds: number | null }
   | ({ kind: 'pull' | 'push' | 'swap' | 'hit' } & Reached)
   | ({ kind: 'hold' | 'silence'; seconds: number | null } & Reached)
@@ -87,7 +91,7 @@ type Happening =
   | { kind: 'area' | 'seal'; seconds: number | null }
 
 export type OpeningEvent = Happening & {
-  // The skill it comes from, when that is not the step's own.
+  // The skill it comes from, where another set it off.
   slot?: SlotKey
   // The level of that skill, when not the first.
   level?: number
@@ -104,7 +108,7 @@ export interface OpeningStep {
   board: OpeningUnit[]
 }
 
-/* Why an entry did not happen. `later`: it depends on who is near by the time
+/* Why a skill did nothing. `later`: it depends on who is near by the time
  * a held-back first turn comes. */
 type Reason = Need | 'energy' | 'banned' | 'later'
 
@@ -122,11 +126,9 @@ export type OpeningNote =
       unit: number
       slot: SlotKey
       reason: Reason
-      // How near a teammate had to be to stop it, for 'alone'.
-      within?: number
       passedOver: Spared[]
     }
-  | { kind: 'cut-short'; unit: number; slot: SlotKey; by: number }
+  | { kind: 'cut-short'; unit: number; slot: SlotKey }
 
 export interface Opening {
   units: OpeningUnit[]
@@ -143,6 +145,7 @@ interface Playing extends OpeningUnit {
     by: Cast
     everyone: boolean
   }[]
+  hindrances: (Hindrance & { until: number | null })[]
   energy: number
   range: number
   banned: boolean
@@ -200,7 +203,7 @@ const startEnergy = (id: number): number => {
   )
 }
 
-// Whether an entry is about somebody the hero picks.
+// Whether a skill is about somebody the hero picks.
 const pointsAt = ({ needs = [], effects }: OpeningCast): boolean =>
   needs.includes('target') ||
   effects.some((effect) => effect.effect === 'pick' || ('on' in effect && effect.on !== 'self'))
@@ -253,7 +256,7 @@ const isProtectedLast = (entries: readonly (OpeningCast | OpeningWait)[] = []): 
       entry.effects.some((effect) => effect.effect === 'protect' && effect.last === true),
   )
 
-// The skill an entry's pick goes by.
+// The skill a pick goes by.
 const pickSlot = ({ slot, effects }: OpeningCast): SlotKey =>
   effects.find((effect) => effect.effect === 'pick')?.slot ?? slot
 
@@ -277,6 +280,7 @@ export function playOpening({
     start: unit.tile,
     hero: heroOf(unit.id),
     protections: [],
+    hindrances: [],
     energy: startEnergy(unit.id),
     range: unitRange(unit.id),
     banned: false,
@@ -292,18 +296,21 @@ export function playOpening({
   const queue: { time: number; place: number; run: (time: number) => void }[] = []
 
   const boardAt = (time: number): OpeningUnit[] =>
-    units.map(({ id, team, tile, slide, mode, number, start, protections, untouched }) => ({
-      id,
-      team,
-      tile: shownTile({ tile, slide }),
-      mode,
-      number,
-      start,
-      protections: protections
-        .filter(({ until }) => until === null || until > time)
-        .map(({ type, until }) => ({ type, until })),
-      untouched,
-    }))
+    units.map(
+      ({ id, team, tile, slide, mode, number, start, protections, hindrances, untouched }) => ({
+        id,
+        team,
+        tile: shownTile({ tile, slide }),
+        mode,
+        number,
+        start,
+        protections: protections
+          .filter(({ until }) => until === null || until > time)
+          .map(({ type, until }) => ({ type, until })),
+        hindrances: hindrances.filter(({ until }) => until === null || until > time),
+        untouched,
+      }),
+    )
   const start = boardAt(0)
 
   // `not` leaves out what a cast gave.
@@ -363,7 +370,7 @@ export function playOpening({
     return !unit.banned && unit.energy >= (own?.energy ?? FULL_ENERGY)
   }
 
-  // The first condition an entry fails, on the board as its cast starts.
+  // The first condition a skill fails, on the board as its cast starts.
   const reasonAgainst = ({ unit, entry, picks }: Cast, heldBack: boolean): Reason | undefined => {
     if (isUltimate(entry) && unit.banned) return 'banned'
     if (entry.energy !== undefined && unit.energy < entry.energy) return 'energy'
@@ -591,8 +598,8 @@ export function playOpening({
     // A pick made later goes by the board of its own moment.
     if (picking?.at !== undefined) Object.assign(cast, pick(unit, entry, time))
     const others = seenBy(unit, time)
-    const ends = (seconds: number | null): number | null =>
-      seconds === null ? null : time + seconds
+    const ends = (seconds: number | null, from = time): number | null =>
+      seconds === null ? null : from + seconds
     const events: OpeningEvent[] = []
     const moves: OpeningStep['moves'] = []
     // Whatever moves a unit ends the slide it was in, also a move onto its own tile.
@@ -621,7 +628,7 @@ export function playOpening({
               target !== undefined &&
               entry.effects.some((other) => other.effect === 'pick') &&
               grid.getHexById(target.tile).distance(grid.getHexById(unit.tile)) <= 2
-            events.push({ kind: 'move', beside: beside ? target.number : null, tile: unit.tile })
+            events.push({ kind: 'move', beside: beside ? target.number : null })
           }
           if (
             effect.strikesNext &&
@@ -739,8 +746,16 @@ export function playOpening({
             time,
             (by) => boxes.has(by) || (effect.effect === 'silence' && isHeldBack(by)),
           )
+          const hindrance = (box: boolean): Hindrance =>
+            effect.effect === 'stop'
+              ? { kind: 'stop', type: effect.type ?? 'stun', box }
+              : { kind: effect.effect }
           for (const other of hit) {
             const from = Math.max(time, other.boxed)
+            other.hindrances.push({
+              ...hindrance(other.team === unit.team),
+              until: ends(effect.seconds, from),
+            })
             if (effect.effect === 'silence') {
               other.silenced = Math.max(other.silenced, from + effect.seconds)
               if (other.team !== unit.team) holdBack(other)
@@ -748,7 +763,7 @@ export function playOpening({
             if (effect.effect === 'stop') {
               other.stopped = Math.max(other.stopped, from + effect.seconds)
               // An enemy's stop breaks off what the unit is in the middle of.
-              if (other.team !== unit.team) cutShort(other, unit)
+              if (other.team !== unit.team) cutShort(other)
               else {
                 other.boxed = other.stopped
                 boxes.add(cast)
@@ -765,7 +780,10 @@ export function playOpening({
         case 'ban': {
           // A ban is no control effect, so nothing protects a unit from it.
           const { hit, reached } = reach(cast, effect, [], time)
-          for (const other of hit) other.banned = true
+          for (const other of hit) {
+            other.banned = true
+            other.hindrances.push({ kind: 'ban', until: ends(effect.seconds) })
+          }
           events.push({ kind: 'ban', units: reached.units, seconds: effect.seconds })
           break
         }
@@ -828,11 +846,11 @@ export function playOpening({
   const carriesOn = ({ entry }: Cast, { slot }: OpeningEffect): boolean =>
     isUltimate(entry) && slot === undefined
 
-  const cutShort = (unit: Playing, by: Playing): void => {
+  const cutShort = (unit: Playing): void => {
     for (const cast of casts) {
       if (cast.unit !== unit || cast.cancelled || !pending(cast)) continue
       cast.cancelled = true
-      notes.push({ kind: 'cut-short', unit: unit.number, slot: cast.entry.slot, by: by.number })
+      notes.push({ kind: 'cut-short', unit: unit.number, slot: cast.entry.slot })
     }
   }
 
@@ -915,6 +933,7 @@ export function playOpening({
       start: tile,
       hero: null,
       protections: [],
+      hindrances: [],
       energy: 0,
       range: unitRange(id),
       banned: false,
@@ -1144,14 +1163,13 @@ export function playOpening({
       )
       if (!told) {
         const passedOver = reason === 'target' ? cast.passedOver : []
-        const { slot, within } = entry
-        notes.push({ kind: 'left-out', unit: unit.number, slot, reason, within, passedOver })
+        notes.push({ kind: 'left-out', unit: unit.number, slot: entry.slot, reason, passedOver })
       }
       return undefined
     }
     const by = isUltimate(entry) && answerTo(unit, time)
     if (by) {
-      notes.push({ kind: 'cut-short', unit: unit.number, slot: entry.slot, by: by.number })
+      notes.push({ kind: 'cut-short', unit: unit.number, slot: entry.slot })
       answer(by, when)
       slideOn(unit)
       return undefined

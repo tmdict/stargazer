@@ -6,6 +6,7 @@ import { computed } from 'vue'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import { unitData } from '@/lib/characters/unitData'
 import {
+  type Hindrance,
   type OpeningEvent,
   type OpeningNote,
   type OpeningStep,
@@ -13,6 +14,7 @@ import {
   type Spared,
 } from '@/lib/opening/engine'
 import { summonOf } from '@/lib/opening/summons'
+import { skillPath } from '@/lib/skillPath'
 import type { Protection } from '@/lib/skills/utils/check'
 import type { SlotKey } from '@/lib/types/skill'
 import { Team } from '@/lib/types/team'
@@ -171,6 +173,11 @@ export function useOpeningWords() {
     event.kind === 'stop' &&
     event.units.some((unit) => unitOf(unit).team === unitOf(step.unit).team)
 
+  const hindranceName = (hindrance: Hindrance): string => {
+    if (hindrance.kind !== 'stop') return appLabel(MECHANIC[hindrance.kind], lang.value)
+    return hindrance.box ? text('cannot-act') : appLabel(hindrance.type, lang.value)
+  }
+
   const effectName = (event: OpeningEvent, step: OpeningStep): string => {
     switch (event.kind) {
       case 'protect':
@@ -178,7 +185,7 @@ export function useOpeningWords() {
       case 'energy':
         return text('energy', { amount: event.amount })
       case 'stop':
-        return isBox(event, step) ? text('cannot-act') : appLabel(event.type, lang.value)
+        return hindranceName({ kind: 'stop', type: event.type, box: isBox(event, step) })
       case 'range':
         return appLabel(event.amount < 0 ? 'range-down' : 'range-up', lang.value)
       case 'pick':
@@ -210,9 +217,12 @@ export function useOpeningWords() {
   const skillOf = (unit: number, slot: SlotKey, level: number): TextPart => {
     const slug = unitData(unitOf(unit).id)?.name
     const name = slotLabel(slot, lang.value)
+    const label = level > 1 ? `${name} LV ${level}` : name
+    if (!slug) return { text: label }
     return {
-      text: level > 1 ? `${name} LV ${level}` : name,
-      inspect: slug ? { kind: 'hero', slug, linked: slot } : undefined,
+      text: label,
+      to: `${skillPath(i18n.effectiveSkillLocale, slug)}#${slot}`,
+      inspect: { kind: 'hero', slug, linked: slot },
     }
   }
 
@@ -226,11 +236,11 @@ export function useOpeningWords() {
     return level > levelOf(step) ? say('with-state', { name, state: plain(`LV ${level}`) }) : name
   }
 
-  const sparedLines = (what: string, spared: readonly Spared[]): TextPart[][] => {
+  const sparedLines = (what: readonly TextPart[], spared: readonly Spared[]): TextPart[][] => {
     const byState = new Map<Protection, number[]>()
     for (const { unit, type } of spared) byState.set(type, [...(byState.get(type) ?? []), unit])
     return [...byState].map(([type, units]) =>
-      onto(plain(what), say('with-state', { name: names(units), state: plain(stateName(type)) })),
+      onto(what, say('with-state', { name: names(units), state: plain(stateName(type)) })),
     )
   }
 
@@ -253,7 +263,7 @@ export function useOpeningWords() {
       const units = reachedBy(event, step)
       if ('spared' in event) {
         blocked.push(
-          ...sparedLines(text('blocked', { effect: effectName(event, step) }), event.spared),
+          ...sparedLines(say('blocked', { effect: effectOf(event, step) }), event.spared),
         )
         if (!event.units.length) continue
       }
@@ -269,16 +279,15 @@ export function useOpeningWords() {
         ),
       ),
       ...blocked,
-    ]
+    ].filter((line) => line.length)
   }
 
   const joined = (lines: readonly TextPart[][]): TextPart[] =>
-    lines
-      .filter((line) => line.length)
-      .flatMap((line, i) => (i ? [{ text: ' · ' }, ...line] : line))
+    lines.flatMap((line, i) => (i ? [{ text: ' · ' }, ...line] : line))
 
   const wordsOf = (step: OpeningStep): StepWords => {
-    const [main = [], ...rest] = linesOf(step)
+    // Nothing but a pick of itself leaves no line.
+    const [main = onto([], names([step.unit])), ...rest] = linesOf(step)
     const unit = names([step.unit])
     return {
       // The arrow of a pick follows the name.
@@ -287,7 +296,7 @@ export function useOpeningWords() {
         : say('line', { name: unit, what: main }),
       under: joined([
         [skillOf(step.unit, step.slot, levelOf(step))],
-        ...sparedLines(text('skipped'), step.passedOver),
+        ...sparedLines(plain(text('skipped')), step.passedOver),
         ...rest,
       ]),
     }
@@ -333,7 +342,7 @@ export function useOpeningWords() {
     for (const note of store.opening?.notes ?? []) {
       // Whoever could have been picked says more than that nobody can.
       if (note.kind === 'left-out' && note.passedOver.length) {
-        const what = joined(sparedLines(text('skipped'), note.passedOver))
+        const what = joined(sparedLines(plain(text('skipped')), note.passedOver))
         lines.push(say('line', { name: names([note.unit]), what }))
         continue
       }
@@ -346,5 +355,5 @@ export function useOpeningWords() {
     ]
   })
 
-  return { steps, notes, text, whenOf, nameOf, imageOf, stateName, effectName, unitOf }
+  return { steps, notes, text, whenOf, nameOf, imageOf, stateName, hindranceName, unitOf }
 }

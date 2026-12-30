@@ -1,17 +1,14 @@
 <script setup lang="ts">
-/* Skill lines traced along tile corners (tile and area outlines, dashed borders,
-   lane boundaries).
-   They lie on the board's surface, so GridTiles draws them in its own SVG, under
-   the artifact icons and portraits that stand above the tiles in perspective. */
+/* Skill lines along the sides of tiles: tile and area outlines and dashed borders.
+   They mark the tiles themselves, so GridTiles draws them in its own SVG, under
+   the artifact icons and portraits. */
 
 import { computed } from 'vue'
 
-import GridLine from './grid/GridLine.vue'
 import { EDGE_DASH, useArrowStyle } from '@/composables/useArrowLayer'
 import { useGridContext } from '@/composables/useGridContext'
 import { useSkillOutlines } from '@/composables/useSkillOutlines'
 import { insetPolygon, type Point } from '@/lib/layout'
-import { clipLaneBoundary } from '@/lib/skills/utils/line'
 
 const { cornerMarkTiles } = defineProps<{
   // Tiles whose corners carry another mark, as a buff tile's do.
@@ -95,27 +92,6 @@ const outlineSides = computed(() => {
 // width and strength, so it reads as part of the bordered area it continues, and
 // where it meets that area's border its dashes fall on the solid line.
 const edgeSides = computed(() => sidesOf('edge', 0, arrowStyle.value.skillBorderWidth))
-
-// A two-hex line is a lane boundary: it spans the visible cells of its lane and the
-// adjacent lane it borders, so it runs edge to edge across the shown region (the
-// whole grid outside team view).
-const laneLines = computed(() =>
-  ctx.skillLines.flatMap((line) => {
-    if (line.fromCorner === undefined || line.toCorner === undefined) return []
-    if (line.fromHexId === line.toHexId) return []
-    const laneS = ctx.grid.getHexById(line.fromHexId).s
-    const clip = clipLaneBoundary(ctx.visibleHexes, laneS, line.fromCorner)
-    if (!clip) return []
-    return [
-      {
-        ...clip,
-        color: line.color,
-        fromHex: ctx.grid.getHexById(clip.fromHexId),
-        toHex: ctx.grid.getHexById(clip.toHexId),
-      },
-    ]
-  }),
-)
 </script>
 
 <template>
@@ -140,16 +116,6 @@ const laneLines = computed(() =>
       v-bind="side.dash"
       fill="none"
       stroke-linecap="round"
-    />
-    <GridLine
-      v-for="(line, idx) in laneLines"
-      :key="idx"
-      :start-hex="line.fromHex"
-      :end-hex="line.toHex"
-      :start-corner="line.fromCorner"
-      :end-corner="line.toCorner"
-      :color="line.color"
-      :stroke-width="arrowStyle.strokeWidth"
     />
   </g>
 </template>

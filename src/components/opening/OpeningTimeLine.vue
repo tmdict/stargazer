@@ -7,13 +7,12 @@ import { computed } from 'vue'
 
 import OpeningFace from './OpeningFace.vue'
 import { useOpeningWords } from '@/composables/useOpeningWords'
-import type { OpeningStep } from '@/lib/opening/engine'
 import { useOpeningStore } from '@/stores/opening'
 
 const emit = defineEmits<{ pick: [step: number] }>()
 
 const store = useOpeningStore()
-const { text, whenOf, nameOf, imageOf, stateName, effectName } = useOpeningWords()
+const { text, whenOf, nameOf, imageOf, stateName, hindranceName } = useOpeningWords()
 
 const steps = computed(() => store.opening?.steps ?? [])
 
@@ -49,19 +48,6 @@ interface Bar {
   lane: number
 }
 
-const timeOf = ({ when }: OpeningStep): number => (typeof when === 'number' ? when : 0)
-
-// What keeps units from acting, moving or casting, and until when.
-const controls = computed(() =>
-  steps.value.flatMap((step, i) =>
-    step.events.flatMap((event) => {
-      if (!('spared' in event || event.kind === 'ban') || !('seconds' in event)) return []
-      const until = event.seconds === null ? Infinity : timeOf(step) + event.seconds
-      return [{ units: event.units, name: effectName(event, step), step: i, until }]
-    }),
-  ),
-)
-
 const rows = computed(() => {
   const units = [...(store.opening?.units ?? [])]
   for (const unit of steps.value[steps.value.length - 1]?.board ?? []) {
@@ -72,14 +58,11 @@ const rows = computed(() => {
       step.unit === unit.number ? [{ number: i + 1, at: place(i), when: whenOf(step) }] : [],
     )
     // What is on the unit at each step, by its name.
-    const held = steps.value.map((step, i) => {
+    const held = steps.value.map((step) => {
       const own = step.board.find(({ number }) => number === unit.number)
       return new Map<string, Effect>([
         ...(own?.protections ?? []).map(({ type }) => [stateName(type), 'protection'] as const),
-        ...controls.value
-          .filter((control) => control.units.includes(unit.number))
-          .filter((control) => control.step <= i && control.until > timeOf(step))
-          .map(({ name }) => [name, 'control'] as const),
+        ...(own?.hindrances ?? []).map((one) => [hindranceName(one), 'control'] as const),
       ])
     })
     const bars: Bar[] = []

@@ -1,6 +1,6 @@
 import { nextTick, onBeforeUnmount, watch, type Ref } from 'vue'
 
-import { focusedElement } from '@/utils/keyboard'
+import { holdFocus } from '@/utils/keyboard'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -44,13 +44,11 @@ export function tabTrap(surface: Ref<HTMLElement | undefined>) {
  * focus never drifts behind the dialog. Escape is the overlay's concern.
  */
 export function useFocusTrap(surface: Ref<HTMLElement | undefined>, isOpen: Ref<boolean>) {
-  let opener: HTMLElement | SVGElement | null = null
+  let release: (() => void) | null = null
 
   const giveBack = (): void => {
-    // A long press leaves focus on an earlier control, which may have
-    // scrolled off screen; the page must not jump back to it.
-    if (opener?.isConnected) opener.focus({ preventScroll: true })
-    opener = null
+    release?.()
+    release = null
   }
 
   watch(
@@ -58,7 +56,7 @@ export function useFocusTrap(surface: Ref<HTMLElement | undefined>, isOpen: Ref<
     (open) => {
       if (import.meta.env.SSR) return
       if (!open) return giveBack()
-      opener = focusedElement()
+      release = holdFocus()
       // Focusing a surface taller than the viewport would scroll its top gap
       // away.
       void nextTick(() => {

@@ -167,7 +167,8 @@ export class SkillManager {
   private skillTargets: Map<string, SkillTargetInfo> = new Map()
   // Tiles each skill instance (characterId-team) has painted, to take off again
   private skillPaintedTiles: Map<string, TilePaint[]> = new Map()
-  // Connection lines each skill instance draws (rendered by SkillTargeting and SkillCornerLines)
+  // Lines each skill instance draws (rendered by SkillTargeting, SkillCornerLines and
+  // SkillLaneLines)
   private skillLines: Map<string, SkillLine[]> = new Map()
   // Unit badges each skill instance shows (rendered by GridCharacters)
   private skillBadges: Map<string, SkillBadge[]> = new Map()

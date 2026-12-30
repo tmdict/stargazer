@@ -42,11 +42,24 @@ export function openTabOnKey(
   tabs[next]!.focus()
 }
 
-// What holds the focus, to give it back to: a board's tiles, which take it too,
-// are SVG.
+// A board's tiles take the focus too, and are SVG.
 export const focusedElement = (): HTMLElement | SVGElement | null => {
   const active = document.activeElement
   return active instanceof HTMLElement || active instanceof SVGElement ? active : null
+}
+
+// For what takes the focus as it opens: call it then, and what it returns gives
+// the focus back, to what held it or to `to`. The focus shows only if it showed
+// before. Left to itself, a browser goes by the last key and would mark a button
+// pressed with the mouse because something was typed since.
+export function holdFocus(): (to?: HTMLElement | SVGElement | null) => void {
+  const held = focusedElement()
+  const focusVisible = !!held?.matches(':focus-visible')
+  return (to = held) => {
+    // What held it may have scrolled off screen since; the page must not jump
+    // back to it.
+    if (to?.isConnected) to.focus({ preventScroll: true, focusVisible })
+  }
 }
 
 // Whether a key pressed there types a character.

@@ -89,11 +89,13 @@ function play(spots: Spots, entries: Entries, attacker = ALLY, map = 'arena1') {
     })),
     ...(passedOver.length ? { passedOver: passedOver.map((s) => names.get(s.unit)) } : {}),
   })
+  const unitAt = (name: string, step: number) =>
+    steps[step]!.board.find((unit) => unit.number === of(name))!
   return {
     steps: steps.map(line),
     notes: notes as OpeningNote[],
-    tileOf: (name: string, step = steps.length - 1) =>
-      steps[step]!.board.find((unit) => unit.number === of(name))!.tile,
+    tileOf: (name: string, step = steps.length - 1) => unitAt(name, step).tile,
+    hindrances: (name: string, step: number) => unitAt(name, step).hindrances,
     of,
   }
 }
@@ -306,7 +308,6 @@ test("an enemy's stun breaks off what a hero is in the middle of", () => {
     kind: 'cut-short',
     unit: of('puller'),
     slot: 'skill2',
-    by: of('leaper'),
   })
   expect(tileOf('one')).toBe(40)
 })
@@ -972,7 +973,7 @@ test('an answer stops one Ultimate, the first an opponent starts, a free one too
     { answerer: [ANSWER], caster: ultimate('ex'), one: ultimate() },
   )
   expect(steps.map((step) => step.unit)).toEqual(['answerer', 'one'])
-  expect(notes).toEqual([{ kind: 'cut-short', unit: of('caster'), slot: 'ex', by: of('answerer') }])
+  expect(notes).toEqual([{ kind: 'cut-short', unit: of('caster'), slot: 'ex' }])
 })
 
 // A ban let an Ultimate cast for free under another skill through.
@@ -1038,18 +1039,24 @@ test("an Ultimate's freeze ends before the next unit acts, and a stop spares wha
     [1, 'stopper', 'stop'],
     [2, 'caster', 'hit'],
   ])
-  expect(notes).toEqual([
-    { kind: 'cut-short', unit: of('caster'), slot: 'ultimate', by: of('stopper') },
-  ])
+  expect(notes).toEqual([{ kind: 'cut-short', unit: of('caster'), slot: 'ultimate' }])
 })
 
 test("an enemy's stop on a hero in a box counts from when the hero is out", () => {
-  const stop = [turn([{ effect: 'stop', on: 'group', who: 'enemies', at: 0.25, seconds: 5 }])]
-  const { steps } = play(
+  const stop = [
+    turn([
+      { effect: 'stop', on: 'group', who: 'enemies', at: 0.25, seconds: 5 },
+      { effect: 'area', at: 6, seconds: 1 },
+    ]),
+  ]
+  const { steps, hindrances } = play(
     { boxer: [2, ALLY], striker: [3, ALLY], stopper: [44, ENEMY] },
     { boxer: BOX, striker: [STRIKE], stopper: stop },
   )
   expect(steps.at(-1)).toMatchObject({ when: 8.75, unit: 'striker' })
+  // Counted from the stop itself it would be over by then.
+  const area = steps.findIndex(({ when }) => when === 6)
+  expect(hindrances('striker', area)).toMatchObject([{ kind: 'stop', box: false }])
 })
 
 test('a pick by marked tiles takes those a skill marks between a hero and its companion', () => {

@@ -11,12 +11,12 @@ GridManager                       click and hover handlers, drop handler, hex de
 ├── GridTiles                     SVG, stacked by draw order:
 │   ├── regular hexes
 │   ├── skill-highlighted hexes
-│   ├── skill corner lines
+│   ├── skill outlines             and lane lines in perspective
 │   ├── tile text
 │   └── event layer               transparent, takes every tile event
 ├── GridArtifacts                 artifact cells, own native drag
 ├── GridCharacters                HTML portraits, the drag sources
-├── SkillTargeting                SVG overlay
+├── SkillTargeting                SVG overlay, with lane lines in the flat view
 └── GridArrows                    SVG overlay, under the skill overlay
 ```
 

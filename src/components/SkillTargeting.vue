@@ -4,6 +4,7 @@ import { computed } from 'vue'
 import GridArrow from './grid/GridArrow.vue'
 import GridArrowLayer from './grid/GridArrowLayer.vue'
 import GridLine from './grid/GridLine.vue'
+import SkillLaneLines from './SkillLaneLines.vue'
 import { useArrowStyle } from '@/composables/useArrowLayer'
 import { useGridContext } from '@/composables/useGridContext'
 import { ATTR_SKILL_MODE } from '@/lib/characters/attributes'
@@ -113,9 +114,9 @@ const artifactArrowsToRender = computed(() =>
 )
 
 // Lines carry their own color, so (unlike arrows) they render for any skill, not just
-// targeting ones. Only center lines are drawn here, since they join units and rise
-// with the portraits (layerTransform); SkillCornerLines draws corner lines on the
-// tiles. A center line drops when either end is cropped.
+// targeting ones. These are the center lines, which join units and rise with the
+// portraits (layerTransform); SkillCornerLines and SkillLaneLines hold the corner
+// lines. A center line drops when either end is cropped.
 const linesToRender = computed(() =>
   ctx.skillLines
     .filter(
@@ -132,10 +133,8 @@ const linesToRender = computed(() =>
 </script>
 
 <template>
-  <GridArrowLayer
-    v-if="arrowsToRender.length || artifactArrowsToRender.length || linesToRender.length"
-    class="skill-arrow-layer"
-  >
+  <GridArrowLayer class="skill-arrow-layer">
+    <SkillLaneLines v-if="!ctx.perspective" />
     <GridLine
       v-for="(line, idx) in linesToRender"
       :key="`line-${idx}`"

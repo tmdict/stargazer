@@ -1,11 +1,12 @@
 <script setup lang="ts">
-/* A line in parts: a link where a part names a page or something a popup opens
-   on, bold where it is marked, bold in a side's colour where it names a unit of
-   that side. */
+/* A line in parts: a link where a part names a page, which a plain press shows
+   in a popup where the part says so, bold where it is marked, bold in a side's
+   colour where it names a unit of that side. */
 
 import { useInspect } from '@/composables/useInspect'
 import { Team } from '@/lib/types/team'
 import type { TextPart } from '@/utils/interpolate'
+import { answerLink } from '@/utils/linkClicks'
 
 defineProps<{ parts: readonly TextPart[] }>()
 
@@ -14,9 +15,13 @@ const { inspect } = useInspect()
 
 <template>
   <template v-for="(part, i) in parts" :key="i"
-    ><RouterLink v-if="part.to" :to="part.to">{{ part.text }}</RouterLink
-    ><button v-else-if="part.inspect" type="button" class="opens" @click="inspect(part.inspect)">
-      {{ part.text }}</button
+    ><a
+      v-if="part.inspect"
+      :href="part.to"
+      class="opens"
+      @click="answerLink($event, () => inspect(part.inspect!))"
+      >{{ part.text }}</a
+    ><RouterLink v-else-if="part.to" :to="part.to">{{ part.text }}</RouterLink
     ><strong
       v-else-if="part.team !== undefined"
       :class="part.team === Team.ALLY ? 'ally' : 'enemy'"
@@ -27,17 +32,14 @@ const { inspect } = useInspect()
 </template>
 
 <style scoped>
+/* Above a button that lies over its whole row. */
 .opens {
   position: relative;
-  padding: 0;
-  border: 0;
-  background: none;
   color: inherit;
-  font: inherit;
+  font-weight: inherit;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 2px;
-  cursor: pointer;
 }
 
 @media (hover: hover) {

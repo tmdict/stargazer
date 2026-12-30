@@ -9,6 +9,7 @@ import { useOverlay } from '@/composables/useOverlay'
 import type { PickerItem, TilePicker } from '@/composables/useTilePlacing'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import { useI18nStore } from '@/stores/i18n'
+import { holdFocus } from '@/utils/keyboard'
 
 const { picker, clearLabel = 'app.import-clear-tile' } = defineProps<{
   picker: Pick<TilePicker, 'hexId' | 'left' | 'top' | 'opener'>
@@ -39,10 +40,11 @@ useOverlay({
   onClose: () => emit('close'),
   capture: true,
 })
+const giveFocusBack = holdFocus()
 onMounted(() => root.value?.querySelector('button')?.focus({ preventScroll: true }))
 onBeforeUnmount(() => {
-  if (!root.value?.contains(document.activeElement)) return
-  ;(picker.opener as Element & HTMLOrSVGElement).focus({ preventScroll: true })
+  if (root.value?.contains(document.activeElement))
+    giveFocusBack(picker.opener as HTMLElement | SVGElement)
 })
 </script>
 

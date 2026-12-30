@@ -116,17 +116,17 @@ watch(
             class="step"
             :class="{ on: store.at === number }"
           >
+            <button
+              type="button"
+              class="open"
+              :aria-label="`${number} · ${when}`"
+              :aria-current="store.at === number ? 'step' : undefined"
+              @click="showStep(number)"
+            />
             <OpeningNumber :number="unit.number" :team="unit.team" />
             <OpeningFace :src="imageOf(unit.id)" :name="nameOf(unit.id)" :team="unit.team" />
             <span class="says">
-              <button
-                type="button"
-                class="open"
-                :aria-current="store.at === number ? 'step' : undefined"
-                @click="showStep(number)"
-              >
-                <TextParts :parts="words[number - 1]!.says" />
-              </button>
+              <span><TextParts :parts="words[number - 1]!.says" /></span>
               <small><TextParts :parts="words[number - 1]!.under" /></small>
             </span>
           </div>
@@ -185,21 +185,15 @@ h3 {
   border-radius: 8px;
 }
 
-.open {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
 /* All of the row opens its step, but for the skills named in it. */
-.open::after {
+.open {
   position: absolute;
   inset: 0;
-  content: '';
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
 }
 
 .step.on {

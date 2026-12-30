@@ -28,6 +28,12 @@ button {
   font-family: inherit;
 }
 
+/* Chrome rings a focused SVG shape after a mouse click too, where it rings any
+   other element for the keyboard alone. */
+svg :focus:not(:focus-visible) {
+  outline: none;
+}
+
 p,
 div,
 section,

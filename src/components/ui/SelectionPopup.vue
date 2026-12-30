@@ -4,7 +4,7 @@ import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, watch } from 'v
 import { tabTrap } from '@/composables/useFocusTrap'
 import { useOverlay } from '@/composables/useOverlay'
 import type { Point } from '@/lib/layout'
-import { focusedElement } from '@/utils/keyboard'
+import { holdFocus } from '@/utils/keyboard'
 import { clampX, clampY, VIEWPORT_MARGIN, viewportHeight, viewportWidth } from '@/utils/viewport'
 
 import '@/styles/content.css'
@@ -44,9 +44,9 @@ const emit = defineEmits<{
 
 const popupRef = ref<HTMLElement>()
 
-// What held the keyboard when the popup opened. Read here and not once
-// mounted, by when a child's search box may have taken the focus.
-const opener = typeof document === 'undefined' ? null : focusedElement()
+// Held here and not once mounted, by when a child's search box may have taken
+// the focus.
+const giveFocusBack = import.meta.env.SSR ? null : holdFocus()
 
 const anchor = computed<Point>(() => {
   if (props.position) return props.position
@@ -116,8 +116,7 @@ onMounted(() => {
 // The keyboard goes back to what opened the popup, unless a press outside
 // has already put it somewhere else.
 onBeforeUnmount(() => {
-  if (!popupRef.value?.contains(document.activeElement)) return
-  if (opener?.isConnected) opener.focus({ preventScroll: true })
+  if (popupRef.value?.contains(document.activeElement)) giveFocusBack?.()
 })
 onUnmounted(() => {
   window.removeEventListener('resize', onWindowResize)

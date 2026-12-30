@@ -45,7 +45,7 @@ interface Standing {
 type Keeps<T> = (unit: T, types: readonly Protection[]) => boolean
 
 /* Whom a pick passes over: what the hero's skill file says where that names the
- * pick, else the entry's rule. */
+ * pick, else the hero's own rule. */
 export const checkOf = (id: number, { by, side, passesOver }: PickRule): PickCheck | undefined => {
   if (by) {
     if (passesOver === 'nobody') return undefined

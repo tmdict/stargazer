@@ -15,7 +15,7 @@ import { isMenuPlace, useControlPlace, usePageControls } from '@/composables/use
 import { useThemeRegion } from '@/composables/useThemeRegion'
 import { MAX_NAME_LENGTH } from '@/lib/names'
 import { useI18nStore } from '@/stores/i18n'
-import { isComposing } from '@/utils/keyboard'
+import { holdFocus, isComposing } from '@/utils/keyboard'
 
 const { label, name, anchor } = defineProps<{
   label: string
@@ -56,18 +56,23 @@ const floatingStyle = useFloatingPanel(floatsFrom, panelRef, floatingOpen)
 useClosesWithDropdowns(floatingOpen, { hide: () => (open.value = false), rootRef, panelRef })
 const region = useThemeRegion(floatsFrom)
 
-const focusOpener = (): void => {
+// The box gives the focus to its button, as a click in Safari focuses none and a
+// row of the menu goes with it.
+const openerButton = (): HTMLElement | undefined => {
   const from = floatsFrom.value
-  const button = from?.matches('button') ? from : tabbable(from)[0]
-  button?.focus({ preventScroll: true })
+  return from?.matches('button') ? from : tabbable(from)[0]
 }
+let giveFocusBack: ReturnType<typeof holdFocus> | null = null
 
 watch(
   open,
   (isOpen) => {
-    if (isOpen) value.value = name
+    if (isOpen) {
+      value.value = name
+      giveFocusBack = holdFocus()
+    }
     // The focus would fall to <body> with the box.
-    else if (panelRef.value?.contains(document.activeElement)) focusOpener()
+    else if (panelRef.value?.contains(document.activeElement)) giveFocusBack?.(openerButton())
   },
   { immediate: true },
 )

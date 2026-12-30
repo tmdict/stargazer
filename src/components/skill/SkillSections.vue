@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onMounted, provide, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, provide, ref, watch } from 'vue'
 
 import SkillCharmSection from './SkillCharmSection.vue'
 import SkillDuelLink from './SkillDuelLink.vue'
@@ -78,8 +78,14 @@ const guide = onGuide ? undefined : { path: guidePath('mechanics'), hash: `#${pr
 const rootEl = ref<HTMLElement | null>(null)
 
 // The page under the popup can hold the same skills, with the same ids.
+const linkedEl = (): Element | null | undefined =>
+  props.linked && rootEl.value?.querySelector(`#${props.linked}`)
+let linkedAt = 0
 onMounted(() => {
-  if (props.linked) rootEl.value?.querySelector(`#${props.linked}`)?.scrollIntoView()
+  const el = linkedEl()
+  if (!el) return
+  el.scrollIntoView()
+  linkedAt = el.getBoundingClientRect().top
 })
 
 const sections = computed(() => {
@@ -156,6 +162,14 @@ const charm = computed(() => {
 // The skill route's guard warms a hero's notes before the page renders; the
 // modal fetches them here and they show when they arrive.
 const snippetComp = computed(() => getSkillNotes(props.slug))
+// Notes that arrive above the linked skill push it down. A reader who has moved on
+// stays put, and the few pixels the popup slides by as it opens are no move.
+watch(snippetComp, async () => {
+  const el = linkedEl()
+  if (!el || Math.abs(el.getBoundingClientRect().top - linkedAt) > 10) return
+  await nextTick()
+  el.scrollIntoView()
+})
 watch(
   () => props.slug,
   (slug) => {

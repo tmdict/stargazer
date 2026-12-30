@@ -1,13 +1,8 @@
-/* The opening table in the data pack. The boards' arrows read it as the Opening
- * list does, so it loads with the app, scrambled. The pack is pinned apart from
- * this repo and may lack the table. */
-
 import { heroOf } from '@/lib/characters/unitData'
 import packed from '@/pack/opening/table'
 import { readAttackRules, type AttackRule } from './attackRules'
 import { readOpeningTable } from './table'
 
-/* The key is what each character of the plain text, in order, became. */
 function unscrambled({ key, text }: { key: string; text: string }): string {
   const plain = [...key].sort()
   const back = new Map([...key].map((character, i) => [character, plain[i]!]))

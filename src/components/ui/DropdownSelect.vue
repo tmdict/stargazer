@@ -45,7 +45,7 @@ import { usePanelFit } from '@/composables/usePanelFit'
 import { useThemeRegion } from '@/composables/useThemeRegion'
 import { MAX_NAME_LENGTH } from '@/lib/names'
 import { useI18nStore } from '@/stores/i18n'
-import { isComposing } from '@/utils/keyboard'
+import { holdFocus, isComposing } from '@/utils/keyboard'
 import { opensElsewhere } from '@/utils/linkClicks'
 
 export interface DropdownItem {
@@ -162,8 +162,8 @@ const leave = (): void => {
   leaveList()
 }
 
-const focusTrigger = (): void =>
-  (triggerRef.value ?? tabbable(rootRef.value)[0])?.focus({ preventScroll: true })
+const triggerButton = (): HTMLElement | undefined => triggerRef.value ?? tabbable(rootRef.value)[0]
+const focusTrigger = (): void => triggerButton()?.focus({ preventScroll: true })
 
 // A closing list takes its rows off the page, and focus on one of them would
 // fall to <body>, so the trigger takes it. Focus a click has already moved
@@ -179,9 +179,14 @@ watch(open, (isOpen) => {
 })
 
 // The field leaves with the rename, and focus in it would fall to <body>.
+let giveFocusBack: ReturnType<typeof holdFocus> | null = null
+const beginRename = ({ key, label }: DropdownItem): void => {
+  giveFocusBack = holdFocus()
+  void startRename(key, label)
+}
 const endRename = (end: () => void): void => {
   end()
-  focusTrigger()
+  giveFocusBack?.(triggerButton())
 }
 
 // Without preventDefault the Enter would go on to press the trigger, which
@@ -370,7 +375,7 @@ const pressSegment = (): void => {
                     class="item-action"
                     :title="i18n.t('app.rename')"
                     :aria-label="i18n.t('app.rename')"
-                    @click="startRename(item.key, item.label)"
+                    @click="beginRename(item)"
                   >
                     <IconEdit :size="11" />
                   </button>
