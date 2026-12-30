@@ -18,7 +18,7 @@ export function useDisplayFlags(opts: { wrap?: Ref<boolean> } = {}) {
   const grids = useGrids()
   const { currentBreakpoint, showPerspective } = useBreakpoint()
 
-  const showSkills = ref(false)
+  const showSkills = ref(true)
 
   const toFlags = (): DisplayFlags => ({
     showPerspective: showPerspective.value,

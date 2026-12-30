@@ -5,7 +5,6 @@ import { useHead } from '@unhead/vue'
 
 import ArenaLists from '@/components/ArenaLists.vue'
 import DragDropProvider from '@/components/DragDropProvider.vue'
-import ArenaMapButtons from '@/components/grid/ArenaMapButtons.vue'
 import ArenaMapMenu from '@/components/grid/ArenaMapMenu.vue'
 import GridContainer from '@/components/grid/GridContainer.vue'
 import GridControls from '@/components/grid/GridControls.vue'
@@ -13,7 +12,6 @@ import SeasonNotice from '@/components/grid/SeasonNotice.vue'
 import TeamPowerDock from '@/components/grid/TeamPowerDock.vue'
 import TeamPowerPanel from '@/components/grid/TeamPowerPanel.vue'
 import DuelHeroCard from '@/components/hd/DuelHeroCard.vue'
-import DuelMapButtons from '@/components/hd/DuelMapButtons.vue'
 import DuelMapMenu from '@/components/hd/DuelMapMenu.vue'
 import HonorDuelTab from '@/components/hd/HonorDuelTab.vue'
 import MapEditor from '@/components/MapEditor.vue'
@@ -407,12 +405,11 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team', caption: step
       <div class="sections-container">
         <div ref="boardPanel" class="page-panel page-panel-primary board-panel">
           <PageControls>
-            <!-- The board's map, which the tab row or the hero list holds in the
-               wide layout. -->
+            <!-- The board's map, which the tab row holds in the wide layout. -->
             <PageControlsItem place="top" grow v-slot="{ placed }">
               <template v-if="placed && !mapEditorActive">
-                <DuelMapButtons v-if="duelShown" />
-                <ArenaMapButtons v-else />
+                <DuelMapMenu v-if="duelShown" />
+                <ArenaMapMenu v-else />
               </template>
             </PageControlsItem>
             <SeasonNotice />
@@ -464,8 +461,8 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team', caption: step
                 :artifacts="gameDataStore.artifacts"
                 :phantimals="gameDataStore.phantimals"
               >
-                <template #above-icons>
-                  <ArenaMapButtons />
+                <template #phone-settings>
+                  <ArenaMapMenu />
                 </template>
                 <template #maps>
                   <MapEditor v-model:enabled="editorEnabled" @arena-selected="handleMapChange" />

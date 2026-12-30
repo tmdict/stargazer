@@ -21,6 +21,7 @@ import type { SlShownTeam } from './SlResult.vue'
 import SlSwapCard from './SlSwapCard.vue'
 import { useInfoTip } from '@/composables/useInfoTip'
 import { useInspect } from '@/composables/useInspect'
+import type { TileBuff } from '@/lib/mapModeLists'
 import type { PlacementExplanation } from '@/lib/placement/explain'
 import type { SwapPreview } from '@/lib/pvp/generator/swapPreview'
 import type { PreviewBoard } from '@/lib/teams/preview'
@@ -30,14 +31,14 @@ import { useSlNames } from './useSlNames'
 
 const {
   team,
-  buffTiles = [],
+  buffs = [],
   engineOn = false,
   debug = false,
 } = defineProps<{
   team: Pick<SlShownTeam, 'map' | 'core' | 'flex' | 'pairs'> &
     Partial<Pick<SlShownTeam, 'games' | 'trySwap' | 'played' | 'scores' | 'refused'>>
   board: PreviewBoard | undefined
-  buffTiles?: readonly number[]
+  buffs?: readonly TileBuff[]
   why?: PlacementExplanation | null
   engineOn?: boolean
   debug?: boolean
@@ -109,7 +110,7 @@ const games = computed(() => new Intl.NumberFormat(i18n.currentLocale).format(te
 
 <template>
   <article class="sl-col" :aria-label="i18n.t('app.sl-map', { n: team.map + 1 })">
-    <SlMapBoard v-if="board" ref="board" :board :buff-tiles :why :swap="preview" />
+    <SlMapBoard v-if="board" ref="board" :board :buffs :why :swap="preview" />
     <SlFormationSwitch
       v-if="debug && board && team.played && team.scores"
       class="sl-formation-switch"

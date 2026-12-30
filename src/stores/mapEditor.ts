@@ -2,13 +2,13 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import { useArenaPick } from '@/composables/useArenaPick'
-import { buffAt, withBuffAt } from '@/lib/mapModeLists'
+import { buffsAt, withBuffAt } from '@/lib/mapModeLists'
 import { getTeamFromTileState, State } from '@/lib/types/state'
 import { useCharacterStore } from './character'
 import { useGridStore } from './grid'
 import { useGrids } from './grids'
 
-// What a press on a tile paints: a tile state, or a buff (null takes one off).
+// What a press on a tile paints: a tile state, or a buff (null takes them off).
 export type MapBrush = { state: State } | { buff: string | null }
 
 export const useMapEditorStore = defineStore('mapEditor', () => {
@@ -50,7 +50,8 @@ export const useMapEditorStore = defineStore('mapEditor', () => {
   const setHexBuff = (hexId: number, buff: string | null): void => {
     const board = grids.active!
     const deployment = getTeamFromTileState(gridStore.getTile(hexId).state) !== null
-    if ((buffAt(board.buffs, hexId) ?? null) === buff || (buff !== null && !deployment)) return
+    const held = buffsAt(board.buffs, hexId)
+    if (buff === null ? !held.length : held.includes(buff) || !deployment) return
     const buffs = withBuffAt(board.buffs, hexId, buff)
     arenaPick.drop()
     board.setBuffs(buffs)

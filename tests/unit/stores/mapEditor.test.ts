@@ -1,6 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 
+import { buffsAt } from '@/lib/mapModeLists'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
 import { useGrids } from '@/stores/grids'
@@ -90,6 +91,21 @@ describe('mapEditor buffs', () => {
 
     paint(3, { buff: null })
     expect(ctx.buffTiles).toEqual([43, 17, 29])
+  })
+
+  it('hides a tile beside its buff, and replaces that buff alone', () => {
+    const ctx = pickedBoard()
+
+    paint(3, { buff: 'hidden-tile' })
+    expect(buffsAt(ctx.buffs, 3)).toEqual(['hidden-tile', 'battle-fervor'])
+    // The placement engine counts the tile once, for the buff.
+    expect(ctx.buffTiles).toEqual([3, 43, 17, 29])
+
+    paint(3, { buff: 'swift-shadow' })
+    expect(buffsAt(ctx.buffs, 3)).toEqual(['hidden-tile', 'swift-shadow'])
+
+    paint(3, { buff: null })
+    expect(buffsAt(ctx.buffs, 3)).toEqual([])
   })
 
   it('leaves the board a mode map when a press changes nothing', () => {

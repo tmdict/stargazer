@@ -136,8 +136,8 @@ export interface GridContext {
   duelArtifacts: { ally: DuelArtifactSlot | null; enemy: DuelArtifactSlot | null }
 
   // Derived (per board)
-  // The board's buffs, its mode's list's or else its own, and their tiles
-  // together.
+  // The board's buffs, its mode's list's or else its own, and the tiles a hero
+  // is stronger on.
   buffs: readonly TileBuff[]
   buffTiles: readonly number[]
   layout: Layout

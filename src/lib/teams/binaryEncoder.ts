@@ -54,8 +54,8 @@ import type { BoardState, GridState } from './gridStateSerializer'
  * - phantimal companions: count (4) + 13 bits/entry: hexId 6 · owner local
  *   id 4 · companion index N 2 · team 1
  * - buff tiles: count (6) + 12 bits/entry: hexId 6 · buff id 6 (wire
- *   registry). The Arena board alone carries them: a team mode's boards take
- *   their buffs from the mode's map list.
+ *   registry), one entry for each buff of a tile. The Arena board alone carries
+ *   them: a team mode's boards take their buffs from the mode's map list.
  *
  * GridState keeps phantimal companions in `s` as band-local values
  * (N * 10000 + L); the encoder splits them into their own section and the
@@ -114,6 +114,9 @@ const MAX_ATTR_VALUE = (1 << ATTR_VALUE_BITS) - 1
 const BUFF_ID_BITS = 6 // Supports buff ids 1-63
 const BUFF_COUNT_BITS = 6
 const MAX_BUFF_COUNT = (1 << BUFF_COUNT_BITS) - 1 // 63
+// The one number a buff row's order goes by: its tile, then its buff.
+const buffRowRank = ([hexId, buffId]: readonly number[]): number =>
+  (hexId! << BUFF_ID_BITS) | buffId!
 
 const SECTION_TILES = 0x01
 const SECTION_CHARACTERS = 0x02
@@ -267,16 +270,19 @@ function validateGridState(state: GridState): GridState {
     }
   }
 
-  // A tile holds one buff, so its first row wins; rows go out in tile order.
+  // A tile holds each buff once; rows go out in tile order, then buff id order.
   if (state.b && Array.isArray(state.b)) {
-    const buffed = new Set<number>()
-    const b = filterRows(state.b, 'buff tile', MAX_BUFF_COUNT, ([hexId, buffId]) => {
-      if (!inRange(hexId, 1, 63) || buffed.has(hexId!)) return false
+    const seen = new Set<number>()
+    const b = filterRows(state.b, 'buff tile', MAX_BUFF_COUNT, (row) => {
+      const [hexId, buffId] = row
+      if (!inRange(hexId, 1, 63)) return false
       if (buffId === undefined || buffKeyByWireId(buffId) === undefined) return false
-      buffed.add(hexId!)
+      const rank = buffRowRank(row)
+      if (seen.has(rank)) return false
+      seen.add(rank)
       return true
     })
-    if (b) validated.b = b.sort((one, other) => one[0]! - other[0]!)
+    if (b) validated.b = b.sort((one, other) => buffRowRank(one) - buffRowRank(other))
   }
 
   return validated
@@ -568,9 +574,11 @@ function decodeBoard(reader: BitReader): BoardState | null {
     for (let i = 0; i < count; i++) {
       const hexId = reader.readBits(HEX_ID_BITS)
       const buffId = reader.readBits(BUFF_ID_BITS)
-      if (hexId <= last || buffKeyByWireId(buffId) === undefined) return null
-      last = hexId
-      board.b.push([hexId, buffId])
+      const row = [hexId, buffId]
+      const rank = buffRowRank(row)
+      if (!hexId || rank <= last || buffKeyByWireId(buffId) === undefined) return null
+      last = rank
+      board.b.push(row)
     }
   }
 

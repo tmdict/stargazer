@@ -64,12 +64,11 @@ const clearIcons = (): void => {
 // the pill's clear button has removed itself by the time its click arrives.
 // While a dropdown in the strip is open, a click outside it is only its
 // dismissal; the host's dropdowns are slot content, so the open one is found
-// by its trigger's aria-expanded. A click in the host's row above the icons
-// is left alone too, since that row holds no filter.
+// by its trigger's aria-expanded.
 function handleStripClick(e: MouseEvent) {
   if (!hasActiveFilter.value) return
   if ((e.currentTarget as HTMLElement).querySelector('[aria-expanded="true"]')) return
-  if ((e.target as HTMLElement).closest('a, button, [role="group"], .above-icons')) return
+  if ((e.target as HTMLElement).closest('a, button, [role="group"]')) return
   clearIcons()
   mechanicFilter.value = null
 }
@@ -95,9 +94,9 @@ function handleStripClick(e: MouseEvent) {
         />
       </PageControlsItem>
     </div>
-    <div v-if="$slots['above-icons']" class="above-icons picker-strip-row">
-      <PageControlsItem place="settings"><slot name="above-icons" /></PageControlsItem>
-    </div>
+    <PageControlsItem v-if="$slots['phone-settings']" place="settings" v-slot="{ placed }">
+      <slot v-if="placed" name="phone-settings" />
+    </PageControlsItem>
     <div v-if="factionOptions.length > 0" class="icons-row">
       <PageControlsItem place="filters" v-slot="{ placed }">
         <ControlButton
@@ -134,10 +133,6 @@ function handleStripClick(e: MouseEvent) {
 
 .filter-strip.resettable {
   cursor: pointer;
-}
-
-.filter-strip.resettable .above-icons {
-  cursor: auto;
 }
 
 .icons-row {

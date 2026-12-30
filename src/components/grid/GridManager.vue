@@ -17,7 +17,7 @@ import { usePlacementTips } from '@/composables/usePlacementTips'
 import { useSelectionState } from '@/composables/useSelectionState'
 import { hasCharacter, teamHasOpenSlot } from '@/lib/characters/character'
 import type { Hex } from '@/lib/hex'
-import { buffAt } from '@/lib/mapModeLists'
+import { buffsAt } from '@/lib/mapModeLists'
 import { getTeamFromTileState } from '@/lib/types/state'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
@@ -86,12 +86,12 @@ const {
   hovered: buffTileCard,
   show: showBuffTileCard,
   hide: hideBuffTileCard,
-} = useGridHoverTooltip<string, Element>(() => [ctx.placements, ctx.buffs])
+} = useGridHoverTooltip<string[], Element>(() => [ctx.placements, ctx.buffs])
 
 const handleTileEnter = (event: MouseEvent, hexId: number) => {
-  if (props.info.buffTiles && !hasCharacter(ctx.grid, hexId)) {
-    showBuffTileCard(event, buffAt(ctx.buffs, hexId))
-  }
+  if (!props.info.buffTiles || hasCharacter(ctx.grid, hexId)) return
+  const buffs = buffsAt(ctx.buffs, hexId)
+  if (buffs.length) showBuffTileCard(event, buffs)
 }
 
 /* The Opening list's steps after Start are a copy to look at. Any press on the
@@ -308,7 +308,7 @@ onUnmounted(() => unregisterBoard(ctx.id))
 
   <BuffTileTooltip
     v-if="buffTileEl && buffTileCard"
-    :buff="buffTileCard"
+    :buffs="buffTileCard"
     :target-element="buffTileEl"
     :editing="isMapEditorMode"
   />

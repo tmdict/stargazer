@@ -41,7 +41,7 @@ import { decomposeUnitId } from '@/lib/characters/unitBand'
 import { DUEL_ATTR_EQUIPMENT, DUEL_ATTR_TIER, DUEL_TIERS, type DuelTier } from '@/lib/hd/board'
 import { hasDuelTierChoice } from '@/lib/hd/units'
 import { STANDING_POINTER_HEIGHT, type Point, type UnitStand } from '@/lib/layout'
-import { buffAt } from '@/lib/mapModeLists'
+import { buffsAt } from '@/lib/mapModeLists'
 import { SKILL_MODES, type SkillMode } from '@/lib/skills/skillModes'
 import type { CharacterType } from '@/lib/types/character'
 import type { PhantimalType } from '@/lib/types/phantimal'
@@ -99,9 +99,9 @@ const { liftedHexId, liftedGridId, setLiftedHex, clearLiftedHex } = useSelection
 // any placement change, since an icon removed/swapped from under a still cursor
 // fires no mouseleave.
 type HoverCard =
-  | { kind: 'hero'; hero: CharacterType; buff?: string; duel?: DuelMark }
-  | { kind: 'phantimal'; phantimal: PhantimalType; buff?: string }
-  | { kind: 'buff'; buff: string }
+  | { kind: 'hero'; hero: CharacterType; buffs?: string[]; duel?: DuelMark }
+  | { kind: 'phantimal'; phantimal: PhantimalType; buffs?: string[] }
+  | { kind: 'buff'; buffs: string[] }
 const {
   hoveredEl,
   hovered: hoveredCard,
@@ -291,18 +291,17 @@ const spoken = (hexId: number, characterId: number) => {
 // Hover runs on readonly boards too: the card is pure information gated by
 // the pref alone, and the emits just report the pointer; listeners own their
 // interactivity policy (GridTiles ignores these on readonly).
-// A unit's own card names the buff tile it stands on. A unit with no card of
-// its own shows the buff's card, unless it is an ally whose card is Placement
-// tips', which already names the tile.
+// A unit's own card names the buffs of the tile it stands on. A unit with no
+// card of its own shows the buffs' card, unless it is an ally while Placement
+// tips is on, whose card would open in the same place.
 const hoverCardAt = (hexId: number, characterId: number): HoverCard | undefined => {
   const enemy = getCharacterTeam(ctx.grid, hexId) === Team.ENEMY
-  const buff = props.showBuffTiles ? buffAt(ctx.buffs, standOf(hexId).tile) : undefined
+  const buffs = props.showBuffTiles ? buffsAt(ctx.buffs, standOf(hexId).tile) : []
   const card = props.showHover || (props.showRules && enemy) ? cardAt(characterId) : undefined
   const duel = duelMarkAt(hexId)
   const own = card?.kind === 'hero' && duel ? { ...card, duel } : card
-  if (buff === undefined) return own
-  if (own) return { ...own, buff }
-  return props.showRules && !enemy ? undefined : { kind: 'buff', buff }
+  if (own) return { ...own, buffs }
+  return !buffs.length || (props.showRules && !enemy) ? undefined : { kind: 'buff', buffs }
 }
 
 const handleMouseEnter = (event: MouseEvent, hexId: number, characterId: number) => {
@@ -732,7 +731,7 @@ const liftedMode = computed(() =>
         :trial="hoveredCard.duel.trial"
         :piece="hoveredCard.duel.piece?.label"
       />
-      <BuffTileText v-if="hoveredCard.buff" :buff="hoveredCard.buff" heading />
+      <BuffTileText v-for="buff in hoveredCard.buffs" :key="buff" :buff />
     </CharacterTooltip>
     <PhantimalTooltip
       v-else-if="hoveredEl && hoveredCard?.kind === 'phantimal'"
@@ -740,11 +739,11 @@ const liftedMode = computed(() =>
       :target-element="hoveredEl"
       :hint="hoverHint"
     >
-      <BuffTileText v-if="hoveredCard.buff" :buff="hoveredCard.buff" heading />
+      <BuffTileText v-for="buff in hoveredCard.buffs" :key="buff" :buff />
     </PhantimalTooltip>
     <BuffTileTooltip
       v-else-if="hoveredEl && hoveredCard?.kind === 'buff'"
-      :buff="hoveredCard.buff"
+      :buffs="hoveredCard.buffs"
       :target-element="hoveredEl"
     />
   </div>

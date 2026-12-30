@@ -1,6 +1,6 @@
 # Teams
 
-The Teams page (`/teams`) edits several boards at once and keeps a library of saved teams. A mode is a board count, `1v1` to `5v5` for one to five boards, and each mode keeps its own working team, so switching modes never loses work. Within a mode, a type such as Supreme League, Guild Duel or Treasure Rush is a named list of maps, one per board.
+The Teams page (`/teams`) edits several boards at once and keeps a library of saved teams. A mode is a board count, `1v1` to `5v5` for one to five boards, and each mode keeps its own working team, so switching modes never loses work. Within a mode, a type such as Supreme League, Supreme Arena, Guild Duel or Treasure Rush is a named list of maps, one per board.
 
 What makes the page tricky is that the same team data enters from many places (the mode's autosave, a saved team, a share link, a one-sided load, a screenshot import), and all of them must end up as boards that obey the same rules.
 
@@ -29,7 +29,7 @@ Every stored form of a team, whether a mode's autosave, a saved team or a backup
 
 ## Modes and types
 
-`src/lib/teams/modes.ts` defines both. Board counts are unique across modes, so a mode key, a board count, an autosave slot and a link's mode id all name the same thing. The page's picker names a mode by its number of maps. An in-game mode that uses existing board counts is a list in `src/data/maps.json`, a `TEAM_VARIANTS` row and a label, not a new mode, and never reaches storage or links. A type names the modes it is played in: Supreme League only `5v5`, Treasure Rush `2v2` to `5v5` with the same map on every board. Each type keeps its list in `src/data/maps.json`, which also gives the Arena its map buttons.
+`src/lib/teams/modes.ts` defines both. Board counts are unique across modes, so a mode key, a board count, an autosave slot and a link's mode id all name the same thing. The page's picker names a mode by its number of maps. An in-game mode that uses existing board counts is a list in `src/data/maps.json`, a `TEAM_VARIANTS` row and a label, not a new mode, and never reaches storage or links. A type names the modes it is played in: Supreme League only `5v5`, Supreme Arena and Guild Duel only `3v3`, Treasure Rush `2v2` to `5v5` with the same map on every board. Each type keeps its list in `src/data/maps.json`, which also gives the Arena its map menu.
 
 A team's type is never stored. `matchVariant` compares the boards' maps, in order, against the default list and then the mode's types, and the result is either a type, the default, or nothing for hand-picked maps. Because it is derived, a season that changes the Supreme League map list only edits that one list, in `src/data/maps.json`: saved teams keep their maps and stop reading as Supreme League.
 
@@ -40,6 +40,19 @@ The lists also carry the buff tiles, since the game gives a buff to a mode's boa
   "sl": [
     { "map": "arena1" },
     { "map": "preset-sr9", "buffs": [{ "id": "battle-fervor", "tiles": [4, 42] }] }
+  ],
+  "sa": [
+    {
+      "map": "preset-sr10",
+      "buffs": [{ "id": "hidden-tile", "tiles": [28, 35, 42, 44, 45, 1, 2, 4, 11, 18] }]
+    },
+    {
+      "map": "preset-sr9",
+      "buffs": [
+        { "id": "hidden-tile", "tiles": [1, 4, 7, 39, 42, 45] },
+        { "id": "battle-fervor", "tiles": [4, 42] }
+      ]
+    }
   ],
   "gd": [
     {
@@ -62,15 +75,17 @@ The lists also carry the buff tiles, since the game gives a buff to a mode's boa
 }
 ```
 
-| Field            | Type            | Rule                                                                                                          |
-| ---------------- | --------------- | ------------------------------------------------------------------------------------------------------------- |
-| `sl`, `gd`, `tr` | list            | A type's boards in board order, under its `TEAM_VARIANTS` key; one entry when every board plays the same map. |
-| `map`            | string          | The map's file name under `src/data/arena/`, at most once in a list.                                          |
-| `buffs`          | list, optional  | The board's buffs; missing means none.                                                                        |
-| `buffs[].id`     | string          | The name of the buff's text under `src/locales/buff/`: the game's own sentence for it in each app locale.     |
-| `buffs[].tiles`  | list of numbers | The tiles it sits on, each an ally or enemy tile of the map and in no other buff of the board, in any order.  |
+| Field                  | Type            | Rule                                                                                                                              |
+| ---------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `sl`, `sa`, `gd`, `tr` | list            | A type's boards in board order, under its `TEAM_VARIANTS` key; one entry when every board plays the same map.                     |
+| `map`                  | string          | The map's file name under `src/data/arena/`, at most once in a list.                                                              |
+| `buffs`                | list, optional  | The board's buffs; missing means none.                                                                                            |
+| `buffs[].id`           | string          | The name of the buff's text under `src/locales/buff/`: the game's own sentence for it in each app locale.                         |
+| `buffs[].tiles`        | list of numbers | The tiles it sits on, each an ally or enemy tile of the map, in any order. Only `hidden-tile` can share a tile with another buff. |
 
-`src/lib/mapModeLists.ts` refuses a list that breaks a rule when it loads.
+The order of the lists is the order of the Arena's map menu. `src/lib/mapModeLists.ts` refuses a list that breaks a rule when it loads.
+
+The buff `hidden-tile` gives its hero nothing: it hides the hero from the other player until the battle starts. The board marks it in blue, and the placement engine does not count a hero on it. A hidden tile can hold one other buff as well, whose marks then take turns with the blue ones round the tile.
 
 A board's serialized tile states (`t`) are authoritative. Restoring resets every tile and replays `t`, so a team on a map that no longer exists still loads, previews and exports. For a board saved without a map key, or with the key of a map that no longer exists, `resolveBoardMap` picks the preset its tiles reproduce; failing that the board keeps its key, or takes the default map when it has none.
 

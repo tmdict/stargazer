@@ -113,6 +113,7 @@
   --placement-ring-named: #e0b230;
   --placement-name: var(--color-header-gold);
   --buff-tile: #eeb000;
+  --hidden-tile: var(--skill-blue);
   --tile-wall-blocked: #858b91;
   --tile-wall-breakable: #a0a59d;
   --tile-hatch-blocked: transparent;
@@ -403,6 +404,7 @@
   --placement-ring-named: var(--color-warning);
   --placement-name: var(--color-warning);
   --buff-tile: #f2c94c;
+  --hidden-tile: var(--skill-blue);
   --tile-artifact-fill-hover: rgba(255, 255, 255, 0.16);
   --tile-wall-blocked: var(--tile-stroke);
   --tile-wall-breakable: var(--tile-stroke);

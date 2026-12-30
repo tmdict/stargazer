@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* The Honor Duel board's map as the tab row's menu, `Honor Duel I` to `V`. */
+/* The Honor Duel board's map as a menu, `Honor Duel I` to `V`. */
 
 import { computed } from 'vue'
 

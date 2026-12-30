@@ -10,7 +10,7 @@ import { inSynergyBand } from '@/lib/characters/synergy'
 import { decomposeUnitId } from '@/lib/characters/unitBand'
 import { COMPANION_ID_OFFSET, PHANTIMAL_ID_OFFSET } from '@/lib/characters/unitIds'
 import { type GridTile } from '@/lib/grid'
-import type { TileBuff } from '@/lib/mapModeLists'
+import { withBuffAt, type TileBuff } from '@/lib/mapModeLists'
 import { CURRENT_SEASON } from '@/lib/seasonal'
 import { buffKeyByWireId, buffWireIdByKey } from '@/lib/teams/wire'
 import { State } from '@/lib/types/state'
@@ -25,7 +25,7 @@ export interface GridState {
   y?: number[][] // synergy-band units, hero plus its companions: [hexId, localUnitId, team] (locals reuse c's id space: hero = base id, companion = N*10000+base)
   u?: number[][] // hero upgrade attrs (lib/characters/attributes): [team, characterId, attrId, value], sorted, non-default only
   d?: number // display flags: bit-packed (packDisplayFlags)
-  b?: number[][] // buff tiles: [hexId, buffId], in tile order (the Arena board alone; binary codec only)
+  b?: number[][] // buff tiles: [hexId, buffId], in tile then id order (the Arena board alone; binary codec only)
 }
 
 /* What a unit row's id (the second field of a c, s or y row) names. The three
@@ -57,25 +57,24 @@ export interface DisplayFlags {
 }
 
 /* A board's buffs as `b` rows and back. A buff without a wire id, or a row
- * whose id names no buff, is left out, and a tile's first row is its buff. */
+ * whose id names no buff, is left out, and buffs that cannot share a tile
+ * replace each other there as they do in the Map Editor. */
 const buffRows = (buffs: readonly TileBuff[]): number[][] =>
   buffs
     .flatMap(({ id, tiles }) => {
       const buffId = buffWireIdByKey(id)
       return buffId === undefined ? [] : tiles.map((hexId) => [hexId, buffId])
     })
-    .sort((one, other) => one[0]! - other[0]!)
+    .sort((one, other) => one[0]! - other[0]! || one[1]! - other[1]!)
 
 export const buffsFromRows = (rows: readonly number[][]): TileBuff[] => {
-  const tilesById = new Map<string, number[]>()
-  const buffed = new Set<number>()
+  let buffs: TileBuff[] = []
   for (const [hexId, buffId] of rows) {
     const id = buffId === undefined ? undefined : buffKeyByWireId(buffId)
-    if (hexId === undefined || id === undefined || buffed.has(hexId)) continue
-    buffed.add(hexId)
-    tilesById.set(id, [...(tilesById.get(id) ?? []), hexId])
+    if (hexId === undefined || id === undefined) continue
+    buffs = withBuffAt(buffs, hexId, id)
   }
-  return [...tilesById].map(([id, tiles]) => ({ id, tiles }))
+  return buffs
 }
 
 export function serializeGridState(

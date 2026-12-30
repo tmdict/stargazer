@@ -7,6 +7,7 @@ import TileSwatch from '@/components/grid/TileSwatch.vue'
 import HelpLink from '@/components/ui/HelpLink.vue'
 import IconFill from '@/components/ui/IconFill.vue'
 import ToggleChip from '@/components/ui/ToggleChip.vue'
+import type { Point } from '@/lib/layout'
 import { BUFF_IDS } from '@/lib/mapModeLists'
 import { State } from '@/lib/types/state'
 import { useI18nStore } from '@/stores/i18n'
@@ -29,13 +30,12 @@ const SWATCH_CORNERS = [
   { x: 14, y: 15 },
 ]
 const SWATCH_POINTS = SWATCH_CORNERS.map(({ x, y }) => `${x},${y}`).join(' ')
-const BUFF_MARK = [{ hexId: 0, corners: SWATCH_CORNERS }]
 
 interface BrushOption {
   key: string
   brush: MapBrush
   state: State
-  marked: boolean
+  marks: { hexId: number; buffs: string[]; corners: Point[] }[]
   labelKey: string
 }
 
@@ -43,7 +43,7 @@ const tile = (state: State, labelKey: string): BrushOption => ({
   key: `state-${state}`,
   brush: { state },
   state,
-  marked: false,
+  marks: [],
   labelKey,
 })
 
@@ -53,18 +53,16 @@ const buff = (id: string | null, labelKey: string): BrushOption => ({
   key: `buff-${id}`,
   brush: { buff: id },
   state: State.AVAILABLE_ALLY,
-  marked: id !== null,
+  marks: id === null ? [] : [{ hexId: 0, buffs: [id], corners: SWATCH_CORNERS }],
   labelKey,
 })
 
-const tileOptions: BrushOption[] = [
+const brushOptions: BrushOption[] = [
   tile(State.DEFAULT, 'app.empty'),
   tile(State.AVAILABLE_ALLY, 'app.ally-tile'),
   tile(State.AVAILABLE_ENEMY, 'app.enemy-tile'),
   tile(State.BLOCKED, 'app.blocked'),
   tile(State.BLOCKED_BREAKABLE, 'app.breakable'),
-]
-const buffOptions: BrushOption[] = [
   ...BUFF_IDS.map((id) => buff(id, `app.${id}`)),
   buff(null, 'app.no-buff'),
 ]
@@ -99,14 +97,9 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
 
       <p v-if="editorEnabled" class="editor-description">{{ i18n.t('app.editor-tip') }}</p>
 
-      <div
-        v-for="(options, row) in [tileOptions, buffOptions]"
-        :key="row"
-        class="state-options"
-        :class="{ 'buff-options': row === 1 }"
-      >
+      <div class="state-options">
         <button
-          v-for="option in options"
+          v-for="option in brushOptions"
           :key="option.key"
           class="state-button"
           :class="{ active: isPicked(option) }"
@@ -117,7 +110,7 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
           <div class="hex-preview">
             <svg width="60" height="60" viewBox="0 0 60 60">
               <TileSwatch :state="option.state" :points="SWATCH_POINTS" />
-              <BuffTileMarks v-if="option.marked" :tiles="BUFF_MARK" :hex-size="19" />
+              <BuffTileMarks :tiles="option.marks" :hex-size="19" />
             </svg>
           </div>
           <span class="state-label">{{ i18n.t(option.labelKey) }}</span>
@@ -196,12 +189,8 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-bottom: 0.5rem;
-  justify-content: center;
-}
-
-.buff-options {
   margin-bottom: 1.5rem;
+  justify-content: center;
 }
 
 .state-button {
@@ -301,11 +290,9 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
 
 @media (max-width: 768px) {
   .state-options {
-    gap: 0.35rem;
-    margin-bottom: 0.35rem;
-  }
+    --brush-gap: 0.35rem;
 
-  .buff-options {
+    gap: var(--brush-gap);
     margin-bottom: 1rem;
   }
 
@@ -314,7 +301,8 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
     padding: 0.5rem;
     min-width: 0;
     max-width: none;
-    flex: 1 1 0;
+    /* Five to a row. */
+    flex: 0 0 calc((100% - 4 * var(--brush-gap)) / 5);
   }
 
   .hex-preview svg {

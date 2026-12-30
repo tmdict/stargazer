@@ -157,6 +157,6 @@ describe('useArenaPersistence', () => {
     grids.arenaPick = null
     ctx.setBuffs([{ id: 'swift-shadow', tiles: [3] }])
     persistence.flush()
-    expect(saved().b).toEqual([[3, 2]])
+    expect(saved().b).toEqual([[3, 3]])
   })
 })

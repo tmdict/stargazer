@@ -90,8 +90,8 @@ const handleCharacterClick = (character: CharacterType) => {
         <template #menus>
           <RosterMenu manage large @manage="requestTab('rosters')" />
         </template>
-        <template v-if="$slots['above-icons']" #above-icons>
-          <slot name="above-icons" />
+        <template v-if="$slots['phone-settings']" #phone-settings>
+          <slot name="phone-settings" />
         </template>
       </CharacterFilterStrip>
 

@@ -1,5 +1,4 @@
-/* Honor Duel's maps and the one the board is on, for the board's two map
- * controls: the strip of buttons and the tab row's menu. */
+/* Honor Duel's maps and the one the board is on, for the board's map menu. */
 
 import { computed } from 'vue'
 

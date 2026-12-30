@@ -5,7 +5,7 @@ import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useI18nStore } from '@/stores/i18n'
 
 defineProps<{
-  buff: string
+  buffs: string[]
   targetElement: Element
   // The Map Editor shows the marks whatever Grid Info says, so its card leaves
   // the Grid Info hint out.
@@ -22,7 +22,7 @@ const i18n = useI18nStore()
         :name="i18n.t('app.buff-tile')"
         :hint="editing ? undefined : i18n.t('app.turn-off-buff-tiles')"
       >
-        <BuffTileText :buff />
+        <BuffTileText v-for="buff in buffs" :key="buff" :buff />
       </TooltipCard>
     </template>
   </TooltipPopup>

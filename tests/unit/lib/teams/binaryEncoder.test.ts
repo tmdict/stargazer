@@ -109,7 +109,7 @@ describe('binaryEncoder', () => {
       ).toBeNull()
     })
 
-    it('rejects buff rows out of tile order, which two rows for one tile are', () => {
+    it('rejects buff rows out of order, which the same buff twice on a tile is', () => {
       const bytes = v2Bytes((push) => {
         push(0, 3) // arena
         push(0, 3)
@@ -120,7 +120,7 @@ describe('binaryEncoder', () => {
         push(3, 6) // tile 3
         push(1, 6)
         push(3, 6) // tile 3 again
-        push(2, 6)
+        push(1, 6)
       })
       expect(decodeLink(bytes)).toBeNull()
     })
@@ -197,10 +197,11 @@ describe('binaryEncoder', () => {
       ],
       b: [
         [3, 1],
-        [17, 2],
+        [3, 2],
+        [17, 3],
       ],
     }
-    const GOLDEN_BUFF_ENCODED = 'gAUQKAyJIgxBJAA'
+    const GOLDEN_BUFF_ENCODED = 'gAUQKAyJMgzBIEQD'
 
     // A phantimal's companion, levels below zero and a skill mode.
     const GOLDEN_COMPANION_BOARD: BoardState = {
@@ -273,18 +274,20 @@ describe('binaryEncoder', () => {
       })
     })
 
-    it('keeps one known buff per tile, in tile order', () => {
+    it('keeps each known buff once per tile, in tile and then id order', () => {
       const result = roundTrip({
         b: [
           [17, 2],
           [3, 63], // no such buff
-          [17, 1], // tile 17 again
+          [17, 1],
+          [17, 2], // on the tile already
           [3, 1],
         ],
       })
       expect(result).toEqual({
         b: [
           [3, 1],
+          [17, 1],
           [17, 2],
         ],
       })

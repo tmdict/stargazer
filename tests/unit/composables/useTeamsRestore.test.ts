@@ -99,21 +99,21 @@ describe('useTeamsRestore', () => {
     await nextTick() // let autosave mirror the edits
     const savedFive = readEnvelope(storage, '5v5').data
 
-    // Switch to 3v3: clean slate on Guild Duel, correct shape, 5v5 slot untouched.
+    // Switch to 3v3: clean slate on Supreme Arena, correct shape, 5v5 slot untouched.
     restore.switchMode('3v3')
     expect(grids.contexts).toHaveLength(3)
-    expect(currentMaps(grids)).toEqual(TEAM_VARIANTS.gd.maps)
-    expect(restore.variant.value).toBe('gd')
+    expect(currentMaps(grids)).toEqual(TEAM_VARIANTS.sa.maps)
+    expect(restore.variant.value).toBe('sa')
     const fiveBoards = decodeBoards(readEnvelope(storage, '5v5').data)
     expect(fiveBoards.boards[0]!.c).toEqual([[1, 11, Team.ALLY]])
     expect(fiveBoards.boards[2]!.c).toEqual([[4, 12, Team.ALLY]])
     const threeBoards = decodeBoards(readEnvelope(storage, '3v3').data)
     expect(threeBoards.boards.every((b) => !b.c)).toBe(true)
 
-    // Edit 3v3 (board 0 is arena1, so the hex is placeable), then bounce
-    // through the other mode and back.
+    // Edit 3v3 (ally tile 1 is on its board 0's map), then bounce through the
+    // other mode and back.
     grids.setActive(0)
-    expect(character.placeCharacterOnHex(3, 13, Team.ALLY)).toBe(true)
+    expect(character.placeCharacterOnHex(1, 13, Team.ALLY)).toBe(true)
     await nextTick()
     restore.switchMode('1v1')
     restore.switchMode('5v5')
@@ -125,7 +125,7 @@ describe('useTeamsRestore', () => {
     // 3v3 kept its own edit.
     restore.switchMode('3v3')
     const threeAfter = decodeBoards(readEnvelope(storage, '3v3').data)
-    expect(threeAfter.boards[0]!.c).toEqual([[3, 13, Team.ALLY]])
+    expect(threeAfter.boards[0]!.c).toEqual([[1, 13, Team.ALLY]])
   })
 
   it('keeps boards the browser refused to store through a switch of mode and back', async () => {
@@ -162,12 +162,12 @@ describe('useTeamsRestore', () => {
     restore.sourceId.value = 'team-sl'
     grids.setActive(0)
     character.placeCharacterOnHex(1, 11, Team.ALLY)
-    // Board 1 stands on SR11, board 2 on SR9: ally tile 3 is on arena1
-    // too, ally tile 25 is not.
+    // Board 1 stands on arena3, board 2 on SR2: ally tile 4 is on arena1
+    // too, ally tile 21 is not.
     grids.setActive(1)
-    character.placeCharacterOnHex(3, 12, Team.ALLY)
+    character.placeCharacterOnHex(4, 12, Team.ALLY)
     grids.setActive(2)
-    character.placeCharacterOnHex(25, 13, Team.ALLY)
+    character.placeCharacterOnHex(21, 13, Team.ALLY)
 
     restore.switchVariant('default')
     expect(currentMaps(grids)).toEqual(Array<string>(5).fill(DEFAULT_MAP_KEY))
@@ -178,15 +178,15 @@ describe('useTeamsRestore', () => {
     expect(slot.sourceId).toBe('team-sl')
     const boards = decodeBoards(slot.data).boards
     expect(boards[0]!.c).toEqual([[1, 11, Team.ALLY]])
-    expect(boards[1]!.c).toEqual([[3, 12, Team.ALLY]])
+    expect(boards[1]!.c).toEqual([[4, 12, Team.ALLY]])
     const [moved] = boards[2]!.c!
     expect(moved!.slice(1)).toEqual([13, Team.ALLY])
-    expect(moved![0]).not.toBe(25)
+    expect(moved![0]).not.toBe(21)
 
     restore.switchVariant('sl')
     expect(currentMaps(grids)).toEqual(TEAM_VARIANTS.sl.maps)
     expect(restore.variant.value).toBe('sl')
-    expect(decodeBoards(restore.snapshot()).boards[1]!.c).toEqual([[3, 12, Team.ALLY]])
+    expect(decodeBoards(restore.snapshot()).boards[1]!.c).toEqual([[4, 12, Team.ALLY]])
   })
 
   it('slot restore ignores stored display flags entirely (device prefs win)', () => {
@@ -406,7 +406,7 @@ describe('useTeamsRestore + saved teams (provenance and canonical compare)', () 
     expect(restore.applyTeamData('3v3', '!!!corrupt!!!', 'team-1')).toBe(false)
     expect(restore.activeMode.value).toBe('3v3')
     expect(grids.contexts).toHaveLength(3)
-    expect(currentMaps(grids)).toEqual(TEAM_VARIANTS.gd.maps)
+    expect(currentMaps(grids)).toEqual(TEAM_VARIANTS.sa.maps)
     expect(restore.sourceId.value).toBeNull()
   })
 })

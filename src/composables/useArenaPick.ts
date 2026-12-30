@@ -75,8 +75,7 @@ export function useArenaPick() {
   return { pick, drop, restore }
 }
 
-/* The slots and the one picked, for the Arena's two map controls: the strip of
- * buttons and the tab row's menu. */
+/* The slots and the one picked, for the Arena's map menu. */
 export function useArenaMapSlots() {
   const grids = useGrids()
   const { pick } = useArenaPick()

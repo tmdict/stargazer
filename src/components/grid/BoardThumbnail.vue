@@ -5,6 +5,7 @@ import BuffTileMarks from './BuffTileMarks.vue'
 import TileHatchPatterns from './TileHatchPatterns.vue'
 import { artifactHostHex, Grid } from '@/lib/grid'
 import { Layout, POINTY, type Point } from '@/lib/layout'
+import { buffsAt, type TileBuff } from '@/lib/mapModeLists'
 import { getMapByKey } from '@/lib/maps'
 import { State } from '@/lib/types/state'
 import { Team } from '@/lib/types/team'
@@ -198,7 +199,7 @@ const {
   numbered = false,
   outlined = [],
   better = [],
-  buffTiles = [],
+  buffs = [],
   fineRing = false,
 } = defineProps<{
   mapKey: string
@@ -220,7 +221,7 @@ const {
   // Tiles drawn with a dashed outline, and with a solid green one.
   outlined?: number[]
   better?: number[]
-  buffTiles?: readonly number[]
+  buffs?: readonly TileBuff[]
   fineRing?: boolean
 }>()
 
@@ -299,9 +300,9 @@ const outlinedTiles = computed(() =>
 )
 
 const buffMarks = computed(() =>
-  buffTiles.flatMap((hexId) => {
-    const corners = geometry.value.corners.get(hexId)
-    return corners ? [{ hexId, corners }] : []
+  [...geometry.value.corners].flatMap(([hexId, corners]) => {
+    const held = buffsAt(buffs, hexId)
+    return held.length ? [{ hexId, buffs: held, corners }] : []
   }),
 )
 

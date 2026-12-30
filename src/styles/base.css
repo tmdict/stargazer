@@ -310,24 +310,3 @@ li {
     gap: var(--spacing-md);
   }
 }
-
-@media (min-width: 769px) {
-  .picker-strip-row {
-    margin-left: var(--spacing-sm);
-  }
-}
-
-.map-menu {
-  display: none;
-}
-
-@media (min-width: 1320px) {
-  .map-menu {
-    display: block;
-  }
-
-  .map-strip,
-  .picker-strip-row:has(> .map-strip:only-child) {
-    display: none;
-  }
-}

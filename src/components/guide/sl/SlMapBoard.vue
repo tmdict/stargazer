@@ -18,6 +18,7 @@ import { usePreviewImages } from '@/composables/usePreviewImages'
 import { useUnitLabels } from '@/composables/useUnitLabels'
 import { inPhantimalBand, phantimalBandLocal } from '@/lib/characters/phantimal'
 import { decomposeUnitId } from '@/lib/characters/unitBand'
+import type { TileBuff } from '@/lib/mapModeLists'
 import {
   cardRings,
   hasCard,
@@ -34,12 +35,12 @@ import { localizedDisplayName } from '@/utils/nameFormatting'
 
 const {
   board,
-  buffTiles = [],
+  buffs = [],
   why = null,
   swap = null,
 } = defineProps<{
   board: PreviewBoard
-  buffTiles?: readonly number[]
+  buffs?: readonly TileBuff[]
   why?: PlacementExplanation | null
   swap?: SwapPreview | null
 }>()
@@ -233,7 +234,7 @@ const unitCardAnchor = computed(() => {
     fine-ring
     :outlined="shown?.alsoFine"
     :better="shown?.better"
-    :buff-tiles
+    :buffs
     @mouseover="onOver"
     @mouseout="hoverClose"
     @click="onClick"

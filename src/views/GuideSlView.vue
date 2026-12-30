@@ -225,9 +225,6 @@ const noSetNotice = computed(() => {
     }
   )
 })
-// Said once each time the page opens: a Supreme League map has no recorded
-// teams yet.
-let newMapsTold = false
 const resultEl = useTemplateRef<HTMLElement>('result')
 
 // The lowest paragon a team may field, back to 0+ on each visit.
@@ -310,15 +307,6 @@ const generate = async (): Promise<void> => {
         encode: (formations) => slTeamData(file, set, picks, boards, formations),
       }
       noSet.value = set ? null : { teams: boards.length, leftOut, lowerHelps }
-      if (
-        set &&
-        !newMapsTold &&
-        chosenFor.variant === 'sl' &&
-        boards.some((b) => b.source === null)
-      ) {
-        newMapsTold = true
-        show(i18n.t('app.sl-new-maps'), 'info', 6000)
-      }
     },
     () => {
       shown.value = null

@@ -100,7 +100,7 @@ const SKILL = {
         <HelpBasicsPicture kind="target" />
         <h3>Skill targeting</h3>
         <p>
-          Turn on <b>Skills</b>. Arrows show which enemy each hero goes after, and skill ranges show
+          With <b>Skills</b> on, arrows show which enemy each hero goes after, and skill ranges show
           up on the map. Its menu turns these off for one hero or artifact at a time, or for all of
           Ally or Enemy. A faint dashed arrow points at a hero who is passed over because they can't
           be targeted as the battle starts, like Damian.
@@ -141,8 +141,8 @@ const SKILL = {
         <ol class="help-steps">
           <li>
             <span>
-              Choose the number of <b>Maps</b>, from 1 to 5. <b>SL</b>, <b>GD</b> and <b>TR</b> load
-              the Supreme League, Guild Duel and Treasure Rush maps.
+              Choose the number of <b>Maps</b>, from 1 to 5. <b>SL</b>, <b>SA</b>, <b>GD</b> and
+              <b>TR</b> load the Supreme League, Supreme Arena, Guild Duel and Treasure Rush maps.
             </span>
           </li>
           <li>
@@ -405,7 +405,10 @@ const SKILL = {
           <b>Fill</b> paints every tile with the chosen type. <b>Clear</b> puts the arena back the
           way it was. Both remove all heroes.
         </li>
-        <li>A buff brush puts a buff on an ally or enemy tile, and <b>No Buff</b> takes it off.</li>
+        <li>
+          A buff brush puts a buff on an ally or enemy tile, and <b>No Buff</b> takes it off. A tile
+          with a buff can be a <b>Hidden Tile</b> as well.
+        </li>
         <li>A shared link keeps your edited map.</li>
       </ul>
     </div>
@@ -417,8 +420,8 @@ const SKILL = {
       <HelpGeneratorPicture />
       <div class="help-side">
         <p class="help-lead">
-          Get a team for each map of a match of 1 to 5 maps, Supreme League and Guild Duel included,
-          made from your own heroes and picked from games players recorded.
+          Get a team for each map of a match of 1 to 5 maps, Supreme League and Supreme Arena
+          included, made from your own heroes and picked from games players recorded.
         </p>
         <ol class="help-steps">
           <li>
@@ -464,8 +467,8 @@ const SKILL = {
           <li>
             <span>
               Choose the number of <b>Maps</b>, then the maps as on the
-              <RouterLink to="/teams">Teams page</RouterLink>: <b>SL</b>, <b>GD</b> and
-              <b>TR</b> for the Supreme League, Guild Duel and Treasure Rush maps, or
+              <RouterLink to="/teams">Teams page</RouterLink>: <b>SL</b>, <b>SA</b>, <b>GD</b> and
+              <b>TR</b> for the Supreme League, Supreme Arena, Guild Duel and Treasure Rush maps, or
               <b>Default</b> to use map 1 for every grid. Then press <b>Generate</b>.
             </span>
           </li>
@@ -614,9 +617,9 @@ const SKILL = {
           <li>
             <span>
               In the Arena, open the <b>Honor Duel</b> tab. The grid changes to an Honor Duel grid
-              of its own, and your Arena grid is kept. Pick the map
-              <span class="help-wide">next to <b>Map</b></span
-              ><span class="help-phone">in the <b>Map</b> menu</span>.
+              of its own, and your Arena grid is kept. Pick the map in the menu
+              <span class="help-wide">at the right end of the tabs</span
+              ><span class="help-phone">above the grid</span>.
             </span>
           </li>
           <li>
@@ -873,10 +876,9 @@ const SKILL = {
       <li>
         <IconChevronRight :size="18" />
         <span>
-          In the Arena,
-          <span class="help-wide">the <b>Map</b> buttons above the hero list load</span
-          ><span class="help-phone">the <b>Map</b> menu above the hero list loads</span> the Supreme
-          League, Guild Duel and Treasure Rush maps, with their buff tiles.
+          In the Arena, the map menu <span class="help-wide">at the right end of the tabs</span
+          ><span class="help-phone">above the grid</span> loads the Supreme League, Supreme Arena,
+          Guild Duel and Treasure Rush maps, with their buff tiles.
         </span>
       </li>
       <li>

@@ -56,7 +56,7 @@ import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import IconArrowUpRight from '@/components/ui/IconArrowUpRight.vue'
 import IconHelpSmall from '@/components/ui/IconHelpSmall.vue'
 import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
-import { buffTilesOf, isModeListKey, modeBuffs } from '@/lib/mapModeLists'
+import { isModeListKey, modeBuffs } from '@/lib/mapModeLists'
 import { shownFormation } from '@/lib/pvp/generator/formation'
 import { teamPreviewBoards } from '@/lib/teams/preview'
 import { useI18nStore } from '@/stores/i18n'
@@ -78,11 +78,11 @@ const engineOn = defineModel<(boolean | undefined)[]>('engineOn', { required: tr
 
 const i18n = useI18nStore()
 const boards = computed(() => teamPreviewBoards(data) ?? [])
-// A board has buff tiles only on a mode's own map list.
-const buffTiles = computed(() => {
+// A board has buffs only on a mode's own map list.
+const buffs = computed(() => {
   const { variant } = shown
   return boards.value.map((board) =>
-    isModeListKey(variant) ? buffTilesOf(modeBuffs(variant, board.mapKey)) : [],
+    isModeListKey(variant) ? modeBuffs(variant, board.mapKey) : [],
   )
 })
 const onEngine = computed(() =>
@@ -134,7 +134,7 @@ const dataLine = computed(() =>
           :key="index"
           :team
           :board="boards[index]"
-          :buff-tiles="buffTiles[index]"
+          :buffs="buffs[index]"
           :why="why[index]"
           :engine-on="onEngine[index]"
           :debug

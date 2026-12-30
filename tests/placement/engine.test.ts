@@ -252,8 +252,8 @@ interface Scored {
   skipped: PlacementScorer['skipped']
 }
 
-// Supreme League's map list holds the live season's buff tiles, so no other
-// season scores one.
+// Supreme League's map list holds the buff tiles of its current maps alone, so
+// a map that has left it scores none, and neither does another season.
 const slBuffTiles = (map: string): number[] => buffTilesOf(modeBuffs('sl', map))
 const layoutOf = (setup: Setup): MapLayout =>
   presetLayout(setup.map, setup.live ? slBuffTiles(setup.map) : [])!

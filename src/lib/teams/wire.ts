@@ -54,8 +54,9 @@ export const mapWireIdByKey = (key: string): number | undefined => MAPS[key]?.id
 
 // 0 is never a buff's id.
 const BUFF_WIRE_IDS: Readonly<Record<string, number>> = {
-  'battle-fervor': 1,
-  'swift-shadow': 2,
+  'hidden-tile': 1,
+  'battle-fervor': 2,
+  'swift-shadow': 3,
 }
 
 const BUFF_KEY_BY_ID = new Map(Object.entries(BUFF_WIRE_IDS).map(([key, id]) => [id, key]))

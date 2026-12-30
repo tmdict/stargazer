@@ -72,7 +72,7 @@ const teamMode = (
 export const TEAM_MODES: Record<TeamModeKey, TeamModeConfig> = {
   '1v1': teamMode('1v1', 1),
   '2v2': teamMode('2v2', 2),
-  '3v3': teamMode('3v3', 3, 'gd'),
+  '3v3': teamMode('3v3', 3, 'sa'),
   '4v4': teamMode('4v4', 4),
   '5v5': teamMode('5v5', 5, 'sl'),
 }
@@ -90,6 +90,12 @@ export const TEAM_VARIANTS: Record<ModeListKey, TeamVariantConfig> = {
     modes: ['5v5'],
     labelKey: 'app.mode-sl',
     maps: listMaps('sl'),
+  },
+  sa: {
+    key: 'sa',
+    modes: ['3v3'],
+    labelKey: 'app.mode-sa',
+    maps: listMaps('sa'),
   },
   gd: {
     key: 'gd',

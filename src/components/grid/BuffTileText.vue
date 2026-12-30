@@ -1,17 +1,14 @@
 <script setup lang="ts">
-/* A buff's sentence, its numbers and keywords in the skill text's styles. A
-   keyword gets no glossary pop-up, since the card holding it already is one. */
+/* A buff's name and sentence, its numbers and keywords in the skill text's
+   styles. A keyword gets no glossary pop-up, since the card holding it already
+   is one. */
 
 import { computed } from 'vue'
 
 import { useI18nStore } from '@/stores/i18n'
 import { HIGHLIGHT_RE, splitHighlightToken } from '@/utils/textHighlight'
 
-const { buff, heading = false } = defineProps<{
-  buff: string
-  // Titles the buff inside another card, such as a unit's.
-  heading?: boolean
-}>()
+const { buff } = defineProps<{ buff: string }>()
 
 const i18n = useI18nStore()
 
@@ -25,8 +22,8 @@ const segments = computed(() =>
 </script>
 
 <template>
-  <div :class="{ 'buff-tile-part': heading }">
-    <div v-if="heading" class="buff-tile-heading">{{ i18n.t('app.buff-tile') }}</div>
+  <div class="buff-tile-part">
+    <div class="buff-tile-heading">{{ i18n.t(`app.${buff}`) }}</div>
     <div>
       <template v-for="(segment, i) in segments" :key="i">
         <span

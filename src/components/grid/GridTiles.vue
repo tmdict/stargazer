@@ -16,6 +16,7 @@ import { useUnitLabels } from '@/composables/useUnitLabels'
 import { hasCharacter } from '@/lib/characters/character'
 import type { Hex } from '@/lib/hex'
 import { BASE_HEX_RADIUS, BOARD_SIZE, insetPolygon, toPoints, type Point } from '@/lib/layout'
+import { buffsAt } from '@/lib/mapModeLists'
 import { getTeamFromTileState, State } from '@/lib/types/state'
 import { useGrids } from '@/stores/grids'
 import { useMapEditorStore } from '@/stores/mapEditor'
@@ -167,10 +168,12 @@ const rulesMarks = computed(() => {
 
 const buffMarks = computed(() => {
   if (!props.showBuffTiles) return []
-  const buffed = new Set(ctx.buffTiles)
-  return ctx.visibleHexes
-    .filter((hex) => buffed.has(hex.getId()))
-    .map((hex) => ({ hexId: hex.getId(), corners: ctx.layout.polygonCorners(hex) }))
+  return ctx.visibleHexes.flatMap((hex) => {
+    const buffs = buffsAt(ctx.buffs, hex.getId())
+    return buffs.length
+      ? [{ hexId: hex.getId(), buffs, corners: ctx.layout.polygonCorners(hex) }]
+      : []
+  })
 })
 const buffMarkTiles = computed(() => buffMarks.value.map(({ hexId }) => hexId))
 
