@@ -20,6 +20,7 @@ let dir: string
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'stargazer-pack-'))
+  put('repo/src/data/maps.json')
 })
 
 afterEach(() => {
@@ -35,10 +36,23 @@ describe('skill bundling files', () => {
   it('go only where the pack holds the language', () => {
     put('pack/text/skill/en/odie.json')
     put('pack/text/skill/ja/odie.json')
-    writeGenerated(join(dir, 'pack'))
+    writeGenerated(join(dir, 'pack'), join(dir, 'repo'))
 
     expect(existsSync(join(dir, 'pack/text/skill/ja/index.ts'))).toBe(true)
     expect(existsSync(join(dir, 'pack/text/skill/ko/index.ts'))).toBe(false)
+  })
+})
+
+describe('map effects', () => {
+  it('are built in only for the effects the map lists name', () => {
+    put('repo/src/data/maps.json', '{ "sa": [{ "map": "a", "effect": "frost" }, { "map": "b" }] }')
+    put('pack/text/map-effect/frost.json', '{ "en": { "name": "Frost", "text": "Cold." } }')
+    put('pack/text/map-effect/blaze.json', '{ "en": { "name": "Blaze", "text": "Hot." } }')
+    writeGenerated(join(dir, 'pack'), join(dir, 'repo'))
+
+    const built = readFileSync(join(dir, 'pack/text/map-effect/index.ts'), 'utf8')
+    expect(built).toContain('Frost')
+    expect(built).not.toMatch(/blaze/i)
   })
 })
 
@@ -48,7 +62,7 @@ describe('mirror', () => {
     put('source/text/skill/en/odie.json')
     put('source/images/seasonal/artifact/frosthelm.png')
     expect(mirror(join(dir, 'source'), join(dir, 'pack'))).toBe(3)
-    writeGenerated(join(dir, 'pack'))
+    writeGenerated(join(dir, 'pack'), join(dir, 'repo'))
 
     rmSync(join(dir, 'source/images/seasonal'), { recursive: true })
     put('source/images/character/odie.png', 'b')
@@ -156,6 +170,18 @@ describe('build checks', () => {
     put('repo/src/data/hd/shop/odds.json', JSON.stringify(lastSource(source('artifact-exp'))))
     put('pack/hd/shop/odds.json', JSON.stringify(lastSource([])))
     expect(problems()).toEqual([])
+  })
+
+  it('stop on a map effect without a text in every site language', () => {
+    put('repo/src/data/maps.json', '{ "sa": [{ "map": "a", "effect": "frost" }] }')
+    const full = '{ "name": "Frost", "text": "Cold." }'
+    put(
+      'pack/text/map-effect/frost.json',
+      `{ "en": ${full}, "ja": ${full}, "zh": { "name": "Frost", "text": "" } }`,
+    )
+    expect(packProblems(join(dir, 'pack'), join(dir, 'repo'), APP).problems).toEqual([
+      'the pack has no ko, zh text for the map effect frost',
+    ])
   })
 
   it('stop on a missing paragon frame', () => {

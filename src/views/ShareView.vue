@@ -190,7 +190,7 @@ const editLink = computed(() => {
           :column="overlay"
         >
           <div v-for="ctx in grids.contexts" :key="ctx.id" class="share-board">
-            <GridContainer :context="ctx" :info :show-skills :readonly="true" trim-sides />
+            <GridContainer :context="ctx" :info :show-skills :readonly="true" trim-sides on-dark />
             <TeamPowerPanel
               v-if="info.heroCard"
               :context="ctx"

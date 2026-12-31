@@ -1,5 +1,5 @@
-/* The mode map lists: each mode's boards in order, with their buffs. A mode
- * that plays one map on every board lists it once. */
+/* The mode map lists: each mode's boards in order, with their buffs and their
+ * effect. A mode that plays one map on every board lists it once. */
 
 import modeMapLists from '@/data/maps.json'
 import { fileStem } from '@/utils/fileStem'
@@ -18,6 +18,8 @@ export interface TileBuff {
 interface ModeBoard {
   map: string
   buffs?: readonly TileBuff[]
+  // The effect on the whole board, by the name of its text (mapEffects.ts).
+  effect?: string
 }
 
 export type ModeListKey = keyof typeof modeMapLists
@@ -80,9 +82,16 @@ export const MODE_BOARDS = loadModeLists()
 export const isModeListKey = (key: unknown): key is ModeListKey =>
   typeof key === 'string' && Object.hasOwn(MODE_BOARDS, key)
 
+const modeBoard = (mode: ModeListKey, mapKey: string): ModeBoard | undefined =>
+  MODE_BOARDS[mode].find((board) => board.map === mapKey)
+
 // The buffs a map carries on a mode's list; none for a map off it.
 export const modeBuffs = (mode: ModeListKey, mapKey: string): readonly TileBuff[] =>
-  MODE_BOARDS[mode].find((board) => board.map === mapKey)?.buffs ?? []
+  modeBoard(mode, mapKey)?.buffs ?? []
+
+// The effect a map has on a mode's list, if any.
+export const modeEffect = (mode: ModeListKey, mapKey: string): string | undefined =>
+  modeBoard(mode, mapKey)?.effect
 
 // The tiles a hero is stronger on, as a layout holds them for the placement
 // engine, which counts a hero on one in the formation's favour.

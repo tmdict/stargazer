@@ -77,11 +77,12 @@ export const TEAM_MODES: Record<TeamModeKey, TeamModeConfig> = {
   '5v5': teamMode('5v5', 5, 'sl'),
 }
 
-/* A variant's maps and their buffs come from its list in src/data/maps.json,
- * where a map appears at most once, so Treasure Rush lists its one map once and
- * plays it on every board. A season rotation edits a variant's list, its maps
- * and their buffs together, and nowhere else: slots and records keep their
- * maps, and boards that no longer match stop reading as that variant. */
+/* A variant's maps, with their buffs and effects, come from its list in
+ * src/data/maps.json, where a map appears at most once, so Treasure Rush lists
+ * its one map once and plays it on every board. A rotation edits a variant's
+ * list, all of a board's entry together, and nowhere else: slots and records
+ * keep their maps, and boards that no longer match stop reading as that
+ * variant. */
 const listMaps = (key: ModeListKey): string[] => MODE_BOARDS[key].map((board) => board.map)
 
 export const TEAM_VARIANTS: Record<ModeListKey, TeamVariantConfig> = {

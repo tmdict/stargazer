@@ -9,15 +9,16 @@
   "sa": [
     {
       "map": "preset-sr10",
-      "buffs": [{ "id": "hidden-tile", "tiles": [28, 35, 42, 44, 45, 1, 2, 4, 11, 18] }]
+      "buffs": [{ "id": "hidden-tile", "tiles": [1, 2, 4, 11, 18, 28, 35, 42, 44, 45] }]
     },
-    { "map": "preset-sr5" },
+    { "map": "preset-sr5", "effect": "nourishing-forest" },
     {
       "map": "preset-sr9",
       "buffs": [
         { "id": "hidden-tile", "tiles": [1, 4, 7, 39, 42, 45] },
         { "id": "battle-fervor", "tiles": [4, 42] }
-      ]
+      ],
+      "effect": "nourishing-forest"
     }
   ],
   "gd": [

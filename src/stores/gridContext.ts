@@ -56,6 +56,7 @@ import {
   buffsOn,
   buffTilesOf,
   modeBuffs,
+  modeEffect,
   type ModeListKey,
   type TileBuff,
 } from '@/lib/mapModeLists'
@@ -108,7 +109,7 @@ interface GridContextGlobals {
   sharedCrop?: Ref<{ minX: number; maxX: number; minY: number; maxY: number } | null>
   // The units and artifacts whose drawings the Skills dropdown has turned off.
   hiddenSkills: Ref<ReadonlySet<string>>
-  // The mode whose list gives the boards their buffs; null for none.
+  // The mode whose list gives the boards their buffs and effects; null for none.
   buffMode?: Ref<ModeListKey | null>
 }
 
@@ -140,6 +141,8 @@ export interface GridContext {
   // is stronger on.
   buffs: readonly TileBuff[]
   buffTiles: readonly number[]
+  // The effect its mode's list gives the map, by the name of its text.
+  mapEffect: string | undefined
   layout: Layout
   visibleHexes: Hex[]
   cropHexes: Hex[]
@@ -556,6 +559,9 @@ export function createGridContext(
       return buffMode?.value ? modeBuffs(buffMode.value, currentMap.value) : ownBuffs.value
     })
     const buffTiles = computed((): readonly number[] => buffTilesOf(buffs.value))
+    const mapEffect = computed((): string | undefined =>
+      buffMode?.value ? modeEffect(buffMode.value, currentMap.value) : undefined,
+    )
     const hexScale = computed(() => hexSize.value.x / BASE_HEX_RADIUS)
     const fullBox = computed<ViewBoxBounds>(() => {
       const size = BOARD_SIZE * hexScale.value
@@ -783,6 +789,7 @@ export function createGridContext(
 
     return {
       buffs,
+      mapEffect,
       buffTiles,
       layout,
       visibleHexes,

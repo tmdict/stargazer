@@ -33,7 +33,7 @@ Every stored form of a team, whether a mode's autosave, a saved team or a backup
 
 A team's type is never stored. `matchVariant` compares the boards' maps, in order, against the default list and then the mode's types, and the result is either a type, the default, or nothing for hand-picked maps. Because it is derived, a season that changes the Supreme League map list only edits that one list, in `src/data/maps.json`: saved teams keep their maps and stop reading as Supreme League.
 
-The lists also carry the buff tiles, since the game gives a buff to a mode's board rather than to its map. A set of boards whose maps match a type as a whole takes each board's buffs from that type's entry, and any other set takes none, so saved teams, exports and the Teams page's links hold no buff data. The Arena board alone can hold buffs of its own, which its links carry ([Grid](./GRID.md#map-editor)). This file is a data contract. Each type is its boards in board order, and a type that plays one map on every board lists it once:
+The lists also carry the buff tiles, since the game gives a buff to a mode's board rather than to its map. A set of boards whose maps match a type as a whole takes each board's buffs from that type's entry, and any other set takes none, so saved teams, exports and the Teams page's links hold no buff data. The Arena board alone can hold buffs of its own, which its links carry ([Grid](./GRID.md#map-editor)). A type's entry can also give a whole board an effect, as the Supreme Arena's weekly one is. It shows only while the type's list gives the board its buffs, as an info mark at the board's top left corner (`MapEffectTip`), and links and saved teams never hold it. This file is a data contract. Each type is its boards in board order, and a type that plays one map on every board lists it once:
 
 ```json
 {
@@ -51,7 +51,8 @@ The lists also carry the buff tiles, since the game gives a buff to a mode's boa
       "buffs": [
         { "id": "hidden-tile", "tiles": [1, 4, 7, 39, 42, 45] },
         { "id": "battle-fervor", "tiles": [4, 42] }
-      ]
+      ],
+      "effect": "nourishing-forest"
     }
   ],
   "gd": [
@@ -75,15 +76,16 @@ The lists also carry the buff tiles, since the game gives a buff to a mode's boa
 }
 ```
 
-| Field                  | Type            | Rule                                                                                                                              |
-| ---------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `sl`, `sa`, `gd`, `tr` | list            | A type's boards in board order, under its `TEAM_VARIANTS` key; one entry when every board plays the same map.                     |
-| `map`                  | string          | The map's file name under `src/data/arena/`, at most once in a list.                                                              |
-| `buffs`                | list, optional  | The board's buffs; missing means none.                                                                                            |
-| `buffs[].id`           | string          | The name of the buff's text under `src/locales/buff/`: the game's own sentence for it in each app locale.                         |
-| `buffs[].tiles`        | list of numbers | The tiles it sits on, each an ally or enemy tile of the map, in any order. Only `hidden-tile` can share a tile with another buff. |
+| Field                  | Type             | Rule                                                                                                                              |
+| ---------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `sl`, `sa`, `gd`, `tr` | list             | A type's boards in board order, under its `TEAM_VARIANTS` key; one entry when every board plays the same map.                     |
+| `map`                  | string           | The map's file name under `src/data/arena/`, at most once in a list.                                                              |
+| `buffs`                | list, optional   | The board's buffs; missing means none.                                                                                            |
+| `buffs[].id`           | string           | The name of the buff's text under `src/locales/buff/`: the game's own sentence for it in each app locale.                         |
+| `buffs[].tiles`        | list of numbers  | The tiles it sits on, each an ally or enemy tile of the map, in any order. Only `hidden-tile` can share a tile with another buff. |
+| `effect`               | string, optional | The name of the effect on the whole board, whose name and sentence come with the data pack; missing means none.                   |
 
-The order of the lists is the order of the Arena's map menu. `src/lib/mapModeLists.ts` refuses a list that breaks a rule when it loads.
+The order of the lists is the order of the Arena's map menu. `src/lib/mapModeLists.ts` refuses a list that breaks a rule when it loads. `npm run data` builds in the texts of the effects the lists name, so it runs again after a list names another one, and `npm run build` stops on an effect without a text in every site language.
 
 The buff `hidden-tile` gives its hero nothing: it hides the hero from the other player until the battle starts. The board marks it in blue, and the placement engine does not count a hero on it. A hidden tile can hold one other buff as well, whose marks then take turns with the blue ones round the tile.
 

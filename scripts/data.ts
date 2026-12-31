@@ -68,7 +68,7 @@ if (dir) {
     if (problem) fail(problem)
     writeFileSync(LOCK, `${packCommit(dir)}\n`)
   }
-  changed = mirror(dir, PACK) + writeGenerated(PACK)
+  changed = mirror(dir, PACK) + writeGenerated(PACK, ROOT)
   dropMarker(PACK)
   const notice = pinNotice(dir, readPin())
   if (notice) console.log(`data: ${notice}`)
@@ -89,9 +89,9 @@ if (dir) {
     }
     changed = 1
   }
-  changed += writeGenerated(PACK)
+  changed += writeGenerated(PACK, ROOT)
 } else {
-  changed = writeStandIns(PACK) + writeGenerated(PACK)
+  changed = writeStandIns(PACK) + writeGenerated(PACK, ROOT)
   if (mode === 'build') fail(`no data pack; ${noPackFix}`)
   console.log(
     hasOwnFiles(PACK)

@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 
 import GridManager from './GridManager.vue'
+import MapEffectTip from './MapEffectTip.vue'
 import { provideGridContext } from '@/composables/useGridContext'
 import type { GridInfoView } from '@/composables/useGridInfoPrefs'
 import { BOARD_SIZE } from '@/lib/layout'
@@ -21,6 +22,8 @@ interface Props {
   tapMode?: boolean
   // In a row of boards: the box drops the empty sides of the board's square.
   trimSides?: boolean
+  // On a surface that is dark in both looks.
+  onDark?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -150,11 +153,13 @@ const shiftStyle = computed(() => {
         </div>
       </div>
     </div>
+    <MapEffectTip :on-dark />
   </div>
 </template>
 
 <style scoped>
 .perspective-container {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: flex-start;

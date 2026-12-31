@@ -879,7 +879,8 @@ const SKILL = {
         <span>
           In the Arena, the map menu <span class="help-wide">at the right end of the tabs</span
           ><span class="help-phone">above the grid</span> loads the Supreme League, Supreme Arena,
-          Guild Duel and Treasure Rush maps, with their buff tiles.
+          Guild Duel and Treasure Rush maps, with their buff tiles. An icon at the top left shows
+          any map-wide effect.
         </span>
       </li>
       <li>
