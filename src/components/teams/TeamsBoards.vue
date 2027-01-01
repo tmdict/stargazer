@@ -121,6 +121,10 @@ const {
   hoverClose: unsavedTipClose,
   toggle: unsavedTipToggle,
 } = useInfoTip()
+
+// A pre-rendered page knows neither the window nor how many boards the visitor
+// has open, so it holds their place empty.
+const baked = import.meta.env.SSR
 </script>
 
 <template>
@@ -212,7 +216,8 @@ const {
         </template>
       </GridControls>
 
-      <BoardsRow :wrap :breakpoint>
+      <div v-if="baked" class="boards-room" />
+      <BoardsRow v-else :wrap :breakpoint>
         <GridBoard
           v-for="ctx in grids.contexts"
           :key="ctx.id"
@@ -243,6 +248,11 @@ const {
 </template>
 
 <style scoped>
+/* Keeps what follows the boards below the screen until they are drawn. */
+.boards-room {
+  height: 100vh;
+}
+
 .team-title-row {
   display: flex;
   justify-content: center;

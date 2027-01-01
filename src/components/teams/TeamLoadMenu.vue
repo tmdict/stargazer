@@ -179,9 +179,9 @@ const tipText = computed((): string =>
 
 <template>
   <!-- Hidden on degraded startup (game data failed): the boards are display-only
-       placeholders with no persistence, so a load would silently evaporate; the
-       saved tab's load path gates on the same flag. -->
-  <span v-if="gameData.dataLoaded" ref="rootRef" class="team-load-menu">
+       placeholders with no persistence, so a load would silently evaporate.
+       TeamsView ignores the saved tab's Load then too. -->
+  <span v-if="!gameData.loadFailed" ref="rootRef" class="team-load-menu">
     <ControlButton
       variant="secondary"
       :label="i18n.t('app.load')"

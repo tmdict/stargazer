@@ -83,6 +83,9 @@ const card = ref<HTMLElement>()
 useBoardFit(card)
 
 const hasValidGrid = ref(false)
+// A pre-rendered page has not read its link: it can neither call it invalid nor
+// tell which page a press on the backdrop leads to.
+const baked = import.meta.env.SSR
 const showSkills = ref(false)
 const wrapBoards = ref(true)
 
@@ -150,9 +153,14 @@ const editLink = computed(() => {
 </script>
 
 <template>
-  <div ref="overlay" class="overlay">
+  <div ref="overlay" class="overlay" :class="{ baked }">
     <!-- Backdrop dismiss: back to the saved page, not the shared setup. -->
-    <a :href="dismissLink" class="backdrop-link" :aria-label="i18nStore.t('app.share-back')"></a>
+    <a
+      v-if="!baked"
+      :href="dismissLink"
+      class="backdrop-link"
+      :aria-label="i18nStore.t('app.share-back')"
+    ></a>
 
     <!-- Content container -->
     <div
@@ -215,7 +223,7 @@ const editLink = computed(() => {
     </div>
 
     <!-- Empty state -->
-    <div v-else class="empty-state glass-panel">
+    <div v-else-if="!baked" class="empty-state glass-panel">
       <p>{{ i18nStore.t('app.share-invalid') }}</p>
       <a href="/" class="rowan-link" aria-label="Stargazer" title="Stargazer">
         <img src="@/assets/rowan.gif" alt="logo" class="rowan-gif" />
@@ -225,6 +233,12 @@ const editLink = computed(() => {
 </template>
 
 <style scoped>
+/* It holds nothing to press until the app starts, so the top bar under it takes
+   the presses. */
+.overlay.baked {
+  pointer-events: none;
+}
+
 .grid-wrapper {
   padding: 56px 10px 10px;
   /* The overlay's align-items: center would center a box taller than the

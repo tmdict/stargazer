@@ -7,6 +7,7 @@ import { vScrollChain } from '@/directives/scrollChain'
 import router, { markAppMounted } from '@/router'
 
 import './styles/base.css'
+import './styles/columns.css'
 import './styles/controls.css'
 import './styles/page.css'
 import './styles/variables.css'

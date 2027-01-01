@@ -32,6 +32,9 @@ export const useGameDataStore = defineStore('gameData', () => {
   const artifactImages = ref<Record<string, string>>({})
   const icons = ref<Record<string, string>>({})
   const dataLoaded = ref(false)
+  // Not the opposite of dataLoaded: the pre-rendered interactive pages never try
+  // to load, and still show the controls that hide without the data.
+  const loadFailed = ref(false)
 
   const pickerArtifacts = computed(() =>
     [...artifacts.value].sort((a, b) => a.season - b.season || a.id - b.id),
@@ -50,7 +53,7 @@ export const useGameDataStore = defineStore('gameData', () => {
   }
 
   // Client-only loader for the interactive game (home/share): skipped during
-  // SSG so the pre-rendered grid stays empty.
+  // SSG, which keeps game state out of the pre-rendered pages.
   const initializeData = () => {
     if (dataLoaded.value || import.meta.env.SSR) {
       return
@@ -58,6 +61,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     try {
       loadIntoState()
     } catch (error) {
+      loadFailed.value = true
       console.error('Failed to initialize data:', error)
     }
   }
@@ -72,6 +76,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     try {
       loadIntoState()
     } catch (error) {
+      loadFailed.value = true
       console.error('Failed to initialize content data:', error)
     }
   }
@@ -145,6 +150,7 @@ export const useGameDataStore = defineStore('gameData', () => {
     artifactImages: readonly(artifactImages),
     icons: readonly(icons),
     dataLoaded: readonly(dataLoaded),
+    loadFailed: readonly(loadFailed),
 
     // Actions
     initializeData,

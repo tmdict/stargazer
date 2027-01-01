@@ -26,9 +26,11 @@ import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import RenameButton from '@/components/ui/RenameButton.vue'
 import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
 import TextMarked from '@/components/ui/TextMarked.vue'
+import TooltipPopup from '@/components/ui/TooltipPopup.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import { useDriveSync } from '@/composables/useDriveSync'
 import { holdsUnsavedBoards } from '@/composables/useGridPersistence'
+import { useHoverTooltip } from '@/composables/useHoverTooltip'
 import { useInlineRename } from '@/composables/useInlineRename'
 import { useTeamsTransfer } from '@/composables/useLibraryTransfer'
 import { useSavedTeamSearch } from '@/composables/useSavedTeamSearch'
@@ -38,12 +40,10 @@ import { useToast } from '@/composables/useToast'
 import { useUpdatedLabel } from '@/composables/useUpdatedLabel'
 import { MAX_NAME_LENGTH } from '@/lib/names'
 import {
-  DEFAULT_VARIANT,
   MAX_SAVED_TEAMS,
   TEAM_MODE_ORDER,
   TEAM_MODES,
-  TEAM_VARIANTS,
-  variantsForMode,
+  variantOptions,
   type TeamModeKey,
   type TeamVariantChoice,
 } from '@/lib/teams/modes'
@@ -124,23 +124,30 @@ const modeFiltered = computed(() =>
 // a stale one would show an empty list with nothing lit.
 type TypeFilter = 'all' | TeamVariantChoice
 const typeFilter = ref<TypeFilter>('all')
-const typeFilters = computed((): TypeFilter[] => {
-  if (modeFilter.value === 'all') return []
-  const variants = variantsForMode(modeFilter.value)
-  return variants.length === 0
-    ? []
-    : ['all', DEFAULT_VARIANT, ...variants.map((variant) => variant.key)]
-})
+const typeOptions = computed(() =>
+  modeFilter.value === 'all' ? [] : variantOptions(modeFilter.value, i18n.t),
+)
+const typeFilters = computed((): { key: TypeFilter; label: string; tip?: string }[] =>
+  typeOptions.value.length > 1
+    ? [{ key: 'all', label: i18n.t('app.all') }, ...typeOptions.value]
+    : [],
+)
+const {
+  anchor: typeAnchor,
+  payload: typeTip,
+  onMouseEnter: typeTipEnter,
+  onMouseLeave: typeTipLeave,
+} = useHoverTooltip<string>()
 watch(modeFilter, () => {
   typeFilter.value = 'all'
+  // A hovered chip that goes with its row fires no mouseleave.
+  typeTipLeave()
 })
 const typeFiltered = computed(() =>
   typeFilter.value === 'all'
     ? modeFiltered.value
     : modeFiltered.value.filter((team) => teamVariant(team.data) === typeFilter.value),
 )
-const typeLabel = (choice: TeamVariantChoice): string =>
-  choice === DEFAULT_VARIANT ? i18n.t('app.default') : i18n.t(TEAM_VARIANTS[choice].labelKey)
 
 // Narrows to teams the Load menu can side-load (savedTeamSide: every unit on
 // one team). Like the mode filter, deliberately not persisted.
@@ -254,7 +261,8 @@ const { download, handleFileChosen } = useTeamsTransfer()
 const filterLabels = computed((): string[] => {
   const labels: string[] = []
   if (modeFilter.value !== 'all') labels.push(i18n.t(TEAM_MODES[modeFilter.value].labelKey))
-  if (typeFilter.value !== 'all') labels.push(typeLabel(typeFilter.value))
+  const type = typeOptions.value.find(({ key }) => key === typeFilter.value)
+  if (type) labels.push(type.label)
   if (oneSideOnly.value) labels.push(i18n.t('app.one-sided'))
   const quoted = (text: string): string => `“${text}”`
   for (const { kind, label } of searchPicks.value)
@@ -390,16 +398,21 @@ const exportTip = computed((): string =>
             >
               <span class="type-label">{{ i18n.t('app.type') }}</span>
               <button
-                v-for="key in typeFilters"
+                v-for="{ key, label, tip } in typeFilters"
                 :key
                 type="button"
                 :aria-pressed="typeFilter === key"
                 class="type-chip"
                 :class="{ active: typeFilter === key }"
                 @click="typeFilter = key"
+                @mouseenter="tip && typeTipEnter($event, tip)"
+                @mouseleave="typeTipLeave"
               >
-                {{ key === 'all' ? i18n.t('app.all') : typeLabel(key) }}
+                {{ label }}
               </button>
+              <TooltipPopup v-if="typeTip && typeAnchor" :target-element="typeAnchor">
+                <template #content>{{ typeTip }}</template>
+              </TooltipPopup>
             </div>
             <SegmentedPicker
               small

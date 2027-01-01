@@ -30,7 +30,6 @@ import { useOverlay } from '@/composables/useOverlay'
 import { useGameDataStore } from '@/stores/gameData'
 import { setupSlRulesContentMeta } from '@/utils/contentMeta'
 
-import '@/styles/columns.css'
 import '@/styles/content.css'
 import '@/components/guide/rules/rules.css'
 

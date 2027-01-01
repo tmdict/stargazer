@@ -1,12 +1,11 @@
 <script setup lang="ts">
 /* The row of team boards. Above the narrow layouts the boards are sized so a row
    of them fits the row's room, and four or more split into rows unless they all
-   fit in one row or the Wrap toggle is off (fitBoardsRow); a row too wide for
-   its room scrolls sideways. The narrow layouts' single row is the stylesheet's
-   own, so the pre-rendered page, built without a window, already has it on a
-   phone. Callers slot in the boards (editable GridBoard on the Teams page,
-   read-only GridContainer on the share view). `.boards-track` is the
-   image-export capture root (see TeamsView's boardCapture). */
+   fit in one row or the Wrap toggle is off; the narrow layouts keep one row
+   (fitBoardsRow). A row too wide for its room scrolls sideways. Callers slot in
+   the boards (editable GridBoard on the Teams page, read-only GridContainer on
+   the share view). `.boards-track` is the image-export capture root (see
+   TeamsView's boardCapture). */
 
 import { computed, ref } from 'vue'
 
@@ -82,18 +81,5 @@ const lastRow = computed(() => grids.contexts.length % fit.value.columns)
 .boards-track.last-row-1 > :slotted(:last-child),
 .boards-track.last-row-2 > :slotted(:nth-last-child(-n + 2)) {
   transform: translateX(calc(var(--empty-slots) * (100% + var(--spacing-md)) / 2));
-}
-
-@media (max-width: 768px) {
-  .boards-track {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-  }
-
-  .boards-track.last-row-1 > :slotted(:last-child),
-  .boards-track.last-row-2 > :slotted(:nth-last-child(-n + 2)) {
-    transform: none;
-  }
 }
 </style>

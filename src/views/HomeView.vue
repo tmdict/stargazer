@@ -77,6 +77,9 @@ grids.teamView = false
 grids.inverted = false
 grids.perspective = false
 const activeContext = computed(() => grids.active!)
+// A pre-rendered page knows neither the window, which sizes the board, nor the
+// board and view the visitor left, so it holds the board's place empty.
+const baked = import.meta.env.SSR
 const gameDataStore = useGameDataStore()
 const i18nStore = useI18nStore()
 const boardRestore = useBoardRestore()
@@ -360,10 +363,10 @@ if (duelLink) {
 if (!sharedLinkRestored && activeTab.value === 'honorDuel') duelBoard.open(null)
 
 // No restored share link: restore the stored board of the tab the page opened
-// on. Done on mount because localStorage is unavailable during SSG, so the first
-// client render matches the pre-rendered empty grid. Autosave starts after the
-// restore so the restore isn't what triggers a write, and not at all when the
-// game data failed to load: it would write the empty board over the stored one.
+// on. Done on mount so the first client render matches the pre-rendered
+// controls. Autosave starts after the restore so the restore isn't what triggers
+// a write, and not at all when the game data failed to load: it would write the
+// empty board over the stored one.
 onMounted(() => {
   if (!gameDataStore.dataLoaded) return
   if (!sharedLinkRestored) {
@@ -413,7 +416,9 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team', caption: step
               </template>
             </PageControlsItem>
             <SeasonNotice />
+            <div v-if="baked" class="board-room" />
             <GridContainer
+              v-else
               :context="activeContext"
               :info
               :show-skills="showSkills && !openingShown"
@@ -487,6 +492,31 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team', caption: step
 </template>
 
 <style scoped>
+/* The flat board's height on each screen, and the tallest it gets on a phone
+   (BREAKPOINT_SIZES in stores/grids.ts), so the controls below it stay put when
+   it appears. */
+.board-room {
+  height: 600px;
+}
+
+@media (min-width: 1600px) {
+  .board-room {
+    height: 660px;
+  }
+}
+
+@media (max-width: 1219px) {
+  .board-room {
+    height: 540px;
+  }
+}
+
+@media (max-width: 768px) {
+  .board-room {
+    height: 450px;
+  }
+}
+
 .sections-container {
   display: flex;
   flex-direction: column;

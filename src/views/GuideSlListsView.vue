@@ -34,7 +34,6 @@ import { setupSlListsContentMeta } from '@/utils/contentMeta'
 import { downloadBlob, timestampedName } from '@/utils/download'
 import { opensElsewhere } from '@/utils/linkClicks'
 
-import '@/styles/columns.css'
 import '@/styles/content.css'
 import '@/components/guide/lists/lists.css'
 

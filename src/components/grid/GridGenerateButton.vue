@@ -124,7 +124,7 @@ const generate = async (): Promise<void> => {
 </script>
 
 <template>
-  <span v-if="gameData.dataLoaded" class="generate">
+  <span v-if="!gameData.loadFailed" class="generate">
     <!-- The button mounts after the controls beside it, and stands before them. -->
     <PageControlsItem
       :place="inMenu ? 'more' : 'bar'"

@@ -15,8 +15,7 @@ import ConfirmLabel from '@/components/ui/ConfirmLabel.vue'
 import type { Segment } from '@/components/ui/SegmentedPicker.vue'
 import { useArmedConfirm } from '@/composables/useArmedConfirm'
 import {
-  DEFAULT_VARIANT,
-  variantsForMode,
+  variantOptions,
   type TeamModeKey,
   type TeamVariantChoice,
   type VariantMatch,
@@ -53,13 +52,7 @@ const emit = defineEmits<{
 const i18n = useI18nStore()
 const label = (key: string): string => (lang ? appKeyLabel(key, lang) : i18n.t(key))
 
-const variants = computed((): { key: TeamVariantChoice; label: string }[] => [
-  { key: DEFAULT_VARIANT, label: label('app.default') },
-  ...variantsForMode(activeMode).map((variant) => ({
-    key: variant.key,
-    label: label(variant.labelKey),
-  })),
-])
+const variants = computed(() => variantOptions(activeMode, label))
 
 const choices = computed((): Segment[] => [
   ...variants.value.map((variant) => ({ ...variant, selected: match === variant.key })),

@@ -12,8 +12,8 @@
  * about it reaches the JSON payload, the wire, or a storage key, so anything
  * not present in the boards themselves cannot be a variant. A new in-game mode
  * on existing board counts is a list in src/data/maps.json, a TEAM_VARIANTS
- * row and a label file; only a new board count is a new mode (a TEAM_MODES
- * row, a wire id, a slot).
+ * row, a label file and a name file; only a new board count is a new mode (a
+ * TEAM_MODES row, a wire id, a slot).
  */
 
 import type { MultiGridState } from '@/lib/teams/gridStateSerializer'
@@ -48,6 +48,8 @@ export interface TeamVariantConfig {
   // first of them.
   modes: TeamModeKey[]
   labelKey: string
+  // The full name, which the label abbreviates in some languages.
+  nameKey: string
   // One map key per board, in board order: the in-game list.
   maps: string[]
 }
@@ -90,24 +92,28 @@ export const TEAM_VARIANTS: Record<ModeListKey, TeamVariantConfig> = {
     key: 'sl',
     modes: ['5v5'],
     labelKey: 'app.mode-sl',
+    nameKey: 'app.mode-sl-name',
     maps: listMaps('sl'),
   },
   sa: {
     key: 'sa',
     modes: ['3v3'],
     labelKey: 'app.mode-sa',
+    nameKey: 'app.mode-sa-name',
     maps: listMaps('sa'),
   },
   gd: {
     key: 'gd',
     modes: ['3v3'],
     labelKey: 'app.mode-gd',
+    nameKey: 'app.mode-gd-name',
     maps: listMaps('gd'),
   },
   tr: {
     key: 'tr',
     modes: ['2v2', '3v3', '4v4', '5v5'],
     labelKey: 'app.mode-tr',
+    nameKey: 'app.mode-tr-name',
     maps: Array<string>(TEAM_MODES['5v5'].boardCount).fill(MODE_BOARDS.tr[0]!.map),
   },
 }
@@ -140,6 +146,24 @@ export const variantsForMode = (mode: TeamModeKey): TeamVariantConfig[] =>
   Object.values(TEAM_VARIANTS)
     .filter((variant) => variant.modes.includes(mode))
     .map((variant) => ({ ...variant, maps: variantMaps(mode, variant.key) }))
+
+interface VariantOption {
+  key: TeamVariantChoice
+  label: string
+  tip?: string
+}
+
+/* What a picker or a filter of types offers in a mode: Default, then the named
+ * types. A full name is the tip only where the label abbreviates it, as some
+ * languages label a type with its full name. */
+export const variantOptions = (mode: TeamModeKey, t: (key: string) => string): VariantOption[] => [
+  { key: DEFAULT_VARIANT, label: t('app.default') },
+  ...variantsForMode(mode).map(({ key, labelKey, nameKey }) => {
+    const label = t(labelKey)
+    const name = t(nameKey)
+    return { key, label, tip: name === label ? undefined : name }
+  }),
+]
 
 export const initialMaps = (mode: TeamModeKey): string[] =>
   variantMaps(mode, TEAM_MODES[mode].initialVariant ?? DEFAULT_VARIANT)
