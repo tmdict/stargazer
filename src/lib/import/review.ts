@@ -8,6 +8,7 @@ import {
   changedKinds,
   hasWeapon,
   levelName,
+  starsOf,
   weaponTop,
   type UpgradeKind,
   type UpgradeLevels,
@@ -103,12 +104,17 @@ export const answeredKind = (shown: UpgradeLevels, next: UpgradeLevels): Upgrade
   changedKinds(shown, next)[0]
 
 /* A level as a confirm button names it: the upgrade's icon and number from S+ and
- * R0 up, below them the tier's name or the star count. */
+ * R0 up, below them the tier's name or the star count, which the player compares
+ * with the stars on the screenshot's card. */
 export const levelReading = (
   kind: UpgradeKind,
   level: number,
   t: Parameters<typeof levelName>[2],
-): string => (level >= 0 ? `{${kind}}${level}` : levelName(kind, level, t))
+): string => {
+  if (level >= 0) return `{${kind}}${level}`
+  if (kind === 'refinement') return t('app.ex-stars', { count: starsOf(level) })
+  return levelName(kind, level, t)
+}
 
 // The state a cell shows while a part is its first in doubt.
 export const PART_STATE: Record<ReviewPart, CellState> = {

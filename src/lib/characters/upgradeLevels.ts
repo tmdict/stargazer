@@ -37,6 +37,10 @@ export interface Tier {
   plus: boolean
 }
 
+// Kept out of TIERS: the pill colours and labels every tier tierOf gives as one
+// below Supreme+.
+const SUPREME_PLUS: Tier = { family: 'supreme', plus: true }
+
 // From Supreme (-1) down to Common (-12).
 const TIERS: readonly Tier[] = [
   { family: 'supreme', plus: false },
@@ -59,6 +63,10 @@ export const tierOf = (paragon: number): Tier | undefined =>
 
 // The stars a refinement of 0 or below shows: six at R0, one at -5.
 export const starsOf = (refinement: number): number => refinement + 6
+
+// The EX level that earns those stars: a weapon has one at +0 and gains one every
+// five levels.
+const exLevelOf = (refinement: number): number => (starsOf(refinement) - 1) * 5
 
 /* The highest refinement a tier allows, or null when it has no EX weapon:
  * refinement N needs Paragon N, six stars need Supreme+, Supreme takes up to
@@ -152,14 +160,14 @@ export const countedLevel = (level: number): number => Math.max(level, 0)
 
 type Translate = (key: string, vars?: Record<string, number>) => string
 
-/* A level's name: Paragon and Refinement with their number from Supreme+ and
- * six stars up, as the rest of the site names them, and below them the game's
- * tier name or the weapon's star count. */
+/* A level's name beside the pill or the level's picture. Those already show a 0
+ * or the stars, so up to Supreme+ and six stars the name is the tier or the EX
+ * level they stand for. */
 export const levelName = (kind: UpgradeKind, level: number, t: Translate): string => {
-  const tier = kind === 'paragon' ? tierOf(level) : undefined
-  if (tier) return `${t(`game.${tier.family}`)}${tier.plus ? '+' : ''}`
-  if (kind === 'refinement' && level < 0) return t('app.ex-stars', { count: starsOf(level) })
-  return `${t(`app.${kind}`)} ${level}`
+  if (level > 0) return `${t(`app.${kind}`)} ${level}`
+  if (kind === 'refinement') return t('app.ex-level', { level: exLevelOf(level) })
+  const { family, plus } = tierOf(level) ?? SUPREME_PLUS
+  return `${t(`game.${family}`)}${plus ? '+' : ''}`
 }
 
 export const levelsName = (levels: UpgradeLevels, t: Translate): string =>

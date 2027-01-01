@@ -16,7 +16,7 @@ import TooltipCard from '@/components/ui/TooltipCard.vue'
 import UpgradeIconText from '@/components/ui/UpgradeIconText.vue'
 import UpgradeLevelFloor from '@/components/ui/UpgradeLevelFloor.vue'
 import { useControlPlace } from '@/composables/usePageControls'
-import { LEVEL_RANGE, levelName } from '@/lib/characters/upgradeLevels'
+import { LEVEL_RANGE } from '@/lib/characters/upgradeLevels'
 import type { AppLocale } from '@/lib/types/i18n'
 import { useI18nStore } from '@/stores/i18n'
 import { appKeyLabel } from '@/utils/skillLabels'
@@ -39,7 +39,7 @@ const tipLabel = computed(() => [t('app.lowest-paragon'), ...TIPS.map(spoken)].j
 const { max } = LEVEL_RANGE.paragon
 const LEVELS = Array.from({ length: max + 1 }, (_, n) => n)
 
-const nameOf = (n: number): string => `${levelName('paragon', n, t)}${n < max ? '+' : ''}`
+const nameOf = (n: number): string => `${t('app.paragon')} ${n}${n < max ? '+' : ''}`
 
 const pick = (n: number, close: () => void): void => {
   level.value = n
