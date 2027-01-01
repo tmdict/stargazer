@@ -780,6 +780,17 @@ test('a hero whose skill reaches nobody is told apart from one with nothing to d
   expect(notes).toContainEqual({ kind: 'nothing', units: [of('picker')] })
 })
 
+// Guards against a tie that went to the tile nearest the top of the board, 45.
+test('a strike with no room beside its target lands on the leftmost of the tiles equally far', () => {
+  const { tileOf } = play(
+    { striker: [18, ALLY], one: [38, ENEMY], two: [40, ALLY], three: [43, ALLY] },
+    { striker: [STRIKE] },
+    ALLY,
+    'arena2',
+  )
+  expect(tileOf('striker')).toBe(28)
+})
+
 test('nobody lands on rocks', () => {
   // The leap goes two tiles straight ahead, from 12 to 26, which only the enemy
   // side's rocks cover.

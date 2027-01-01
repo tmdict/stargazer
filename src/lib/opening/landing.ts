@@ -147,7 +147,8 @@ const ontoOrShort: LandingRule = ({ grid, unit, target, firm }) => {
 
 // The free tile round the target that is the most tiles away from where the unit
 // stood, in the first ring that has one. Ties go by the straight line, then in the
-// order of `round`.
+// order of `round`, which names only the first ring. Further out they go lane by
+// lane from the left, the tile nearer the ally side first, the same for both teams.
 const pastTarget: LandingRule = ({ grid, unit, target, taken, round = [] }) => {
   if (!target) return undefined
   const from = grid.getHexById(unit.tile)
@@ -157,7 +158,10 @@ const pastTarget: LandingRule = ({ grid, unit, target, taken, round = [] }) => {
       (hex) => groundAt(grid, hex) !== undefined && !taken.has(hex.getId()),
     )
     const [furthest] = free.sort(
-      (a, b) => b.distance(from) - a.distance(from) || straight(b, from) - straight(a, from),
+      (a, b) =>
+        b.distance(from) - a.distance(from) ||
+        straight(b, from) - straight(a, from) ||
+        (ring === 1 ? 0 : b.s - a.s || b.r - a.r),
     )
     if (furthest) return furthest.getId()
   }
