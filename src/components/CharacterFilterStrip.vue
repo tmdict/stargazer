@@ -63,11 +63,15 @@ const clearIcons = (): void => {
 // stepper), whose readout is not background. closest() and not contains():
 // the pill's clear button has removed itself by the time its click arrives.
 // While a dropdown in the strip is open, a click outside it is only its
-// dismissal; the host's dropdowns are slot content, so the open one is found
-// by its trigger's aria-expanded.
+// dismissal. It has closed by the time the click arrives, so the press looks
+// for it; the host's dropdowns are slot content, so the open one is found by
+// its trigger's aria-expanded.
+let pressClosesMenu = false
+function handleStripPress(e: PointerEvent) {
+  pressClosesMenu = !!(e.currentTarget as HTMLElement).querySelector('[aria-expanded="true"]')
+}
 function handleStripClick(e: MouseEvent) {
-  if (!hasActiveFilter.value) return
-  if ((e.currentTarget as HTMLElement).querySelector('[aria-expanded="true"]')) return
+  if (!hasActiveFilter.value || pressClosesMenu) return
   if ((e.target as HTMLElement).closest('a, button, [role="group"]')) return
   clearIcons()
   mechanicFilter.value = null
@@ -78,6 +82,7 @@ function handleStripClick(e: MouseEvent) {
   <div
     class="filter-strip wide-controls"
     :class="{ resettable: hasActiveFilter }"
+    @pointerdown="handleStripPress"
     @click="handleStripClick"
   >
     <div v-if="$slots.menus || mechanicPool" class="menus-row">

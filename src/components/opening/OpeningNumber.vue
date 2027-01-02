@@ -17,11 +17,12 @@ defineProps<{ number: number; team: Team }>()
   place-items: center;
   flex: none;
   box-sizing: border-box;
-  width: 21px;
-  height: 21px;
+  /* Even, and with a whole font size, so that the digits stand in the middle. */
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   color: #fff;
-  font-size: 0.72rem;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
 }

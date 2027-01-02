@@ -146,15 +146,18 @@ export const useGrids = defineStore('grids', () => {
   const getHexScale = (): number => hexSize.value.x / BASE_HEX_RADIUS
 
   const teamView = ref(false)
-  // Shows the enemy half whatever Team view says, which stays as it was set.
-  const wholeBoard = ref(false)
-  const cropsToTeam = computed(() => teamView.value && !wholeBoard.value)
   // Renders every board rotated 180 degrees (the Invert toggle): a pure view
   // transform applied at the layout level, content stays canonical.
   const inverted = ref(false)
   // The perspective view (the Flat toggle unticked): squashed by the container,
   // tilted by the layout, so it is the same kind of view transform as invert.
   const perspective = ref(false)
+  // Draws the boards whole, upright and flat whatever the three settings above say.
+  // They stay as they were set, for the saved board and for when this ends.
+  const plainView = ref(false)
+  const shownTeamView = computed(() => teamView.value && !plainView.value)
+  const shownInverted = computed(() => inverted.value && !plainView.value)
+  const shownPerspective = computed(() => perspective.value && !plainView.value)
   // The Synergy format. Never serialized or persisted: the placed unit is the
   // content, and deriveSynergy re-reads the boards after every restore path so
   // arriving state with a synergy unit lands with the box checked.
@@ -270,7 +273,7 @@ export const useGrids = defineStore('grids', () => {
     minY: number
     maxY: number
   } | null>(() => {
-    if (!cropsToTeam.value || contexts.value.length <= 1) return null
+    if (!shownTeamView.value || contexts.value.length <= 1) return null
     let minX = Infinity
     let maxX = -Infinity
     let minY = Infinity
@@ -307,9 +310,9 @@ export const useGrids = defineStore('grids', () => {
         maps?.[i] ?? DEFAULT_MAP_KEY,
         {
           hexSize,
-          teamView: cropsToTeam,
-          inverted,
-          perspective,
+          teamView: shownTeamView,
+          inverted: shownInverted,
+          perspective: shownPerspective,
           synergy,
           nonSeasonal,
           sharedCrop,
@@ -1130,9 +1133,9 @@ export const useGrids = defineStore('grids', () => {
     fitMobileBoard,
     getHexScale,
     teamView,
-    wholeBoard,
     inverted,
     perspective,
+    plainView,
     synergy,
     deriveSynergy,
     setSynergy,

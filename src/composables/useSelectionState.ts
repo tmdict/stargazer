@@ -77,7 +77,7 @@ export function useSelectionState() {
   // The order a list's click looks for a placed piece in.
   const fillOrder: Team[] = [Team.ALLY, Team.ENEMY]
   // The order it places in, leaving out a side the board hides.
-  const placeOrder = computed(() => (grids.teamView ? [Team.ALLY] : fillOrder))
+  const placeOrder = computed(() => (grids.active?.teamView ? [Team.ALLY] : fillOrder))
 
   const targetTile = computed(() => {
     const hexId = targetHexId.value

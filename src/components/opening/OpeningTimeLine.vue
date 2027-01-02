@@ -16,19 +16,38 @@ const { text, whenOf, nameOf, imageOf, stateName, hindranceName } = useOpeningWo
 
 const steps = computed(() => store.opening?.steps ?? [])
 
-// The middle of a step's column, in percent of the row.
-const place = (step: number): number => ((step + 0.5) / steps.value.length) * 100
+// A part is as wide as its steps, but counts as at least this share of them all, which
+// leaves room for its heading.
+const LEAST_SHARE = 0.27
 
 const parts = computed(() => {
-  const found: { label: string; from: number }[] = []
-  steps.value.forEach((step, i) => {
+  const found: { label: string; count: number }[] = []
+  for (const step of steps.value) {
     const label = whenOf(step)
-    if (found[found.length - 1]?.label !== label) {
-      found.push({ label, from: (i / steps.value.length) * 100 })
-    }
+    if (found[found.length - 1]?.label !== label) found.push({ label, count: 0 })
+    found[found.length - 1]!.count++
+  }
+  const shares = found.map(({ count }) => Math.max(count, steps.value.length * LEAST_SHARE))
+  const sum = shares.reduce((total, share) => total + share, 0)
+  let end = 0
+  return found.map(({ label, count }, i) => {
+    const from = end
+    const width = (shares[i]! / sum) * 100
+    end += width
+    return { label, count, from, width }
   })
-  return found
 })
+
+// Where each step's column begins, in percent of the row.
+const columns = computed(() =>
+  parts.value.flatMap(({ count, from, width }) =>
+    Array.from({ length: count }, (_, i) => from + (width * i) / count),
+  ),
+)
+const columnOf = (step: number): number => columns.value[step] ?? 100
+
+// The middle of a step's column.
+const place = (step: number): number => (columnOf(step) + columnOf(step + 1)) / 2
 
 // From where on a bar has no room for its name, in percent of the row.
 const LATE = 78
@@ -77,7 +96,7 @@ const rows = computed(() => {
           name,
           effect,
           from,
-          width: (until / steps.value.length) * 100 - from,
+          width: columnOf(until) - from,
           stays: over < 0,
           late: from > LATE,
           lane: bars.length + Math.min(marks.length, 1),
@@ -92,7 +111,7 @@ const rows = computed(() => {
 <template>
   <div class="time-line">
     <div class="axis" aria-hidden="true">
-      <span v-for="{ label, from } in parts" :key="label" :style="{ left: `${from}%` }">{{
+      <span v-for="{ label, width } in parts" :key="label" :style="{ width: `${width}%` }">{{
         label
       }}</span>
     </div>
@@ -139,22 +158,23 @@ const rows = computed(() => {
 <style scoped>
 .time-line {
   --face-room: 48px;
+  /* Even, and the numbers in a whole font size, as in OpeningNumber. */
   --mark: 22px;
   margin-top: var(--spacing-md);
 }
 
 .axis {
-  position: relative;
-  height: 22px;
+  display: flex;
+  align-items: flex-end;
+  min-height: 22px;
   margin-left: var(--face-room);
   color: var(--color-text-secondary);
   font-size: 0.75rem;
+  line-height: 1.2;
 }
 
 .axis span {
-  position: absolute;
-  padding-left: 4px;
-  white-space: nowrap;
+  padding: 0 0 5px 4px;
 }
 
 .row {
@@ -225,7 +245,7 @@ const rows = computed(() => {
   background: var(--color-text-primary);
   color: var(--color-bg-primary);
   font: inherit;
-  font-size: 0.7rem;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
@@ -256,7 +276,7 @@ const rows = computed(() => {
   position: static;
   margin: 0;
   font-style: normal;
-  cursor: default;
+  cursor: inherit;
 }
 
 .bar.sample {

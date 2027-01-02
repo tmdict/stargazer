@@ -85,6 +85,20 @@ const showStep = (number: number): void => {
 
 const root = useTemplateRef<HTMLElement>('root')
 
+// A click beside the steps goes back to Start, as one beside the filters clears them.
+// Where the press began counts too: a menu has closed by the time the click that closes
+// it gets here, and sliding off a step takes the press back.
+const isBeside = (event: Event): boolean =>
+  !(event.target as Element).closest('a, button, [role="group"]')
+let pressedBeside = false
+const onPress = (event: PointerEvent): void => {
+  pressedBeside = isBeside(event) && !isOverlayOpen()
+}
+const onClick = (event: MouseEvent): void => {
+  const selectsText = getSelection()?.type === 'Range'
+  if (pressedBeside && isBeside(event) && !selectsText) store.toStart()
+}
+
 // The arrow keys go through the steps from anywhere on the page that has no use for
 // them. Heard on the window, after whatever has the focus had its turn with the key.
 const onKeyDown = async (event: KeyboardEvent): Promise<void> => {
@@ -126,7 +140,13 @@ watch(
 </script>
 
 <template>
-  <div ref="root" class="opening-list">
+  <div
+    ref="root"
+    class="opening-list"
+    :class="{ resettable: store.at > 0 }"
+    @pointerdown="onPress"
+    @click="onClick"
+  >
     <div class="head">
       <p class="quiet">{{ text('intro') }}</p>
       <div class="switches">
@@ -174,6 +194,10 @@ watch(
   color: var(--color-text-primary);
 }
 
+.resettable {
+  cursor: pointer;
+}
+
 .quiet {
   color: var(--color-text-secondary);
   font-size: 0.9rem;
@@ -214,10 +238,10 @@ h3 {
   border-radius: 8px;
 }
 
-/* All of the row opens its step, but for the skills named in it. */
+/* All of the row opens its step, its border included, but for the skills named in it. */
 .open {
   position: absolute;
-  inset: 0;
+  inset: -1.5px;
   padding: 0;
   border: 0;
   border-radius: inherit;
@@ -258,6 +282,13 @@ small {
 .notes li {
   margin: 4px 0;
   font-size: inherit;
+}
+
+/* As tall as the pane, so that a click under a short list counts too. */
+@media (max-width: 1219px) {
+  .opening-list {
+    min-height: var(--panel-min-height);
+  }
 }
 
 @media (max-width: 768px) {

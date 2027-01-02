@@ -39,9 +39,9 @@ defineProps<{
   hideTeamControls?: boolean
   // Hides Generate alone (an Honor Duel board: formations come from Arena records).
   hideGenerate?: boolean
-  // The Opening list: leaves out what only changes how the board is seen. On a
-  // phone its step buttons take the place of Generate and Clear in the bar, and
-  // the settings join the top row, so that board and step fit one screen.
+  // The Opening list, which shows the skills in its own way. On a phone its step
+  // buttons take the place of Generate and Clear in the bar, and the settings join
+  // the top row, so that board and step fit one screen.
   opening?: boolean
   // Shows the "Wrap" boards-layout toggle (Teams only); the Arena never renders it.
   showWrapToggle?: boolean
@@ -91,7 +91,8 @@ const boardsKey = computed(() =>
         <GridInfoToggle v-if="!hideGridInfo" />
         <GridSkillsToggle v-if="!opening" v-model="showSkills" />
         <GridFormatMenu v-if="showFormatMenu" />
-        <template v-if="!opening">
+        <!-- In the plain view they would change nothing on the board. -->
+        <template v-if="!grids.plainView">
           <ToggleChip v-model="flatView" :label="i18n.t('app.flat')" />
           <ToggleChip v-model="grids.inverted" :label="i18n.t('app.invert')" />
           <ToggleChip

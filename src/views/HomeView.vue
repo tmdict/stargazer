@@ -118,7 +118,8 @@ watch(activeTab, (tab) => {
 })
 const duelList = ref<DuelList>('units')
 
-// The Opening list plays the board's formation, so it has the enemy half in view.
+// The Opening list plays the formation of both sides. The controls that change the view
+// are away there, so the board is in its plain view.
 const opening = useOpeningStore()
 const openingShown = computed(() => activeTab.value === 'opening')
 const openingSeen = ref(false)
@@ -135,12 +136,12 @@ watch(
   },
   { immediate: true },
 )
-watch([openingShown, openingWaits], ([shown, waits]) => (grids.wholeBoard = shown || waits), {
+watch([openingShown, openingWaits], ([shown, waits]) => (grids.plainView = shown || waits), {
   immediate: true,
 })
 onScopeDispose(() => {
   opening.open = false
-  grids.wholeBoard = false
+  grids.plainView = false
 })
 
 // What the tab strip shows: the open tab, and the list on show in each tab
@@ -215,7 +216,9 @@ const returnToOpening = () => {
 // on a tab or on one of the Arena tab's lists: switch to it and expand the sheet.
 watch(tabRequest, (req) => {
   if (!req) return
-  openingWaits.value ||= openingShown.value
+  // Only an artifact's cell waits for a pick; any other request leaves Opening.
+  openingWaits.value =
+    (openingWaits.value || openingShown.value) && targetArtifactTeam.value !== null
   activeTab.value = req.tab === 'rosters' ? req.tab : tabOfArenaList(req.tab)
   sheetExpanded.value = true
 })
@@ -308,6 +311,7 @@ watch(
 watch(
   () => route.query.tab,
   (newTab) => {
+    openingWaits.value = false
     activeTab.value = isValidTab(newTab) ? newTab : 'characters'
   },
 )

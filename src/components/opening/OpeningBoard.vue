@@ -10,7 +10,6 @@ import { computed } from 'vue'
 import OpeningNumber from './OpeningNumber.vue'
 import GridArrow from '@/components/grid/GridArrow.vue'
 import GridArrowLayer from '@/components/grid/GridArrowLayer.vue'
-import GridPointer from '@/components/grid/GridPointer.vue'
 import UnitPortrait from '@/components/grid/UnitPortrait.vue'
 import { useArrowStyle } from '@/composables/useArrowLayer'
 import { useGridContext } from '@/composables/useGridContext'
@@ -104,7 +103,6 @@ const arrows = computed(() =>
         :name="nameOf(unit.id)"
         :picture="imageOf(unit.id)"
       />
-      <GridPointer v-if="ctx.perspective" />
     </div>
     <div v-for="{ unit, stepNumber, acts, style } in marks" :key="unit.number" :style>
       <span v-if="acts" class="acts" />
