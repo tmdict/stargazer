@@ -3,7 +3,10 @@
  * It is a three-way merge. For every record it looks at the browser's copy, at
  * Drive's entry, and at the note of how the record stood when the two last
  * agreed, so "added here" and "deleted there" can be told apart. A change on
- * one side carries across, and a change on both sides keeps both versions.
+ * one side carries across, and an edit outlives a delete. A record's name and its
+ * content count apart: a rename here and an edit there both carry, two names keep
+ * Drive's, and content changed on both sides keeps both versions, this browser's
+ * as a new record.
  *
  * Drive has no "save only if unchanged", so another device can overwrite the
  * file between this browser's read and its save. Three rules make that safe.
@@ -14,8 +17,7 @@
  * so a later version built on another device's edit is told from one built on
  * this browser's.
  *
- * The rules are tabled in docs/architecture/TEAMS.md. Nothing here knows about
- * Google, storage or the page. */
+ * Nothing here knows about Google, storage or the page. */
 
 import { suffixedName } from '@/lib/names'
 

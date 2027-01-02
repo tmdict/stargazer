@@ -133,7 +133,7 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
 
     <section class="map-section">
       <h3 class="section-title">{{ i18n.t('app.preset') }}</h3>
-      <ArenaPreviewGrid @arena-selected="emit('arenaSelected', $event)" />
+      <ArenaPreviewGrid fill @arena-selected="emit('arenaSelected', $event)" />
     </section>
   </div>
 </template>
@@ -142,6 +142,10 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
 .map-editor {
   padding: var(--panel-inset);
   gap: var(--spacing-lg);
+}
+
+.map-section {
+  container-type: inline-size;
 }
 
 .map-section + .map-section {
@@ -185,27 +189,39 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
   letter-spacing: 0.02em;
 }
 
+/* Five to a row, or all nine where each gets at least 104px. Any number between
+   would leave a last row of one to three. */
 .state-options {
+  --brush-gap: 0.5rem;
+  --row: 5;
+
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  gap: var(--brush-gap);
   justify-content: center;
+  max-width: calc(var(--row) * (120px + var(--brush-gap)) - var(--brush-gap));
+  margin: 0 auto 1.5rem;
+}
+
+@container (min-width: 1000px) {
+  .state-options {
+    --row: 9;
+  }
 }
 
 .state-button {
+  flex: 0 0 calc((100% - (var(--row) - 1) * var(--brush-gap)) / var(--row));
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.875rem;
+  padding: 0.875rem 0.375rem;
   background: color-mix(in srgb, var(--color-contrast) 6%, transparent);
   border: 1.5px solid color-mix(in srgb, var(--color-contrast) 10%, transparent);
   border-radius: 0.5rem;
   cursor: pointer;
   transition: all 0.2s;
-  min-width: 110px;
-  max-width: 120px;
 }
 
 .state-button:not(:disabled):hover {
@@ -292,17 +308,13 @@ const fillState = computed(() => ('state' in editor.brush ? editor.brush.state :
   .state-options {
     --brush-gap: 0.35rem;
 
-    gap: var(--brush-gap);
+    max-width: none;
     margin-bottom: 1rem;
   }
 
   .state-button {
     gap: 0.25rem;
     padding: 0.5rem;
-    min-width: 0;
-    max-width: none;
-    /* Five to a row. */
-    flex: 0 0 calc((100% - 4 * var(--brush-gap)) / 5);
   }
 
   .hex-preview svg {

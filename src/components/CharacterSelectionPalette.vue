@@ -222,6 +222,7 @@ function handleEnter() {
 }
 
 .character-item {
+  --hero-icon-size: var(--palette-icon-size);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -236,14 +237,12 @@ function handleEnter() {
 }
 
 .character-item :deep(.character-display) {
-  width: var(--palette-icon-size) !important;
-  height: var(--palette-icon-size) !important;
   box-shadow: var(--palette-icon-ring) !important;
 }
 
 .character-item :deep(.portrait) {
-  width: 50px !important;
-  height: 50px !important;
+  width: 50px;
+  height: 50px;
 }
 
 .character-item :deep(.portrait-badge) {

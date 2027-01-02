@@ -87,7 +87,7 @@ const heroSources = computed(() => {
       <div v-if="loaded" class="icon-groups">
         <section v-for="group in groups" :key="group.title" class="icon-group">
           <h3 v-if="group.title" class="seasonal-title">{{ group.title }}</h3>
-          <div class="seasonal-cells" :lang>
+          <div class="fill-grid seasonal-cells" :lang>
             <RouterLink
               v-for="item in group.items"
               :key="item.slug"
@@ -115,7 +115,7 @@ const heroSources = computed(() => {
 
         <section v-for="source in heroSources" :key="source.title" class="icon-group">
           <h3 class="seasonal-title">{{ source.title }}</h3>
-          <div class="seasonal-cells" :lang>
+          <div class="fill-grid seasonal-cells" :lang>
             <RouterLink
               v-for="hero in source.heroes"
               :key="hero.id"

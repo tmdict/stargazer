@@ -107,6 +107,16 @@ function copyWithCaption(board: HTMLElement, caption: HTMLElement): HTMLElement 
   return copy
 }
 
+// How far the Opening list's marks on the far row, and `margin` over them, reach
+// above the captured element, whose box is all a capture holds.
+const roomAbove = (element: HTMLElement, margin: number): number => {
+  const { top } = element.getBoundingClientRect()
+  const marks = [...element.querySelectorAll('.statuses, .acts')]
+  return Math.ceil(
+    Math.max(0, ...marks.map((mark) => top + margin - mark.getBoundingClientRect().top)),
+  )
+}
+
 // On-screen chrome marked with this class (per-board action buttons, the Team
 // Power panel) is dropped from every image export.
 const excludeMarkedChrome = (node: HTMLElement): boolean =>
@@ -194,13 +204,16 @@ export function useGridExport() {
     ]
 
     const box = containerElement.getBoundingClientRect()
+    const room = roomAbove(containerElement, CROP_MARGIN * grids.getHexScale())
+    const height = box.height + room
     const pixelRatio = Math.min(
       FULL_DETAIL_RATIO / grids.getHexScale(),
-      Math.sqrt(MAX_EXPORT_PIXELS / (box.width * box.height)),
+      Math.sqrt(MAX_EXPORT_PIXELS / (box.width * height)),
     )
     const toPngOptions = {
       quality: 1.0,
       pixelRatio,
+      ...(room && { height, style: { transform: `translateY(${room}px)` } }),
       backgroundColor: 'transparent',
       filter: excludeMarkedChrome,
       includeStyleProperties: copiedStyleProperties(),

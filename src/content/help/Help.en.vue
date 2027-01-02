@@ -800,6 +800,8 @@ const SKILL = {
           <p>Also opens the search</p>
           <span><kbd>Alt</kbd> <kbd>L</kbd></span>
           <p>Switch to the next language</p>
+          <span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></span>
+          <p>In the Opening list, go to the step before or after</p>
           <span><kbd>Esc</kbd></span>
           <p>Close a popup</p>
         </div>
@@ -808,7 +810,7 @@ const SKILL = {
         <h3 class="help-col-h">Side panel tabs</h3>
         <div class="help-rows">
           <span class="help-tab">Arena</span>
-          <p>Four lists: Heroes, Seasonal, Charms and Maps</p>
+          <p>Five lists: Heroes, Seasonal, Charms, Maps and Opening</p>
           <span class="help-tab">Heroes</span>
           <p>All heroes, with filters for faction, class and mechanics</p>
           <span class="help-tab">Seasonal</span>
@@ -817,6 +819,8 @@ const SKILL = {
           <p>This season's charms and the Mythic charm types</p>
           <span class="help-tab">Maps</span>
           <p>Pick another arena, or draw your own</p>
+          <span class="help-tab">Opening</span>
+          <p>What each hero does as the battle starts, step by step, on the Arena page</p>
           <span class="help-tab">Rosters</span>
           <p>Your heroes and their levels</p>
           <span class="help-tab">Honor Duel</span>

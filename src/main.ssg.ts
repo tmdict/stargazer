@@ -14,6 +14,9 @@ import './styles/variables.css'
 /**
  * SSG Entry Point
  *
+ * columns.css is imported here and in main.ts because only views loaded on demand
+ * use it: in a chunk with no component of its own, no built page would name it.
+ *
  * Uses the same route definitions as the SPA (imported from router/routes.ts)
  * to ensure consistency between modes. vite-ssg pre-renders every route in
  * vite.config's getSSGRoutes: the skill permalinks across all SKILL_LOCALES

@@ -377,6 +377,9 @@
   --z-dropdown: 9999;
 }
 
+/* A token made from another takes its value where it is set, so one that reads the
+   same as on :root is still set again here: an area that is dark inside the light
+   look would otherwise get the light value. */
 [data-theme='dark'] {
   color-scheme: dark;
 
@@ -495,6 +498,8 @@
   --shadow-float: 0 1px 3px rgba(0, 0, 0, 0.3), 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
+/* Set on :root alone, so that they carry the site's own look into an area that is
+   dark in both. */
 :root {
   --dark-content-page: var(--color-bg-page);
   --dark-content-primary: var(--color-bg-reading);

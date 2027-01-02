@@ -28,7 +28,7 @@ const props = defineProps<{
   slotTags?: string[]
   levels: LevelRow[]
   refinements?: RefinementRow[]
-  highlightLevels?: number[]
+  highlightLevels?: readonly number[]
   // A skill of one of several items on a page (SkillSectionHeader).
   nested?: boolean
 }>()

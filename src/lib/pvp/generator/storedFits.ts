@@ -1,5 +1,5 @@
 /* The points fit checks find, kept in the browser between visits under
- * `stargazer.fits` (docs/architecture/PLACEMENT.md has the shape). The worker
+ * `stargazer.fits` (docs/architecture/SAVED_DATA.md has the shape). The worker
  * measures them and the page keeps them, since a worker cannot reach
  * localStorage. `build` is the worker's file name, whose hash changes with the
  * code and the data file the points came from, so a value from another build

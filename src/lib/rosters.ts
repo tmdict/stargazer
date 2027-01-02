@@ -1,7 +1,7 @@
 /* Rosters: named hero pools with each hero's upgrade levels. A roster decides
  * which heroes the picker offers and the levels a hero starts with when it is
  * placed from the picker; boards, saved teams and links never refer to one.
- * The stored and exported shapes are documented in docs/architecture/TEAMS.md.
+ * The stored and exported shapes are documented in docs/architecture/SAVED_DATA.md.
  *
  * `heroes` maps a real hero id to its level record, the same sparse AttrRecord
  * boards keep (lib/characters/attributes), so a new upgrade attribute needs no

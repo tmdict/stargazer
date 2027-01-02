@@ -14,7 +14,8 @@ import { hasDuelPart } from '@/lib/hd/interactions'
 import { ownEnergy } from '@/lib/mechanics'
 import { skillPath } from '@/lib/skillPath'
 import type { AppLocale, SkillLocale } from '@/lib/types/i18n'
-import { SLOT_ORDER, type SlotKey, type TagPick, type TagPin } from '@/lib/types/skill'
+import type { LinkedSkill } from '@/lib/types/inspect'
+import { SLOT_ORDER, type TagPick, type TagPin } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { isChunkLoadError, reloadOntoCurrentBuild } from '@/utils/chunkRecovery'
 import { ContentInModalKey, setupSkillContentMeta } from '@/utils/contentMeta'
@@ -38,7 +39,7 @@ const props = defineProps<{
   // Chips to open on: the Mechanics guide's picks.
   initialChips?: readonly TagPick[]
   // The skill a popup opens on.
-  linked?: SlotKey
+  linked?: LinkedSkill
   // The skill page on a wide window sets the skills in columns.
   columns?: boolean
 }>()
@@ -79,7 +80,7 @@ const rootEl = ref<HTMLElement | null>(null)
 
 // The page under the popup can hold the same skills, with the same ids.
 const linkedEl = (): Element | null | undefined =>
-  props.linked && rootEl.value?.querySelector(`#${props.linked}`)
+  props.linked && rootEl.value?.querySelector(`#${props.linked.slot}`)
 let linkedAt = 0
 onMounted(() => {
   const el = linkedEl()
@@ -95,6 +96,8 @@ const sections = computed(() => {
     const slot = locale.value![slotKey]
     if (!slot) return null
     const { slotTags, highlight, visible } = applyChips(slotKey)
+    // A chip picked in the popup marks its own levels instead.
+    const marked = !picks.value.length && props.linked?.slot === slotKey
     if (!visible) return null
     return {
       slotKey,
@@ -106,7 +109,7 @@ const sections = computed(() => {
       slotTags,
       levels: slot.d.map((description, i) => ({ level: i + 1, description })),
       refinements: (slot.r ?? []).map((r) => ({ tier: r.t, description: r.d })),
-      highlightLevels: highlight,
+      highlightLevels: marked ? props.linked?.levels : highlight,
     }
   }).filter((s): s is NonNullable<typeof s> => s !== null)
 })
@@ -227,7 +230,7 @@ provide(
             <!-- id anchors the search overlay's deep links (#ultimate, #ex, …). -->
             <SkillSection
               :id="section.slotKey"
-              :class="{ 'linked-place': section.slotKey === linked }"
+              :class="{ linked: section.slotKey === linked?.slot }"
               :heading="section.heading"
               :numbers="section.numbers"
               :initial-energy="section.initialEnergy"
@@ -273,6 +276,11 @@ provide(
   padding: var(--spacing-lg);
   text-align: center;
   opacity: 0.6;
+}
+
+/* Keeps the heading clear of the popup's buttons when it opens here. */
+.linked {
+  scroll-margin-top: var(--spacing-2xl);
 }
 
 @media (min-width: 1220px) {

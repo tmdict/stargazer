@@ -52,8 +52,9 @@ const straightDistance = (a: Hex, b: Hex): number =>
 
 /**
  * The target a unit goes for as the battle starts: the one it needs the fewest
- * moves to get in range of. The tie rules are in docs/architecture/PATHFINDING.md.
- * With `openOnly`, a unit the others close in has none.
+ * moves to get in range of. Among targets already in range the nearest in a
+ * straight line wins, and any other tie goes to the one furthest back in its
+ * team. With `openOnly`, a unit the others close in has none.
  */
 export function closestTarget(
   source: GridTile,

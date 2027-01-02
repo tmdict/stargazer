@@ -130,7 +130,6 @@ watch(
   (shown) => {
     opening.open = shown
     if (!shown) return
-    opening.listed = true
     openingSeen.value = true
     openingWaits.value = false
   },
@@ -157,7 +156,7 @@ const openLists = computed({
 })
 
 const tabs = computed(() => [
-  arenaTab(i18nStore.currentLocale, opening.listed),
+  arenaTab(i18nStore.currentLocale, true),
   { key: 'rosters', label: i18nStore.t('app.rosters') },
   ...(HONOR_DUEL_IN_PACK
     ? [
@@ -425,12 +424,12 @@ const handleDownload = () => downloadAsImage({ filePrefix: 'team', caption: step
               :is-map-editor-mode="mapEditorActive"
               :tap-mode="isNarrowBreakpoint(currentBreakpoint)"
             />
+            <OpeningSteps v-if="openingShown" />
             <template v-if="info.heroCard">
               <DuelHeroCard v-if="duelShown" :context="activeContext" />
               <TeamPowerPanel v-else :context="activeContext" :show-upgrades="info.upgrades" />
               <TeamPowerDock :context="activeContext" :show-upgrades="info.upgrades" />
             </template>
-            <OpeningSteps v-if="openingShown" />
             <GridControls
               generator-from="arena"
               v-model:show-perspective="showPerspective"

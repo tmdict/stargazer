@@ -35,8 +35,7 @@
 .guide-icons {
   --hero-icon-size: 42px;
   --size: var(--hero-icon-size);
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  --cell-min: 62px;
   align-items: start;
   gap: 10px 4px;
 }

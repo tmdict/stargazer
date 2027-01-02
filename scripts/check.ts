@@ -3,6 +3,8 @@
 // the check fails.
 
 import { spawn } from 'node:child_process'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { exit } from 'node:process'
 
 const CHECKS = {
@@ -13,6 +15,20 @@ const CHECKS = {
   // leaves room for the rest, and more time than a run of their own needs.
   tests: 'vitest run --maxWorkers=50% --testTimeout=120000',
 }
+
+// The docs explain the design and leave out features (docs/STYLE_GUIDE.md), so
+// one that grows past this many words is named, which fails nothing. The page of
+// stored and shared formats is as long as the formats need.
+const DOC_WORDS = 1500
+
+const longDocs = (): string[] =>
+  readdirSync('docs', { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.md') && !file.endsWith('SAVED_DATA.md'))
+    .map((file) => join('docs', file))
+    .flatMap((file) => {
+      const words = readFileSync(file, 'utf8').trim().split(/\s+/).length
+      return words > DOC_WORDS ? [`note  ${file} has ${words} words, over ${DOC_WORDS}`] : []
+    })
 
 /** Resolves to whether the check passed. */
 const run = (name: string, command: string): Promise<boolean> =>
@@ -34,4 +50,5 @@ const run = (name: string, command: string): Promise<boolean> =>
 const passed = await Promise.all(
   Object.entries(CHECKS).map(([name, command]) => run(name, command)),
 )
+for (const note of longDocs()) console.log(note)
 exit(passed.every(Boolean) ? 0 : 1)

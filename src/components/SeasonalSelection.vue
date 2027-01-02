@@ -29,7 +29,7 @@ const shownArtifacts = computed(() => artifacts.filter((item) => left.value.has(
 </script>
 
 <template>
-  <div class="seasonal-list">
+  <div class="icon-groups">
     <PageControls>
       <ItemFilterStrip v-model="mechanicFilter" :listed />
       <PhantimalSelection :phantimals="shownPhantimals" :is-draggable />

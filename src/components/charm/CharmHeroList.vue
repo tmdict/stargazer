@@ -20,7 +20,7 @@ const i18n = useI18nStore()
 
 <template>
   <!-- Not a ul: popup text styles dim every li, and these hold portraits. -->
-  <div class="charm-heroes" role="list">
+  <div class="fill-grid charm-heroes" role="list">
     <div v-for="slug in heroes" :key="slug" class="hero" role="listitem">
       <span class="portrait">
         <GuidePortrait :slug :lang="i18n.currentLocale" />
@@ -43,8 +43,7 @@ const i18n = useI18nStore()
 .charm-heroes {
   --size: 44px;
   --disc-ring: rgba(255, 255, 255, 0.25);
-  display: flex;
-  flex-wrap: wrap;
+  --cell-min: 72px;
   gap: 12px 6px;
 }
 
@@ -53,7 +52,6 @@ const i18n = useI18nStore()
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  width: 72px;
 }
 
 .portrait {

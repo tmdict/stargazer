@@ -121,8 +121,10 @@ watch(mechanicFilter, (pick) => {
   color: inherit;
 }
 
+/* Names are not icons: they wrap like words. */
 .skills-selection .hero-names {
-  justify-content: flex-start;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--spacing-xs) var(--spacing-md);
   font-size: var(--control-font-size);
 }

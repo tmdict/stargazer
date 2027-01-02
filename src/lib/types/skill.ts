@@ -11,7 +11,10 @@ export type TagPin = SlotKey | 'charm'
 
 // One effect: where it is pinned and the modifiers that describe it. Two
 // separate effects on one skill level are two attachments, so modifiers on the
-// same attachment always belong to the same effect.
+// same attachment always belong to the same effect. A buff or a protection says
+// who gets it, `self`, `ally` or both, and its reach (`single`, `aoe`, `global`)
+// is about what allies get. An artifact belongs to no unit, so it never gives
+// `self`.
 export type TagAttachment = { readonly [K in TagPin]?: number } & {
   readonly mods?: readonly string[]
 }

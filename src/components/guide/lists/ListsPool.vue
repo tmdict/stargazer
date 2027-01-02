@@ -110,7 +110,7 @@ const listItems = computed<DropdownItem[]>(() =>
       {{ t('lists-show-on-list') }}
     </label>
     <p class="hint">{{ t('lists-pool-hint', { n: shown.length }) }}</p>
-    <div class="heroes">
+    <div class="fill-grid heroes">
       <button
         v-for="hero in shown"
         :key="hero.id"
@@ -238,8 +238,7 @@ h2:not(:first-of-type) {
 }
 
 .heroes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  --cell-min: 130px;
   gap: 4px;
 }
 
@@ -302,7 +301,7 @@ h2:not(:first-of-type) {
 
 @media (max-width: 1100px) {
   .heroes {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    --cell-min: 150px;
   }
 }
 </style>

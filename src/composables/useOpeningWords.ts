@@ -207,14 +207,16 @@ export function useOpeningWords() {
   const isOwn = (event: OpeningEvent, step: OpeningStep): boolean =>
     !event.slot || event.slot === step.slot
 
-  // The first level at which the step does anything.
-  const levelOf = (step: OpeningStep): number => {
+  // The levels of its own skill at which the step does anything.
+  const levelsOf = (step: OpeningStep): number[] => {
     const own = step.events.filter((event) => isOwn(event, step))
-    return own.length ? Math.min(...own.map(({ level = 1 }) => level)) : 1
+    return own.length ? [...new Set(own.map(({ level = 1 }) => level))] : [1]
   }
 
-  // A skill by its place, which opens it.
-  const skillOf = (unit: number, slot: SlotKey, level: number): TextPart => {
+  // A skill by its place and the first of its levels, which opens it with the
+  // levels marked.
+  const skillOf = (unit: number, slot: SlotKey, levels: readonly number[]): TextPart => {
+    const level = Math.min(...levels)
     const slug = unitData(unitOf(unit).id)?.name
     const name = slotLabel(slot, lang.value)
     const label = level > 1 ? `${name} LV ${level}` : name
@@ -222,7 +224,7 @@ export function useOpeningWords() {
     return {
       text: label,
       to: `${skillPath(i18n.effectiveSkillLocale, slug)}#${slot}`,
-      inspect: { kind: 'hero', slug, linked: slot },
+      inspect: { kind: 'hero', slug, linked: { slot, levels } },
     }
   }
 
@@ -231,9 +233,11 @@ export function useOpeningWords() {
     const name = plain(effectName(event, step))
     const { slot = step.slot, level = 1 } = event
     if (!isOwn(event, step)) {
-      return say('with-state', { name, state: [skillOf(step.unit, slot, level)] })
+      return say('with-state', { name, state: [skillOf(step.unit, slot, [level])] })
     }
-    return level > levelOf(step) ? say('with-state', { name, state: plain(`LV ${level}`) }) : name
+    return level > Math.min(...levelsOf(step))
+      ? say('with-state', { name, state: plain(`LV ${level}`) })
+      : name
   }
 
   const sparedLines = (what: readonly TextPart[], spared: readonly Spared[]): TextPart[][] => {
@@ -295,7 +299,7 @@ export function useOpeningWords() {
         ? [...unit, { text: ' ' }, ...main]
         : say('line', { name: unit, what: main }),
       under: joined([
-        [skillOf(step.unit, step.slot, levelOf(step))],
+        [skillOf(step.unit, step.slot, levelsOf(step))],
         ...sparedLines(plain(text('skipped')), step.passedOver),
         ...rest,
       ]),
@@ -335,6 +339,38 @@ export function useOpeningWords() {
 
   const steps = computed(() => (store.opening?.steps ?? []).map(wordsOf))
 
+  // The statuses to name on each unit: at Start all it gets during the opening, at
+  // a step only those the step gives, is blocked by or passes a unit over for.
+  const statuses = computed(() => {
+    const found = new Map<number, Set<string>>()
+    const add = (unit: number, name: string): void => {
+      found.set(unit, (found.get(unit) ?? new Set()).add(name))
+    }
+    const { step } = store
+    if (!step) {
+      for (const { number, protections, hindrances } of (store.opening?.steps ?? []).flatMap(
+        ({ board }) => board,
+      )) {
+        for (const { type } of protections) add(number, stateName(type))
+        for (const hindrance of hindrances) add(number, hindranceName(hindrance))
+      }
+      return found
+    }
+    for (const event of step.events) {
+      switch (event.kind) {
+        case 'protect':
+        case 'stop':
+        case 'hold':
+        case 'silence':
+        case 'ban':
+          for (const unit of event.units) add(unit, effectName(event, step))
+      }
+    }
+    const spared = step.events.flatMap((event) => ('spared' in event ? event.spared : []))
+    for (const { unit, type } of [...spared, ...step.passedOver]) add(unit, stateName(type))
+    return found
+  })
+
   // A line for each thing said, with everyone it is said of.
   const notes = computed(() => {
     const said = new Map<string, number[]>()
@@ -355,5 +391,16 @@ export function useOpeningWords() {
     ]
   })
 
-  return { steps, notes, text, whenOf, nameOf, imageOf, stateName, hindranceName, unitOf }
+  return {
+    steps,
+    statuses,
+    notes,
+    text,
+    whenOf,
+    nameOf,
+    imageOf,
+    stateName,
+    hindranceName,
+    unitOf,
+  }
 }

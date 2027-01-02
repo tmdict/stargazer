@@ -3,12 +3,10 @@
    the steps. On a phone the buttons are in the page's bar, and the words stay
    above it. Copy and Download put the words under the picture. */
 
-import { computed, onScopeDispose, watch } from 'vue'
+import { computed } from 'vue'
 
 import ControlButton from '@/components/ui/ControlButton.vue'
 import IconChevronRight from '@/components/ui/IconChevronRight.vue'
-import IconPause from '@/components/ui/IconPause.vue'
-import IconPlay from '@/components/ui/IconPlay.vue'
 import PageControlsItem from '@/components/ui/PageControlsItem.vue'
 import TextParts from '@/components/ui/TextParts.vue'
 import { useOpeningWords } from '@/composables/useOpeningWords'
@@ -18,33 +16,7 @@ const store = useOpeningStore()
 const { steps, text, whenOf } = useOpeningWords()
 
 const words = computed(() => (store.step ? steps.value[store.at - 1] : undefined))
-
-const STEP_MS = 1800
-let timer: ReturnType<typeof setTimeout> | undefined
 const last = computed(() => steps.value.length)
-
-const advance = (): void => {
-  store.at++
-  if (store.at >= last.value) store.playing = false
-}
-watch(
-  () => [store.playing, store.at],
-  () => {
-    clearTimeout(timer)
-    if (store.playing) timer = setTimeout(advance, STEP_MS)
-  },
-)
-onScopeDispose(() => clearTimeout(timer))
-
-const togglePlay = (): void => {
-  if (store.playing) {
-    store.playing = false
-    return
-  }
-  if (store.at >= last.value) store.at = 0
-  store.playing = true
-  advance()
-}
 </script>
 
 <template>
@@ -75,20 +47,6 @@ const togglePlay = (): void => {
       >
         <template #icon><IconChevronRight :size="18" aria-hidden="true" /></template>
       </ControlButton>
-      <ControlButton
-        icon-only
-        variant="secondary"
-        class="step-play"
-        :class="{ round: !placed }"
-        :label="text(store.playing ? 'pause' : 'play')"
-        :disabled="last === 0"
-        @click="togglePlay"
-      >
-        <template #icon>
-          <IconPause v-if="store.playing" :size="16" aria-hidden="true" />
-          <IconPlay v-else :size="16" aria-hidden="true" />
-        </template>
-      </ControlButton>
     </PageControlsItem>
     <p class="opening-line" aria-live="polite">
       <template v-if="store.step && words">
@@ -107,7 +65,7 @@ const togglePlay = (): void => {
 <style scoped>
 .opening-steps {
   display: grid;
-  grid-template-columns: 40px 1fr 40px 40px;
+  grid-template-columns: 40px 1fr 40px;
   gap: var(--spacing-sm);
   align-items: center;
   width: min(100%, 580px);
@@ -120,10 +78,6 @@ const togglePlay = (): void => {
 
 .step-next {
   grid-area: 1 / 3;
-}
-
-.step-play {
-  grid-area: 1 / 4;
 }
 
 .round {

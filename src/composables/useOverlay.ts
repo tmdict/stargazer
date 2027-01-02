@@ -30,6 +30,9 @@ interface OpenOverlay {
 // Every open overlay on the page, the last opened on top.
 const openOverlays: OpenOverlay[] = []
 
+/** Whether anything is open over the page, which then has the keys to itself. */
+export const isOverlayOpen = (): boolean => openOverlays.length > 0
+
 // Heard on capture and stopped there, so nothing under the top overlay, the
 // page's own Escape handlers included, answers the key that closes it.
 const onEscape = (e: KeyboardEvent): void => {

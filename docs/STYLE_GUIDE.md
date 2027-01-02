@@ -1,59 +1,47 @@
 # Documentation Style Guide
 
-How to write the docs under `docs/`. A doc is a short design document for one system: it explains what a reader cannot get by opening the code. That means the problem the system solves, how the pieces work together, the decisions behind it, the rules that must hold across files, and the traps that caused bugs. Everything the code already says stays in the code.
+The docs under `docs/` explain how the main parts of the site are designed: how a board works, how skills work, how a team is stored. They are for someone who wants to understand the design before opening the code.
 
-The test for every sentence: would someone with the file open learn anything from it? If not, cut it.
+They are not a record of features. What a button does, which options a menu has and what changed last week are in the code and its history.
 
-## What goes in
+## When a doc changes
 
-Include only the sections a system needs, in roughly this order:
+A feature adds nothing to the docs, however large it is. A doc changes only when a main part starts to work in a different way, so that what the doc says is no longer true. Then the sentence that is wrong is rewritten, and nothing is added at the end.
 
-1. An overview: a few sentences on what the system is for and what makes it hard.
-2. How it works: the flow across files, ideally as a diagram.
-3. Decisions: why it is built this way, including alternatives that were rejected.
-4. Rules: invariants and cross-file contracts that a change must keep.
-5. Gotchas: non-obvious behavior that has caused or would cause bugs.
-6. Formats: data that leaves the app (storage keys, wire and file formats, URLs), described field by field.
+A new doc needs a new main part.
 
-Organize by idea, not by file. A heading names a concept ("Reused ids", "Storage and restore"), never a file. Name a file or function only where a reader would need to jump to it.
+What a later reader of one file has to know goes in a comment in that file. A format that is stored or shared goes in [Saved Data and Links](./architecture/SAVED_DATA.md), the one page that gives exact shapes.
+
+## What a doc says
+
+1. What the part is for, and what makes it hard.
+2. How the pieces fit together, usually with a diagram.
+3. The ideas the design rests on, each in a few short paragraphs, with the reason where there is one.
 
 Leave out:
 
-- Lists of files, components, types, fields or functions, and one-line summaries of what each does
-- Code excerpts, except for an external format that has no better home. A data pack file's format is never described
-- Walkthroughs of what the UI shows or what a function plainly computes
-- Generic claims ("efficient", "type-safe", "simple API") and testing sections
-- Counts that drift with data (heroes, pages, files); state the rule instead
-- Steps for adding, changing or removing a feature; a short how-to goes in `CONTRIBUTING.md`
+- Features, options, buttons, sizes, limits and special cases
+- Names of files, functions and fields, except a folder or a file the reader should open next
+- Names of single heroes, artifacts or phantimals
+- Code, and anything about the data pack's files
+- Steps for a task, which go in [Getting Started](./CONTRIBUTING.md) when they are needed often
 
-## Diagrams
-
-Diagrams are ASCII, drawn with box characters (┌ ─ ┐ │ └ ┘ ▶ ▼), and fit in 80 columns. Use one when it shows how three or more parts connect or how data moves; skip it for a straight line of steps. A diagram must match the code's actual imports or data flow. Tables are fine for data that is genuinely tabular, such as bit layouts, storage keys or a rule matrix.
+The test for every sentence: would it still be true after the next ten features? If not, it belongs in the code.
 
 ## Voice
 
-Write the way a colleague would explain the system at a whiteboard: plain, specific, in full sentences.
+Write as you would explain the design to a colleague at a whiteboard: plain words, short paragraphs, one idea in a sentence. Explain a term before using it. Describe the site as it is, with no "now" or "previously". Use a list only for things that are truly parallel, and no em dashes.
 
-- Default to short paragraphs. Use a list only for items that are truly parallel, and no bold labels at the start of list items.
-- One idea per sentence. At most one semicolon and one parenthetical in a sentence.
-- Say what happens, not a slogan about it. Write "each saved team stores its board count, and the page picks its mode from that", not "mode is data, not a tab".
-- No metaphors or jargon. Avoid: seam, rides, for free, self-heal, choke point, load-bearing, shell, by construction, first-class.
-- No numbered "principles" sections. A principle that matters goes under Decisions, with its reason.
-- Present tense, current state: no "now", "previously", "was moved", "replaces".
-- No em dashes; use commas, colons, periods or parentheses.
+Give a reason only when it is known, from the code or from the owner. A likely reason is not a reason.
 
-## Verification
-
-Check every path, identifier, constant and behavioral claim against the source before it lands, and again whenever the doc is edited. Grep each identifier the doc names. Fix a wrong claim to match the code, and drop a claim you cannot verify. Every relative link must resolve. Run `npx prettier --write` on the file.
+Diagrams are drawn with box characters and fit in 80 columns. Use one when three or more parts connect.
 
 ## Length
 
-Shorter is better. When in doubt, cut. A leaf doc (one helper family) runs 40 to 80 lines, a system doc 80 to 150. A doc that grows past that is usually restating code or covering two systems.
+A doc stays under 1,500 words, and most need about 1,000 or fewer. `npm run check` names one that grows past that. Cut it back to the design instead of splitting it. Saved Data and Links is the exception.
 
-## Layout
+## Before it lands
 
-- `docs/ARCHITECTURE.md`: the layers, how data flows through the app, and where state is stored.
-- `docs/architecture/<SYSTEM>.md`: one doc per system.
-- `docs/architecture/<system>/<TOPIC>.md`: detail a system doc defers to.
-- `docs/CONTRIBUTING.md`: setup, commands and short how-tos. GitHub also shows it on the repository's front page, where links resolve from the repository root, so its links start there (`/docs/architecture/GRID.md`).
-- The doc index lives in `AGENTS.md`. Link a flow that belongs to another doc instead of repeating it.
+Check every claim against the code, and drop one you can't check. Every link must resolve. Run `npm run format`. The list of docs is in [AGENTS.md](../AGENTS.md).
+
+Links in `CONTRIBUTING.md` start from the repository root (`/docs/architecture/GRID.md`), because GitHub also shows that page on the repository's front page.

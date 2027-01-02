@@ -14,8 +14,11 @@ defineProps<{ src: string; name: string; team: Team }>()
 </template>
 
 <style scoped>
+/* The set row holds a picture taller than the circle to its height, so that it is
+   cropped around its middle. */
 .opening-face {
   display: grid;
+  grid-template-rows: 100%;
   flex: none;
   box-sizing: border-box;
   width: 36px;

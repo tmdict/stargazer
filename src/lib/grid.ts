@@ -8,6 +8,9 @@ import { Team } from './types/team'
 // by their companion count while active)
 export const BASE_TEAM_SIZE = 5
 
+// Every field is there from the start and is emptied by setting it to undefined,
+// never deleted: engines read objects whose fields come and go on a slow path,
+// and every skill update reads all of a board's tiles.
 export interface GridTile {
   hex: Hex
   state: State

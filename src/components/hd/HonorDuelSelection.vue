@@ -132,7 +132,7 @@ const groups = computed(() => {
     <PageControls><ItemFilterStrip v-model="mechanicFilter" :listed /></PageControls>
     <section v-for="group in groups" :key="group.key" class="icon-group">
       <h3 v-if="group.title" class="seasonal-title">{{ group.title }}</h3>
-      <div class="seasonal-cells">
+      <div class="fill-grid seasonal-cells">
         <!-- Not a button: Firefox starts no drag from inside one. -->
         <div
           v-for="{ item, name, image, backdrop } in group.items"

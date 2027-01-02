@@ -7,13 +7,9 @@ import { defineStore } from 'pinia'
 
 import type { UnitStand } from '@/lib/layout'
 import type { Opening } from '@/lib/opening/engine'
-import { OPENING_PUBLIC } from '@/lib/opening/pack'
 import { Team } from '@/lib/types/team'
 
 export const useOpeningStore = defineStore('opening', () => {
-  // In the Arena's row of lists. Once opened it stays there until the page is
-  // loaded again.
-  const listed = ref(OPENING_PUBLIC)
   const open = ref(false)
   const attacker = ref<Team>(Team.ALLY)
   const opening = shallowRef<Opening | null>(null)
@@ -21,12 +17,10 @@ export const useOpeningStore = defineStore('opening', () => {
   // 0 is Start, where the board is the visitor's own; any step after it is
   // drawn from the engine's copy.
   const at = ref(0)
-  const playing = ref(false)
   const step = computed(() => (open.value ? opening.value?.steps[at.value - 1] : undefined) ?? null)
   const units = computed(() => step.value?.board ?? opening.value?.units ?? [])
 
   const goTo = (next: number): void => {
-    playing.value = false
     at.value = Math.min(Math.max(next, 0), opening.value?.steps.length ?? 0)
   }
   const toStart = (): void => goTo(0)
@@ -63,12 +57,10 @@ export const useOpeningStore = defineStore('opening', () => {
   })
 
   return {
-    listed,
     open,
     attacker,
     opening,
     at,
-    playing,
     step,
     units,
     stands,

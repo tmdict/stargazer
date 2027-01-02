@@ -761,6 +761,8 @@ const SKILL = {
           <p>このキーでも検索を開けます</p>
           <span><kbd>Alt</kbd> <kbd>L</kbd></span>
           <p>次の言語に切り替えます</p>
+          <span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></span>
+          <p>「開幕」リストで前後のステップに移動します</p>
           <span><kbd>Esc</kbd></span>
           <p>ポップアップを閉じます</p>
         </div>
@@ -769,7 +771,7 @@ const SKILL = {
         <h3 class="help-col-h">サイドパネルのタブ</h3>
         <div class="help-rows">
           <span class="help-tab">アリーナ</span>
-          <p>「英雄」「シーズン」「魔法アクセ」「マップ」の4つのリスト</p>
+          <p>「英雄」「シーズン」「魔法アクセ」「マップ」「開幕」の5つのリスト</p>
           <span class="help-tab">英雄</span>
           <p>すべての英雄を勢力・職業・スキル効果で絞り込めます</p>
           <span class="help-tab">シーズン</span>
@@ -778,6 +780,8 @@ const SKILL = {
           <p>今シーズンの魔法アクセと、ミシック魔法アクセのルーン</p>
           <span class="help-tab">マップ</span>
           <p>別のマップを選んだり、自分で描いたりできます</p>
+          <span class="help-tab">開幕</span>
+          <p>戦闘開始時に各英雄がとる行動を順番に確認できます（「アリーナ」ページのみ）</p>
           <span class="help-tab">手持ち</span>
           <p>所持している英雄とその強化レベル</p>
           <span class="help-tab">グローリーマッチ</span>

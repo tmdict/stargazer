@@ -123,7 +123,7 @@ const handleArenaSelected = (mapKey: string) => {
         >
           <template #maps>
             <div class="maps-list">
-              <ArenaPreviewGrid @arena-selected="handleArenaSelected" />
+              <ArenaPreviewGrid fill @arena-selected="handleArenaSelected" />
             </div>
           </template>
         </ArenaLists>
@@ -140,15 +140,6 @@ const handleArenaSelected = (mapKey: string) => {
 
 <style scoped>
 .maps-list {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-lg);
-}
-
-@media (max-width: 768px) {
-  .maps-list {
-    padding: 0 var(--panel-inset);
-  }
+  padding: 0 var(--panel-inset);
 }
 </style>

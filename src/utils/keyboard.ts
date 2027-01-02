@@ -62,7 +62,9 @@ export function holdFocus(): (to?: HTMLElement | SVGElement | null) => void {
   }
 }
 
-// Whether a key pressed there types a character.
+// Whether a key pressed there types a character or moves a value, which a checkbox
+// has no use for.
 export const isTextField = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement &&
-  (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+  target instanceof HTMLInputElement
+    ? target.type !== 'checkbox'
+    : target instanceof HTMLElement && (target.tagName === 'TEXTAREA' || target.isContentEditable)

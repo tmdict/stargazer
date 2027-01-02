@@ -1,14 +1,13 @@
 <script setup lang="ts">
-/* A page's controls (the rules are under "Page controls" in
-   docs/ARCHITECTURE.md). It wraps the part of a page that holds them. In a wide
-   layout it draws nothing. On a phone it puts rows of one look and height above
-   that content: what the page works on, with the "more" menu at the end, then
-   the settings, then a hero list's icons; and a bar for the main action, pinned
-   to the bottom, where on a page with a bottom sheet it stays in one place under
-   the sheet, open or closed. Each PageControlsItem inside moves its control to
-   the row it names, and a row with nothing in it takes no room. A box that only
-   arranges controls in the wide layout takes the `wide-controls` class, which
-   hides it here.
+/* A page's controls (what goes in which place is in usePageControls). It wraps
+   the part of a page that holds them. In a wide layout it draws nothing. On a
+   phone it puts rows of one look and height above that content: what the page
+   works on, with the "more" menu at the end, then the settings, then a hero
+   list's icons; and a bar for the main action, pinned to the bottom, where on a
+   page with a bottom sheet it stays in one place under the sheet, open or
+   closed. Each PageControlsItem inside moves its control to the row it names,
+   and a row with nothing in it takes no room. A box that only arranges controls
+   in the wide layout takes the `wide-controls` class, which hides it here.
 
    A host with side padding names it in `--controls-inset`, as the page itself
    does (page.css), so the rows can reach the screen edges and scroll under
@@ -244,6 +243,8 @@ const onMenuClick = async (event: MouseEvent, close: () => void): Promise<void> 
   }
 }
 
+/* Some browsers hold a fixed element inside an ancestor that has a
+   container-type, so none may stand around the bar. */
 .sheet-page .bar {
   position: fixed;
   right: 0;

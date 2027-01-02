@@ -249,13 +249,16 @@ const handleDragEnd = (event: DragEvent) => {
 
 .portrait-frame {
   position: relative;
-  width: fit-content;
+  /* A list whose cells stretch says in --hero-icon-width how much of its cell an
+     icon takes. --hero-icon-size itself stays a length, which the list's columns
+     are counted from. */
+  width: var(--hero-icon-width, var(--hero-icon-size));
   margin: 0 auto;
 }
 
 .character-display {
-  width: var(--hero-icon-size);
-  height: var(--hero-icon-size);
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: 50%;
   display: flex;
   flex-direction: column;
@@ -279,8 +282,8 @@ const handleDragEnd = (event: DragEvent) => {
 }
 
 img.portrait {
-  width: calc(var(--hero-icon-size) + 10px);
-  height: calc(var(--hero-icon-size) + 10px);
+  width: calc(100% + 10px);
+  aspect-ratio: 1;
   object-fit: cover;
 }
 
@@ -421,11 +424,6 @@ span.portrait {
     right: -4px;
     width: 20px;
     height: 20px;
-  }
-
-  img.portrait {
-    width: 55px;
-    height: 55px;
   }
 }
 </style>

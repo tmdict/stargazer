@@ -6,7 +6,8 @@ import SkillSections from '@/components/skill/SkillSections.vue'
 import SkillLocaleMenu from '@/components/ui/SkillLocaleMenu.vue'
 import { useModalSkillLocale } from '@/composables/useModalSkillLocale'
 import { skillPath } from '@/lib/skillPath'
-import type { SlotKey, TagPick } from '@/lib/types/skill'
+import type { LinkedSkill } from '@/lib/types/inspect'
+import type { TagPick } from '@/lib/types/skill'
 import { useI18nStore } from '@/stores/i18n'
 import { ContentInModalKey } from '@/utils/contentMeta'
 import { heroDisplayName } from '@/utils/skillLabels'
@@ -16,7 +17,7 @@ interface Props {
   show: boolean
   skillName: string
   initialChips?: readonly TagPick[]
-  linked?: SlotKey
+  linked?: LinkedSkill
 }
 
 const props = defineProps<Props>()

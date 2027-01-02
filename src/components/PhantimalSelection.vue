@@ -161,9 +161,9 @@ const {
 </script>
 
 <template>
-  <section v-if="sorted.length" class="phantimal-section">
+  <section v-if="sorted.length" class="icon-group">
     <h3 class="seasonal-title">{{ heading }}</h3>
-    <div class="seasonal-cells">
+    <div class="fill-grid seasonal-cells">
       <div v-for="phantimal in sorted" :key="phantimal.id" class="seasonal-cell">
         <span class="phantimal-profile">
           <div
@@ -209,20 +209,6 @@ const {
 </template>
 
 <style scoped>
-.phantimal-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-sm);
-}
-
-.phantimals {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-xl);
-  justify-content: flex-start;
-  padding: var(--spacing-lg);
-}
-
 /* Positioned so the hold ring can sit outside the portrait's clipped circle. */
 .phantimal-profile {
   position: relative;

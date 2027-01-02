@@ -4,7 +4,7 @@
    again on every change to the formation, and hands them to the board through
    the store. */
 
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 
 import OpeningFace from './OpeningFace.vue'
 import OpeningNumber from './OpeningNumber.vue'
@@ -13,6 +13,7 @@ import OpeningTimeLine from './OpeningTimeLine.vue'
 import SegmentedPicker from '@/components/ui/SegmentedPicker.vue'
 import TextParts from '@/components/ui/TextParts.vue'
 import { useOpeningWords } from '@/composables/useOpeningWords'
+import { isOverlayOpen } from '@/composables/useOverlay'
 import { ATTR_SKILL_MODE } from '@/lib/characters/attributes'
 import { getCharacterTeam, toBaseHeroId } from '@/lib/characters/character'
 import { gridLayout } from '@/lib/mapLookup'
@@ -22,6 +23,7 @@ import { SKILL_MODES } from '@/lib/skills/skillModes'
 import { useGrids } from '@/stores/grids'
 import { useI18nStore } from '@/stores/i18n'
 import { useOpeningStore } from '@/stores/opening'
+import { isTextField } from '@/utils/keyboard'
 import { loadSkillLocale } from '@/utils/skillLocale'
 import { viewportHeight } from '@/utils/viewport'
 
@@ -75,13 +77,36 @@ const groups = computed(() => {
   return found
 })
 
+// The step on show, picked again, goes back to Start.
 const showStep = (number: number): void => {
-  store.goTo(number)
+  store.goTo(number === store.at ? 0 : number)
   emit('pick')
 }
 
-// Keeps the open step in view in the list's own scroll, never the page's.
 const root = useTemplateRef<HTMLElement>('root')
+
+// The arrow keys go through the steps from anywhere on the page that has no use for
+// them. Heard on the window, after whatever has the focus had its turn with the key.
+const onKeyDown = async (event: KeyboardEvent): Promise<void> => {
+  const by = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key]
+  if (!by || !store.open || !store.opening?.steps.length) return
+  if (event.defaultPrevented || isOverlayOpen() || isTextField(event.target)) return
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  event.preventDefault()
+  store.goTo(store.at + by)
+  // A step that has the focus hands it on, so that Enter stays with the one on show,
+  // whose own mark says enough without the browser's outline.
+  if (!root.value?.querySelector('.step:focus-within, .mark:focus')) return
+  await nextTick()
+  root.value
+    .querySelector<HTMLElement>('[aria-current="step"]')
+    ?.focus({ preventScroll: true, focusVisible: false })
+}
+onMounted(() => window.addEventListener('keydown', onKeyDown))
+onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
+
+// Keeps the open step in view in the list's own scroll, never the page's. The first
+// one brings what stands above it along.
 watch(
   () => store.at,
   async () => {
@@ -89,6 +114,10 @@ watch(
     const row = root.value?.querySelector('.step.on')?.getBoundingClientRect()
     const pane = root.value?.closest('.panel-fill')
     if (!row || !pane) return
+    if (store.at === 1) {
+      pane.scrollTop = 0
+      return
+    }
     const { top, bottom } = pane.getBoundingClientRect()
     const below = row.bottom - Math.min(bottom, viewportHeight())
     pane.scrollTop += Math.min(row.top - top, 0) + Math.max(below, 0)
@@ -123,7 +152,7 @@ watch(
               :aria-current="store.at === number ? 'step' : undefined"
               @click="showStep(number)"
             />
-            <OpeningNumber :number="unit.number" :team="unit.team" />
+            <OpeningNumber :number :team="unit.team" />
             <OpeningFace :src="imageOf(unit.id)" :name="nameOf(unit.id)" :team="unit.team" />
             <span class="says">
               <span><TextParts :parts="words[number - 1]!.says" /></span>

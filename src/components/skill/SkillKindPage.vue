@@ -146,7 +146,7 @@ const articleEl = ref<HTMLElement | null>(null)
         <h2>
           {{ source.title }} <small>{{ source.heroes.length }}</small>
         </h2>
-        <div class="heroes">
+        <div class="fill-grid heroes">
           <RouterLink
             v-for="hero in source.heroes"
             :key="hero.id"
@@ -206,8 +206,7 @@ h2 small {
 }
 
 .heroes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  --cell-min: 84px;
   gap: var(--spacing-lg) var(--spacing-xs);
   padding-top: var(--spacing-lg);
   border-top: 1px solid rgba(255, 255, 255, 0.09);

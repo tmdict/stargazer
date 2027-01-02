@@ -1,6 +1,6 @@
 <script setup lang="ts">
-/* A unit's number in the order units act in, on its side's colour: the same on
-   the board and in the list. */
+/* A step's number, on the colour of its unit's side: the same on the board and in
+   the list. */
 
 import { Team } from '@/lib/types/team'
 

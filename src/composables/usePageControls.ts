@@ -15,10 +15,16 @@ import {
 } from 'vue'
 
 /* `top`: what the page works on, or its search, then one or two frequent
- * actions. `settings`: the choices, most used first. `filters`: the icons above
- * a hero list. `bar`: the page's main action and its icon buttons, pinned to
- * the bottom. The rest are the "more" menu: its actions, then what else
- * deletes or clears, then what explains the page. */
+ * actions. `settings`: the choices, most used first, and actions on the list
+ * below them, such as Undo; a page with a single setting, or with nothing to
+ * name in `top`, has them there instead. `filters`: the icons above a hero list.
+ * `bar`: the page's main action, two at most, then link, copy, download and the
+ * boards' Clear as icons, pinned to the bottom. The rest are the "more" menu:
+ * actions used now and then, then anything else that deletes or clears,
+ * wherever the wide layout has it, then what explains the page.
+ *
+ * A phone may leave a control's word out for an icon, but never uses another
+ * word than the wide layout. */
 export type ControlPlace = 'top' | 'settings' | 'filters' | 'bar' | MenuPlace
 type MenuPlace = 'more' | 'danger' | 'note'
 

@@ -32,7 +32,7 @@ export const useTeamLibrary = defineStore('teamLibrary', () => {
    * a list. The next write puts a list there, so a later read no longer says
    * so, and Drive sync must not take the records for deleted ones. */
   let unreadable = false
-  // The stored value is a plain array of records (docs/architecture/TEAMS.md).
+  // The stored value is a plain array of records (docs/architecture/SAVED_DATA.md).
   const readLibrary = (): SavedTeam[] => {
     const stored = readStoredLibrary(readStorage(LIBRARY_KEY), validateSavedTeam, 'saved team')
     unreadable ||= stored.unreadable

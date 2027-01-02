@@ -13,7 +13,7 @@ npm run dev
 
 Then open http://localhost:5173.
 
-The game's pictures and text come from a data pack. Without it the app runs with plain portraits and no skill text, and `npm run build` stops. To use one, copy `.env.example` to `.env.local` (gitignored) and set `DATA_PACK_DIR` to the pack's folder. The PvP reports and the team generator's data file come with the pack too. Without them the guide index lists no reports and the generator's page cannot load its data. The tests that need the pack are skipped without it.
+The game's pictures, text and PvP data come from a data pack. Without it the app runs with plain portraits and no skill text, the tests that need it are skipped, and `npm run build` stops. To use one, copy `.env.example` to `.env.local` (gitignored) and set `DATA_PACK_DIR` to the pack's folder.
 
 ## Commands
 
@@ -40,41 +40,33 @@ npm run notes         # list where a skill note's translations differ from its E
 ### Adding a character
 
 1. Add `src/data/character/<name>.json`.
-2. Add the display names in `src/locales/character/<name>.json`, with a string for each of `en`, `ja`, `ko` and `zh`.
-3. When the data pack includes the hero's portrait or skill text, run `npm run data:pin` to record its version in `data.lock`.
+2. Add the display names in `src/locales/character/<name>.json`, for `en`, `ja`, `ko` and `zh`.
+3. When the data pack has the hero's portrait or skill text, run `npm run data:pin`.
 
-The hero list finds the character automatically. A missing hero portrait or skill text produces a build notice without stopping the build. The picker shows the hero's name without a portrait. Skill pages require the hero's skill text in the data pack.
+The hero list finds the character by itself. Until the pack has a portrait or text, the build prints a note and the picker shows the name alone.
 
 ### Adding an arena map
 
-Add `src/data/arena/<key>.json` with a `name`, the tile lists and an `id` no other map uses; `src/lib/maps.ts` finds it by file name and refuses a duplicate `id`. A map file holds the layout alone. Links carry the `id`, so it never changes while the map exists; a season's preset maps take over the ids the previous season's presets free up. The per-board map lists of Supreme League, Supreme Arena, Guild Duel and Treasure Rush are in `src/data/maps.json`, which the `TEAM_VARIANTS` rows in `src/lib/teams/modes.ts` read, with each board's buff tiles and the name of each buff's text under `src/locales/buff/`, and the name of the effect on a whole board, if it has one ([Teams](/docs/architecture/TEAMS.md)). A new buff also needs its name, which the Map Editor's brush and the buff's popup show, in `src/locales/app/<id>.json` and a link id in `src/lib/teams/wire.ts`. A rotation edits a list's maps, buffs and effects together, and the replay-frame reader then needs checking against frames of the new maps ([Screenshot Import](/docs/architecture/IMPORT.md#replay-frames)).
+Add `src/data/arena/<key>.json` with a `name`, the tile lists and an `id` no other map uses. Links carry the `id`, so it never changes while the map exists. The maps, buffs and effects of each of the game's modes are in `src/data/maps.json` ([its fields](/docs/architecture/SAVED_DATA.md#map-lists)). When a mode's maps change, check the import's replay reader against frames of the new ones.
 
 ### Adding a skill
 
-Add `src/lib/skills/characters/<slug>.ts`, or `seasonal/` for a unit that rotates. The block comment above `registerSkill` describing the in-game behavior is the skill's only documentation. Start from a builder ([Skills](/docs/architecture/SKILLS.md#builders-and-composition)). If none fits, register a plain object and pair every paint, line or badge it adds with a removal (`clearPaintedTiles` takes off what `paintTiles` painted). Useful references are `himmel.ts` for badges using `classOf` and `elijah-lailah.ts` for a companion with decorators. A skill whose effect acts when the battle starts also takes a placement rule in its unit's data file ([Changing a unit's placement rule](#changing-a-units-placement-rule)), and a test fails for a hero whose skill reaches an enemy and who has none, or whose skill picks an enemy and who has none for the enemy team.
-
-### Adding a skill note
-
-A hero's skill note is a layout, `src/content/skill/<slug>/<HeroNameCamelCase>.vue`, and a `.json` of the same name with its words in every skill text language ([Skills](/docs/architecture/SKILLS.md#commentary-snippets)). Name each text for what it says, and take a common title such as Targeting from `src/content/rule/shared.json`. The note's boards are `GridSnippet`s. Boards that belong together sit in a `GridSnippetRow`, a board's `caption` puts a line of small text under it, and `arrows` in its grid style draw moves between tiles. A board that shows which units a skill takes puts a hero on every candidate, dims the ones it passes over (`dimmed`) and lights the border of the ones it takes (`outlined`). A board that shows an order numbers the tiles instead, since a number on a portrait is hard to read. [Words in a note's translations](/docs/architecture/SKILLS.md#words-in-a-notes-translations) says where the words for each language come from. Run `npm run notes` when the words are done, and look at each line it prints for them.
-
-### Adding a screenshot screen
-
-A new screen keeps the import's layers ([Screenshot Import](/docs/architecture/IMPORT.md#layers)): a reader under `src/lib/import/screens/` that finds its own landmark, reads its cards with the card layer and gives every field a sure flag; a kind in `src/lib/import/kinds.ts` with the reference parts it waits for, its largest decode width in the engine and its reader in the worker; a case in the sorter when one import takes it beside other screens or another import must turn it away; and an import that hands the engine its session, with a plan as pure data and a review built from the shared pieces. What it marks sure must never be wrong.
-
-### Changing what a board allows
-
-Placement, moves, swaps and removal live in `src/lib/characters/` and run inside `executeTransaction`, so a failed step undoes the earlier ones ([Grid](/docs/architecture/GRID.md)).
+Add `src/lib/skills/characters/<slug>.ts`, or `seasonal/` for a unit that rotates, and describe the in-game behavior in a comment above `registerSkill`. Start from a builder in `src/lib/skills/utils/` ([Skills](/docs/architecture/SKILLS.md)). If none fits, register a plain object and pair everything it draws with a removal. A skill that acts as the battle starts also needs a placement rule.
 
 ### Changing a unit's placement rule
 
-A unit's placement rule is in `rules` in its data file, and its words are defined in `src/lib/types/rule.ts` ([Placement](/docs/architecture/PLACEMENT.md)). After a change, run `npx vitest run tests/unit/rules.test.ts tests/unit/placement`. A new goal word or field also goes in the scorer (`src/lib/placement/score.ts`) and in a unit test of its own, and a new goal word in the goal table in [Placement](/docs/architecture/PLACEMENT.md#scoring).
+A unit's placement rule is in `rules` in its data file, and `src/lib/types/rule.ts` explains each word a rule can use ([Placement](/docs/architecture/PLACEMENT.md)). After a change, run `npx vitest run tests/unit/rules.test.ts tests/unit/placement`. A new goal word or field also goes in the scorer (`src/lib/placement/score.ts`), with a unit test of its own. To see how a change moves real teams, run `tests/placement/engine.test.ts`, whose header lists its settings.
 
-To see how a change moves real teams, run the measuring test, `tests/placement/engine.test.ts`, whose header lists its settings. The lists, leans and weights come with the PvP data, so a change to them arrives with its next update.
+### Adding a skill note
 
-### Styles
+A skill note is a layout, `src/content/skill/<slug>/<HeroNameCamelCase>.vue`, and a `.json` of the same name with its words in every skill text language. Start from another hero's note. On a board that shows which units a skill takes, dim the ones it passes over and outline the ones it takes.
 
-Component styles are scoped in each `.vue` file and global styles are in `src/styles/`. Tile colors are tokens in `src/styles/variables.css`, and `src/utils/tileStateFormatting.ts` picks them for each tile state and holds the team colors that SVG drawing uses (`TEAM_COLORS`, `teamTint`).
+Names of heroes, skills, states and stats are the game's own words in each language, and every other word is the one the other notes use. Two of the game's words mislead in a note: the Spanish `inalcanzable` also means out of reach, so add `(no se puede elegir como objetivo)` where that matters, and the Vietnamese for frontmost and rearmost reads as a row, so write `đứng trước cùng` and `đứng sau cùng`. Run `npm run notes` when the words are done, and look at each line it prints for them.
+
+### Changing what a board allows
+
+Placing, moving, swapping and removing are in `src/lib/characters/`. All but removing run inside `executeTransaction`, so a failed step undoes the earlier ones ([Grid](/docs/architecture/GRID.md#changing-a-board)).
 
 ## Documentation
 
-Architecture docs follow [the style guide](/docs/STYLE_GUIDE.md).
+The docs follow [the style guide](/docs/STYLE_GUIDE.md). A feature adds nothing to them.

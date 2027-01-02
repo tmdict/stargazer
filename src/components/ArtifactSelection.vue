@@ -87,7 +87,7 @@ const seasonLabel = (season: number): string =>
   <div class="icon-groups">
     <section v-for="group in seasonGroups" :key="group.season" class="icon-group">
       <h3 class="seasonal-title">{{ seasonLabel(group.season) }}</h3>
-      <div class="seasonal-cells">
+      <div class="fill-grid seasonal-cells">
         <!-- Named: artifacts rotate each season, so their icons are hard to learn. -->
         <div v-for="artifact in group.artifacts" :key="artifact.id" class="seasonal-cell">
           <ArtifactIcon

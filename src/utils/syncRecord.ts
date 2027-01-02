@@ -1,6 +1,6 @@
 /* The browser's sync record: which Google account this browser is connected
  * to, and for each library the note of how every record stood when the browser
- * and Drive last agreed (docs/architecture/TEAMS.md). A missing or unreadable
+ * and Drive last agreed (docs/architecture/SAVED_DATA.md). A missing or unreadable
  * record means not connected, and connecting again merges as a first sync,
  * which deletes nothing. */
 

@@ -1,6 +1,6 @@
 /* The files Drive sync keeps on Drive, one per library, and the two libraries
  * as the sync sees them. The file shape is documented in
- * docs/architecture/TEAMS.md. Like a backup file, a file that is not this kind
+ * docs/architecture/SAVED_DATA.md. Like a backup file, a file that is not this kind
  * is rejected whole, while each entry is checked on its own. */
 
 import { MAX_ROSTERS, rosterContentKey, validateRoster, type Roster } from '@/lib/rosters'

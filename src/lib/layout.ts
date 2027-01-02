@@ -140,7 +140,8 @@ export class Layout {
     // The perspective view's lean away from the viewer: an offset from the origin
     // scales by 1 / (1 - tilt * y), y in hex radii below the origin, so lower rows
     // draw larger. Applied after rotation, so the bottom of the screen stays
-    // nearest. 0 draws the board flat.
+    // nearest. It is here and not a CSS transform because a lean is not affine,
+    // so getScreenCTM could not undo it for a pointer. 0 draws the board flat.
     tilt: number = 0,
     // The vertical scale the board's container applies after the layout (the
     // perspective squash). Ring offsets divide by it, so an arrow's end stays on

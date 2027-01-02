@@ -677,6 +677,8 @@ const SKILL = {
           <p>也能打开搜索</p>
           <span><kbd>Alt</kbd> <kbd>L</kbd></span>
           <p>切换到下一种语言</p>
+          <span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></span>
+          <p>在开场列表中切换到上一步或下一步</p>
           <span><kbd>Esc</kbd></span>
           <p>关闭弹窗</p>
         </div>
@@ -685,7 +687,7 @@ const SKILL = {
         <h3 class="help-col-h">侧边栏标签页</h3>
         <div class="help-rows">
           <span class="help-tab">竞技场</span>
-          <p>四个列表：英雄、赛季、魔法配饰和地图</p>
+          <p>五个列表：英雄、赛季、魔法配饰、地图和开场</p>
           <span class="help-tab">英雄</span>
           <p>所有英雄，可按阵营、职业和机制筛选</p>
           <span class="help-tab">赛季</span>
@@ -694,6 +696,8 @@ const SKILL = {
           <p>本赛季的魔法配饰和神话魔饰符文</p>
           <span class="help-tab">地图</span>
           <p>换一张竞技场地图，或自己画一张</p>
+          <span class="help-tab">开场</span>
+          <p>按顺序查看每位英雄在战斗开始时的行动，仅在竞技场页面提供</p>
           <span class="help-tab">英雄池</span>
           <p>你的英雄和等级</p>
           <span class="help-tab">荣誉对决</span>

@@ -281,6 +281,9 @@ export default defineConfig({
       },
     },
   },
+  // The npm scripts start vite-ssg with NODE_ENV=production: it loads Vue before
+  // Vite sets NODE_ENV, and Vue's development files keep every template comment in
+  // the pages.
   // @ts-expect-error - vite-ssg extends config at runtime
   ssgOptions: {
     entry: 'src/main.ssg.ts', // Use SSG-specific entry

@@ -17,6 +17,10 @@ defineProps<{
   // fitted to its cell, with no card and no name. The names are the site's
   // own, and a player knows a map by its shape.
   bare?: boolean
+  // For a list that has a page's width to itself: the cards stretch until their
+  // rows reach both edges. Without it the host sets a picture's size, and how
+  // many stand in a row on a narrow screen.
+  fill?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -41,7 +45,7 @@ const handleArenaClick = (mapKey: string) => {
 
 <template>
   <div class="arena-preset-grid" :class="{ bare }">
-    <div class="arena-presets">
+    <div class="arena-presets" :class="{ 'fill-grid': fill }">
       <button
         v-for="arena in arenas"
         :key="arena.key"
@@ -66,10 +70,18 @@ const handleArenaClick = (mapKey: string) => {
 
 <style scoped>
 .arena-presets {
+  gap: 0.5rem;
+}
+
+.arena-presets:not(.fill-grid) {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
   justify-content: center;
+}
+
+/* A card round a 170px picture, the smallest a map is easy to tell by. */
+.arena-presets.fill-grid {
+  --cell-min: 189px;
 }
 
 .arena-thumbnail {
@@ -98,8 +110,16 @@ const handleArenaClick = (mapKey: string) => {
 }
 
 .arena-svg {
-  width: var(--arena-thumbnail-size, 170px);
-  height: var(--arena-thumbnail-size, 170px);
+  width: var(--arena-thumbnail-size);
+  height: var(--arena-thumbnail-size);
+}
+
+/* The picture grows by a fifth at most, and its card takes the rest. On a narrow
+   screen it fills the card instead, two to a row. */
+.fill-grid .arena-svg {
+  width: 100%;
+  max-width: 204px;
+  height: auto;
 }
 
 .arena-name {
@@ -125,13 +145,18 @@ const handleArenaClick = (mapKey: string) => {
 }
 
 @media (max-width: 768px) {
-  .arena-thumbnail {
+  .arena-presets.fill-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .arena-presets:not(.fill-grid) .arena-thumbnail {
     --columns: var(--arena-thumbnail-columns, 2);
     width: calc((100% - (var(--columns) - 1) * 0.5rem) / var(--columns));
   }
 
-  .arena-svg {
+  .arena-presets .arena-svg {
     width: 100%;
+    max-width: none;
     height: auto;
   }
 }

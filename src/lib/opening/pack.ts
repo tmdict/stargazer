@@ -18,6 +18,3 @@ export const OPENING_TABLE = readOpeningTable(file?.heroes ?? {}).table
 const attackRules = readAttackRules(file?.attacks).rules
 export const attackRuleOf = (id: number): AttackRule | undefined =>
   attackRules.get(heroOf(id) ?? '')
-
-/* Whether the Arena's row of lists shows Opening to everyone. */
-export const OPENING_PUBLIC = false

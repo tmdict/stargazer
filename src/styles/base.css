@@ -177,10 +177,12 @@ li {
   white-space: nowrap;
 }
 
-.seasonal-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-lg);
+/* A list whose full rows reach both edges. Its columns are at least --cell-min
+   wide and share what is left; a short row keeps the same columns and ends
+   early. */
+.fill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--cell-min), 100%), 1fr));
 }
 
 .seasonal-title {
@@ -192,10 +194,9 @@ li {
 }
 
 .seasonal-cells {
-  display: flex;
-  flex-wrap: wrap;
+  --cell-min: 84px;
+
   gap: var(--spacing-lg) var(--spacing-sm);
-  justify-content: flex-start;
   padding: var(--spacing-lg);
 }
 
@@ -204,7 +205,6 @@ li {
   flex-direction: column;
   align-items: center;
   gap: var(--spacing-xs);
-  width: 84px;
 }
 
 .icon-disc-frame {
@@ -249,10 +249,6 @@ li {
 }
 
 @media (max-width: 480px) {
-  .seasonal-list {
-    gap: var(--spacing-md);
-  }
-
   .seasonal-cells {
     padding: var(--spacing-sm);
   }

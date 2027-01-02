@@ -147,9 +147,14 @@ const onKeydown = (event: KeyboardEvent): void =>
     padding: 0;
   }
 
+  /* The chips of five tabs are wider than a phone with their full inset. */
+  .tab-secondary:has(> :nth-child(5)) {
+    --chip-inset: min(12px, 2vw);
+  }
+
   .tab-secondary-btn {
     flex: 1 1 0;
-    min-width: 0;
+    min-width: max-content;
   }
 }
 </style>

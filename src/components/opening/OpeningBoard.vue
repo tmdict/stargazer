@@ -1,6 +1,7 @@
 <script setup lang="ts">
-/* What the Opening list draws over the board: each unit's number in the order,
-   and at a step who is protected, whose step it is, whom it picks and who moved.
+/* What the Opening list draws over the board. At Start, the first step of each unit
+   and every status it gets. At a step, only what the step is about: its number on the
+   unit whose step it is, the statuses it is about, whom it picks and who moved.
    A moved unit is the board's own, drawn on its new tile (GridCharacters); a copy
    stays where it stood before. */
 
@@ -16,8 +17,6 @@ import { useGridContext } from '@/composables/useGridContext'
 import { useOpeningWords } from '@/composables/useOpeningWords'
 import { useUnitSprite } from '@/composables/useUnitSprite'
 import { PORTRAIT_RADIUS } from '@/lib/layout'
-import type { OpeningUnit } from '@/lib/opening/engine'
-import { CANNOT_BE_PICKED } from '@/lib/skills/utils/check'
 import { useOpeningStore } from '@/stores/opening'
 import { TEAM_COLORS } from '@/utils/tileStateFormatting'
 
@@ -25,19 +24,25 @@ defineProps<{ showSkin: boolean }>()
 
 const ctx = useGridContext()
 const store = useOpeningStore()
-const { nameOf, imageOf, unitOf } = useOpeningWords()
+const { statuses, nameOf, imageOf, unitOf } = useOpeningWords()
 const { spriteStyle } = useUnitSprite()
 const arrowStyle = useArrowStyle()
 
-const ringOf = ({ protections }: OpeningUnit): 'solid' | 'dotted' | undefined => {
-  if (!store.step || !protections.length) return undefined
-  return protections.some(({ type }) => CANNOT_BE_PICKED.includes(type)) ? 'solid' : 'dotted'
-}
+// The step each unit carries the number of.
+const stepNumbers = computed(() => {
+  if (store.step) return new Map([[store.step.unit, store.at]])
+  const first = new Map<number, number>()
+  store.opening?.steps.forEach(({ unit }, i) => {
+    if (!first.has(unit)) first.set(unit, i + 1)
+  })
+  return first
+})
 
 const marks = computed(() =>
   store.units.map((unit) => ({
     unit,
-    ring: ringOf(unit),
+    statuses: statuses.value.get(unit.number),
+    stepNumber: stepNumbers.value.get(unit.number),
     acts: unit.number === store.step?.unit,
     style: spriteStyle(store.stands.get(unit.number)!),
   })),
@@ -101,10 +106,15 @@ const arrows = computed(() =>
       />
       <GridPointer v-if="ctx.perspective" />
     </div>
-    <div v-for="{ unit, ring, acts, style } in marks" :key="unit.number" :style>
-      <span v-if="ring" class="ring" :class="ring" />
-      <span v-if="acts" class="acts" :class="{ outside: ring }" />
-      <OpeningNumber class="number" :number="unit.number" :team="unit.team" />
+    <div v-for="{ unit, stepNumber, acts, style } in marks" :key="unit.number" :style>
+      <span v-if="acts" class="acts" />
+      <OpeningNumber v-if="stepNumber" class="number" :number="stepNumber" :team="unit.team" />
+    </div>
+    <!-- After every number, so that the number of a unit in the next row never covers them. -->
+    <div v-for="{ unit, statuses: names, style } in marks" :key="`statuses-${unit.number}`" :style>
+      <span v-if="names" class="statuses">
+        <span v-for="name in names" :key="name">{{ name }}</span>
+      </span>
     </div>
   </div>
   <GridArrowLayer v-if="color">
@@ -135,7 +145,7 @@ const arrows = computed(() =>
 </template>
 
 <script lang="ts">
-// Keeps a move's arrowhead clear of the rings round the unit it ends at.
+// Keeps a move's arrowhead clear of the ring round the unit it ends at.
 const MARK_ROOM = 9
 </script>
 
@@ -151,34 +161,62 @@ const MARK_ROOM = 9
   filter: grayscale(0.35);
 }
 
-.ring,
 .acts {
   position: absolute;
-  inset: -5px;
+  inset: -9px;
+  border: 2.5px dashed var(--color-text-primary);
   border-radius: 50%;
 }
 
-.ring {
-  border: 5px solid var(--skill-steel);
+/* The statuses stand at the top of a unit and the number at the bottom, both far
+   enough inside it to stay clear of most marks of the next row. Each further line
+   goes up, off the face. */
+.statuses {
+  position: absolute;
+  bottom: calc(100% - 20px);
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 128%;
+  padding: 2px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 5px;
+  background: rgba(20, 20, 20, 0.5);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-break: strict;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.75),
+    0 1px 1px rgba(0, 0, 0, 0.5);
+  text-wrap: balance;
+  transform: translateX(-50%);
 }
 
-.ring.dotted {
-  border-style: dotted;
-}
-
-.acts {
-  border: 2.5px dashed var(--color-text-primary);
-}
-
-.acts.outside {
-  inset: -11px;
+.statuses:lang(ko) {
+  word-break: keep-all;
 }
 
 .number {
   position: absolute;
-  bottom: -9px;
+  bottom: -4px;
   left: 50%;
   border: 2px solid #fff;
   transform: translateX(-50%);
+}
+
+@media (max-width: 768px) {
+  .statuses {
+    bottom: calc(100% - 15px);
+    max-width: 124%;
+    padding: 1px 3px;
+    border-radius: 4px;
+    font-size: 0.53rem;
+  }
 }
 </style>

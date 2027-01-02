@@ -13,6 +13,8 @@ import './styles/page.css'
 import './styles/variables.css'
 
 const app = createApp(App)
+// The @unhead/vue range in package.json has to stay within vite-ssg's own. With
+// two copies installed, the pages' useHead calls would miss the built head.
 const head = createHead()
 
 app.use(createPinia())

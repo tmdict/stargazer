@@ -59,7 +59,7 @@ const onEnter = (event: MouseEvent, entry: MechanicEntry): void => {
 
 <template>
   <div
-    class="guide-icons entries"
+    class="fill-grid guide-icons entries"
     :class="{ 'guide-icons-lighting': lit, items: entries[0] && isItem(entries[0]) }"
     @pointerleave="emit('point', null)"
   >
@@ -142,7 +142,7 @@ const onEnter = (event: MouseEvent, entry: MechanicEntry): void => {
 /* An item's name shows in full, and a narrower column would break the longest
    words in two. */
 .items {
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  --cell-min: 84px;
 }
 
 .items .name {

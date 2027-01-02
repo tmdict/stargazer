@@ -783,6 +783,8 @@ const SKILL = {
           <p>검색을 여는 또 다른 방법입니다</p>
           <span><kbd>Alt</kbd> <kbd>L</kbd></span>
           <p>다음 언어로 전환합니다</p>
+          <span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></span>
+          <p>전투 시작 목록에서 이전 또는 다음 단계로 이동합니다</p>
           <span><kbd>Esc</kbd></span>
           <p>팝업을 닫습니다</p>
         </div>
@@ -791,7 +793,7 @@ const SKILL = {
         <h3 class="help-col-h">사이드 패널 탭</h3>
         <div class="help-rows">
           <span class="help-tab">아레나</span>
-          <p>영웅, 시즌, 주문석, 맵의 네 가지 목록</p>
+          <p>영웅, 시즌, 주문석, 맵, 전투 시작의 다섯 가지 목록</p>
           <span class="help-tab">영웅</span>
           <p>모든 영웅과 진영, 직업, 메커니즘 필터</p>
           <span class="help-tab">시즌</span>
@@ -800,6 +802,8 @@ const SKILL = {
           <p>이번 시즌의 주문석과 신화 주문석 룬</p>
           <span class="help-tab">맵</span>
           <p>다른 아레나를 선택하거나 직접 그립니다</p>
+          <span class="help-tab">전투 시작</span>
+          <p>전투 시작 시 각 영웅의 행동을 순서대로 보여줍니다 (아레나 페이지 전용)</p>
           <span class="help-tab">영웅 로스터</span>
           <p>보유한 영웅과 레벨</p>
           <span class="help-tab">명예의 결투</span>
